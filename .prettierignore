@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Test reports
+coverage/
+playwright-report/
+test-results/
+
+# Generated files
+package-lock.json
+
+# Local environment files
+.env
+.env.*
+!.env.example
