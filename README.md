@@ -2,24 +2,54 @@
 
 Metopa is a platform for publishing, discovering, and reading comics, manga, webtoons, graphic novels, and other forms of visual storytelling.
 
-This repository contains the web frontend of Metopa, developed as an independent single-page application that communicates with the backend through a REST API.
+This repository contains the web frontend of Metopa, developed as an independent single-page application (SPA) designed to communicate with the backend through a REST API.
 
 ## Project Status
 
-The frontend MVP is currently under development.
+The Metopa frontend MVP is currently under development.
 
-The backend MVP has been completed and is available in a separate repository.
+The backend MVP was completed on November 29, 2026, and is available in a separate repository.
 
-- [Metopa Backend](https://github.com/WardAndre/metopa)
-- Backend MVP reference: `backend-mvp-v0.1.0`
+The frontend currently targets the backend reference tag `backend-mvp-v0.1.0`.
+
+Frontend development is currently in the Technical Foundation milestone.
+
+### Established Capabilities
+
+- Independent frontend repository.
+- React, TypeScript, and Vite application foundation.
+- Node.js and npm development environment.
+- Reproducible dependency management through a committed lockfile.
+- ESLint and Prettier configuration.
+- EditorConfig and shared editor conventions.
+- Automated unit and component testing infrastructure.
+- V8 code coverage reporting.
+- Integrated local validation workflow.
+- Frontend MVP planning documentation.
+
+### Next Steps
+
+- Establish the frontend continuous integration workflow.
+- Configure main branch protection.
+- Introduce application composition, shared layouts, and client-side routing.
+- Establish design tokens and theme management.
+- Introduce reusable interface components.
+- Implement backend HTTP integration and authentication.
+- Establish browser-based end-to-end testing.
+- Deliver functional capabilities incrementally.
+
+The detailed implementation sequence is available in the [Frontend MVP Roadmap](docs/ROADMAP.md).
 
 ## Technology Stack
+
+### Established Technologies
 
 | Technology            | Version     |
 | --------------------- | ----------- |
 | Node.js               | 22.23.5 LTS |
 | npm                   | 10.9.9      |
 | React                 | 19.3.1      |
+| React DOM             | 19.3.1      |
 | TypeScript            | 6.0.3       |
 | Vite                  | 8.4.0       |
 | ESLint                | 10.16.0     |
@@ -28,7 +58,30 @@ The backend MVP has been completed and is available in a separate repository.
 | React Testing Library | 16.3.3      |
 | jsdom                 | 31.0.1      |
 
-The exact resolved dependency versions are maintained in `package-lock.json`.
+These versions represent the established technical foundation baseline.
+
+Dependency declarations are maintained in `package.json`, while exact resolved dependency versions are maintained in `package-lock.json`.
+
+The required Node.js development version is defined in `.nvmrc`.
+
+### Planned Technologies and Capabilities
+
+| Technology or Capability | Responsibility                                      |
+| ------------------------ | --------------------------------------------------- |
+| React Router             | Client-side routing and navigation.                 |
+| CSS Modules              | Component-scoped styling.                           |
+| CSS Custom Properties    | Shared design tokens and theme values.              |
+| Fetch API                | Native HTTP communication with the backend.         |
+| React Context            | Shared session and theme state where appropriate.   |
+| Web Storage API          | Persistence of non-sensitive interface preferences. |
+| Playwright               | Browser-based end-to-end testing.                   |
+| GitHub Actions           | Automated continuous integration.                   |
+
+These technologies and capabilities will be introduced incrementally according to the implementation roadmap.
+
+Additional dependencies should only be introduced when justified by actual project requirements.
+
+For detailed technology decisions, development tools, dependency management, and evaluated alternatives, see the [Technology Stack](docs/TECH_STACK.md).
 
 ## Architecture
 
@@ -40,18 +93,56 @@ The planned architecture follows a simplified feature-based approach, prioritizi
 - Separation of responsibilities.
 - High cohesion and low coupling.
 - Incremental development.
+- Testability.
 - Responsive and accessible interfaces.
 - Independent frontend and backend evolution.
 
-Business rules, authentication, authorization, and persistence remain the responsibility of the backend.
+### Planned Application Organization
+
+The frontend architecture is organized into three primary areas.
+
+| Area       | Responsibility                                            |
+| ---------- | --------------------------------------------------------- |
+| `app`      | Application composition, routing, layouts, and providers. |
+| `features` | Feature-specific behavior and user-facing capabilities.   |
+| `shared`   | Reusable infrastructure, components, and utilities.       |
+
+The six primary planned features are:
+
+- `auth`
+- `discovery`
+- `reader`
+- `library`
+- `studio`
+- `moderation`
+
+The architecture will be introduced incrementally as corresponding implementation responsibilities emerge.
+
+Directories and abstractions should not be created solely to anticipate hypothetical future requirements.
+
+### Architectural Boundaries
+
+The frontend is responsible for user interaction, presentation, navigation, and communication with the backend API.
+
+The backend remains authoritative for business rules, authentication, authorization, resource ownership, publication state, moderation, and data persistence.
+
+The frontend must not access the backend database or physical file storage directly.
+
+Frontend route protection improves usability but does not replace backend authorization.
+
+For detailed architectural principles, source organization, and dependency boundaries, see the [Frontend Architecture](docs/ARCHITECTURE.md).
 
 ## Prerequisites
 
-- Git
-- Node.js, as specified in `.nvmrc`
-- npm
+- Git.
+- Node.js, as specified in `.nvmrc`.
+- npm.
 
 A Node.js version manager such as NVM is recommended.
+
+A running backend instance will be required when API-dependent functionality is introduced.
+
+The frontend does not require a separate database.
 
 ## Getting Started
 
@@ -85,6 +176,26 @@ The application is available by default at:
 
 http://localhost:5173
 
+The current application foundation can run independently of the backend.
+
+### Production Build
+
+Generate the production build:
+
+```bash
+npm run build
+```
+
+The generated static assets are available in the `dist/` directory.
+
+Preview the production build locally:
+
+```bash
+npm run preview
+```
+
+The preview server is intended for local validation and is not a production hosting solution.
+
 ## Available Scripts
 
 | Command                 | Description                                              |
@@ -97,13 +208,15 @@ http://localhost:5173
 | `npm run format:check`  | Checks formatting without modifying files.               |
 | `npm run typecheck`     | Validates TypeScript types.                              |
 | `npm test`              | Runs Vitest in interactive watch mode locally.           |
-| `npm run test:run`      | Runs all automated tests once.                           |
+| `npm run test:run`      | Runs all configured automated tests once.                |
 | `npm run test:coverage` | Runs automated tests and generates coverage reports.     |
 | `npm run check`         | Runs the complete local validation workflow.             |
 
+Additional scripts will be introduced when required by future implementation milestones.
+
 ## Code Quality and Testing
 
-The project uses a dedicated development toolchain to maintain code consistency, reliability, and maintainability.
+The project uses a dedicated development toolchain to maintain code consistency, reliability, testability, and maintainability.
 
 ### Code Quality
 
@@ -115,9 +228,13 @@ The project uses a dedicated development toolchain to maintain code consistency,
 
 ESLint and Prettier operate independently, with `eslint-config-prettier` preventing conflicting formatting rules.
 
+The project maintains shared configuration files to support consistent development across compatible environments.
+
+Using Visual Studio Code is recommended but not mandatory.
+
 ### Automated Testing
 
-The testing infrastructure consists of:
+The established testing infrastructure consists of:
 
 - Vitest as the test runner.
 - React Testing Library for behavior-oriented component testing.
@@ -129,17 +246,35 @@ The testing infrastructure consists of:
 
 Tests are colocated with their corresponding source files using the `.test.ts` or `.test.tsx` naming convention.
 
+The configured test discovery also supports `.spec.ts` and `.spec.tsx` files.
+
 Shared test initialization is maintained in `src/test/setup.ts`.
+
+Tests should prioritize observable behavior rather than unnecessary coupling to implementation details.
 
 ### Local Validation
 
-Before committing changes, run:
+Before finalizing a functional pull request, run:
 
 ```bash
 npm run check
 ```
 
-This command validates formatting, static code analysis, TypeScript types, automated tests, and the production build.
+This command executes the following validation steps:
+
+1. Formatting validation.
+2. Static code analysis.
+3. TypeScript validation.
+4. Automated test execution.
+5. Production build validation.
+
+The workflow stops when a validation step fails.
+
+During active development, focused validation may be used according to the scope of the change.
+
+Documentation-only branches may consolidate formatting and validation into a single final review rather than execute the complete workflow after every individual document change.
+
+### Code Coverage
 
 To generate code coverage reports, run:
 
@@ -147,34 +282,310 @@ To generate code coverage reports, run:
 npm run test:coverage
 ```
 
-Coverage reports are generated in the `coverage/` directory in text, HTML, and LCOV formats. The HTML report is available at `coverage/index.html`.
+Coverage results are displayed in the terminal. HTML and LCOV reports are generated in the `coverage/` directory.
+
+- HTML report: `coverage/index.html`.
+- LCOV report: `coverage/lcov.info`.
 
 Generated coverage reports are excluded from version control.
 
-Code coverage is used as a quality indicator. No mandatory coverage threshold is currently enforced.
+Code coverage is used as a quality indicator rather than an isolated implementation objective.
 
-End-to-end testing and continuous integration will be introduced incrementally during frontend MVP development.
+No mandatory coverage threshold is currently enforced.
+
+### End-to-End Testing
+
+Playwright is the selected framework for future browser-based end-to-end testing.
+
+The planned E2E environment will include:
+
+- The actual frontend application.
+- An explicitly versioned Metopa backend.
+- An isolated PostgreSQL test database.
+- Isolated backend file storage.
+- Controlled test accounts and resources.
+- Chromium as the initial automated browser target.
+
+The E2E infrastructure will be introduced during the HTTP and Authentication milestone.
+
+### Continuous Integration
+
+GitHub Actions is the selected continuous integration platform.
+
+The planned `Frontend CI` workflow will validate:
+
+- Reproducible dependency installation.
+- Formatting.
+- Static code analysis.
+- TypeScript types.
+- Automated tests.
+- Code coverage generation.
+- Production build.
+
+The workflow is planned to execute on:
+
+- Pull requests targeting `main`.
+- Pushes to `main`.
+- Manual workflow dispatch.
+
+Main branch protection will be configured after the initial continuous integration workflow is operational.
+
+Browser-based end-to-end validation will be integrated incrementally as the corresponding infrastructure and functional scenarios become available.
+
+For detailed testing conventions, quality gates, E2E scenarios, and completion criteria, see the [Testing Strategy](docs/TESTING.md).
 
 ## Backend Integration
 
 The frontend and backend are maintained in independent repositories.
 
-The backend provides the REST API, business rules, authentication, authorization, and data persistence.
+| Reference          | Value                                                   |
+| ------------------ | ------------------------------------------------------- |
+| Backend repository | [WardAndre/metopa](https://github.com/WardAndre/metopa) |
+| Backend MVP tag    | `backend-mvp-v0.1.0`                                    |
+| Reference commit   | `4bfc47e`                                               |
+| API prefix         | `/api`                                                  |
+| Authentication     | HTTP session                                            |
 
-API documentation is available in the backend repository:
+The backend provides the REST API, business rules, authentication, authorization, resource ownership, publication, moderation, and data persistence.
 
-[Metopa API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/API.md)
+The frontend will use the native Fetch API and shared HTTP infrastructure to communicate with the backend.
+
+The existing backend session-based authentication and CSRF protection mechanisms will be preserved.
+
+### Planned Local Integration Environment
+
+| Service                     | Default Address         |
+| --------------------------- | ----------------------- |
+| Frontend development server | `http://localhost:5173` |
+| Backend application         | `http://localhost:8080` |
+| PostgreSQL                  | `localhost:5432`        |
+
+A Vite development proxy will be introduced during the HTTP integration milestone to support relative API requests.
+
+PostgreSQL and backend file storage remain managed by the backend application.
+
+The frontend does not directly access these infrastructure components.
+
+### API Documentation
+
+The backend API documentation is the authoritative reference for implemented HTTP contracts.
+
+- [Metopa Backend Repository](https://github.com/WardAndre/metopa).
+- [Metopa Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.0).
+- [Metopa API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/API.md).
+- [Frontend API Integration Strategy](docs/API_INTEGRATION.md).
 
 Backend integration will be introduced incrementally during frontend MVP development.
 
+Contract details must be verified before implementing dependent frontend functionality.
+
+Backend contract changes, when necessary, must be implemented and reviewed independently in the backend repository.
+
+The original backend MVP reference must remain preserved.
+
+## Documentation
+
+The frontend MVP planning, architectural decisions, technical conventions, and implementation roadmap are documented in the `docs/` directory.
+
+| Document                                   | Description                                                                                               |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| [Requirements](docs/REQUIREMENTS.md)       | Functional and non-functional requirements, MVP scope, and acceptance criteria.                           |
+| [User Journeys](docs/USER_JOURNEYS.md)     | User profiles, capabilities, interaction flows, and requirement traceability.                             |
+| [Screen Mapping](docs/SCREEN_MAPPING.md)   | Primary screens, auxiliary interfaces, application routes, and navigation.                                |
+| [Technology Stack](docs/TECH_STACK.md)     | Selected technologies, technical decisions, development tools, and dependency strategy.                   |
+| [Architecture](docs/ARCHITECTURE.md)       | Feature-based organization, dependency boundaries, state management, and architectural principles.        |
+| [Design System](docs/DESIGN_SYSTEM.md)     | Visual identity, design tokens, themes, responsive behavior, and accessibility principles.                |
+| [API Integration](docs/API_INTEGRATION.md) | Backend API contracts, HTTP communication, authentication, resource management, and integration strategy. |
+| [Testing Strategy](docs/TESTING.md)        | Automated testing, code coverage, end-to-end testing, continuous integration, and quality standards.      |
+| [Roadmap](docs/ROADMAP.md)                 | Implementation milestones, development branches, dependencies, and release criteria.                      |
+
+### MVP Planning Overview
+
+| Planning Element                   | Total |
+| ---------------------------------- | ----: |
+| Technical planning documents       |     9 |
+| Functional requirements            |    70 |
+| User profiles                      |     4 |
+| Primary user journeys              |    11 |
+| Primary screens                    |    11 |
+| Proposed auxiliary interfaces      |     9 |
+| Shared application layouts         |     3 |
+| Primary frontend features          |     6 |
+| Documented backend HTTP operations |    38 |
+| Planned E2E scenario groups        |    15 |
+| Implementation milestones          |    10 |
+
+These documents establish the frontend MVP implementation reference.
+
+Planned capabilities must not be interpreted as already implemented functionality.
+
+The documentation will evolve alongside the application and verified backend integration contracts.
+
+## Frontend MVP Roadmap
+
+Frontend development is organized into ten implementation milestones.
+
+| Milestone                                   | Status      |
+| ------------------------------------------- | ----------- |
+| M01 — Technical Foundation                  | In progress |
+| M02 — Visual Foundation and Navigation      | Planned     |
+| M03 — HTTP and Authentication               | Planned     |
+| M04 — Public Discovery                      | Planned     |
+| M05 — Reading Experience                    | Planned     |
+| M06 — Personal Library and Reading Progress | Planned     |
+| M07 — Creator Work Management               | Planned     |
+| M08 — Creator Publication                   | Planned     |
+| M09 — Reporting and Moderation              | Planned     |
+| M10 — MVP Stabilization                     | Planned     |
+
+The frontend is developed incrementally through focused branches and pull requests.
+
+Milestone completion depends on applicable functional acceptance criteria, verified backend integration, automated validation, and technical quality requirements.
+
+No fixed delivery dates are established.
+
+The planned frontend MVP release tag is `frontend-mvp-v0.1.0`.
+
+For detailed milestones, development branches, dependencies, requirement traceability, and completion criteria, see the [Frontend MVP Roadmap](docs/ROADMAP.md).
+
 ## Development Workflow
 
-Development follows an incremental approach based on feature branches, meaningful commits, pull requests, and automated validation.
+Development follows an incremental approach based on focused branches, meaningful commits, pull requests, and automated validation.
 
-Changes should be validated locally before being integrated into the main branch.
+### Branch Strategy
+
+| Branch Prefix | Responsibility                                            |
+| ------------- | --------------------------------------------------------- |
+| `feature/`    | New functional capabilities.                              |
+| `fix/`        | Functional or technical corrections.                      |
+| `refactor/`   | Internal restructuring without intended behavior changes. |
+| `test/`       | Testing improvements and regression coverage.             |
+| `docs/`       | Documentation changes.                                    |
+| `chore/`      | Maintenance and development tooling.                      |
+| `ci/`         | Continuous integration infrastructure.                    |
+| `perf/`       | Justified performance improvements.                       |
+
+Branches should remain focused on a coherent implementation responsibility.
+
+### Commit Conventions
+
+The project follows Conventional Commits.
+
+Examples:
+
+```text
+feat: implement public work discovery
+fix: prevent stale discovery responses
+test: cover reader navigation boundaries
+docs: document frontend architecture
+chore: configure frontend development tooling
+ci: establish frontend validation workflow
+refactor: simplify reading progress coordination
+perf: reduce unnecessary reader image requests
+```
+
+Commit messages use English and should describe meaningful, coherent changes.
+
+Frequent commits and pushes are encouraged when development produces relevant progress.
+
+### Pull Requests
+
+Pull requests should remain focused, reviewable, and aligned with the implementation roadmap.
+
+Pull request descriptions use English Markdown and generally include:
+
+- Summary.
+- Changes.
+- Validation.
+- Architecture Notes, when applicable.
+
+Additional sections may document known limitations, screenshots, backend integration implications, or other relevant information.
+
+Validation claims must reflect checks that were actually executed.
+
+### Integration Workflow
+
+The general development workflow is:
+
+1. Update the local `main` branch.
+2. Create a focused development branch.
+3. Implement the selected responsibility.
+4. Add or update relevant tests.
+5. Update affected documentation.
+6. Execute appropriate local validation.
+7. Review the Git diff.
+8. Commit and push the changes.
+9. Create a pull request.
+10. Review the changes and validation results.
+11. Confirm required CI checks pass once configured.
+12. Merge the pull request.
+13. Update the local `main` branch.
+
+The project prioritizes frequent, manageable integration changes rather than large pull requests containing unrelated responsibilities.
 
 ## Design Principles
 
 Metopa aims to provide a minimal, accessible, and content-focused experience.
 
-The interface should support visual storytelling without competing with the artistic content published by creators.
+The interface follows an editorial minimalist direction and should support visual storytelling without competing with the artistic content published by creators.
+
+The design principles include:
+
+- Content-first presentation.
+- Clear visual hierarchy.
+- Neutral color foundations.
+- Restrained use of accent colors.
+- Light and dark themes.
+- System theme preference.
+- Consistent interaction patterns.
+- Mobile-first responsive behavior.
+- Accessible interface components.
+- Minimal visual distractions during reading.
+- Preservation of original artwork colors and proportions.
+
+The frontend targets WCAG 2.2 Level AA accessibility requirements.
+
+This target guides implementation and validation and does not represent an existing claim of complete accessibility conformance.
+
+The design system will evolve incrementally alongside implemented features.
+
+For detailed visual foundations, design tokens, typography, themes, styling conventions, and accessibility considerations, see the [Frontend Design System](docs/DESIGN_SYSTEM.md).
+
+## Language Conventions
+
+The frontend MVP uses Brazilian Portuguese (`pt-BR`) for user-facing interface content.
+
+English is used for:
+
+- Source code identifiers.
+- Component and function names.
+- Route identifiers.
+- Technical documentation.
+- Automated test descriptions.
+- Commit messages.
+- Pull request descriptions.
+
+A complete internationalization infrastructure is outside the initial MVP scope.
+
+## Versioning and Release Strategy
+
+The frontend and backend maintain independent version references.
+
+The current backend integration baseline is:
+
+- Tag: `backend-mvp-v0.1.0`.
+- Commit: `4bfc47e`.
+
+The planned frontend MVP release reference is:
+
+- Tag: `frontend-mvp-v0.1.0`.
+
+The frontend release tag will be created after the approved MVP requirements, integration responsibilities, and applicable quality criteria have been satisfied.
+
+The compatible backend reference must be documented when the frontend MVP is released.
+
+The original backend MVP tag will remain preserved as a historical reference.
+
+MVP completion does not automatically establish public production launch readiness.
+
+Production hosting, operational infrastructure, and launch preparation remain outside the initial frontend implementation roadmap.
