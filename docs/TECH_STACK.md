@@ -106,17 +106,17 @@ coupling within the frontend application.
 
 ### 4.2. Development and Quality Tools
 
-| Technology     | Responsibility                         | Status      |
-| -------------- | -------------------------------------- | ----------- |
-| Node.js        | Development tooling runtime.           | Installed   |
-| npm            | Package management and task execution. | Installed   |
-| ESLint         | Static code analysis.                  | Installed   |
-| Prettier       | Consistent code formatting.            | Installed   |
-| EditorConfig   | Shared editor conventions.             | Configured  |
-| VS Code        | Primary development editor.            | Configured  |
-| Git            | Source code version control.           | Operational |
-| GitHub         | Repository hosting and pull requests.  | Operational |
-| GitHub Actions | Automated continuous integration.      | Planned     |
+| Technology     | Responsibility                         | Status                     |
+| -------------- | -------------------------------------- | -------------------------- |
+| Node.js        | Development tooling runtime.           | Installed                  |
+| npm            | Package management and task execution. | Installed                  |
+| ESLint         | Static code analysis.                  | Installed                  |
+| Prettier       | Consistent code formatting.            | Installed                  |
+| EditorConfig   | Shared editor conventions.             | Configured                 |
+| VS Code        | Primary development editor.            | Configured                 |
+| Git            | Source code version control.           | Operational                |
+| GitHub         | Repository hosting and pull requests.  | Operational                |
+| GitHub Actions | Automated continuous integration.      | Operational (PR validated) |
 
 ### 4.3. Testing Technologies
 
@@ -134,6 +134,10 @@ coupling within the frontend application.
 Installed and configured technologies have been introduced
 during the initial technical foundation branches.
 
+GitHub Actions has been implemented in `ci/frontend-validation`
+and successfully validated through Pull Request #4.
+Validation on `main` and branch protection remain pending.
+
 Planned technologies will be introduced when required by
 the implementation roadmap.
 
@@ -144,6 +148,9 @@ environment after the `chore/frontend-tooling` branch.
 
 They are a project baseline rather than a statement about
 the latest versions available upstream.
+
+No npm dependencies were added or updated by the initial
+continuous integration implementation.
 
 ### 5.1. Runtime and Application
 
@@ -769,6 +776,10 @@ The project uses:
 
 The lockfile must remain versioned.
 
+The frontend CI workflow uses `npm ci` on a GitHub-hosted
+Linux runner. The first successful execution validated clean
+dependency installation using the committed lockfile.
+
 Alternative package managers are not required for
 the frontend MVP.
 
@@ -793,6 +804,12 @@ is not required.
 
 Project-local dependencies and npm scripts should
 be preferred.
+
+The CI workflow uses `actions/setup-node@v7` with
+`node-version-file: .nvmrc` to select the project runtime.
+The workflow reports Node.js and npm versions in its logs.
+The actual remote version output has not been separately
+recorded in this document.
 
 ### 15.4. Dependency Version Strategy
 
@@ -838,7 +855,34 @@ validated using the following environment:
 This environment represents a validated development
 baseline rather than a mandatory hardware requirement.
 
-### 16.2. Compatibility Considerations
+### 16.2. Validated Continuous Integration Environment
+
+The first successful frontend CI execution was recorded on
+December 2, 2026, through Pull Request #4.
+
+| Component               | Configuration              |
+| ----------------------- | -------------------------- |
+| Execution environment   | GitHub-hosted Linux runner |
+| Runner label            | `ubuntu-24.04`             |
+| Node.js version source  | `.nvmrc`                   |
+| Dependency installation | `npm ci`                   |
+| Dependency cache        | npm                        |
+| Workflow                | `Frontend CI`              |
+| Validation job          | `Frontend Validation`      |
+
+The clean installation, automated tests, coverage generation,
+and production build completed successfully.
+
+The configured runtime version source is known, but the exact
+remote Node.js and npm version output has not been separately
+recorded. The runner architecture was not independently confirmed
+from the available execution evidence.
+
+The initial Linux validation complements the established local
+macOS baseline. It does not establish compatibility with every
+operating system or future dependency version.
+
+### 16.3. Compatibility Considerations
 
 The application and initial development tools have been
 validated on the existing Intel-based macOS environment.
@@ -861,7 +905,7 @@ compatibility with older hardware.
 A development environment migration may be required
 in the future.
 
-### 16.3. Local Service Configuration
+### 16.4. Local Service Configuration
 
 The planned local integration environment consists of:
 
@@ -958,10 +1002,24 @@ Shared project settings are maintained in:
 
 Recommended extensions:
 
-| Extension | Identifier               |
-| --------- | ------------------------ |
-| ESLint    | `dbaeumer.vscode-eslint` |
-| Prettier  | `esbenp.prettier-vscode` |
+| Extension      | Identifier                     | Recorded Local Version |
+| -------------- | ------------------------------ | ---------------------- |
+| ESLint         | `dbaeumer.vscode-eslint`       | 3.0.34                 |
+| Prettier       | `esbenp.prettier-vscode`       | 12.4.0                 |
+| GitHub Actions | `github.vscode-github-actions` | 0.32.3                 |
+
+These versions were recorded in the local `Metopa Frontend`
+VS Code profile. The extension recommendations do not pin
+extension versions.
+
+The GitHub Actions extension provides workflow-specific editing,
+validation, contextual documentation, and execution monitoring.
+Its default configuration is retained. No additional shared
+workspace settings are required for this extension.
+
+Prettier remains responsible for formatting. The GitHub Actions
+extension does not replace remote workflow execution and is not
+required to run continuous integration.
 
 The project does not require developers to use VS Code.
 
@@ -1034,6 +1092,12 @@ Supported reporting formats:
 
 Generated HTML and LCOV reports are stored in `coverage/`.
 
+The CI workflow executes `npm run test:coverage` to run the
+configured test suite and generate coverage in a single operation.
+Text coverage results and the Vitest test summary are available
+in GitHub Actions. HTML and LCOV reports are generated in the
+runner but are not uploaded as persistent workflow artifacts.
+
 Coverage calculations include production source files
 that have not yet been exercised by automated tests.
 
@@ -1078,40 +1142,149 @@ Detailed testing conventions are maintained in the
 
 ## 19. Continuous Integration
 
-GitHub Actions is the selected continuous integration
-platform.
+GitHub Actions provides the frontend continuous integration
+infrastructure.
 
-The frontend workflow will be introduced through
-the dedicated `ci/frontend-validation` branch.
+The workflow was implemented through the dedicated
+`ci/frontend-validation` branch and successfully validated
+through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
 
-The planned initial workflow includes:
+### 19.1. Workflow Configuration
 
-- Repository checkout.
-- Node.js environment setup.
-- Clean dependency installation using `npm ci`.
-- Formatting validation.
-- Static code analysis.
-- TypeScript validation.
-- Automated test execution.
-- Code coverage generation.
-- Production build validation.
+The workflow is maintained in
+[`frontend-ci.yml`](../.github/workflows/frontend-ci.yml).
 
-The workflow will support:
+| Configuration                   | Value                   |
+| ------------------------------- | ----------------------- |
+| Workflow name                   | `Frontend CI`           |
+| Job identifier                  | `validate`              |
+| Job name                        | `Frontend Validation`   |
+| Runner                          | `ubuntu-24.04`          |
+| Timeout                         | 20 minutes              |
+| Repository checkout             | `actions/checkout@v7`   |
+| Node.js setup                   | `actions/setup-node@v7` |
+| Node.js version source          | `.nvmrc`                |
+| Dependency cache                | npm                     |
+| Dependency installation         | `npm ci`                |
+| Repository permissions          | `contents: read`        |
+| Checkout credential persistence | Disabled                |
+
+The explicit runner label avoids relying on the moving
+`ubuntu-latest` alias. Runner images may still receive updates.
+
+The npm cache improves package retrieval without replacing
+clean dependency installation or caching `node_modules`.
+
+### 19.2. Workflow Triggers and Concurrency
+
+The workflow is configured to execute on:
 
 - Pull requests targeting `main`.
 - Pushes to `main`.
-- Manual execution.
+- Manual workflow dispatch.
 
-The frontend CI workflow remains independent from
-the backend CI workflow.
+Pushes to development branches without an associated pull request
+do not independently trigger the workflow.
 
-Backend services will only be required when automated
-tests depend on real backend integration.
+Draft pull requests may be used for early validation.
+Manual dispatch requires the workflow to be present on the
+default branch.
+
+Concurrency groups are based on the workflow name and Git reference.
+Earlier executions within the same group may be cancelled when
+a newer execution is triggered.
+
+### 19.3. Validation Pipeline
+
+The workflow executes the following steps:
+
+1. Repository checkout.
+2. Node.js environment setup.
+3. Node.js and npm version reporting.
+4. Clean dependency installation using `npm ci`.
+5. Formatting validation.
+6. ESLint validation.
+7. TypeScript validation.
+8. Automated test execution and V8 coverage generation.
+9. Production build validation.
+
+The application validation commands are:
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test:coverage
+npm run build
+```
+
+The workflow executes individual validation steps to make
+failures easier to identify. The coverage-enabled test command
+avoids executing the same test suite twice.
+
+The existing `npm run check` command remains the integrated
+local validation workflow.
+
+### 19.4. Security and Infrastructure Boundaries
+
+The workflow follows the principle of least privilege, using
+read-only repository contents permission and disabling checkout
+credential persistence.
+
+The initial workflow does not require application-specific
+secrets, deployment permissions, or production infrastructure.
+
+Actions are referenced by their major version tags. Pinning
+external actions to immutable commit SHAs may be evaluated as
+an additional supply chain security improvement.
+
+The frontend CI workflow remains independent from the backend
+CI workflow. The initial unit and component tests do not require
+a running backend, PostgreSQL, backend file storage, or Playwright.
+
+Backend services will only be required when automated tests
+depend on real backend integration.
 
 The initial CI workflow does not include deployment.
 
-Main branch protection will be configured after the
-required validation workflow is operational.
+### 19.5. Reporting and Initial Validation
+
+The first successful workflow execution was recorded on
+December 2, 2026, through Pull Request #4.
+
+The complete workflow finished in 21 seconds and the
+`Frontend Validation` job finished in 17 seconds.
+
+The automated test results, coverage metrics, and production
+asset sizes matched the local baseline. The dependency
+installation step reported zero known vulnerabilities at the
+time of execution.
+
+Text coverage results and the Vitest test summary are available
+in GitHub Actions. HTML and LCOV reports are not uploaded as
+persistent artifacts in the initial configuration.
+
+Detailed historical results are maintained in Section 24 and
+in the [Testing Strategy](./TESTING.md).
+
+### 19.6. Current Integration Status
+
+The workflow has been implemented and successfully validated
+through a pull request.
+
+The following responsibilities remain pending:
+
+- Complete and merge Pull Request #4.
+- Validate the workflow execution on `main`.
+- Configure main branch protection.
+- Configure the required validation status check.
+- Confirm M01 completion.
+
+The workflow is operational on the pull request, but mandatory
+status checks and main branch protection are not yet configured.
+
+Playwright and real backend E2E integration remain planned for
+M03 — HTTP and Authentication.
 
 ## 20. Development Commands
 
@@ -1145,7 +1318,11 @@ flowchart TD
 The workflow stops when an operation fails.
 
 Coverage generation remains available through a
-separate command.
+separate command for local use.
+
+The CI workflow uses the coverage-enabled command instead of
+executing `npm run test:run` separately. This preserves the
+existing local scripts and avoids duplicate CI test execution.
 
 Future end-to-end testing scripts will be introduced
 when Playwright is configured.
@@ -1374,6 +1551,8 @@ and validated the following capabilities:
 - Production build.
 - Integrated local validation workflow.
 
+### 24.1. Local Foundation Baseline
+
 Initial automated test results:
 
 | Metric             | Result |
@@ -1392,6 +1571,7 @@ Initial production build reference:
 | Artifact          |      Size |
 | ----------------- | --------: |
 | HTML              |   0.39 kB |
+| HTML (gzip)       |   0.26 kB |
 | CSS               |   0.31 kB |
 | CSS (gzip)        |   0.20 kB |
 | JavaScript        | 219.15 kB |
@@ -1404,9 +1584,67 @@ hashes.
 The latest recorded local npm audit for this baseline
 reported zero known vulnerabilities.
 
-These measurements describe the initial application
-rather than production performance guarantees or
-mandatory future limits.
+### 24.2. First Remote CI Baseline
+
+The first successful frontend CI execution validated a clean
+installation and the existing application in the GitHub-hosted
+Linux environment.
+
+| Reference                           | Value                    |
+| ----------------------------------- | ------------------------ |
+| Date                                | December 2, 2026         |
+| Pull request                        | #4                       |
+| Branch                              | `ci/frontend-validation` |
+| Workflow                            | `Frontend CI`            |
+| Job                                 | `Frontend Validation`    |
+| Workflow result                     | Success                  |
+| Workflow duration                   | 21 seconds               |
+| Job duration                        | 17 seconds               |
+| Dependency installation             | Successful               |
+| Reported dependency vulnerabilities | 0                        |
+
+### 24.3. Local and Remote Comparison
+
+The following comparison uses the local validation performed
+on the CI branch and its first successful remote execution.
+
+| Metric                    | Local (macOS) | CI (Linux) |
+| ------------------------- | ------------: | ---------: |
+| Test files passed         |             1 |          1 |
+| Automated tests passed    |             2 |          2 |
+| Automated tests failed    |             0 |          0 |
+| Statement coverage        |           50% |        50% |
+| Branch coverage           |          100% |       100% |
+| Function coverage         |          100% |       100% |
+| Line coverage             |           50% |        50% |
+| Transformed modules       |            16 |         16 |
+| HTML                      |       0.39 kB |    0.39 kB |
+| HTML (gzip)               |       0.26 kB |    0.26 kB |
+| CSS                       |       0.31 kB |    0.31 kB |
+| CSS (gzip)                |       0.20 kB |    0.20 kB |
+| JavaScript                |     219.15 kB |  219.15 kB |
+| JavaScript (gzip)         |      68.55 kB |   68.55 kB |
+| Production build duration |        347 ms |      74 ms |
+
+The generated CSS and JavaScript artifact filenames also match:
+
+- `index-CvAa_uh8.css`
+- `index-ZZHtJv34.js`
+
+Matching reported filenames and sizes do not independently
+establish byte-for-byte equality of all production artifacts.
+
+The available evidence does not separately establish the actual
+remote Node.js and npm versions or runner architecture.
+The configured runtime source remains `.nvmrc`.
+
+These measurements describe the initial application rather than
+production performance guarantees or mandatory future limits.
+Build durations from different execution environments should not
+be interpreted as a controlled performance benchmark.
+
+The recorded audit results do not establish the absence of all
+security vulnerabilities.
 
 ## 25. Technology Evolution
 

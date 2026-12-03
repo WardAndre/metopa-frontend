@@ -12,7 +12,9 @@ The backend MVP was completed on November 29, 2026, and is available in a separa
 
 The frontend currently targets the backend reference tag `backend-mvp-v0.1.0`.
 
-Frontend development is currently in the Technical Foundation milestone.
+Frontend development is currently in M01 — Technical Foundation.
+
+The initial continuous integration workflow has been implemented and successfully validated through Pull Request #4.
 
 ### Established Capabilities
 
@@ -26,11 +28,16 @@ Frontend development is currently in the Technical Foundation milestone.
 - V8 code coverage reporting.
 - Integrated local validation workflow.
 - Frontend MVP planning documentation.
+- GitHub Actions continuous integration workflow.
+- Successful initial continuous integration execution on Linux.
+- Shared GitHub Actions extension recommendation for VS Code.
 
 ### Next Steps
 
-- Establish the frontend continuous integration workflow.
-- Configure main branch protection.
+- Complete the continuous integration pull request.
+- Validate continuous integration execution on `main`.
+- Configure main branch protection and required status checks.
+- Complete the Technical Foundation milestone.
 - Introduce application composition, shared layouts, and client-side routing.
 - Establish design tokens and theme management.
 - Introduce reusable interface components.
@@ -44,25 +51,28 @@ The detailed implementation sequence is available in the [Frontend MVP Roadmap](
 
 ### Established Technologies
 
-| Technology            | Version     |
-| --------------------- | ----------- |
-| Node.js               | 22.23.5 LTS |
-| npm                   | 10.9.9      |
-| React                 | 19.3.1      |
-| React DOM             | 19.3.1      |
-| TypeScript            | 6.0.3       |
-| Vite                  | 8.4.0       |
-| ESLint                | 10.16.0     |
-| Prettier              | 3.10.1      |
-| Vitest                | 5.1.2       |
-| React Testing Library | 16.3.3      |
-| jsdom                 | 31.0.1      |
+| Technology            | Version or Reference |
+| --------------------- | -------------------- |
+| Node.js               | 22.23.5 LTS          |
+| npm                   | 10.9.9               |
+| React                 | 19.3.1               |
+| React DOM             | 19.3.1               |
+| TypeScript            | 6.0.3                |
+| Vite                  | 8.4.0                |
+| ESLint                | 10.16.0              |
+| Prettier              | 3.10.1               |
+| Vitest                | 5.1.2                |
+| React Testing Library | 16.3.3               |
+| jsdom                 | 31.0.1               |
+| GitHub Actions        | GitHub-hosted CI     |
 
 These versions represent the established technical foundation baseline.
 
 Dependency declarations are maintained in `package.json`, while exact resolved dependency versions are maintained in `package-lock.json`.
 
 The required Node.js development version is defined in `.nvmrc`.
+
+Continuous integration configuration is maintained in `.github/workflows/frontend-ci.yml`.
 
 ### Planned Technologies and Capabilities
 
@@ -75,7 +85,6 @@ The required Node.js development version is defined in `.nvmrc`.
 | React Context            | Shared session and theme state where appropriate.   |
 | Web Storage API          | Persistence of non-sensitive interface preferences. |
 | Playwright               | Browser-based end-to-end testing.                   |
-| GitHub Actions           | Automated continuous integration.                   |
 
 These technologies and capabilities will be introduced incrementally according to the implementation roadmap.
 
@@ -232,6 +241,26 @@ The project maintains shared configuration files to support consistent developme
 
 Using Visual Studio Code is recommended but not mandatory.
 
+### Recommended VS Code Extensions
+
+The project recommends the following extensions:
+
+| Extension      | Identifier                     | Responsibility                                          |
+| -------------- | ------------------------------ | ------------------------------------------------------- |
+| ESLint         | `dbaeumer.vscode-eslint`       | Static code analysis and editor diagnostics.            |
+| Prettier       | `esbenp.prettier-vscode`       | Consistent source code and documentation formatting.    |
+| GitHub Actions | `github.vscode-github-actions` | Workflow editing, validation, and execution monitoring. |
+
+Extension recommendations are maintained in `.vscode/extensions.json`.
+
+Shared editor settings are maintained in `.vscode/settings.json`.
+
+The GitHub Actions extension complements Prettier by providing workflow-specific validation and contextual development assistance.
+
+The extension retains its default configuration.
+
+These extensions provide development support but are not required for application execution, automated testing, or continuous integration.
+
 ### Automated Testing
 
 The established testing infrastructure consists of:
@@ -251,6 +280,8 @@ The configured test discovery also supports `.spec.ts` and `.spec.tsx` files.
 Shared test initialization is maintained in `src/test/setup.ts`.
 
 Tests should prioritize observable behavior rather than unnecessary coupling to implementation details.
+
+The initial automated test suite has been successfully executed in both the local macOS development environment and the Linux-based continuous integration environment.
 
 ### Local Validation
 
@@ -274,6 +305,8 @@ During active development, focused validation may be used according to the scope
 
 Documentation-only branches may consolidate formatting and validation into a single final review rather than execute the complete workflow after every individual document change.
 
+Local validation complements continuous integration but does not replace required remote validation.
+
 ### Code Coverage
 
 To generate code coverage reports, run:
@@ -293,6 +326,8 @@ Code coverage is used as a quality indicator rather than an isolated implementat
 
 No mandatory coverage threshold is currently enforced.
 
+The continuous integration workflow executes the coverage-enabled test command to validate the automated test suite and generate coverage reports in a single operation.
+
 ### End-to-End Testing
 
 Playwright is the selected framework for future browser-based end-to-end testing.
@@ -308,27 +343,202 @@ The planned E2E environment will include:
 
 The E2E infrastructure will be introduced during the HTTP and Authentication milestone.
 
+The existing continuous integration workflow does not currently execute browser-based end-to-end tests.
+
 ### Continuous Integration
 
-GitHub Actions is the selected continuous integration platform.
+GitHub Actions provides the frontend continuous integration infrastructure.
 
-The planned `Frontend CI` workflow will validate:
+The workflow is maintained in:
 
-- Reproducible dependency installation.
-- Formatting.
-- Static code analysis.
-- TypeScript types.
-- Automated tests.
-- Code coverage generation.
-- Production build.
+[`.github/workflows/frontend-ci.yml`](.github/workflows/frontend-ci.yml)
 
-The workflow is planned to execute on:
+The frontend maintains an independent validation workflow within its own repository.
+
+The initial workflow does not require the backend application, PostgreSQL, backend file storage, or browser-based end-to-end testing infrastructure.
+
+#### Workflow Configuration
+
+| Configuration           | Value                   |
+| ----------------------- | ----------------------- |
+| Workflow name           | `Frontend CI`           |
+| Job identifier          | `validate`              |
+| Job name                | `Frontend Validation`   |
+| Runner                  | `ubuntu-24.04`          |
+| Timeout                 | 20 minutes              |
+| Repository checkout     | `actions/checkout@v7`   |
+| Node.js setup           | `actions/setup-node@v7` |
+| Node.js version         | Defined in `.nvmrc`     |
+| Dependency cache        | npm                     |
+| Dependency installation | `npm ci`                |
+| Repository permissions  | `contents: read`        |
+
+The explicitly selected Ubuntu runner reduces unexpected changes associated with moving operating system aliases.
+
+The Node.js version is obtained directly from `.nvmrc`, maintaining a shared runtime version reference between local development and continuous integration.
+
+Dependencies are installed using `npm ci`, preserving the dependency resolution established by the committed lockfile.
+
+The npm cache improves dependency retrieval efficiency without replacing clean dependency installation.
+
+#### Workflow Triggers
+
+The workflow is configured to execute on:
 
 - Pull requests targeting `main`.
 - Pushes to `main`.
 - Manual workflow dispatch.
 
-Main branch protection will be configured after the initial continuous integration workflow is operational.
+Pushes to development branches without an associated pull request do not independently trigger the workflow.
+
+Draft pull requests may be used when early continuous integration feedback is useful.
+
+Manual workflow dispatch becomes available when the corresponding workflow is present on the repository's default branch.
+
+#### Workflow Security
+
+The workflow follows the principle of least privilege.
+
+The initial configuration includes:
+
+- Read-only repository contents permission.
+- Disabled persistence of checkout credentials.
+- No application-specific secrets.
+- No deployment permissions.
+- No production infrastructure access.
+
+GitHub Actions are initially referenced using major version tags.
+
+Pinning actions to immutable commit SHAs may be evaluated as an additional supply chain security improvement.
+
+#### Workflow Concurrency
+
+The workflow uses a concurrency group based on the workflow name and Git reference.
+
+Earlier executions within the same concurrency group may be cancelled when a newer execution is triggered.
+
+This reduces unnecessary validation of superseded revisions and redundant CI resource consumption.
+
+#### Validation Pipeline
+
+The workflow executes the following steps:
+
+1. Repository checkout.
+2. Node.js environment configuration.
+3. Node.js and npm version reporting.
+4. Clean dependency installation.
+5. Formatting validation.
+6. ESLint validation.
+7. TypeScript validation.
+8. Automated test execution and coverage generation.
+9. Production build validation.
+
+The individual validation steps improve failure visibility and troubleshooting.
+
+The application validation commands executed by the workflow are:
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test:coverage
+npm run build
+```
+
+The workflow uses `npm run test:coverage` to execute automated tests and generate coverage reports in a single operation.
+
+The ordinary test command is not executed separately, avoiding duplicate test execution.
+
+The production build independently validates TypeScript, preserving type validation when the build command is executed outside the CI workflow.
+
+#### Continuous Integration Reports
+
+The current workflow provides:
+
+- Individual validation step results.
+- Automated test execution logs.
+- Text-based V8 coverage results.
+- Vitest test summaries in GitHub Actions.
+- Production build output.
+- Dependency installation diagnostics.
+
+HTML and LCOV coverage reports are generated during workflow execution but are not uploaded as persistent workflow artifacts.
+
+The initial workflow does not introduce an external code quality or coverage reporting service.
+
+#### Initial CI Baseline
+
+The first successful continuous integration execution was recorded on December 2, 2026, through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+
+The workflow completed successfully in the GitHub-hosted Linux environment.
+
+| Metric                              |     Result |
+| ----------------------------------- | ---------: |
+| Workflow duration                   | 21 seconds |
+| Validation job duration             | 17 seconds |
+| Test files passed                   |          1 |
+| Automated tests passed              |          2 |
+| Automated tests failed              |          0 |
+| Statement coverage                  |        50% |
+| Branch coverage                     |       100% |
+| Function coverage                   |       100% |
+| Line coverage                       |        50% |
+| Reported dependency vulnerabilities |          0 |
+| Transformed modules                 |         16 |
+| Production build duration           |      74 ms |
+
+The dependency installation step reported zero known vulnerabilities at the time of execution.
+
+This result represents the dependency audit information available during the recorded installation and does not establish the absence of all security vulnerabilities.
+
+#### Local and CI Validation Baseline
+
+The first successful Linux execution reproduced the automated test results, code coverage metrics, and generated production asset sizes previously recorded in the local development environment.
+
+| Metric                    | Local (macOS) | CI (Linux) |
+| ------------------------- | ------------: | ---------: |
+| Test files passed         |             1 |          1 |
+| Automated tests passed    |             2 |          2 |
+| Automated tests failed    |             0 |          0 |
+| Statement coverage        |           50% |        50% |
+| Branch coverage           |          100% |       100% |
+| Function coverage         |          100% |       100% |
+| Line coverage             |           50% |        50% |
+| Transformed modules       |            16 |         16 |
+| HTML                      |       0.39 kB |    0.39 kB |
+| HTML (gzip)               |       0.26 kB |    0.26 kB |
+| CSS                       |       0.31 kB |    0.31 kB |
+| CSS (gzip)                |       0.20 kB |    0.20 kB |
+| JavaScript                |     219.15 kB |  219.15 kB |
+| JavaScript (gzip)         |      68.55 kB |   68.55 kB |
+| Production build duration |        347 ms |      74 ms |
+
+The generated CSS and JavaScript artifact filenames were also preserved:
+
+- `index-CvAa_uh8.css`
+- `index-ZZHtJv34.js`
+
+The successful remote dependency installation and matching validation results establish an initial cross-environment technical baseline.
+
+These measurements represent historical execution results rather than mandatory performance or coverage targets.
+
+Build durations recorded on different execution environments should not be interpreted as a controlled performance benchmark.
+
+#### Current Integration Status
+
+The initial workflow has been implemented and successfully validated through a pull request.
+
+The remaining Technical Foundation responsibilities include:
+
+- Complete the continuous integration pull request.
+- Validate the workflow execution on `main`.
+- Configure main branch protection.
+- Configure the required validation status check.
+- Confirm Technical Foundation completion.
+
+Main branch protection is not yet configured.
+
+The current workflow validates formatting, static analysis, TypeScript, automated tests, code coverage, and production builds.
 
 Browser-based end-to-end validation will be integrated incrementally as the corresponding infrastructure and functional scenarios become available.
 
@@ -438,6 +648,23 @@ Frontend development is organized into ten implementation milestones.
 | M09 — Reporting and Moderation              | Planned     |
 | M10 — MVP Stabilization                     | Planned     |
 
+### Current Milestone Progress
+
+The Technical Foundation milestone is organized into four development branches.
+
+| Branch                     | Status      |
+| -------------------------- | ----------- |
+| `chore/frontend-bootstrap` | Completed   |
+| `chore/frontend-tooling`   | Completed   |
+| `docs/frontend-planning`   | Completed   |
+| `ci/frontend-validation`   | In progress |
+
+The first three development branches have been merged into `main`.
+
+The continuous integration branch has successfully completed its initial local and remote validation.
+
+The milestone remains in progress until the continuous integration pull request is merged, the workflow is validated on `main`, and main branch protection is configured.
+
 The frontend is developed incrementally through focused branches and pull requests.
 
 Milestone completion depends on applicable functional acceptance criteria, verified backend integration, automated validation, and technical quality requirements.
@@ -503,6 +730,8 @@ Additional sections may document known limitations, screenshots, backend integra
 
 Validation claims must reflect checks that were actually executed.
 
+Draft pull requests may be used to validate infrastructure, obtain early continuous integration feedback, and prepare changes before final review.
+
 ### Integration Workflow
 
 The general development workflow is:
@@ -517,11 +746,38 @@ The general development workflow is:
 8. Commit and push the changes.
 9. Create a pull request.
 10. Review the changes and validation results.
-11. Confirm required CI checks pass once configured.
+11. Confirm continuous integration checks pass.
 12. Merge the pull request.
 13. Update the local `main` branch.
 
 The project prioritizes frequent, manageable integration changes rather than large pull requests containing unrelated responsibilities.
+
+### Continuous Integration Requirements
+
+Pull requests targeting `main` should complete the frontend validation workflow successfully before integration.
+
+Validation failures must be investigated and resolved rather than ignored.
+
+Local validation does not replace the execution of configured GitHub Actions checks.
+
+New commits pushed to an open pull request trigger additional continuous integration validation under the configured workflow events.
+
+### Main Branch Protection
+
+Main branch protection will be configured after the initial continuous integration pull request is merged and the workflow has been successfully validated on `main`.
+
+The planned protection strategy includes:
+
+- Require pull requests before merging.
+- Require successful configured validation status checks.
+- Block force pushes.
+- Prevent branch deletion.
+
+The initial solo-development workflow does not require approval from an additional reviewer.
+
+The required status check will be selected using the actual check exposed by the successfully executed GitHub Actions workflow.
+
+Branch protection does not replace meaningful pull request review.
 
 ## Design Principles
 
