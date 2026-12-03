@@ -83,11 +83,27 @@ The authoritative dependency versions are maintained
 in `package.json` and `package-lock.json`.
 
 GitHub Actions provides the established continuous integration
-infrastructure. The initial `Frontend CI` workflow has been
-successfully validated through Pull Request #4.
+infrastructure.
+
+The initial `Frontend CI` workflow was successfully validated
+through Pull Request #4 and subsequently integrated into `main`.
+
+Continuous integration execution on `main` has also been
+successfully validated.
+
+The active GitHub repository ruleset named `Protect main`
+requires the `Frontend Validation` status check before
+pull request integration into the protected branch.
+
+The workflow executes automated validation, while the
+repository ruleset enforces the configured integration
+requirements.
 
 No npm dependencies or test implementations were changed
 when introducing the CI workflow.
+
+Repository branch protection does not require additional
+testing dependencies.
 
 ### 4.2. Planned Tools
 
@@ -1216,7 +1232,7 @@ accessibility evaluation.
 
 ## 24. Responsive and Visual Validation
 
-The same application supports mobile,
+The application is intended to support mobile,
 tablet, and desktop viewports.
 
 Responsive validation should cover:
@@ -1723,9 +1739,17 @@ Generated coverage reports are excluded
 from version control.
 
 The `Frontend CI` workflow executes `npm run test:coverage`.
+
 Text coverage results are available in the workflow logs.
+
 HTML and LCOV reports are generated on the runner but are
 not uploaded as persistent workflow artifacts.
+
+Coverage generation is part of the required
+`Frontend Validation` status check.
+
+The requirement to execute coverage-enabled tests must remain
+distinct from enforcement of a minimum coverage percentage.
 
 ### 27.5. Initial Coverage Baseline
 
@@ -1773,6 +1797,14 @@ provide a meaningful regression safeguard.
 
 The project does not require artificial
 tests solely to reach an arbitrary percentage.
+
+The active repository ruleset requires successful execution
+of the coverage-enabled validation job.
+
+It does not impose a separate coverage threshold.
+
+Any future coverage threshold must be intentionally
+defined and validated before becoming mandatory.
 
 ## 28. Local Validation Workflow
 
@@ -1847,6 +1879,7 @@ feature and pull request boundaries.
 
 The CI workflow runs the coverage-enabled test command
 instead of executing the ordinary test suite separately.
+
 Local validation remains complementary to remote CI validation.
 
 ### 28.4. Development Validation Frequency
@@ -1868,6 +1901,33 @@ after every individual document change.
 
 This approach reduces unnecessary development
 interruptions without removing final quality checks.
+
+### 28.5. Local and Remote Validation Boundaries
+
+Local validation provides early feedback before changes
+are integrated into the remote repository.
+
+Remote validation provides independent execution in the
+configured GitHub-hosted Linux environment.
+
+The following responsibilities remain distinct:
+
+| Validation Context      | Responsibility                                          |
+| ----------------------- | ------------------------------------------------------- |
+| Focused local tests     | Provide feedback during implementation.                 |
+| Integrated local checks | Validate the local development revision.                |
+| Pull request CI         | Validate the applicable pull request revision.          |
+| Required status check   | Enforce remote validation before integration.           |
+| Main branch CI          | Validate the resulting integrated main branch revision. |
+
+A successful `npm run check` execution does not independently
+satisfy the required `Frontend Validation` status check.
+
+Local validation does not override repository protection.
+
+Documentation-only changes may use proportionate local
+validation, but they remain subject to the configured
+remote integration requirements.
 
 ## 29. Planned End-to-End Commands
 
@@ -1891,12 +1951,25 @@ and CI requirements.
 ## 30. Continuous Integration Strategy
 
 GitHub Actions provides the frontend continuous integration
-infrastructure. The frontend and backend maintain independent
+infrastructure.
+
+The frontend and backend maintain independent
 validation workflows.
 
 The initial frontend workflow was implemented through
 `ci/frontend-validation` and successfully validated through
 [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+
+The pull request has been merged into `main`.
+
+The workflow subsequently completed successfully on
+the repository's default branch.
+
+The `Frontend Validation` job is configured as a required
+status check through the active `Protect main` ruleset.
+
+Continuous integration execution and repository-level
+enforcement are complementary responsibilities.
 
 ### 30.1. Workflow Configuration
 
@@ -1930,21 +2003,34 @@ Pushes to development branches without an associated pull
 request do not independently trigger the workflow.
 
 Draft pull requests may be used when early continuous
-integration feedback is useful. Manual workflow dispatch
-requires the workflow to be present on the default branch.
+integration feedback is useful.
 
-The initial pull request trigger has been validated.
-Execution on `main` and manual dispatch have not yet been
-individually verified.
+The workflow is present on the default branch, allowing
+authorized repository users to initiate manual workflow
+dispatch.
+
+The pull request trigger and execution following integration
+into `main` have both been successfully validated.
+
+Manual workflow dispatch is configured but has not been
+individually verified in the recorded execution evidence.
+
+New commits pushed to an open pull request trigger
+additional validation under the configured workflow events.
+
+Required validation must apply to the latest applicable
+pull request revision.
 
 ### 30.3. Initial CI Environment
 
 The workflow uses a GitHub-hosted Ubuntu 24.04 runner.
+
 The explicit runner label avoids relying on the moving
 `ubuntu-latest` alias, although runner images may still
 receive updates.
 
 The Node.js runtime is configured through `.nvmrc`.
+
 Node.js and npm versions are displayed in workflow logs.
 
 Dependency installation uses:
@@ -1958,6 +2044,9 @@ dependency tree.
 
 Clean dependency installation in the Linux environment
 was successful in the first recorded workflow execution.
+
+Subsequent successful pull request and main branch executions
+establish additional validation of the configured CI environment.
 
 ### 30.4. Initial CI Validation Steps
 
@@ -1987,10 +2076,12 @@ Each validation responsibility is represented by a separate
 workflow step to improve failure visibility and diagnostics.
 
 The coverage-enabled test command executes the configured
-suite and generates coverage in a single operation. The
-workflow does not separately execute `npm run test:run`.
+suite and generates coverage in a single operation.
+
+The workflow does not separately execute `npm run test:run`.
 
 The production build independently validates TypeScript.
+
 The existing `npm run check` script remains the standard
 integrated local validation workflow.
 
@@ -2028,6 +2119,12 @@ the established unit and component tests are isolated.
 
 The workflow does not deploy the application.
 
+For pull requests targeting `main`, the validation job
+provides the status check required by repository protection.
+
+The result of a successful job does not replace the other
+applicable pull request integration requirements.
+
 ### 30.6. Coverage Artifacts and Test Reports
 
 The current workflow provides:
@@ -2046,8 +2143,10 @@ HTML and LCOV coverage reports are generated on the runner
 but are not uploaded as persistent workflow artifacts.
 
 CI may retain generated coverage reports as workflow
-artifacts in the future when useful. Coverage artifacts
-must not be committed to the source repository.
+artifacts in the future when useful.
+
+Coverage artifacts must not be committed to the
+source repository.
 
 The initial configuration does not require an external
 coverage reporting service.
@@ -2055,6 +2154,7 @@ coverage reporting service.
 ### 30.7. Dependency Caching
 
 The workflow uses npm caching through `actions/setup-node@v7`.
+
 The cache strategy uses the committed dependency lockfile
 and caches package-manager data rather than `node_modules`.
 
@@ -2064,51 +2164,169 @@ installation through `npm ci`.
 ### 30.8. CI Failure Handling
 
 A failed validation step must produce an unsuccessful
-workflow result. Subsequent validation steps are skipped
+workflow result.
+
+Subsequent ordinary validation steps are skipped
 when an earlier step fails under the current configuration.
 
 Required checks must not be silently ignored to allow a
 pull request merge.
 
 Failures should be diagnosed and corrected before integration
-into `main`. Local validation does not replace remote checks.
+into `main`.
+
+Local validation does not replace remote checks.
+
+The active repository ruleset requires the configured
+`Frontend Validation` status check to be satisfied
+before pull request integration.
+
+When validation fails:
+
+1. Identify the unsuccessful workflow step.
+2. Review the corresponding execution logs.
+3. Reproduce the failure locally when practical.
+4. Determine whether the failure is related to application
+   behavior, dependencies, configuration, or infrastructure.
+5. Implement the appropriate correction.
+6. Execute relevant local validation.
+7. Push the corrected revision.
+8. Review the resulting remote validation.
+
+Repeated workflow execution should not be used to conceal
+deterministic application or configuration failures.
+
+A retry may be appropriate when evidence indicates a
+transient infrastructure failure.
+
+An earlier successful execution must not be treated as
+validation of a subsequently modified revision.
+
+Repository protection must not be temporarily disabled
+solely to bypass failed validation.
 
 ### 30.9. Workflow Security and Concurrency
 
 The workflow follows the principle of least privilege.
+
 Repository contents permission is read-only, and checkout
 credential persistence is disabled.
 
 The initial workflow does not require application-specific
 secrets, deployment permissions, or production infrastructure.
 
-Actions are referenced by their major version tags. Pinning
-actions to immutable commit SHAs may be evaluated as an
-additional supply chain security improvement.
+Actions are referenced by their major version tags.
 
-The concurrency group is based on the workflow name and Git
-reference. Earlier executions within the same group can be
-cancelled when a newer execution is triggered.
+Pinning actions to immutable commit SHAs may be evaluated
+as an additional supply chain security improvement.
+
+The concurrency group is based on the workflow name and
+Git reference.
+
+Earlier executions within the same group can be cancelled
+when a newer execution is triggered.
 
 This reduces redundant validation of superseded revisions.
 
+Cancelled executions do not establish successful
+validation of the current revision.
+
+The applicable required status check must be satisfied
+before integration.
+
 ### 30.10. Current CI Status
 
-The initial workflow has been implemented and successfully
-validated in Pull Request #4. Historical results are recorded
-in Section 41.
+The initial workflow has been implemented, merged,
+and successfully validated through pull requests
+and execution on `main`.
 
-The following responsibilities remain pending:
+Historical results are recorded in Section 41.
 
-- Validate the final pull request revision and merge it into `main`.
-- Validate workflow execution on `main`.
-- Configure main branch protection and its required status check.
-- Confirm M01 completion.
+The established integration stages are:
 
-The workflow is operational in the pull request, but required
-status checks are not yet enforced through branch protection.
+| Stage                                      | Status     |
+| ------------------------------------------ | ---------- |
+| Initial local validation                   | Passed     |
+| Initial pull request CI execution          | Passed     |
+| Local validation after documentation edits | Passed     |
+| Final pull request CI execution            | Passed     |
+| Pull Request #4 integration into `main`    | Merged     |
+| CI execution following integration         | Passed     |
+| Main branch protection configuration       | Active     |
+| Required validation status check           | Configured |
 
-Browser-based E2E integration remains planned for M03.
+The continuous integration infrastructure is operational
+on the repository's default branch.
+
+The `Protect main` ruleset establishes mandatory
+repository-level integration requirements.
+
+The remaining Technical Foundation closure responsibilities are:
+
+- Complete the final technical documentation update.
+- Validate the first pull request under the active ruleset.
+- Integrate the final documentation changes.
+- Confirm formal completion of M01.
+
+The final documentation branch is
+`docs/technical-foundation-completion`.
+
+Browser-based E2E integration remains planned for
+M03 — HTTP and Authentication.
+
+### 30.11. Required Validation Status Check
+
+The frontend repository requires the following
+GitHub Actions status check:
+
+| Configuration         | Value                 |
+| --------------------- | --------------------- |
+| Workflow              | `Frontend CI`         |
+| Job identifier        | `validate`            |
+| Required status check | `Frontend Validation` |
+| Status check source   | GitHub Actions        |
+| Target branch         | `main`                |
+| Ruleset               | `Protect main`        |
+| Enforcement status    | Active                |
+
+The required status check corresponds to the implemented
+validation job rather than the workflow display name alone.
+
+The required job includes formatting, static analysis,
+TypeScript validation, automated tests, coverage generation,
+and production build validation.
+
+The status check is enforced through repository settings.
+
+No additional npm script or application dependency is
+required to establish this enforcement.
+
+The complete branch protection configuration is
+documented in Section 32.
+
+### 30.12. Main Branch Validation
+
+The workflow also executes following pushes to `main`,
+including the integration of approved pull requests.
+
+This execution validates the resulting main branch revision.
+
+Pre-merge validation and post-merge validation serve
+different purposes:
+
+- Pre-merge validation checks the applicable pull request revision.
+- Post-merge validation checks the resulting integrated revision.
+
+A successful pre-merge execution does not eliminate the
+value of validating the resulting main branch revision.
+
+Post-merge failures must be investigated promptly.
+
+Corrections should follow the established development
+branch and protected pull request workflow.
+
+Direct corrective pushes to `main` are not part of
+the established integration strategy.
 
 ## 31. End-to-End Continuous Integration
 
@@ -2163,74 +2381,438 @@ E2E checks should become mandatory
 when the infrastructure and relevant
 scenario groups are sufficiently stable.
 
+The current repository ruleset does not require a
+separate browser-based E2E status check.
+
+Any future required E2E check must correspond to an
+implemented and successfully validated CI responsibility.
+
+The repository ruleset must be updated deliberately
+when additional required checks are introduced.
+
+The established frontend validation job must remain
+operational while E2E infrastructure is introduced.
+
 ## 32. Main Branch Protection
 
-The frontend `main` branch will be protected after the
-initial CI pull request is merged and workflow execution
-on `main` has been validated.
+The frontend `main` branch is protected by an active
+GitHub repository branch ruleset.
 
-The initial pull request execution has succeeded. Branch
-protection and mandatory status check enforcement remain
-pending.
+The ruleset was configured after Pull Request #4
+was merged and continuous integration execution
+on `main` was successfully validated.
 
-The planned protection strategy includes:
+Branch protection complements the automated testing
+and continuous integration infrastructure.
 
-- Require pull requests before merging.
-- Require successful configured CI checks.
-- Block force pushes.
-- Prevent branch deletion.
+GitHub Actions executes the validation workflow.
 
-The project is initially maintained
-by a single developer.
+The repository ruleset enforces the configured
+integration requirements.
 
-Mandatory approval from an additional
-reviewer is not required by the initial
-solo-development workflow.
+### 32.1. Ruleset Configuration
 
-This decision may evolve if the
-project gains additional maintainers.
+| Configuration       | Value          |
+| ------------------- | -------------- |
+| Ruleset name        | `Protect main` |
+| Ruleset type        | Branch ruleset |
+| Enforcement status  | Active         |
+| Target branches     | Default branch |
+| Protected branch    | `main`         |
+| Bypass list         | None           |
+| Active branch rules | 4              |
 
-The implemented validation job is named `Frontend Validation`
-within the `Frontend CI` workflow.
+The ruleset targets the repository's default branch.
 
-Select the actual check exposed by GitHub Actions when
-configuring the repository ruleset after main branch validation.
-Do not assume that the workflow display name alone is the
-required status check identifier.
+Ordinary development branches are not targeted
+by this ruleset.
 
-Branch protection does not replace
-meaningful code review.
+No actors are configured to bypass its protection rules.
+
+The repository ruleset is managed through GitHub
+repository settings rather than through application
+source code or npm dependencies.
+
+### 32.2. Active Branch Rules
+
+The following four branch rules are enabled:
+
+| Rule                                  | Responsibility                                |
+| ------------------------------------- | --------------------------------------------- |
+| Restrict deletions                    | Prevent deletion of the protected branch.     |
+| Require a pull request before merging | Require integration through pull requests.    |
+| Require status checks to pass         | Enforce the required frontend validation job. |
+| Block force pushes                    | Protect the established branch history.       |
+
+The remaining branch rules are not enabled by the
+initial protection configuration.
+
+These rules establish the required integration workflow
+without unnecessarily restricting ordinary development
+activities on non-targeted branches.
+
+### 32.3. Pull Request Requirements
+
+The active ruleset establishes the following
+pull request configuration:
+
+| Configuration                         | Value    |
+| ------------------------------------- | -------- |
+| Required approvals                    | 0        |
+| Dismiss stale approvals               | Disabled |
+| Required review from specific teams   | Disabled |
+| Code Owners review required           | Disabled |
+| Approval of most recent push required | Disabled |
+| Conversation resolution required      | Enabled  |
+| Allowed merge method                  | Merge    |
+| Squash merge                          | Disabled |
+| Rebase merge                          | Disabled |
+| Linear history required               | Disabled |
+
+The project is initially maintained by a single developer.
+
+Mandatory approval from an additional reviewer is not
+required by the initial solo-development workflow.
+
+The absence of mandatory reviewer approval does not
+eliminate the responsibility to review changes.
+
+Pull request review conversations must be resolved
+before integration.
+
+The selected integration method uses merge commits
+to preserve individual development commits and
+the relationship between development branches
+and pull requests.
+
+Linear history is not required because the selected
+integration strategy permits merge commits.
+
+This configuration may evolve if the project gains
+additional maintainers.
+
+### 32.4. Required Status Check Configuration
+
+| Configuration                                    | Value                 |
+| ------------------------------------------------ | --------------------- |
+| Require status checks to pass                    | Enabled               |
+| Required status check                            | `Frontend Validation` |
+| Status check source                              | GitHub Actions        |
+| Require branches to be up to date before merging | Enabled               |
+| Do not require status checks on creation         | Disabled              |
+
+The implemented validation job is named
+`Frontend Validation` within the `Frontend CI` workflow.
+
+The status check was selected from the checks available
+in the repository following successful workflow execution.
+
+The workflow display name alone must not be assumed
+to be the required status check identifier.
+
+The configured status check must correspond to
+the actual validation responsibility.
+
+The current required check covers:
+
+- Clean dependency installation.
+- Formatting validation.
+- Static analysis.
+- TypeScript validation.
+- Automated test execution.
+- Coverage generation.
+- Production build validation.
+
+No separate minimum coverage threshold is currently enforced.
+
+No separate browser-based E2E check is currently required.
+
+### 32.5. Branch Synchronization
+
+Development branches must be up to date with `main`
+before pull request integration.
+
+This requirement reduces the risk of integrating changes
+validated against an outdated target branch.
+
+When `main` changes during development:
+
+1. Identify whether the development branch requires an update.
+2. Integrate the current main branch changes appropriately.
+3. Resolve any resulting conflicts.
+4. Review the affected implementation.
+5. Execute relevant local validation when necessary.
+6. Push the updated development revision.
+7. Confirm that the required remote validation succeeds.
+
+An outdated successful check must not be treated
+as sufficient for a newly updated revision.
+
+The additional validation cost is appropriate for
+the project's focused and predominantly sequential
+development workflow.
+
+### 32.6. Protection Boundaries
+
+The active ruleset is intended to prevent:
+
+- Direct updates to `main` outside the required pull request workflow.
+- Integration without satisfying the required status check.
+- Integration from an outdated development branch.
+- Integration with unresolved review conversations.
+- Force pushes to `main`.
+- Deletion of `main`.
+
+Ordinary development branches remain available for:
+
+- Feature implementation.
+- Technical improvements.
+- Automated test development.
+- Documentation changes.
+- Frequent commits and pushes.
+- Pull request revisions.
+
+No bypass actors are configured for the active ruleset.
+
+Repository administrators retain the ability to manage
+repository configuration according to their permissions.
+
+Protection configuration changes must be intentional
+and reviewed.
+
+Branch protection must not be disabled solely to
+avoid unresolved validation failures.
+
+Branch protection does not replace meaningful
+pull request review.
+
+### 32.7. Protected Integration Flow
+
+The established integration workflow is:
+
+```mermaid
+flowchart TD
+    Branch["Development Branch"]
+    Local["Local Validation"]
+    PR["Pull Request"]
+    CI["Frontend Validation"]
+    Gate{"Required Status Check Satisfied?"}
+    Requirements{"Other Integration Requirements Satisfied?"}
+    Fix["Investigate and Correct"]
+    Update["Resolve Outstanding Requirements"]
+    Merge["Merge Commit"]
+    Main["Protected Main"]
+    MainCI["Main Branch CI"]
+
+    Branch --> Local
+    Local --> PR
+    PR --> CI
+    CI --> Gate
+    Gate -->|No| Fix
+    Fix --> Branch
+    Gate -->|Yes| Requirements
+    Requirements -->|No| Update
+    Update --> PR
+    Requirements -->|Yes| Merge
+    Merge --> Main
+    Main --> MainCI
+```
+
+The required status check is necessary for integration,
+but it is not the only applicable requirement.
+
+The pull request must also be eligible for merging,
+including target branch synchronization and resolution
+of outstanding review conversations.
+
+Documentation-only pull requests follow the same
+protected integration workflow.
+
+### 32.8. Initial Protection Validation
+
+The `Protect main` ruleset has been created
+and its active status confirmed.
+
+The configured required status check is
+`Frontend Validation`, with GitHub Actions
+as its source.
+
+The first practical validation of the protected
+integration workflow will use the
+`docs/technical-foundation-completion` branch.
+
+The validation should confirm:
+
+- Normal development branch creation.
+- Normal commits and pushes to the development branch.
+- Pull request creation targeting protected `main`.
+- Visibility of the required `Frontend Validation` check.
+- Successful execution of the required validation.
+- Satisfaction of branch synchronization requirements.
+- Satisfaction of applicable pull request requirements.
+- Successful integration using a merge commit.
+
+The first protected pull request integration provides
+the remaining practical workflow validation for M01.
+
+The active configuration and successful use of the
+protected integration workflow are distinct
+validation responsibilities.
+
+Destructive operations are not required to validate
+the ordinary protected development workflow.
+
+A successful protected pull request integration
+demonstrates the normal permitted integration path.
+
+It does not independently demonstrate that every
+possible prohibited operation has been attempted
+and rejected.
+
+### 32.9. Protection Evolution
+
+Repository protection may evolve as the
+application and its development infrastructure mature.
+
+Potential future requirements include:
+
+- Browser-based E2E status checks.
+- Additional security-related checks.
+- Mandatory coverage thresholds.
+- Additional reviewer approvals.
+- Code ownership conventions.
+
+Additional required checks must correspond to
+operational and reliable validation infrastructure.
+
+Protection requirements must remain proportionate
+to project needs.
+
+The current configuration intentionally avoids
+requiring infrastructure that has not yet been introduced.
 
 ## 33. Quality Gates
 
 The initial mandatory quality gates are:
 
-| Quality Gate           | Requirement                                   |
-| ---------------------- | --------------------------------------------- |
-| Formatting             | No unresolved formatting violations.          |
-| Static analysis        | ESLint passes.                                |
-| Type safety            | TypeScript validation passes.                 |
-| Automated tests        | All executed tests pass.                      |
-| Production build       | Build completes successfully.                 |
-| Pull request           | Changes are reviewed through the PR workflow. |
-| Continuous integration | Required configured checks pass.              |
+| Quality Gate           | Requirement                                      |
+| ---------------------- | ------------------------------------------------ |
+| Formatting             | No unresolved formatting violations.             |
+| Static analysis        | ESLint passes.                                   |
+| Type safety            | TypeScript validation passes.                    |
+| Automated tests        | All configured automated tests pass.             |
+| Coverage generation    | The coverage-enabled test command succeeds.      |
+| Production build       | Build completes successfully.                    |
+| Pull request           | Changes follow the protected PR workflow.        |
+| Continuous integration | The required `Frontend Validation` check passes. |
 
-Coverage generation is required by the implemented CI workflow.
-All validation steps must pass before pull request integration.
-The initial successful pull request execution has validated
-these checks in Linux; repository-level enforcement remains
-pending until main branch protection is configured.
+Coverage generation is required by the implemented
+CI workflow.
+
+The initial successful pull request execution
+validated the quality pipeline in Linux.
+
+The workflow has also been successfully validated
+following integration into `main`.
+
+Repository-level enforcement is configured through
+the active `Protect main` ruleset.
 
 A minimum coverage percentage is not
 currently required.
 
-E2E validation becomes an additional
-required gate after its infrastructure
-is established and stabilized.
+E2E validation becomes an additional required gate
+after its infrastructure is established, stabilized,
+and deliberately incorporated into the required
+repository checks.
 
-A successful build or test suite does
-not independently establish production
-readiness.
+A successful build or test suite does not independently
+establish production readiness.
+
+### 33.1. Automated Validation Gates
+
+The required `Frontend Validation` job currently
+executes the following commands:
+
+| Validation Step    | Command                 |
+| ------------------ | ----------------------- |
+| Installation       | `npm ci`                |
+| Formatting         | `npm run format:check`  |
+| Static analysis    | `npm run lint`          |
+| Type safety        | `npm run typecheck`     |
+| Tests and coverage | `npm run test:coverage` |
+| Production build   | `npm run build`         |
+
+The workflow executes these responsibilities
+as individual validation steps.
+
+An unsuccessful required validation step prevents
+the job from establishing successful validation.
+
+The repository ruleset requires the corresponding
+status check before pull request integration.
+
+The current status check does not enforce
+individual coverage percentage targets.
+
+### 33.2. Repository Integration Gates
+
+The active repository ruleset establishes
+the following additional integration requirements:
+
+| Integration Gate        | Requirement                                     |
+| ----------------------- | ----------------------------------------------- |
+| Pull request            | Integration through a pull request is required. |
+| Remote validation       | Required frontend validation must be satisfied. |
+| Branch synchronization  | The branch must be up to date with `main`.      |
+| Conversation resolution | Outstanding review conversations are resolved.  |
+| Merge method            | Integration uses the permitted merge method.    |
+
+Mandatory approval from an additional reviewer
+is not required by the initial solo-development
+configuration.
+
+Meaningful review remains an expected
+development responsibility.
+
+### 33.3. Functional Acceptance Gates
+
+Automated validation and repository integration
+requirements do not replace functional acceptance.
+
+Feature implementation must satisfy the applicable:
+
+- Functional requirements.
+- User journey expectations.
+- Verified backend contracts.
+- Error handling responsibilities.
+- Accessibility considerations.
+- Responsive behavior expectations.
+- Architectural boundaries.
+- Documentation requirements.
+
+A successful required status check establishes
+the result of the configured automated validation.
+
+It does not establish that all relevant functional
+or non-functional requirements have been satisfied.
+
+### 33.4. Quality Gate Evolution
+
+New mandatory quality gates should be introduced
+only when the corresponding infrastructure:
+
+- Has been implemented.
+- Has been successfully validated.
+- Provides meaningful quality or regression safeguards.
+- Is sufficiently reliable for ordinary development.
+- Has an acceptable maintenance and execution cost.
+
+Required checks should not reference jobs
+that have not yet been implemented.
+
+Future quality gate changes must remain aligned
+with the implementation roadmap.
 
 ## 34. Regression Testing Strategy
 
@@ -2345,6 +2927,12 @@ changes and release preparation.
 A successful npm audit does not establish
 the absence of all security vulnerabilities.
 
+Repository branch protection and CI execution
+permissions provide development infrastructure safeguards.
+
+They do not independently establish
+application security.
+
 ## 38. Performance Validation
 
 Performance validation should evolve
@@ -2409,8 +2997,136 @@ proportionate local validation while still
 satisfying applicable CI checks.
 
 Pull requests targeting `main`, including documentation-only
-changes, trigger the current CI workflow. Validation results
-should refer to the latest revision being reviewed.
+changes, trigger the current CI workflow under
+the configured workflow events.
+
+Validation results should refer to the latest
+applicable revision being reviewed.
+
+### 39.1. Local Pull Request Preparation
+
+Before finalizing a pull request:
+
+1. Review the intended implementation scope.
+2. Verify relevant functional responsibilities.
+3. Add or update appropriate automated tests.
+4. Update affected documentation.
+5. Execute appropriate local validation.
+6. Review the Git diff.
+7. Confirm the absence of unintended changes.
+8. Record the actual validation results.
+
+The complete local validation workflow should
+be executed before finalizing functional changes.
+
+Documentation-only changes may consolidate
+validation into a single final review.
+
+### 39.2. Remote Pull Request Validation
+
+Pull requests targeting `main` must satisfy
+the required `Frontend Validation` status check.
+
+The check is produced by GitHub Actions
+and enforced by the active `Protect main`
+repository ruleset.
+
+The pull request review must confirm that:
+
+- The required status check is present.
+- The applicable validation execution is successful.
+- Validation applies to the latest applicable revision.
+- The development branch is up to date with `main`.
+- Outstanding review conversations are resolved.
+- No blocking integration conflicts remain.
+- The pull request satisfies the configured merge requirements.
+
+Local validation alone does not satisfy
+the required remote status check.
+
+### 39.3. Pull Request Revisions
+
+A pull request may contain multiple related commits.
+
+New commits pushed during review trigger additional
+continuous integration validation under the configured
+workflow events.
+
+When implementation or documentation changes after
+a successful validation:
+
+- Review the new changes.
+- Execute relevant local validation where appropriate.
+- Confirm the required remote validation for the
+  updated revision.
+- Update the pull request description when validation
+  results or implementation scope materially change.
+
+A previous successful execution must not be used
+to claim that an unvalidated revision has passed.
+
+### 39.4. Draft Pull Requests
+
+Draft pull requests may be used when early validation
+or incremental review is useful.
+
+Typical examples include:
+
+- Continuous integration infrastructure changes.
+- Multi-commit technical improvements.
+- Functional implementation that requires
+  early integration feedback.
+- Documentation preparation following an
+  implemented technical change.
+
+Draft pull requests remain subject to the
+configured workflow events.
+
+A successful CI execution does not independently
+establish that a draft pull request is ready
+for integration.
+
+The pull request should be marked ready for review
+after its applicable implementation and validation
+responsibilities have been satisfied.
+
+### 39.5. Merge Readiness
+
+A pull request is ready for integration when:
+
+- Its applicable implementation responsibilities are complete.
+- Relevant automated tests pass.
+- Appropriate local validation has been completed.
+- Required remote validation is satisfied.
+- The branch is up to date with `main`.
+- Outstanding review conversations are resolved.
+- The change scope has been reviewed.
+- Relevant documentation is current.
+- The pull request is eligible for the configured merge method.
+
+The initial solo-development ruleset does not require
+approval from an additional reviewer.
+
+Reviewing the actual change remains an expected
+development responsibility.
+
+The selected integration method uses merge commits.
+
+### 39.6. Post-Merge Validation
+
+After integrating a pull request:
+
+1. Synchronize the local `main` branch.
+2. Confirm that the expected changes are integrated.
+3. Review the CI execution triggered on `main`.
+4. Investigate any unexpected validation failure.
+5. Record significant findings when relevant.
+
+The resulting main branch revision should remain
+usable and validated.
+
+Post-merge validation complements the required
+pre-merge quality gate.
 
 ## 40. Definition of Done
 
@@ -2471,8 +3187,14 @@ have been satisfied.
 - [ ] The branch is pushed to the remote repository.
 - [ ] A pull request is created.
 - [ ] The pull request contains accurate validation information.
-- [ ] Required continuous integration checks pass.
-- [ ] The pull request is reviewed and merged.
+- [ ] The applicable development branch is up to date with `main`.
+- [ ] The required `Frontend Validation` status check is satisfied.
+- [ ] Required validation applies to the latest applicable revision.
+- [ ] Outstanding pull request review conversations are resolved.
+- [ ] The pull request changes are reviewed.
+- [ ] Applicable repository protection requirements are satisfied.
+- [ ] The pull request is merged using the configured merge method.
+- [ ] The resulting CI execution on `main` is reviewed.
 
 Checklist items apply according to
 the nature and scope of the change.
@@ -2480,6 +3202,42 @@ the nature and scope of the change.
 Infrastructure that has not yet been
 introduced must not be represented as
 an existing validation requirement.
+
+The Definition of Done describes the applicable
+completion responsibilities rather than a claim
+that all future functionality has already
+satisfied these criteria.
+
+Successful automated validation does not replace
+the applicable functional, integration, interface,
+or documentation responsibilities.
+
+### 40.7. Documentation and Infrastructure Completion
+
+Documentation-only and technical infrastructure changes
+do not necessarily implement user-facing functionality.
+
+Their completion should be evaluated against
+their actual responsibilities.
+
+Applicable criteria include:
+
+- [ ] The intended technical or documentation responsibility is complete.
+- [ ] Relevant configuration is accurate and consistent.
+- [ ] Documentation reflects implemented and verified behavior.
+- [ ] Planned capabilities remain distinguishable from implemented capabilities.
+- [ ] Appropriate local validation is completed.
+- [ ] No unrelated changes are introduced.
+- [ ] The required remote validation is satisfied.
+- [ ] The protected pull request workflow is completed.
+- [ ] Known limitations and remaining responsibilities are documented.
+
+Functional acceptance criteria should not be artificially
+applied to changes that do not implement the
+corresponding functionality.
+
+Repository-level integration requirements remain
+applicable to documentation and infrastructure changes.
 
 ## 41. Initial Testing Baseline
 
@@ -2545,10 +3303,9 @@ of execution.
 | JavaScript        | 219.15 kB |
 | JavaScript (gzip) |  68.55 kB |
 
-The initial testing and formatting
-infrastructure did not change the
-production JavaScript or CSS artifact
-hashes.
+The initial testing and formatting infrastructure
+preserved the reported production JavaScript
+and CSS artifact filenames.
 
 These results establish a historical
 technical baseline.
@@ -2570,9 +3327,10 @@ were subsequently validated in the first successful execution
 of `Frontend CI` through Pull Request #4.
 
 The workflow uses `.nvmrc` as its Node.js version reference.
-The exact remotely reported Node.js and npm versions and runner
-architecture have not been individually confirmed in the
-recorded evidence.
+
+The exact remotely reported Node.js and npm versions
+and runner architecture have not been individually
+confirmed in the recorded evidence.
 
 ### 41.7. Initial Remote CI Baseline
 
@@ -2596,12 +3354,15 @@ December 2, 2026, through
 | Production build duration           |      74 ms |
 
 The dependency installation step reported zero known
-vulnerabilities at the time of execution. This does not
-establish the absence of all security vulnerabilities.
+vulnerabilities at the time of execution.
+
+This does not establish the absence of all
+security vulnerabilities.
 
 The workflow logs and Vitest job summary confirmed that
-all configured tests passed. No persistent workflow
-artifacts were uploaded.
+all configured tests passed.
+
+No persistent workflow artifacts were uploaded.
 
 ### 41.8. Local and CI Validation Comparison
 
@@ -2627,7 +3388,8 @@ results, coverage metrics, and production asset sizes.
 | JavaScript (gzip)         |      68.55 kB |   68.55 kB |
 | Production build duration |        347 ms |      74 ms |
 
-Generated CSS and JavaScript artifact filenames remained unchanged:
+Generated CSS and JavaScript artifact filenames
+remained unchanged:
 
 - `index-CvAa_uh8.css`
 - `index-ZZHtJv34.js`
@@ -2637,35 +3399,183 @@ initial cross-environment baseline; they are not a separate
 byte-for-byte artifact comparison.
 
 These measurements are historical results, not mandatory
-performance or coverage targets. Build durations measured
-in different environments are not controlled benchmarks.
+performance or coverage targets.
 
-### 41.9. Remaining Validation Responsibilities
+Build durations measured in different environments
+are not controlled benchmarks.
 
-The successful initial remote execution validates the
-implemented pipeline on a pull request revision.
+### 41.9. Subsequent Pull Request Validation
 
-Validation of the final pull request revision, execution
-on `main`, and configuration of the required status check
-remain pending. No E2E tests have been introduced yet.
+Following the initial successful CI execution,
+the technical documentation was updated to
+reflect the implemented infrastructure.
+
+The documentation update affected:
+
+- `README.md`.
+- `docs/TECH_STACK.md`.
+- `docs/TESTING.md`.
+- `docs/ROADMAP.md`.
+
+The complete local validation workflow was
+successfully executed again.
+
+Recorded validation commands included:
+
+```bash
+npm run format
+npm run check
+```
+
+The final local validation completed:
+
+- Formatting validation.
+- ESLint validation.
+- TypeScript validation.
+- Automated component testing.
+- Production build validation.
+
+Recorded results:
+
+| Metric                    | Result |
+| ------------------------- | -----: |
+| Test files passed         |      1 |
+| Automated tests passed    |      2 |
+| Automated tests failed    |      0 |
+| Test execution duration   |  3.78s |
+| Transformed modules       |     16 |
+| Production build duration | 262 ms |
+
+The generated production asset filenames
+and reported sizes remained unchanged.
+
+No application source code, dependency declarations,
+lockfiles, test implementations, or build configurations
+were modified by the documentation update.
+
+The subsequent CI execution for Pull Request #4
+also completed successfully.
+
+Individual execution times and detailed coverage
+metrics for this subsequent remote execution
+have not been separately recorded.
+
+### 41.10. Main Branch Validation
+
+Pull Request #4 was successfully integrated
+into `main`.
+
+The `Frontend CI` execution triggered by the
+resulting main branch update completed successfully.
+
+This confirms successful workflow execution
+following integration into the repository's
+default branch.
+
+The available validation record is:
+
+| Validation Stage                           | Result |
+| ------------------------------------------ | ------ |
+| Initial local validation                   | Passed |
+| Initial pull request CI execution          | Passed |
+| Local validation after documentation edits | Passed |
+| Final pull request CI execution            | Passed |
+| Pull Request #4 integration                | Merged |
+| Main branch CI execution                   | Passed |
+
+The exact timing, dependency audit output,
+and individual coverage measurements from
+the post-merge execution have not been
+separately recorded in this document.
+
+The first successful remote execution remains
+the detailed historical CI baseline.
+
+### 41.11. Repository Protection Baseline
+
+Following successful continuous integration
+execution on `main`, the initial repository
+protection configuration was established.
+
+| Capability                           | Status      |
+| ------------------------------------ | ----------- |
+| GitHub Actions workflow              | Operational |
+| Pull request CI execution            | Validated   |
+| Main branch CI execution             | Validated   |
+| `Protect main` ruleset               | Active      |
+| Required pull request integration    | Configured  |
+| Required `Frontend Validation` check | Configured  |
+| GitHub Actions status check source   | Configured  |
+| Required branch synchronization      | Configured  |
+| Required conversation resolution     | Configured  |
+| Force push protection                | Configured  |
+| Branch deletion protection           | Configured  |
+| Merge commit integration             | Configured  |
+
+The repository ruleset establishes the
+initial mandatory integration requirements.
+
+These requirements were configured without
+introducing additional npm dependencies
+or changing the existing automated test suite.
+
+The first successful protected pull request
+integration remains a separate practical
+validation responsibility.
+
+### 41.12. Remaining Validation Responsibilities
+
+The initial continuous integration infrastructure
+has been implemented, merged, and successfully
+validated through pull requests and execution on `main`.
+
+Main branch protection and the required status
+check have been configured.
+
+The remaining Technical Foundation validation
+responsibilities are:
+
+- Complete the final documentation update.
+- Execute appropriate final local validation.
+- Review the final documentation changes.
+- Create a pull request targeting protected `main`.
+- Confirm the required `Frontend Validation` status.
+- Satisfy the configured integration requirements.
+- Integrate the final documentation changes.
+- Confirm formal completion of M01.
+
+The documentation branch used for this
+responsibility is:
+
+`docs/technical-foundation-completion`
+
+The initial protected pull request provides
+practical validation of the ordinary integration
+workflow under the active repository ruleset.
+
+No E2E tests have been introduced yet.
+
+The absence of E2E infrastructure does not
+prevent completion of M01 because this
+responsibility is assigned to M03.
 
 ## 42. Testing Implementation Roadmap
 
 Testing infrastructure evolves alongside
 the frontend implementation roadmap.
 
-| Milestone                            | Testing Responsibility                                                              |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| 1 — Technical Foundation             | Establish unit and component testing, coverage, local validation, and CI.           |
-| 2 — Visual Foundation and Navigation | Validate layouts, routing, shared components, and themes.                           |
-| 3 — HTTP and Authentication          | Validate HTTP behavior, sessions, authentication, and initial E2E infrastructure.   |
-| 4 — Public Discovery                 | Validate search, filtering, pagination, and work details.                           |
-| 5 — Reading Experience               | Validate navigation, presentation modes, and reader behavior.                       |
-| 6 — Library and Reading Progress     | Validate membership, progress persistence, and resumption.                          |
-| 7 — Creator Work Management          | Validate work forms, metadata, covers, and deletion.                                |
-| 8 — Creator Publication              | Validate drafts, uploads, ordering, preview, and publication.                       |
-| 9 — Reporting and Moderation         | Validate reporting, moderation decisions, and restoration.                          |
-| 10 — MVP Stabilization               | Execute complete regression, accessibility, responsive, and integration validation. |
+| Milestone                            | Testing Responsibility                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 1 — Technical Foundation             | Establish unit and component testing, coverage, local validation, CI, and branch protection. |
+| 2 — Visual Foundation and Navigation | Validate layouts, routing, shared components, and themes.                                    |
+| 3 — HTTP and Authentication          | Validate HTTP behavior, sessions, authentication, and initial E2E infrastructure.            |
+| 4 — Public Discovery                 | Validate search, filtering, pagination, and work details.                                    |
+| 5 — Reading Experience               | Validate navigation, presentation modes, and reader behavior.                                |
+| 6 — Library and Reading Progress     | Validate membership, progress persistence, and resumption.                                   |
+| 7 — Creator Work Management          | Validate work forms, metadata, covers, and deletion.                                         |
+| 8 — Creator Publication              | Validate drafts, uploads, ordering, preview, and publication.                                |
+| 9 — Reporting and Moderation         | Validate reporting, moderation decisions, and restoration.                                   |
+| 10 — MVP Stabilization               | Execute complete regression, accessibility, responsive, and integration validation.          |
 
 The detailed implementation sequence
 is maintained in the
@@ -2675,43 +3585,86 @@ Testing must be performed incrementally
 rather than concentrated exclusively
 in the final stabilization milestone.
 
+The initial testing and continuous integration
+infrastructure established during M01 will
+support subsequent functional milestones.
+
+M02 will introduce relevant tests for:
+
+- Application composition.
+- Client-side routing.
+- Shared layouts.
+- Navigation behavior.
+- Unknown route handling.
+- Theme management.
+- Shared interface components.
+- Applicable accessibility behavior.
+
+M03 will extend the testing infrastructure
+with HTTP integration, authentication, and
+browser-based end-to-end validation.
+
+The current required frontend validation job
+must remain operational as additional testing
+responsibilities are introduced.
+
 ## 43. Current and Planned Quality Infrastructure
 
-| Capability                                       | Status               |
-| ------------------------------------------------ | -------------------- |
-| Vitest                                           | Operational          |
-| React Testing Library                            | Operational          |
-| jsdom                                            | Operational          |
-| Shared test initialization                       | Operational          |
-| Initial component tests                          | Operational          |
-| Coverage reporting                               | Operational          |
-| Formatting validation                            | Operational          |
-| ESLint validation                                | Operational          |
-| TypeScript validation                            | Operational          |
-| Production build validation                      | Operational          |
-| Integrated local validation                      | Operational          |
-| HTTP client tests                                | Planned              |
-| Authentication tests                             | Planned              |
-| Feature-specific test suites                     | Planned              |
-| GitHub Actions                                   | Operational on PR #4 |
-| Clean dependency installation in Linux CI        | Validated            |
-| Remote tests and coverage                        | Validated            |
-| Vitest job summary                               | Validated            |
-| CI execution on `main`                           | Pending              |
-| Main branch protection and required status check | Pending              |
-| Playwright                                       | Planned              |
-| Real backend E2E environment                     | Planned              |
-| Mandatory coverage thresholds                    | Deferred             |
-| Additional browser projects                      | Deferred             |
-| Dedicated visual regression infrastructure       | Deferred             |
-| Additional automated accessibility tooling       | Optional             |
+| Capability                                 | Status                               |
+| ------------------------------------------ | ------------------------------------ |
+| Vitest                                     | Operational                          |
+| React Testing Library                      | Operational                          |
+| jsdom                                      | Operational                          |
+| Shared test initialization                 | Operational                          |
+| Initial component tests                    | Operational                          |
+| Coverage reporting                         | Operational                          |
+| Formatting validation                      | Operational                          |
+| ESLint validation                          | Operational                          |
+| TypeScript validation                      | Operational                          |
+| Production build validation                | Operational                          |
+| Integrated local validation                | Operational                          |
+| HTTP client tests                          | Planned                              |
+| Authentication tests                       | Planned                              |
+| Feature-specific test suites               | Planned                              |
+| GitHub Actions                             | Operational                          |
+| Clean dependency installation in Linux CI  | Validated                            |
+| Remote tests and coverage                  | Validated                            |
+| Vitest job summary                         | Validated                            |
+| Pull request CI execution                  | Validated                            |
+| CI execution on `main`                     | Validated                            |
+| Main branch protection ruleset             | Active                               |
+| Required frontend validation status check  | Configured                           |
+| Required branch synchronization            | Configured                           |
+| Required conversation resolution           | Configured                           |
+| Force push protection                      | Configured                           |
+| Branch deletion protection                 | Configured                           |
+| Merge commit integration                   | Configured                           |
+| First protected pull request integration   | Pending milestone closure            |
+| Manual workflow dispatch                   | Configured; not separately validated |
+| Playwright                                 | Planned                              |
+| Real backend E2E environment               | Planned                              |
+| Mandatory coverage thresholds              | Deferred                             |
+| Additional browser projects                | Deferred                             |
+| Dedicated visual regression infrastructure | Deferred                             |
+| Additional automated accessibility tooling | Optional                             |
 
-The status reflects the first successful `Frontend CI`
-execution in Pull Request #4 during M01 — Technical Foundation.
-It does not imply that the pull request is merged or that main
-branch protection is already active.
+The status reflects the established Technical Foundation
+infrastructure after Pull Request #4 was merged,
+continuous integration execution on `main` succeeded,
+and the `Protect main` repository ruleset was activated.
 
-It must be reviewed as infrastructure
+Operational infrastructure and configured repository
+requirements must remain distinguishable from
+pending practical integration validation.
+
+The first protected pull request integration
+is assigned to the final documentation branch
+of the Technical Foundation milestone.
+
+Planned and deferred capabilities must not
+be represented as already implemented.
+
+The status register must be reviewed as infrastructure
 and functional capabilities evolve.
 
 ## 44. Testing Boundaries
@@ -2732,37 +3685,81 @@ Additional testing infrastructure may
 be introduced when justified by
 application complexity or identified risks.
 
+The current continuous integration and repository
+protection strategy does not require:
+
+- Mandatory approval from an additional reviewer.
+- External code quality reporting services.
+- External coverage reporting services.
+- Persistent coverage artifacts.
+- Mandatory minimum coverage percentages.
+- Production deployment validation.
+- A separate browser-based E2E status check before its infrastructure is established.
+
+These boundaries preserve the initial lightweight
+development and quality infrastructure.
+
+Additional validation responsibilities may become
+mandatory when their implementation and reliability
+justify repository-level enforcement.
+
 ## 45. Testing Decisions Summary
 
-| Decision                    | Selected Approach                                                    |
-| --------------------------- | -------------------------------------------------------------------- |
-| Automated test runner       | Vitest                                                               |
-| Component testing           | React Testing Library                                                |
-| User interaction testing    | Testing Library user-event                                           |
-| DOM environment             | jsdom                                                                |
-| Test organization           | Colocated unit and component tests                                   |
-| Test imports                | Explicit                                                             |
-| Initial HTTP testing        | Controlled Fetch responses                                           |
-| Coverage provider           | V8                                                                   |
-| Coverage reports            | Text, HTML, LCOV                                                     |
-| Initial coverage thresholds | None                                                                 |
-| E2E framework               | Playwright                                                           |
-| Initial E2E browser         | Chromium                                                             |
-| E2E backend                 | Explicitly pinned backend revision                                   |
-| E2E data                    | Isolated database and file storage                                   |
-| CI platform                 | GitHub Actions                                                       |
-| CI dependency installation  | npm ci                                                               |
-| Initial CI environment      | GitHub-hosted Ubuntu 24.04                                           |
-| CI runtime reference        | `.nvmrc`                                                             |
-| CI test execution           | `npm run test:coverage`                                              |
-| CI reports                  | Logs and Vitest job summary; no persistent coverage artifacts        |
-| CI permissions              | Read-only repository contents                                        |
-| Main branch protection      | Required PR and successful configured checks (pending configuration) |
-| Accessibility               | Automated and manual validation                                      |
-| Responsive behavior         | Browser-based and manual validation                                  |
-| Development validation      | Incremental and proportionate                                        |
-| Final PR validation         | Integrated quality checks                                            |
-| Regression strategy         | Preserve tests for meaningful corrected behavior                     |
+| Decision                         | Selected Approach                                             |
+| -------------------------------- | ------------------------------------------------------------- |
+| Automated test runner            | Vitest                                                        |
+| Component testing                | React Testing Library                                         |
+| User interaction testing         | Testing Library user-event                                    |
+| DOM environment                  | jsdom                                                         |
+| Test organization                | Colocated unit and component tests                            |
+| Test imports                     | Explicit                                                      |
+| Initial HTTP testing             | Controlled Fetch responses                                    |
+| Coverage provider                | V8                                                            |
+| Coverage reports                 | Text, HTML, LCOV                                              |
+| Initial coverage thresholds      | None                                                          |
+| E2E framework                    | Playwright                                                    |
+| Initial E2E browser              | Chromium                                                      |
+| E2E backend                      | Explicitly pinned backend revision                            |
+| E2E data                         | Isolated database and file storage                            |
+| CI platform                      | GitHub Actions                                                |
+| CI workflow                      | `Frontend CI`                                                 |
+| CI dependency installation       | `npm ci`                                                      |
+| Initial CI environment           | GitHub-hosted Ubuntu 24.04                                    |
+| CI runtime reference             | `.nvmrc`                                                      |
+| CI test execution                | `npm run test:coverage`                                       |
+| CI reports                       | Logs and Vitest job summary; no persistent coverage artifacts |
+| CI permissions                   | Read-only repository contents                                 |
+| Main branch CI                   | Operational and validated                                     |
+| Main branch protection           | Active GitHub repository branch ruleset                       |
+| Repository ruleset               | `Protect main`                                                |
+| Protected branch                 | Default branch (`main`)                                       |
+| Bypass actors                    | None                                                          |
+| Required pull requests           | Enabled                                                       |
+| Required status check            | `Frontend Validation`                                         |
+| Status check source              | GitHub Actions                                                |
+| Required branch synchronization  | Enabled                                                       |
+| Required conversation resolution | Enabled                                                       |
+| Required reviewer approvals      | 0                                                             |
+| Allowed merge method             | Merge commit                                                  |
+| Force push protection            | Enabled                                                       |
+| Branch deletion protection       | Enabled                                                       |
+| Mandatory coverage generation    | Included in the required validation job                       |
+| Accessibility                    | Automated and manual validation                               |
+| Responsive behavior              | Browser-based and manual validation                           |
+| Development validation           | Incremental and proportionate                                 |
+| Final PR validation              | Integrated local checks and required remote validation        |
+| Post-merge validation            | CI execution on the resulting main branch revision            |
+| Regression strategy              | Preserve tests for meaningful corrected behavior              |
+
+These decisions establish the initial testing,
+quality, and protected integration baseline.
+
+Planned testing capabilities remain subject
+to implementation and appropriate validation.
+
+The initial repository protection configuration
+must evolve deliberately when additional quality
+gates become necessary.
 
 ## 46. Testing Strategy Evolution
 
@@ -2780,8 +3777,22 @@ should document:
 - Dependency implications.
 - Runtime compatibility.
 - CI implications.
+- Repository protection implications.
 - Maintenance cost.
 - Expected quality benefits.
+
+The established automated validation and
+repository protection infrastructure should
+remain reliable throughout incremental development.
+
+Additional required checks must be introduced
+only after their corresponding validation
+infrastructure has been implemented and
+successfully evaluated.
+
+Changes to quality gates must preserve
+a practical balance between development
+efficiency and meaningful quality confidence.
 
 The objective is not to maximize
 testing infrastructure or test count.
