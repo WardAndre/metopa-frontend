@@ -82,12 +82,18 @@ These versions represent the established testing baseline.
 The authoritative dependency versions are maintained
 in `package.json` and `package-lock.json`.
 
+GitHub Actions provides the established continuous integration
+infrastructure. The initial `Frontend CI` workflow has been
+successfully validated through Pull Request #4.
+
+No npm dependencies or test implementations were changed
+when introducing the CI workflow.
+
 ### 4.2. Planned Tools
 
 | Technology                            | Responsibility                                  | Status   |
 | ------------------------------------- | ----------------------------------------------- | -------- |
 | Playwright                            | Real browser end-to-end testing.                | Planned  |
-| GitHub Actions                        | Automated continuous integration.               | Planned  |
 | Automated accessibility testing tools | Additional accessibility checks when justified. | Optional |
 
 Additional testing tools must be introduced only
@@ -1716,6 +1722,11 @@ The established reporting formats are:
 Generated coverage reports are excluded
 from version control.
 
+The `Frontend CI` workflow executes `npm run test:coverage`.
+Text coverage results are available in the workflow logs.
+HTML and LCOV reports are generated on the runner but are
+not uploaded as persistent workflow artifacts.
+
 ### 27.5. Initial Coverage Baseline
 
 The established baseline is:
@@ -1725,6 +1736,9 @@ The established baseline is:
 | `App.tsx`   |       100% |     100% |      100% |    100% |
 | `main.tsx`  |         0% |     100% |      100% |      0% |
 | **Overall** |    **50%** | **100%** |  **100%** | **50%** |
+
+The same coverage results were recorded locally and in the
+first successful Linux CI execution through Pull Request #4.
 
 The application entry point remains
 included in coverage calculations.
@@ -1831,6 +1845,10 @@ execution during every ordinary integrated check.
 Coverage should be reviewed at appropriate
 feature and pull request boundaries.
 
+The CI workflow runs the coverage-enabled test command
+instead of executing the ordinary test suite separately.
+Local validation remains complementary to remote CI validation.
+
 ### 28.4. Development Validation Frequency
 
 Validation should remain proportionate
@@ -1872,90 +1890,118 @@ and CI requirements.
 
 ## 30. Continuous Integration Strategy
 
-GitHub Actions is the selected
-continuous integration platform.
+GitHub Actions provides the frontend continuous integration
+infrastructure. The frontend and backend maintain independent
+validation workflows.
 
-The frontend and backend maintain
-independent validation workflows.
+The initial frontend workflow was implemented through
+`ci/frontend-validation` and successfully validated through
+[Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
 
-### 30.1. Workflow Name
+### 30.1. Workflow Configuration
 
-The planned frontend workflow name is:
+The workflow is maintained in
+[`frontend-ci.yml`](../.github/workflows/frontend-ci.yml).
 
-```text
-Frontend CI
-```
-
-The workflow will be introduced through:
-
-```text
-ci/frontend-validation
-```
+| Configuration                   | Value                   |
+| ------------------------------- | ----------------------- |
+| Workflow name                   | `Frontend CI`           |
+| Job identifier                  | `validate`              |
+| Job name                        | `Frontend Validation`   |
+| Runner                          | `ubuntu-24.04`          |
+| Timeout                         | 20 minutes              |
+| Repository checkout             | `actions/checkout@v7`   |
+| Node.js setup                   | `actions/setup-node@v7` |
+| Node.js version source          | `.nvmrc`                |
+| Dependency cache                | npm                     |
+| Dependency installation         | `npm ci`                |
+| Repository permissions          | `contents: read`        |
+| Checkout credential persistence | Disabled                |
 
 ### 30.2. Workflow Triggers
 
-The initial workflow should execute on:
+The workflow is configured to execute on:
 
 - Pull requests targeting `main`.
 - Pushes to `main`.
 - Manual workflow dispatch.
 
-Pushes to development branches without
-an associated pull request do not require
-a separate automatic validation workflow
-under the initial strategy.
+Pushes to development branches without an associated pull
+request do not independently trigger the workflow.
 
-Draft pull requests may be used when
-early continuous integration feedback
-is useful.
+Draft pull requests may be used when early continuous
+integration feedback is useful. Manual workflow dispatch
+requires the workflow to be present on the default branch.
+
+The initial pull request trigger has been validated.
+Execution on `main` and manual dispatch have not yet been
+individually verified.
 
 ### 30.3. Initial CI Environment
 
-The initial workflow should use
-a GitHub-hosted Linux runner.
+The workflow uses a GitHub-hosted Ubuntu 24.04 runner.
+The explicit runner label avoids relying on the moving
+`ubuntu-latest` alias, although runner images may still
+receive updates.
 
-The Node.js runtime should follow
-the project's established version
-configuration.
+The Node.js runtime is configured through `.nvmrc`.
+Node.js and npm versions are displayed in workflow logs.
 
-Dependency installation must use:
+Dependency installation uses:
 
 ```bash
 npm ci
 ```
 
-The committed lockfile remains the
-authoritative resolved dependency tree.
+The committed lockfile remains the authoritative resolved
+dependency tree.
+
+Clean dependency installation in the Linux environment
+was successful in the first recorded workflow execution.
 
 ### 30.4. Initial CI Validation Steps
 
-The planned initial workflow includes:
+The implemented workflow executes:
 
 1. Repository checkout.
 2. Node.js environment configuration.
-3. Reproducible dependency installation.
-4. Formatting validation.
-5. ESLint validation.
-6. TypeScript validation.
-7. Automated test execution.
-8. Coverage report generation.
+3. Node.js and npm version reporting.
+4. Reproducible dependency installation.
+5. Formatting validation.
+6. ESLint validation.
+7. TypeScript validation.
+8. Automated test execution and V8 coverage generation.
 9. Production build validation.
 
-The CI workflow may execute the coverage-enabled
-test command instead of running the same test suite
-twice when this satisfies both testing and coverage
-requirements.
+The application validation commands are:
 
-Exact workflow implementation details will be
-established in the dedicated CI branch.
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test:coverage
+npm run build
+```
 
-### 30.5. Planned CI Flow
+Each validation responsibility is represented by a separate
+workflow step to improve failure visibility and diagnostics.
+
+The coverage-enabled test command executes the configured
+suite and generates coverage in a single operation. The
+workflow does not separately execute `npm run test:run`.
+
+The production build independently validates TypeScript.
+The existing `npm run check` script remains the standard
+integrated local validation workflow.
+
+### 30.5. Implemented CI Flow
 
 ```mermaid
 flowchart TD
     Trigger["Pull Request / Main Push / Manual Dispatch"]
     Checkout["Repository Checkout"]
     Node["Node.js Setup"]
+    Versions["Environment Versions"]
     Install["npm ci"]
     Format["Formatting Check"]
     Lint["ESLint"]
@@ -1966,7 +2012,8 @@ flowchart TD
 
     Trigger --> Checkout
     Checkout --> Node
-    Node --> Install
+    Node --> Versions
+    Versions --> Install
     Install --> Format
     Format --> Lint
     Lint --> Types
@@ -1975,41 +2022,93 @@ flowchart TD
     Build --> Result
 ```
 
-The initial workflow does not require a
-running backend because the established
-unit and component tests are isolated.
+The initial workflow does not require a running backend,
+PostgreSQL, backend file storage, or Playwright because
+the established unit and component tests are isolated.
 
-### 30.6. Coverage Artifacts
+The workflow does not deploy the application.
 
-CI may retain generated coverage reports
-as workflow artifacts when useful.
+### 30.6. Coverage Artifacts and Test Reports
 
-Coverage artifacts must not be committed
-to the source repository.
+The current workflow provides:
 
-Artifact retention should remain appropriate
-to the project's debugging requirements.
+- Individual validation step results.
+- Automated test execution logs.
+- Text-based V8 coverage results.
+- A Vitest test report in the GitHub Actions job summary.
+- Production build output.
+- Dependency installation diagnostics.
+
+The Vitest test summary was observed in the initial
+successful CI execution without an additional reporting action.
+
+HTML and LCOV coverage reports are generated on the runner
+but are not uploaded as persistent workflow artifacts.
+
+CI may retain generated coverage reports as workflow
+artifacts in the future when useful. Coverage artifacts
+must not be committed to the source repository.
+
+The initial configuration does not require an external
+coverage reporting service.
 
 ### 30.7. Dependency Caching
 
-CI may use appropriate npm dependency caching.
+The workflow uses npm caching through `actions/setup-node@v7`.
+The cache strategy uses the committed dependency lockfile
+and caches package-manager data rather than `node_modules`.
 
-Cached dependencies must not replace
-reproducible installation through `npm ci`.
-
-The cache strategy should account for
-the committed lockfile.
+Cached package data does not replace reproducible
+installation through `npm ci`.
 
 ### 30.8. CI Failure Handling
 
-A failed validation step must produce
-an unsuccessful workflow result.
+A failed validation step must produce an unsuccessful
+workflow result. Subsequent validation steps are skipped
+when an earlier step fails under the current configuration.
 
-Required checks must not be silently
-ignored to allow a pull request merge.
+Required checks must not be silently ignored to allow a
+pull request merge.
 
-Failures should be diagnosed and corrected
-before integration into the protected branch.
+Failures should be diagnosed and corrected before integration
+into `main`. Local validation does not replace remote checks.
+
+### 30.9. Workflow Security and Concurrency
+
+The workflow follows the principle of least privilege.
+Repository contents permission is read-only, and checkout
+credential persistence is disabled.
+
+The initial workflow does not require application-specific
+secrets, deployment permissions, or production infrastructure.
+
+Actions are referenced by their major version tags. Pinning
+actions to immutable commit SHAs may be evaluated as an
+additional supply chain security improvement.
+
+The concurrency group is based on the workflow name and Git
+reference. Earlier executions within the same group can be
+cancelled when a newer execution is triggered.
+
+This reduces redundant validation of superseded revisions.
+
+### 30.10. Current CI Status
+
+The initial workflow has been implemented and successfully
+validated in Pull Request #4. Historical results are recorded
+in Section 41.
+
+The following responsibilities remain pending:
+
+- Validate the final pull request revision and merge it into `main`.
+- Validate workflow execution on `main`.
+- Configure main branch protection and its required status check.
+- Confirm M01 completion.
+
+The workflow is operational in the pull request, but required
+status checks are not yet enforced through branch protection.
+
+Browser-based E2E integration remains planned for M03.
 
 ## 31. End-to-End Continuous Integration
 
@@ -2066,9 +2165,13 @@ scenario groups are sufficiently stable.
 
 ## 32. Main Branch Protection
 
-The frontend `main` branch should
-be protected after the initial CI
-workflow becomes operational.
+The frontend `main` branch will be protected after the
+initial CI pull request is merged and workflow execution
+on `main` has been validated.
+
+The initial pull request execution has succeeded. Branch
+protection and mandatory status check enforcement remain
+pending.
 
 The planned protection strategy includes:
 
@@ -2087,9 +2190,13 @@ solo-development workflow.
 This decision may evolve if the
 project gains additional maintainers.
 
-The actual required status check must
-be selected after the workflow has
-executed successfully in GitHub Actions.
+The implemented validation job is named `Frontend Validation`
+within the `Frontend CI` workflow.
+
+Select the actual check exposed by GitHub Actions when
+configuring the repository ruleset after main branch validation.
+Do not assume that the workflow display name alone is the
+required status check identifier.
 
 Branch protection does not replace
 meaningful code review.
@@ -2108,8 +2215,11 @@ The initial mandatory quality gates are:
 | Pull request           | Changes are reviewed through the PR workflow. |
 | Continuous integration | Required configured checks pass.              |
 
-Coverage generation is required by
-the planned CI workflow.
+Coverage generation is required by the implemented CI workflow.
+All validation steps must pass before pull request integration.
+The initial successful pull request execution has validated
+these checks in Linux; repository-level enforcement remains
+pending until main branch protection is configured.
 
 A minimum coverage percentage is not
 currently required.
@@ -2295,8 +2405,12 @@ Planned tests must remain distinguishable
 from implemented and passing tests.
 
 Documentation-only changes may use
-proportionate validation while still
-satisfying required CI checks.
+proportionate local validation while still
+satisfying applicable CI checks.
+
+Pull requests targeting `main`, including documentation-only
+changes, trigger the current CI workflow. Validation results
+should refer to the latest revision being reviewed.
 
 ## 40. Definition of Done
 
@@ -2451,9 +2565,89 @@ The baseline was validated locally using:
 - Node.js 22.23.5.
 - npm 10.9.9.
 
-Independent Linux CI execution and
-clean CI dependency installation remain
-to be validated.
+Independent Linux CI execution and clean dependency installation
+were subsequently validated in the first successful execution
+of `Frontend CI` through Pull Request #4.
+
+The workflow uses `.nvmrc` as its Node.js version reference.
+The exact remotely reported Node.js and npm versions and runner
+architecture have not been individually confirmed in the
+recorded evidence.
+
+### 41.7. Initial Remote CI Baseline
+
+The first successful remote execution was recorded on
+December 2, 2026, through
+[Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+
+| Metric                              |     Result |
+| ----------------------------------- | ---------: |
+| Workflow duration                   | 21 seconds |
+| Validation job duration             | 17 seconds |
+| Test files passed                   |          1 |
+| Automated tests passed              |          2 |
+| Automated tests failed              |          0 |
+| Statement coverage                  |        50% |
+| Branch coverage                     |       100% |
+| Function coverage                   |       100% |
+| Line coverage                       |        50% |
+| Reported dependency vulnerabilities |          0 |
+| Transformed modules                 |         16 |
+| Production build duration           |      74 ms |
+
+The dependency installation step reported zero known
+vulnerabilities at the time of execution. This does not
+establish the absence of all security vulnerabilities.
+
+The workflow logs and Vitest job summary confirmed that
+all configured tests passed. No persistent workflow
+artifacts were uploaded.
+
+### 41.8. Local and CI Validation Comparison
+
+The local validation in `ci/frontend-validation` and the
+first successful Linux CI execution produced matching test
+results, coverage metrics, and production asset sizes.
+
+| Metric                    | Local (macOS) | CI (Linux) |
+| ------------------------- | ------------: | ---------: |
+| Test files passed         |             1 |          1 |
+| Automated tests passed    |             2 |          2 |
+| Automated tests failed    |             0 |          0 |
+| Statements                |           50% |        50% |
+| Branches                  |          100% |       100% |
+| Functions                 |          100% |       100% |
+| Lines                     |           50% |        50% |
+| Transformed modules       |            16 |         16 |
+| HTML                      |       0.39 kB |    0.39 kB |
+| HTML (gzip)               |       0.26 kB |    0.26 kB |
+| CSS                       |       0.31 kB |    0.31 kB |
+| CSS (gzip)                |       0.20 kB |    0.20 kB |
+| JavaScript                |     219.15 kB |  219.15 kB |
+| JavaScript (gzip)         |      68.55 kB |   68.55 kB |
+| Production build duration |        347 ms |      74 ms |
+
+Generated CSS and JavaScript artifact filenames remained unchanged:
+
+- `index-CvAa_uh8.css`
+- `index-ZZHtJv34.js`
+
+Matching reported artifact filenames and sizes support the
+initial cross-environment baseline; they are not a separate
+byte-for-byte artifact comparison.
+
+These measurements are historical results, not mandatory
+performance or coverage targets. Build durations measured
+in different environments are not controlled benchmarks.
+
+### 41.9. Remaining Validation Responsibilities
+
+The successful initial remote execution validates the
+implemented pipeline on a pull request revision.
+
+Validation of the final pull request revision, execution
+on `main`, and configuration of the required status check
+remain pending. No E2E tests have been introduced yet.
 
 ## 42. Testing Implementation Roadmap
 
@@ -2483,33 +2677,39 @@ in the final stabilization milestone.
 
 ## 43. Current and Planned Quality Infrastructure
 
-| Capability                                 | Status      |
-| ------------------------------------------ | ----------- |
-| Vitest                                     | Operational |
-| React Testing Library                      | Operational |
-| jsdom                                      | Operational |
-| Shared test initialization                 | Operational |
-| Initial component tests                    | Operational |
-| Coverage reporting                         | Operational |
-| Formatting validation                      | Operational |
-| ESLint validation                          | Operational |
-| TypeScript validation                      | Operational |
-| Production build validation                | Operational |
-| Integrated local validation                | Operational |
-| HTTP client tests                          | Planned     |
-| Authentication tests                       | Planned     |
-| Feature-specific test suites               | Planned     |
-| GitHub Actions                             | Planned     |
-| Main branch protection                     | Planned     |
-| Playwright                                 | Planned     |
-| Real backend E2E environment               | Planned     |
-| Mandatory coverage thresholds              | Deferred    |
-| Additional browser projects                | Deferred    |
-| Dedicated visual regression infrastructure | Deferred    |
-| Additional automated accessibility tooling | Optional    |
+| Capability                                       | Status               |
+| ------------------------------------------------ | -------------------- |
+| Vitest                                           | Operational          |
+| React Testing Library                            | Operational          |
+| jsdom                                            | Operational          |
+| Shared test initialization                       | Operational          |
+| Initial component tests                          | Operational          |
+| Coverage reporting                               | Operational          |
+| Formatting validation                            | Operational          |
+| ESLint validation                                | Operational          |
+| TypeScript validation                            | Operational          |
+| Production build validation                      | Operational          |
+| Integrated local validation                      | Operational          |
+| HTTP client tests                                | Planned              |
+| Authentication tests                             | Planned              |
+| Feature-specific test suites                     | Planned              |
+| GitHub Actions                                   | Operational on PR #4 |
+| Clean dependency installation in Linux CI        | Validated            |
+| Remote tests and coverage                        | Validated            |
+| Vitest job summary                               | Validated            |
+| CI execution on `main`                           | Pending              |
+| Main branch protection and required status check | Pending              |
+| Playwright                                       | Planned              |
+| Real backend E2E environment                     | Planned              |
+| Mandatory coverage thresholds                    | Deferred             |
+| Additional browser projects                      | Deferred             |
+| Dedicated visual regression infrastructure       | Deferred             |
+| Additional automated accessibility tooling       | Optional             |
 
-The status reflects the initial creation
-of this document.
+The status reflects the first successful `Frontend CI`
+execution in Pull Request #4 during M01 — Technical Foundation.
+It does not imply that the pull request is merged or that main
+branch protection is already active.
 
 It must be reviewed as infrastructure
 and functional capabilities evolve.
@@ -2534,31 +2734,35 @@ application complexity or identified risks.
 
 ## 45. Testing Decisions Summary
 
-| Decision                    | Selected Approach                                |
-| --------------------------- | ------------------------------------------------ |
-| Automated test runner       | Vitest                                           |
-| Component testing           | React Testing Library                            |
-| User interaction testing    | Testing Library user-event                       |
-| DOM environment             | jsdom                                            |
-| Test organization           | Colocated unit and component tests               |
-| Test imports                | Explicit                                         |
-| Initial HTTP testing        | Controlled Fetch responses                       |
-| Coverage provider           | V8                                               |
-| Coverage reports            | Text, HTML, LCOV                                 |
-| Initial coverage thresholds | None                                             |
-| E2E framework               | Playwright                                       |
-| Initial E2E browser         | Chromium                                         |
-| E2E backend                 | Explicitly pinned backend revision               |
-| E2E data                    | Isolated database and file storage               |
-| CI platform                 | GitHub Actions                                   |
-| CI dependency installation  | npm ci                                           |
-| Initial CI environment      | Linux                                            |
-| Main branch protection      | Required PR and successful configured checks     |
-| Accessibility               | Automated and manual validation                  |
-| Responsive behavior         | Browser-based and manual validation              |
-| Development validation      | Incremental and proportionate                    |
-| Final PR validation         | Integrated quality checks                        |
-| Regression strategy         | Preserve tests for meaningful corrected behavior |
+| Decision                    | Selected Approach                                                    |
+| --------------------------- | -------------------------------------------------------------------- |
+| Automated test runner       | Vitest                                                               |
+| Component testing           | React Testing Library                                                |
+| User interaction testing    | Testing Library user-event                                           |
+| DOM environment             | jsdom                                                                |
+| Test organization           | Colocated unit and component tests                                   |
+| Test imports                | Explicit                                                             |
+| Initial HTTP testing        | Controlled Fetch responses                                           |
+| Coverage provider           | V8                                                                   |
+| Coverage reports            | Text, HTML, LCOV                                                     |
+| Initial coverage thresholds | None                                                                 |
+| E2E framework               | Playwright                                                           |
+| Initial E2E browser         | Chromium                                                             |
+| E2E backend                 | Explicitly pinned backend revision                                   |
+| E2E data                    | Isolated database and file storage                                   |
+| CI platform                 | GitHub Actions                                                       |
+| CI dependency installation  | npm ci                                                               |
+| Initial CI environment      | GitHub-hosted Ubuntu 24.04                                           |
+| CI runtime reference        | `.nvmrc`                                                             |
+| CI test execution           | `npm run test:coverage`                                              |
+| CI reports                  | Logs and Vitest job summary; no persistent coverage artifacts        |
+| CI permissions              | Read-only repository contents                                        |
+| Main branch protection      | Required PR and successful configured checks (pending configuration) |
+| Accessibility               | Automated and manual validation                                      |
+| Responsive behavior         | Browser-based and manual validation                                  |
+| Development validation      | Incremental and proportionate                                        |
+| Final PR validation         | Integrated quality checks                                            |
+| Regression strategy         | Preserve tests for meaningful corrected behavior                     |
 
 ## 46. Testing Strategy Evolution
 

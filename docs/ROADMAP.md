@@ -28,7 +28,9 @@ Related documents:
 Metopa is a platform for publishing, discovering, and reading
 visual storytelling content.
 
-The frontend MVP integrates with the completed backend MVP.
+The frontend MVP is designed to integrate with the completed backend MVP.
+
+Backend-dependent frontend functionality remains planned.
 
 ### 2.1. Repository Organization
 
@@ -110,21 +112,25 @@ without changing the approved MVP scope.
 
 ## 4. Milestone Overview
 
-| ID  | Milestone                             | Initial Status |
-| --- | ------------------------------------- | -------------- |
-| M01 | Technical Foundation                  | In progress    |
-| M02 | Visual Foundation and Navigation      | Planned        |
-| M03 | HTTP and Authentication               | Planned        |
-| M04 | Public Discovery                      | Planned        |
-| M05 | Reading Experience                    | Planned        |
-| M06 | Personal Library and Reading Progress | Planned        |
-| M07 | Creator Work Management               | Planned        |
-| M08 | Creator Publication                   | Planned        |
-| M09 | Reporting and Moderation              | Planned        |
-| M10 | MVP Stabilization                     | Planned        |
+| ID  | Milestone                             | Status      |
+| --- | ------------------------------------- | ----------- |
+| M01 | Technical Foundation                  | In progress |
+| M02 | Visual Foundation and Navigation      | Planned     |
+| M03 | HTTP and Authentication               | Planned     |
+| M04 | Public Discovery                      | Planned     |
+| M05 | Reading Experience                    | Planned     |
+| M06 | Personal Library and Reading Progress | Planned     |
+| M07 | Creator Work Management               | Planned     |
+| M08 | Creator Publication                   | Planned     |
+| M09 | Reporting and Moderation              | Planned     |
+| M10 | MVP Stabilization                     | Planned     |
 
-The initial status reflects the creation of this roadmap
-during the `docs/frontend-planning` branch.
+The current status reflects the initial successful CI execution
+in Pull Request #4 (`ci/frontend-validation`).
+
+M01 remains in progress until the final pull request is merged,
+CI execution on `main` is validated, and main branch protection
+is configured. M02 through M10 remain planned.
 
 Milestone status must be updated as implementation progresses.
 
@@ -191,12 +197,23 @@ functional implementation.
 
 ### 6.3. Development Branches
 
-| Branch                     | Responsibility                                     | Initial Status |
-| -------------------------- | -------------------------------------------------- | -------------- |
-| `chore/frontend-bootstrap` | Initialize the React and Vite application.         | Completed      |
-| `chore/frontend-tooling`   | Establish code quality and testing infrastructure. | Completed      |
-| `docs/frontend-planning`   | Consolidate approved frontend planning.            | In progress    |
-| `ci/frontend-validation`   | Establish automated CI validation.                 | Planned        |
+| Branch                     | Responsibility                                     | Status      |
+| -------------------------- | -------------------------------------------------- | ----------- |
+| `chore/frontend-bootstrap` | Initialize the React and Vite application.         | Completed   |
+| `chore/frontend-tooling`   | Establish code quality and testing infrastructure. | Completed   |
+| `docs/frontend-planning`   | Consolidate approved frontend planning.            | Completed   |
+| `ci/frontend-validation`   | Establish automated CI validation.                 | In progress |
+
+The first three development branches have been merged into `main`.
+The documentation merge was synchronized locally at commit `54065e6`.
+
+The fourth branch has completed its initial local validation and its
+first remote CI execution through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+It remains in progress pending final documentation review, validation,
+and integration into `main`.
+
+Branch counts indicate organizational progress rather than equal units
+of effort or functional completion.
 
 ### 6.4. Application Bootstrap
 
@@ -255,45 +272,98 @@ The `docs/frontend-planning` branch consolidates:
 The README provides navigation to the detailed
 technical documentation.
 
+The planning branch has been merged into `main`, adding nine technical
+planning documents and updating the README documentation index.
+
 Documentation must distinguish implemented capabilities
 from planned behavior.
 
 ### 6.7. Continuous Integration
 
-The `ci/frontend-validation` branch establishes the
-initial GitHub Actions workflow.
+The `ci/frontend-validation` branch establishes the initial GitHub
+Actions workflow in [`.github/workflows/frontend-ci.yml`](../.github/workflows/frontend-ci.yml).
 
-Planned workflow responsibilities:
+The workflow has been implemented and successfully executed in a pull
+request. The final integration and repository protection steps remain
+pending.
+
+#### Workflow Configuration
+
+| Configuration             | Value                   |
+| ------------------------- | ----------------------- |
+| Workflow name             | `Frontend CI`           |
+| Job identifier            | `validate`              |
+| Job name                  | `Frontend Validation`   |
+| Runner                    | `ubuntu-24.04`          |
+| Timeout                   | 20 minutes              |
+| Repository checkout       | `actions/checkout@v7`   |
+| Node.js setup             | `actions/setup-node@v7` |
+| Node.js version reference | `.nvmrc`                |
+| Dependency cache          | npm                     |
+| Dependency installation   | `npm ci`                |
+| Repository permissions    | `contents: read`        |
+
+The workflow disables checkout credential persistence and cancels
+superseded executions within the same concurrency group.
+
+Implemented workflow responsibilities:
 
 - Repository checkout.
-- Node.js environment setup.
-- Clean dependency installation.
+- Node.js environment setup using `.nvmrc`.
+- Node.js and npm version reporting.
+- Clean dependency installation using `npm ci`.
 - Formatting validation.
 - ESLint validation.
 - TypeScript validation.
-- Automated test execution.
-- Coverage generation.
+- Automated test execution and V8 coverage generation using `npm run test:coverage`.
 - Production build validation.
 
-Workflow name:
+Tests and coverage are executed in a single operation rather than
+running the same suite twice.
 
-`Frontend CI`
-
-Planned execution triggers:
+Configured execution triggers:
 
 - Pull requests targeting `main`.
 - Pushes to `main`.
-- Manual workflow dispatch.
+- Manual workflow dispatch (once the workflow is available on the default branch).
 
-The initial workflow does not require backend services.
+The initial workflow does not require backend services or Playwright.
+No deployment, external coverage service, persistent coverage artifact
+upload, or mandatory coverage threshold is configured.
 
-Main branch protection will be configured after the
-required workflow has been validated successfully.
+The GitHub Actions extension (`github.vscode-github-actions`) is also
+included in `.vscode/extensions.json` as an optional development tool.
+Its installation does not affect workflow execution.
+
+#### Initial Remote Validation
+
+The first successful remote execution was recorded on December 2, 2026,
+through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+Clean dependency installation, formatting, linting, TypeScript validation,
+automated tests, coverage, and the production build completed successfully.
+
+The recorded results are summarized in Section 6.8 and detailed in the
+[Testing Strategy](./TESTING.md).
+
+#### Remaining Integration Responsibilities
+
+- Finalize the CI-related documentation and review the changes.
+- Validate the latest pull request revision in GitHub Actions.
+- Merge Pull Request #4 into `main`.
+- Verify successful CI execution on `main`.
+- Configure main branch protection and the required validation status check.
+- Confirm that all M01 completion criteria are satisfied.
+
+Main branch protection will be configured after successful integration
+and validation on `main`. The actual required status check must be
+selected from the successfully executed workflow.
+
+M01 is not complete until these remaining responsibilities are satisfied.
 
 ### 6.8. Recorded Technical Baseline
 
 The completed bootstrap and tooling branches establish
-the following initial environment:
+the following local runtime and dependency baseline:
 
 | Technology | Version |
 | ---------- | ------- |
@@ -325,9 +395,42 @@ Recorded automated validation:
 The latest recorded local npm audit for this baseline
 reported zero known vulnerabilities.
 
-These measurements provide a historical reference.
+#### Initial Remote CI Baseline
 
-They do not establish future performance or coverage targets.
+The first CI run in Pull Request #4 reproduced the local test results,
+coverage metrics, and reported production asset sizes.
+
+| Metric                                                        | Result |
+| ------------------------------------------------------------- | -----: |
+| Workflow duration                                             |   21 s |
+| Validation job duration                                       |   17 s |
+| Test files passed                                             |      1 |
+| Tests passed                                                  |      2 |
+| Tests failed                                                  |      0 |
+| Statement coverage                                            |    50% |
+| Branch coverage                                               |   100% |
+| Function coverage                                             |   100% |
+| Line coverage                                                 |    50% |
+| Known dependency vulnerabilities reported during installation |      0 |
+| Transformed modules                                           |     16 |
+| Production build duration                                     |  74 ms |
+
+The corresponding local build completed in 347 ms. The CSS and JavaScript
+artifact filenames remained `index-CvAa_uh8.css` and `index-ZZHtJv34.js`,
+respectively, in the recorded local and remote builds.
+
+The Vitest test summary is available in GitHub Actions. Text coverage
+results are available in the workflow logs; HTML and LCOV reports are
+not uploaded as persistent artifacts by the initial workflow.
+
+The configured Node.js version is read from `.nvmrc`. The exact Node.js
+and npm versions reported by the remote runner have not been individually
+confirmed from the shared logs.
+
+These measurements provide a historical reference. They do not establish
+future performance or coverage targets, and build durations from different
+environments are not a controlled performance benchmark. A reported zero
+known vulnerabilities does not establish the absence of all security risks.
 
 ### 6.9. Completion Criteria
 
@@ -343,13 +446,25 @@ They do not establish future performance or coverage targets.
 - [x] Coverage reporting operational.
 - [x] Production build validated.
 - [x] Integrated local validation operational.
-- [ ] Planning documentation completed and reviewed.
-- [ ] README documentation index updated.
-- [ ] GitHub Actions workflow operational.
-- [ ] Clean dependency installation validated in CI.
-- [ ] Required CI checks passing.
+- [x] Initial planning documentation completed and reviewed.
+- [x] README documentation index updated.
+- [x] GitHub Actions workflow implemented and validated in an initial pull request run.
+- [x] Clean dependency installation validated in Linux CI.
+- [x] Initial remote formatting, lint, type, test, coverage, and build checks passing.
+- [x] GitHub Actions extension recommendation established.
+- [ ] CI-related documentation changes reviewed and validated together.
+- [ ] Final CI checks passing for the latest pull request revision.
+- [ ] All technical foundation changes merged into `main`.
+- [ ] Successful CI execution on `main` verified.
 - [ ] Main branch protection configured.
-- [ ] Technical foundation changes merged into `main`.
+- [ ] Required validation status check configured.
+
+The initial planning review does not establish that every backend contract
+or planned feature has been verified. Those responsibilities remain assigned
+to their corresponding implementation milestones.
+
+A successful initial pull request check does not establish that the check
+is already enforced by branch protection.
 
 ### 6.10. Expected Outcome
 
@@ -2091,8 +2206,9 @@ entire milestone in one pull request.
 
 ### 16.6. Main Branch Protection
 
-After the initial CI workflow becomes
-operational, `main` should require:
+The initial CI workflow is operational in Pull Request #4.
+After the CI pull request is merged and successful execution on `main`
+is verified, configure branch protection. The `main` branch should require:
 
 - Pull request integration.
 - Successful required status checks.
@@ -2102,6 +2218,10 @@ operational, `main` should require:
 The initial solo-development workflow
 does not require approval from an
 additional reviewer.
+
+The ruleset and required status check remain pending. Select the
+actual validation check exposed by GitHub Actions rather than assuming
+its displayed name.
 
 The configuration may evolve as the
 project gains maintainers.
@@ -2167,8 +2287,13 @@ individual documentation edit.
 
 ### 17.4. Continuous Integration
 
-Required CI checks must pass before
-merging into the protected main branch.
+The `Frontend CI` workflow has completed its first successful pull
+request execution. Local validation complements but does not replace
+remote validation. The latest pull request revision must pass the
+configured checks before integration.
+
+Once branch protection is configured, required CI checks must pass
+before merging into the protected main branch.
 
 E2E validation becomes mandatory when
 the infrastructure and relevant
@@ -2707,7 +2832,8 @@ silently moved or replaced.
 
 ## 29. Milestone Status Register
 
-The initial roadmap status is:
+The current roadmap status, following the initial successful CI
+execution in Pull Request #4, is:
 
 | Milestone                                   | Status      | Completion Date |
 | ------------------------------------------- | ----------- | --------------- |
@@ -2722,19 +2848,29 @@ The initial roadmap status is:
 | M09 — Reporting and Moderation              | Planned     | Not established |
 | M10 — MVP Stabilization                     | Planned     | Not established |
 
-Completed development branches at the
-initial creation of this document:
+Completed development branches (merged into `main`):
 
 - `chore/frontend-bootstrap`
 - `chore/frontend-tooling`
+- `docs/frontend-planning`
 
 Current development branch:
 
-- `docs/frontend-planning`
+- `ci/frontend-validation` — initial local and remote validation passed;
+  [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4) remains open.
 
-Next planned development branch:
+Remaining M01 responsibilities:
 
-- `ci/frontend-validation`
+- Complete the CI-related documentation review and consolidated local validation.
+- Push the documentation update and verify the latest pull request checks.
+- Complete review and merge Pull Request #4.
+- Validate the workflow on `main`.
+- Configure main branch protection and the required status check.
+- Record M01 completion after all applicable criteria are satisfied.
+
+Next planned development branch, after M01 completion:
+
+- `feature/application-shell` (M02 — Visual Foundation and Navigation).
 
 The status register will evolve alongside
 the project.
