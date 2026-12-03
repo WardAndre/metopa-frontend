@@ -12,9 +12,17 @@ The backend MVP was completed on November 29, 2026, and is available in a separa
 
 The frontend currently targets the backend reference tag `backend-mvp-v0.1.0`.
 
-Frontend development is currently in M01 — Technical Foundation.
+Frontend development is currently in the closing phase of M01 — Technical Foundation.
 
-The initial continuous integration workflow has been implemented and successfully validated through Pull Request #4.
+All four originally planned Technical Foundation development branches have been completed and merged into `main`.
+
+The initial continuous integration workflow was implemented and successfully validated through Pull Request #4.
+
+Following the integration of Pull Request #4, continuous integration execution on `main` was also successfully validated.
+
+The `main` branch is protected by an active GitHub repository ruleset named `Protect main`.
+
+The Technical Foundation infrastructure is established. Formal milestone completion depends on integrating the final documentation update through the protected pull request workflow.
 
 ### Established Capabilities
 
@@ -29,21 +37,29 @@ The initial continuous integration workflow has been implemented and successfull
 - Integrated local validation workflow.
 - Frontend MVP planning documentation.
 - GitHub Actions continuous integration workflow.
-- Successful initial continuous integration execution on Linux.
+- Successful continuous integration execution on Linux.
+- Successful continuous integration execution through pull requests.
+- Successful continuous integration execution on `main`.
 - Shared GitHub Actions extension recommendation for VS Code.
+- Active main branch protection.
+- Required pull request integration.
+- Required frontend validation status check.
+- Protection against force pushes and branch deletion.
 
 ### Next Steps
 
-- Complete the continuous integration pull request.
-- Validate continuous integration execution on `main`.
-- Configure main branch protection and required status checks.
-- Complete the Technical Foundation milestone.
+- Complete the Technical Foundation documentation update.
+- Validate the first pull request under the active branch protection ruleset.
+- Confirm formal completion of the Technical Foundation milestone.
+- Begin M02 — Visual Foundation and Navigation.
 - Introduce application composition, shared layouts, and client-side routing.
 - Establish design tokens and theme management.
 - Introduce reusable interface components.
 - Implement backend HTTP integration and authentication.
 - Establish browser-based end-to-end testing.
 - Deliver functional capabilities incrementally.
+
+The first planned development branch of M02 is `feature/application-shell`.
 
 The detailed implementation sequence is available in the [Frontend MVP Roadmap](docs/ROADMAP.md).
 
@@ -66,13 +82,15 @@ The detailed implementation sequence is available in the [Frontend MVP Roadmap](
 | jsdom                 | 31.0.1               |
 | GitHub Actions        | GitHub-hosted CI     |
 
-These versions represent the established technical foundation baseline.
+These versions represent the established technical foundation baseline rather than a statement about the latest available upstream versions.
 
 Dependency declarations are maintained in `package.json`, while exact resolved dependency versions are maintained in `package-lock.json`.
 
 The required Node.js development version is defined in `.nvmrc`.
 
 Continuous integration configuration is maintained in `.github/workflows/frontend-ci.yml`.
+
+Main branch protection is managed through GitHub repository rulesets.
 
 ### Planned Technologies and Capabilities
 
@@ -108,7 +126,7 @@ The planned architecture follows a simplified feature-based approach, prioritizi
 
 ### Planned Application Organization
 
-The frontend architecture is organized into three primary areas.
+The planned frontend architecture is organized into three primary areas.
 
 | Area       | Responsibility                                            |
 | ---------- | --------------------------------------------------------- |
@@ -257,7 +275,7 @@ Shared editor settings are maintained in `.vscode/settings.json`.
 
 The GitHub Actions extension complements Prettier by providing workflow-specific validation and contextual development assistance.
 
-The extension retains its default configuration.
+No project-specific GitHub Actions extension settings are required.
 
 These extensions provide development support but are not required for application execution, automated testing, or continuous integration.
 
@@ -305,7 +323,7 @@ During active development, focused validation may be used according to the scope
 
 Documentation-only branches may consolidate formatting and validation into a single final review rather than execute the complete workflow after every individual document change.
 
-Local validation complements continuous integration but does not replace required remote validation.
+Local validation complements continuous integration but does not replace the required remote validation.
 
 ### Code Coverage
 
@@ -341,7 +359,7 @@ The planned E2E environment will include:
 - Controlled test accounts and resources.
 - Chromium as the initial automated browser target.
 
-The E2E infrastructure will be introduced during the HTTP and Authentication milestone.
+The E2E infrastructure will be introduced during M03 — HTTP and Authentication.
 
 The existing continuous integration workflow does not currently execute browser-based end-to-end tests.
 
@@ -393,7 +411,7 @@ Pushes to development branches without an associated pull request do not indepen
 
 Draft pull requests may be used when early continuous integration feedback is useful.
 
-Manual workflow dispatch becomes available when the corresponding workflow is present on the repository's default branch.
+The workflow is present on the repository's default branch, enabling manual workflow dispatch for authorized repository users.
 
 #### Workflow Security
 
@@ -524,21 +542,67 @@ These measurements represent historical execution results rather than mandatory 
 
 Build durations recorded on different execution environments should not be interpreted as a controlled performance benchmark.
 
+#### CI Integration History
+
+The initial continuous integration implementation was completed through the `ci/frontend-validation` development branch.
+
+The workflow was validated during the following integration stages:
+
+| Validation Stage                           | Result |
+| ------------------------------------------ | ------ |
+| Initial local validation                   | Passed |
+| Initial pull request CI execution          | Passed |
+| Local validation after documentation edits | Passed |
+| Final pull request CI execution            | Passed |
+| Pull Request #4 integration into `main`    | Merged |
+| CI execution following integration         | Passed |
+
+The final local validation of Pull Request #4 also confirmed that the documentation changes did not alter application behavior or generated production asset filenames and sizes.
+
+The continuous integration workflow is now operational on the repository's default branch.
+
+The recorded timing and coverage metrics in the initial CI baseline refer specifically to the first documented remote execution.
+
+Subsequent successful workflow executions are recorded as validation outcomes without attributing unverified individual timing or coverage measurements to those executions.
+
+#### Required Validation Status Check
+
+The `Frontend Validation` job is configured as a required status check through the active `Protect main` ruleset.
+
+| Configuration         | Value                 |
+| --------------------- | --------------------- |
+| Workflow              | `Frontend CI`         |
+| Required status check | `Frontend Validation` |
+| Status check source   | GitHub Actions        |
+| Target branch         | `main`                |
+| Enforcement           | Active                |
+
+Pull requests targeting `main` must satisfy the required status check before integration.
+
+Branches must also be up to date with `main` before merging.
+
+The configured status check provides an automated quality gate for formatting, static analysis, TypeScript validation, automated tests, coverage generation, and production builds.
+
+Coverage generation is required as part of the validation job, but no minimum coverage percentage is currently enforced.
+
+The status check does not replace meaningful code review, functional acceptance criteria, manual validation, or verified backend integration.
+
 #### Current Integration Status
 
-The initial workflow has been implemented and successfully validated through a pull request.
+The continuous integration infrastructure has been implemented, merged, and successfully validated through pull requests and execution on `main`.
 
-The remaining Technical Foundation responsibilities include:
+Main branch protection has been configured and activated.
 
-- Complete the continuous integration pull request.
-- Validate the workflow execution on `main`.
-- Configure main branch protection.
-- Configure the required validation status check.
-- Confirm Technical Foundation completion.
+The remaining Technical Foundation responsibilities are limited to:
 
-Main branch protection is not yet configured.
+- Final documentation updates.
+- Validation of the protected pull request integration workflow.
+- Integration of the final Technical Foundation documentation changes.
+- Formal confirmation of milestone completion.
 
-The current workflow validates formatting, static analysis, TypeScript, automated tests, code coverage, and production builds.
+The final documentation branch is `docs/technical-foundation-completion`.
+
+This branch provides the first opportunity to validate the established pull request workflow under the active repository ruleset.
 
 Browser-based end-to-end validation will be integrated incrementally as the corresponding infrastructure and functional scenarios become available.
 
@@ -650,20 +714,80 @@ Frontend development is organized into ten implementation milestones.
 
 ### Current Milestone Progress
 
-The Technical Foundation milestone is organized into four development branches.
+The Technical Foundation milestone was originally organized into four development branches.
 
-| Branch                     | Status      |
-| -------------------------- | ----------- |
-| `chore/frontend-bootstrap` | Completed   |
-| `chore/frontend-tooling`   | Completed   |
-| `docs/frontend-planning`   | Completed   |
-| `ci/frontend-validation`   | In progress |
+All four originally planned development branches have been completed and merged into `main`.
 
-The first three development branches have been merged into `main`.
+An additional documentation branch was introduced to record the established branch protection configuration and validate the protected integration workflow.
 
-The continuous integration branch has successfully completed its initial local and remote validation.
+| Branch                                 | Status      |
+| -------------------------------------- | ----------- |
+| `chore/frontend-bootstrap`             | Completed   |
+| `chore/frontend-tooling`               | Completed   |
+| `docs/frontend-planning`               | Completed   |
+| `ci/frontend-validation`               | Completed   |
+| `docs/technical-foundation-completion` | In progress |
 
-The milestone remains in progress until the continuous integration pull request is merged, the workflow is validated on `main`, and main branch protection is configured.
+The additional documentation branch does not expand the approved functional scope of the frontend MVP.
+
+The Technical Foundation infrastructure has been established, including:
+
+- Application bootstrap.
+- Development environment.
+- Reproducible dependency management.
+- Code quality infrastructure.
+- Automated testing infrastructure.
+- Code coverage reporting.
+- Integrated local validation.
+- Technical planning documentation.
+- Operational continuous integration.
+- Validated continuous integration execution on `main`.
+- Active main branch protection.
+- Required frontend validation status check.
+
+Formal milestone completion requires the final documentation changes to be validated and integrated through the protected pull request workflow.
+
+### Technical Foundation Completion Criteria
+
+- [x] Independent frontend repository established.
+- [x] Application bootstrap completed.
+- [x] Development environment established.
+- [x] Dependency management and lockfile established.
+- [x] Code quality infrastructure operational.
+- [x] Automated testing infrastructure operational.
+- [x] Coverage reporting operational.
+- [x] Production build validated.
+- [x] Integrated local validation operational.
+- [x] Frontend planning documentation established.
+- [x] Continuous integration workflow operational.
+- [x] Clean dependency installation validated in CI.
+- [x] Pull request CI execution validated.
+- [x] Continuous integration execution on `main` validated.
+- [x] All originally planned Technical Foundation branches merged.
+- [x] Main branch protection ruleset created and activated.
+- [x] Required frontend validation status check configured.
+- [ ] Final documentation update validated.
+- [ ] Protected pull request integration workflow validated.
+- [ ] Final Technical Foundation documentation changes merged.
+- [ ] Formal Technical Foundation completion confirmed.
+
+These criteria distinguish established technical infrastructure from the remaining milestone closure activities.
+
+### Next Implementation Milestone
+
+The next implementation milestone is:
+
+**M02 — Visual Foundation and Navigation**
+
+The planned development branches are:
+
+| Branch                      | Responsibility                                           |
+| --------------------------- | -------------------------------------------------------- |
+| `feature/application-shell` | Establish application composition, routing, and layouts. |
+| `feature/design-tokens`     | Establish shared styles, design tokens, and themes.      |
+| `feature/shared-ui`         | Introduce initial reusable interface components.         |
+
+M02 begins after the Technical Foundation milestone has been formally completed.
 
 The frontend is developed incrementally through focused branches and pull requests.
 
@@ -694,6 +818,10 @@ Development follows an incremental approach based on focused branches, meaningfu
 
 Branches should remain focused on a coherent implementation responsibility.
 
+The `main` branch is reserved for validated and reviewed integration changes.
+
+Development changes must be implemented through focused development branches rather than direct updates to `main`.
+
 ### Commit Conventions
 
 The project follows Conventional Commits.
@@ -715,6 +843,8 @@ Commit messages use English and should describe meaningful, coherent changes.
 
 Frequent commits and pushes are encouraged when development produces relevant progress.
 
+A development branch may contain multiple related commits when each commit represents a meaningful implementation change.
+
 ### Pull Requests
 
 Pull requests should remain focused, reviewable, and aligned with the implementation roadmap.
@@ -732,6 +862,8 @@ Validation claims must reflect checks that were actually executed.
 
 Draft pull requests may be used to validate infrastructure, obtain early continuous integration feedback, and prepare changes before final review.
 
+Pull requests must satisfy the active repository ruleset before integration into `main`.
+
 ### Integration Workflow
 
 The general development workflow is:
@@ -746,15 +878,21 @@ The general development workflow is:
 8. Commit and push the changes.
 9. Create a pull request.
 10. Review the changes and validation results.
-11. Confirm continuous integration checks pass.
-12. Merge the pull request.
-13. Update the local `main` branch.
+11. Resolve outstanding pull request review conversations.
+12. Confirm the development branch is up to date with `main`.
+13. Confirm the required continuous integration status check passes.
+14. Confirm the pull request is ready for integration.
+15. Merge the pull request using a merge commit.
+16. Update the local `main` branch.
+17. Review the continuous integration result following integration into `main`.
 
 The project prioritizes frequent, manageable integration changes rather than large pull requests containing unrelated responsibilities.
 
+If additional commits are introduced during pull request review, the required validation must apply to the latest applicable revision before integration.
+
 ### Continuous Integration Requirements
 
-Pull requests targeting `main` should complete the frontend validation workflow successfully before integration.
+Pull requests targeting `main` must satisfy the required `Frontend Validation` status check.
 
 Validation failures must be investigated and resolved rather than ignored.
 
@@ -762,22 +900,152 @@ Local validation does not replace the execution of configured GitHub Actions che
 
 New commits pushed to an open pull request trigger additional continuous integration validation under the configured workflow events.
 
+When the target branch changes, the development branch must be brought up to date before integration.
+
+Any new validation required by this update must complete successfully.
+
+Documentation-only pull requests remain subject to the same required remote validation.
+
+The repository does not currently require a separate coverage percentage check or browser-based end-to-end validation check.
+
+Additional required checks may be introduced when the corresponding infrastructure becomes operational and sufficiently stable.
+
 ### Main Branch Protection
 
-Main branch protection will be configured after the initial continuous integration pull request is merged and the workflow has been successfully validated on `main`.
+The `main` branch is protected by an active GitHub repository branch ruleset.
 
-The planned protection strategy includes:
+The ruleset was created after Pull Request #4 was merged and the continuous integration workflow was successfully validated on `main`.
 
-- Require pull requests before merging.
-- Require successful configured validation status checks.
-- Block force pushes.
-- Prevent branch deletion.
+#### Ruleset Configuration
 
-The initial solo-development workflow does not require approval from an additional reviewer.
+| Configuration       | Value          |
+| ------------------- | -------------- |
+| Ruleset name        | `Protect main` |
+| Ruleset type        | Branch ruleset |
+| Enforcement status  | Active         |
+| Target branches     | Default branch |
+| Protected branch    | `main`         |
+| Bypass list         | None           |
+| Active branch rules | 4              |
 
-The required status check will be selected using the actual check exposed by the successfully executed GitHub Actions workflow.
+The ruleset targets the repository's default branch rather than all development branches.
+
+No actors are configured to bypass the established protection rules.
+
+The repository ruleset is managed through GitHub repository settings.
+
+It is independent of the continuous integration workflow configuration maintained in the source repository.
+
+#### Active Branch Rules
+
+The following four branch rules are enabled:
+
+| Rule                                  | Responsibility                                |
+| ------------------------------------- | --------------------------------------------- |
+| Restrict deletions                    | Prevent deletion of the protected branch.     |
+| Require a pull request before merging | Require reviewed pull request integration.    |
+| Require status checks to pass         | Enforce the required frontend validation job. |
+| Block force pushes                    | Protect the established branch history.       |
+
+The remaining branch rules are not enabled by the initial protection configuration.
+
+#### Pull Request Requirements
+
+| Configuration                         | Value    |
+| ------------------------------------- | -------- |
+| Pull request required                 | Yes      |
+| Required approvals                    | 0        |
+| Code Owners approval required         | No       |
+| Approval of most recent push required | No       |
+| Conversation resolution required      | Yes      |
+| Allowed merge method                  | Merge    |
+| Squash merge                          | Disabled |
+| Rebase merge                          | Disabled |
+| Linear history required               | No       |
+
+The project is initially maintained by a single developer.
+
+The initial solo-development workflow therefore does not require approval from an additional reviewer.
+
+This does not eliminate the responsibility to review changes before integration.
+
+Pull request review conversations must be resolved before merging.
+
+Merge commits preserve the existing development commit history and the relationship between development branches and pull requests.
+
+Linear history is not required because the selected integration strategy permits merge commits.
+
+#### Required Status Check Configuration
+
+| Configuration                                    | Value                 |
+| ------------------------------------------------ | --------------------- |
+| Require status checks to pass                    | Enabled               |
+| Required status check                            | `Frontend Validation` |
+| Status check source                              | GitHub Actions        |
+| Require branches to be up to date before merging | Enabled               |
+| Do not require status checks on creation         | Disabled              |
+
+The required check corresponds to the validation job defined in `.github/workflows/frontend-ci.yml`.
+
+The `Frontend CI` workflow must provide the successful `Frontend Validation` status for the applicable pull request revision.
+
+Requiring the development branch to be up to date reduces the risk of integrating changes that were validated against an outdated version of `main`.
+
+#### Protection Boundaries
+
+The active ruleset is intended to prevent:
+
+- Direct updates to `main` outside the required pull request workflow.
+- Pull request integration without satisfying the required status check.
+- Pull request integration from an outdated development branch.
+- Pull request integration with unresolved review conversations.
+- Force pushes to `main`.
+- Deletion of `main`.
+
+The ruleset continues to permit ordinary development activities on non-targeted branches.
+
+Development branches may contain multiple commits and may receive frequent pushes.
+
+Changes to repository ruleset configuration must be intentional and reviewed.
+
+Protection rules must not be temporarily disabled solely to bypass failed validation or unresolved integration requirements.
 
 Branch protection does not replace meaningful pull request review.
+
+#### Protection Validation
+
+The `Protect main` ruleset has been created and its active status confirmed.
+
+The first practical validation of the protected integration workflow will use the `docs/technical-foundation-completion` branch.
+
+This validation should confirm that:
+
+- A development branch can be created and updated normally.
+- A pull request can target the protected `main` branch.
+- The `Frontend Validation` status check is displayed as required.
+- The required validation completes successfully.
+- The pull request satisfies the applicable protection requirements.
+- Integration succeeds using the configured merge method.
+
+Destructive operations such as branch deletion or force pushes are not required to validate the ordinary development workflow.
+
+The protected pull request validation will provide the final integration evidence for the Technical Foundation milestone.
+
+#### Future Protection Evolution
+
+The branch protection configuration may evolve as the project introduces additional infrastructure, maintainers, and quality requirements.
+
+Potential future considerations include:
+
+- Required browser-based end-to-end validation.
+- Additional security-related checks.
+- Coverage thresholds when justified.
+- Additional reviewer requirements.
+- Code ownership conventions.
+
+These capabilities are not mandatory under the current Technical Foundation configuration.
+
+Additional protection requirements should be introduced only when they provide meaningful quality or security benefits.
 
 ## Design Principles
 
