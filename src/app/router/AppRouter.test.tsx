@@ -41,4 +41,24 @@ describe('AppRouter', () => {
       screen.queryByRole('navigation', { name: 'Navegação principal' }),
     ).not.toBeInTheDocument()
   })
+
+  it('renders the studio route within the management layout', () => {
+    renderRouter('/studio')
+
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('navigation', { name: 'Navegação de gerenciamento' }),
+    ).toBeInTheDocument()
+
+    expect(
+      within(screen.getByRole('main')).getByRole('heading', {
+        name: 'Creator Studio',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.queryByRole('navigation', { name: 'Navegação principal' }),
+    ).not.toBeInTheDocument()
+  })
 })

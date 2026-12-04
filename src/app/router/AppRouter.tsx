@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import MainLayout from '../layouts/MainLayout'
+import ManagementLayout from '../layouts/ManagementLayout'
 import ReaderLayout from '../layouts/ReaderLayout'
 
 function HomePage() {
@@ -20,6 +21,15 @@ function ReaderPage() {
   )
 }
 
+function StudioPage() {
+  return (
+    <>
+      <h1>Creator Studio</h1>
+      <p>O gerenciamento de obras será disponibilizado em uma etapa posterior.</p>
+    </>
+  )
+}
+
 export default function AppRouter() {
   return (
     <Routes>
@@ -29,6 +39,10 @@ export default function AppRouter() {
 
       <Route element={<ReaderLayout />}>
         <Route path="works/:workId/read/:installmentId" element={<ReaderPage />} />
+      </Route>
+
+      <Route element={<ManagementLayout />}>
+        <Route path="studio" element={<StudioPage />} />
       </Route>
     </Routes>
   )
