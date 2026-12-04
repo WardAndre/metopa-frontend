@@ -10,7 +10,7 @@ function renderLayout(initialPath = '/studio') {
       <Routes>
         <Route path="/" element={<h1>Home content</h1>} />
 
-        <Route element={<ManagementLayout />}>
+        <Route element={<ManagementLayout section="studio" />}>
           <Route path="studio" element={<h1>Studio content</h1>} />
           <Route path="studio/works/example" element={<h1>Work content</h1>} />
         </Route>

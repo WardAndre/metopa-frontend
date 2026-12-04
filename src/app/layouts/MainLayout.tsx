@@ -13,6 +13,14 @@ export default function MainLayout() {
           <NavLink to="/" end>
             Início
           </NavLink>
+
+          <NavLink to="/library">Biblioteca</NavLink>
+
+          <NavLink to="/studio">Studio</NavLink>
+
+          <NavLink to="/login">Entrar</NavLink>
+
+          <NavLink to="/register">Cadastrar</NavLink>
         </nav>
       </header>
 

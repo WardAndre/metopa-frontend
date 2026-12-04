@@ -1,7 +1,13 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import styles from './ManagementLayout.module.css'
 
-export default function ManagementLayout() {
+type ManagementSection = 'studio' | 'moderation'
+
+type ManagementLayoutProps = {
+  section: ManagementSection
+}
+
+export default function ManagementLayout({ section }: ManagementLayoutProps) {
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
@@ -14,7 +20,11 @@ export default function ManagementLayout() {
         <nav aria-label="Navegação de gerenciamento" className={styles.navigation}>
           <p className={styles.navigationTitle}>Gerenciamento</p>
 
-          <NavLink to="/studio">Studio</NavLink>
+          {section === 'studio' ? (
+            <NavLink to="/studio">Studio</NavLink>
+          ) : (
+            <NavLink to="/admin/moderation">Moderação</NavLink>
+          )}
         </nav>
 
         <main className={styles.content}>
