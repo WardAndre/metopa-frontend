@@ -1,0 +1,65 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { describe, expect, it } from 'vitest'
+import MainLayout from './MainLayout'
+
+function renderLayout(initialPath = '/') {
+  return render(
+    <MemoryRouter initialEntries={[initialPath]}>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route index element={<h1>Home content</h1>} />
+          <Route path="example" element={<h1>Example content</h1>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('MainLayout', () => {
+  it('renders the shared header and navigation', () => {
+    renderLayout()
+
+    const header = screen.getByRole('banner')
+    const navigation = within(header).getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+
+    expect(within(header).getByRole('link', { name: 'Metopa' })).toHaveAttribute('href', '/')
+
+    expect(within(navigation).getByRole('link', { name: 'Início' })).toHaveAttribute('href', '/')
+  })
+
+  it('renders the matched child route inside the main content', () => {
+    renderLayout('/example')
+
+    const main = screen.getByRole('main')
+
+    expect(within(main).getByRole('heading', { name: 'Example content' })).toBeInTheDocument()
+  })
+
+  it('identifies the active navigation link', () => {
+    renderLayout()
+
+    expect(screen.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('navigates to the home route through the main navigation', async () => {
+    const user = userEvent.setup()
+
+    renderLayout('/example')
+
+    const homeLink = screen.getByRole('link', { name: 'Início' })
+
+    expect(homeLink).not.toHaveAttribute('aria-current')
+
+    await user.click(homeLink)
+
+    expect(await screen.findByRole('heading', { name: 'Home content' })).toBeInTheDocument()
+
+    expect(homeLink).toHaveAttribute('aria-current', 'page')
+
+    expect(screen.queryByRole('heading', { name: 'Example content' })).not.toBeInTheDocument()
+  })
+})

@@ -1,0 +1,24 @@
+import { Link, NavLink, Outlet } from 'react-router'
+import styles from './MainLayout.module.css'
+
+export default function MainLayout() {
+  return (
+    <>
+      <header className={styles.header}>
+        <Link to="/" className={styles.brand}>
+          Metopa
+        </Link>
+
+        <nav aria-label="Navegação principal" className={styles.navigation}>
+          <NavLink to="/" end>
+            Início
+          </NavLink>
+        </nav>
+      </header>
+
+      <main>
+        <Outlet />
+      </main>
+    </>
+  )
+}
