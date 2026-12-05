@@ -3,7 +3,7 @@ import styles from './ReaderLayout.module.css'
 
 export default function ReaderLayout() {
   return (
-    <main className={styles.reader}>
+    <main id="main-content" tabIndex={-1} className={styles.reader}>
       <Outlet />
     </main>
   )

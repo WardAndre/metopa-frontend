@@ -1,7 +1,20 @@
-import { Link, Route, Routes } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router'
 import MainLayout from '../layouts/MainLayout'
 import ManagementLayout from '../layouts/ManagementLayout'
 import ReaderLayout from '../layouts/ReaderLayout'
+
+type PageHeadingProps = {
+  title: string
+}
+
+function PageHeading({ title }: PageHeadingProps) {
+  useEffect(() => {
+    document.title = title === 'Metopa' ? title : `${title} | Metopa`
+  }, [title])
+
+  return <h1>{title}</h1>
+}
 
 type PlaceholderPageProps = {
   title: string
@@ -11,7 +24,7 @@ type PlaceholderPageProps = {
 function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   return (
     <>
-      <h1>{title}</h1>
+      <PageHeading title={title} />
       <p>{description}</p>
     </>
   )
@@ -20,7 +33,7 @@ function PlaceholderPage({ title, description }: PlaceholderPageProps) {
 function HomePage() {
   return (
     <>
-      <h1>Metopa</h1>
+      <PageHeading title="Metopa" />
       <p>Plataforma de publicação e leitura de narrativas visuais.</p>
     </>
   )
@@ -29,7 +42,7 @@ function HomePage() {
 function NotFoundPage() {
   return (
     <>
-      <h1>Página não encontrada</h1>
+      <PageHeading title="Página não encontrada" />
       <p>A página solicitada não existe ou não está disponível.</p>
       <Link to="/">Voltar ao início</Link>
     </>
@@ -37,6 +50,17 @@ function NotFoundPage() {
 }
 
 export default function AppRouter() {
+  const { pathname } = useLocation()
+  const previousPathname = useRef(pathname)
+
+  useEffect(() => {
+    if (previousPathname.current !== pathname) {
+      previousPathname.current = pathname
+
+      document.getElementById('main-content')?.focus()
+    }
+  }, [pathname])
+
   return (
     <Routes>
       <Route element={<MainLayout />}>

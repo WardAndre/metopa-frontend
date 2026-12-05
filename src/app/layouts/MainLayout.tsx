@@ -1,9 +1,12 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import SkipLink from './SkipLink'
 import styles from './MainLayout.module.css'
 
 export default function MainLayout() {
   return (
     <>
+      <SkipLink />
+
       <header className={styles.header}>
         <Link to="/" className={styles.brand}>
           Metopa
@@ -24,7 +27,7 @@ export default function MainLayout() {
         </nav>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
     </>

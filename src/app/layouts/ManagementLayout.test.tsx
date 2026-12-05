@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import ManagementLayout from './ManagementLayout'
+import styles from './ManagementLayout.module.css'
 
 function renderLayout(initialPath = '/studio') {
   return render(
@@ -51,10 +52,13 @@ describe('ManagementLayout', () => {
     ).toBeInTheDocument()
   })
 
-  it('keeps the studio navigation active on nested routes', () => {
+  it('keeps the studio section highlighted on nested routes without marking it as the current page', () => {
     renderLayout('/studio/works/example')
 
-    expect(screen.getByRole('link', { name: 'Studio' })).toHaveAttribute('aria-current', 'page')
+    const studioLink = screen.getByRole('link', { name: 'Studio' })
+
+    expect(studioLink).toHaveClass(styles.sectionActive)
+    expect(studioLink).not.toHaveAttribute('aria-current')
   })
 
   it('navigates back to the home route', async () => {

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { Link, MemoryRouter, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import AppRouter from './AppRouter'
 
@@ -10,6 +10,12 @@ function renderRouter(initialPath: string) {
       <AppRouter />
     </MemoryRouter>,
   )
+}
+
+function SearchParametersProbe() {
+  const { search } = useLocation()
+
+  return <output aria-label="Current search parameters">{search}</output>
 }
 
 describe('AppRouter', () => {
@@ -27,16 +33,23 @@ describe('AppRouter', () => {
 
       expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
 
+      const main = screen.getByRole('main')
+
       expect(
-        within(screen.getByRole('main')).getByRole('heading', {
+        within(main).getByRole('heading', {
           level: 1,
           name: heading,
         }),
       ).toBeInTheDocument()
 
+      expect(main).toHaveAttribute('id', 'main-content')
+      expect(main).toHaveAttribute('tabindex', '-1')
+
       expect(
         screen.queryByRole('navigation', { name: 'Navegação de gerenciamento' }),
       ).not.toBeInTheDocument()
+
+      expect(document.title).toBe(heading === 'Metopa' ? 'Metopa' : `${heading} | Metopa`)
     })
   })
 
@@ -47,12 +60,17 @@ describe('AppRouter', () => {
     ])('renders %s within the reader layout', (path, heading) => {
       renderRouter(path)
 
+      const main = screen.getByRole('main')
+
       expect(
-        within(screen.getByRole('main')).getByRole('heading', {
+        within(main).getByRole('heading', {
           level: 1,
           name: heading,
         }),
       ).toBeInTheDocument()
+
+      expect(main).toHaveAttribute('id', 'main-content')
+      expect(main).toHaveAttribute('tabindex', '-1')
 
       expect(screen.queryByRole('banner')).not.toBeInTheDocument()
 
@@ -63,6 +81,10 @@ describe('AppRouter', () => {
       expect(
         screen.queryByRole('navigation', { name: 'Navegação de gerenciamento' }),
       ).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('link', { name: 'Ir para o conteúdo' })).not.toBeInTheDocument()
+
+      expect(document.title).toBe(`${heading} | Metopa`)
     })
   })
 
@@ -87,17 +109,27 @@ describe('AppRouter', () => {
         name: 'Navegação de gerenciamento',
       })
 
+      const main = screen.getByRole('main')
+
       expect(
-        within(screen.getByRole('main')).getByRole('heading', {
+        within(main).getByRole('heading', {
           level: 1,
           name: heading,
         }),
       ).toBeInTheDocument()
 
-      expect(within(navigation).getByRole('link', { name: section })).toHaveAttribute(
-        'aria-current',
-        'page',
-      )
+      expect(main).toHaveAttribute('id', 'main-content')
+      expect(main).toHaveAttribute('tabindex', '-1')
+
+      const sectionLink = within(navigation).getByRole('link', {
+        name: section,
+      })
+
+      if (path === '/studio' || path === '/admin/moderation') {
+        expect(sectionLink).toHaveAttribute('aria-current', 'page')
+      } else {
+        expect(sectionLink).not.toHaveAttribute('aria-current')
+      }
 
       const otherSection = section === 'Studio' ? 'Moderação' : 'Studio'
 
@@ -106,6 +138,8 @@ describe('AppRouter', () => {
       expect(
         screen.queryByRole('navigation', { name: 'Navegação principal' }),
       ).not.toBeInTheDocument()
+
+      expect(document.title).toBe(`${heading} | Metopa`)
     })
   })
 
@@ -113,8 +147,10 @@ describe('AppRouter', () => {
     it.each(['/unknown', '/studio/unknown'])('renders the not found page for %s', (path) => {
       renderRouter(path)
 
+      const main = screen.getByRole('main')
+
       expect(
-        screen.getByRole('heading', {
+        within(main).getByRole('heading', {
           level: 1,
           name: 'Página não encontrada',
         }),
@@ -122,11 +158,16 @@ describe('AppRouter', () => {
 
       expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
 
-      expect(screen.getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/')
+      expect(within(main).getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute(
+        'href',
+        '/',
+      )
+
+      expect(document.title).toBe('Página não encontrada | Metopa')
     })
   })
 
-  it('supports navigation between the main and management layouts', async () => {
+  it('supports navigation and transfers focus between the main and management layouts', async () => {
     const user = userEvent.setup()
 
     renderRouter('/')
@@ -135,18 +176,117 @@ describe('AppRouter', () => {
 
     expect(await screen.findByRole('heading', { name: 'Minha biblioteca' })).toBeInTheDocument()
 
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(document.title).toBe('Minha biblioteca | Metopa')
+
     await user.click(screen.getByRole('link', { name: 'Studio' }))
 
     expect(await screen.findByRole('heading', { name: 'Creator Studio' })).toBeInTheDocument()
+
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(document.title).toBe('Creator Studio | Metopa')
 
     expect(
       screen.queryByRole('navigation', { name: 'Navegação principal' }),
     ).not.toBeInTheDocument()
 
+    expect(
+      screen.getByRole('navigation', { name: 'Navegação de gerenciamento' }),
+    ).toBeInTheDocument()
+
     await user.click(screen.getByRole('link', { name: 'Voltar ao início' }))
 
     expect(await screen.findByRole('heading', { name: 'Metopa' })).toBeInTheDocument()
 
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(document.title).toBe('Metopa')
+
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+
+    expect(
+      screen.queryByRole('navigation', { name: 'Navegação de gerenciamento' }),
+    ).not.toBeInTheDocument()
+  })
+
+  describe('keyboard accessibility', () => {
+    it.each(['/', '/studio', '/admin/moderation'])(
+      'supports skipping to the main content on %s',
+      async (path) => {
+        const user = userEvent.setup()
+
+        renderRouter(path)
+
+        const skipLink = screen.getByRole('link', {
+          name: 'Ir para o conteúdo',
+        })
+
+        const main = screen.getByRole('main')
+
+        expect(skipLink).toHaveAttribute('href', '#main-content')
+        expect(main).not.toHaveFocus()
+
+        await user.tab()
+
+        expect(skipLink).toHaveFocus()
+
+        await user.keyboard('{Enter}')
+
+        expect(main).toHaveAttribute('id', 'main-content')
+        expect(main).toHaveAttribute('tabindex', '-1')
+        expect(main).toHaveFocus()
+      },
+    )
+
+    it('preserves focus when only the search parameters change', async () => {
+      const user = userEvent.setup()
+
+      render(
+        <MemoryRouter initialEntries={['/?page=0']}>
+          <Link to="/?page=1">Change page parameter</Link>
+          <SearchParametersProbe />
+          <AppRouter />
+        </MemoryRouter>,
+      )
+
+      const link = screen.getByRole('link', {
+        name: 'Change page parameter',
+      })
+
+      const searchParameters = screen.getByLabelText('Current search parameters')
+
+      expect(searchParameters).toHaveTextContent('?page=0')
+
+      await user.click(link)
+
+      expect(await screen.findByText('?page=1')).toBeInTheDocument()
+      expect(searchParameters).toHaveTextContent('?page=1')
+
+      expect(link).toHaveFocus()
+      expect(screen.getByRole('main')).not.toHaveFocus()
+      expect(document.title).toBe('Metopa')
+    })
+
+    it('supports keyboard navigation back to the home route from the not found page', async () => {
+      const user = userEvent.setup()
+
+      renderRouter('/unknown')
+
+      const main = screen.getByRole('main')
+
+      const homeLink = within(main).getByRole('link', {
+        name: 'Voltar ao início',
+      })
+
+      homeLink.focus()
+
+      expect(homeLink).toHaveFocus()
+
+      await user.keyboard('{Enter}')
+
+      expect(await screen.findByRole('heading', { name: 'Metopa' })).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Metopa')
+    })
   })
 })

@@ -27,6 +27,7 @@
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   flex: 1;
 }
 
@@ -47,7 +48,8 @@
   color: inherit;
 }
 
-.navigation a[aria-current='page'] {
+.navigation a[aria-current='page'],
+.navigation .sectionActive {
   font-weight: 600;
 }
 
@@ -59,6 +61,7 @@
 @media (min-width: 48rem) {
   .workspace {
     grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: 1fr;
   }
 
   .navigation {

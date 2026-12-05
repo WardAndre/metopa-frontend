@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useMatch } from 'react-router'
+import SkipLink from './SkipLink'
 import styles from './ManagementLayout.module.css'
 
 type ManagementSection = 'studio' | 'moderation'
@@ -8,8 +9,12 @@ type ManagementLayoutProps = {
 }
 
 export default function ManagementLayout({ section }: ManagementLayoutProps) {
+  const studioMatch = useMatch('/studio/*')
+
   return (
     <div className={styles.layout}>
+      <SkipLink />
+
       <header className={styles.header}>
         <span className={styles.brand}>Metopa</span>
 
@@ -21,13 +26,17 @@ export default function ManagementLayout({ section }: ManagementLayoutProps) {
           <p className={styles.navigationTitle}>Gerenciamento</p>
 
           {section === 'studio' ? (
-            <NavLink to="/studio">Studio</NavLink>
+            <NavLink to="/studio" end className={studioMatch ? styles.sectionActive : undefined}>
+              Studio
+            </NavLink>
           ) : (
-            <NavLink to="/admin/moderation">Moderação</NavLink>
+            <NavLink to="/admin/moderation" end>
+              Moderação
+            </NavLink>
           )}
         </nav>
 
-        <main className={styles.content}>
+        <main id="main-content" tabIndex={-1} className={styles.content}>
           <Outlet />
         </main>
       </div>
