@@ -1,0 +1,8 @@
+.reader {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem;
+  background-color: #18181b;
+  color: #fafafa;
+  color-scheme: dark;
+}
