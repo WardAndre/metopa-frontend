@@ -12,19 +12,25 @@ The backend MVP was completed on November 29, 2026, and is available in a separa
 
 The frontend currently targets the backend reference tag `backend-mvp-v0.1.0`.
 
-Frontend development is currently in the closing phase of M01 — Technical Foundation.
+M01 — Technical Foundation was formally completed on December 3, 2026, following the successful integration of all five development branches.
 
-All four originally planned Technical Foundation development branches have been completed and merged into `main`.
-
-The initial continuous integration workflow was implemented and successfully validated through Pull Request #4.
-
-Following the integration of Pull Request #4, continuous integration execution on `main` was also successfully validated.
+The initial continuous integration workflow was implemented and validated through Pull Request #4. Subsequent execution on `main` was also successfully validated.
 
 The `main` branch is protected by an active GitHub repository ruleset named `Protect main`.
 
-The Technical Foundation infrastructure is established. Formal milestone completion depends on integrating the final documentation update through the protected pull request workflow.
+The final Technical Foundation documentation branch was successfully integrated through the protected pull request workflow.
+
+Frontend development is currently progressing through M02 — Visual Foundation and Navigation.
+
+The code implementation of `feature/application-shell` has been completed and locally validated.
+
+The current validated code reference for this development branch is commit `343c68e`.
+
+Documentation updates, final validation, and protected pull request integration remain pending.
 
 ### Established Capabilities
+
+#### Technical Foundation
 
 - Independent frontend repository.
 - React, TypeScript, and Vite application foundation.
@@ -36,30 +42,83 @@ The Technical Foundation infrastructure is established. Formal milestone complet
 - V8 code coverage reporting.
 - Integrated local validation workflow.
 - Frontend MVP planning documentation.
-- GitHub Actions continuous integration workflow.
+- Operational GitHub Actions continuous integration.
 - Successful continuous integration execution on Linux.
 - Successful continuous integration execution through pull requests.
 - Successful continuous integration execution on `main`.
-- Shared GitHub Actions extension recommendation for VS Code.
+- Shared VS Code extension recommendations.
 - Active main branch protection.
 - Required pull request integration.
 - Required frontend validation status check.
 - Protection against force pushes and branch deletion.
+- Validated protected pull request integration workflow.
+
+#### Application Shell
+
+The following capabilities have been implemented and locally validated in `feature/application-shell`:
+
+- Application-level composition.
+- Declarative client-side routing through React Router.
+- Main Layout.
+- Reader Layout.
+- Management Layout.
+- All thirteen planned MVP URL patterns.
+- Client-side fallback for unknown routes.
+- Shared and contextual navigation.
+- Component-scoped styling through CSS Modules.
+- Initial responsive layout behavior.
+- Route-specific document titles.
+- Programmatic focus management during pathname navigation.
+- Focus preservation during search parameter changes.
+- Keyboard-accessible skip links.
+- Semantic content regions.
+- Distinction between active management sections and current pages.
+- Automated routing and layout integration tests.
+- Automated accessibility-related interaction tests.
+
+### Current Limitations
+
+The Application Shell establishes the initial navigation and presentation infrastructure of the frontend.
+
+Most feature-specific pages are represented by temporary placeholders.
+
+The existence of a route does not indicate that its corresponding functional capability has been implemented.
+
+The current frontend does not yet provide:
+
+- Backend HTTP communication.
+- User registration.
+- Authentication and session management.
+- Frontend authorization and protected navigation.
+- Functional public work discovery.
+- Functional work details.
+- Functional reading experiences.
+- Personal library management.
+- Reading progress management.
+- Creator work management.
+- Creator publication workflows.
+- Administrative moderation.
+- Browser-based end-to-end testing.
+
+Routes intended for authenticated users and administrators currently render structural placeholders only.
+
+They do not retrieve private resources or execute protected business operations.
+
+The implemented visual values remain provisional until the design system foundation is established.
+
+Accessibility-related behaviors have been introduced, but complete WCAG conformance has not been established.
 
 ### Next Steps
 
-- Complete the Technical Foundation documentation update.
-- Validate the first pull request under the active branch protection ruleset.
-- Confirm formal completion of the Technical Foundation milestone.
-- Begin M02 — Visual Foundation and Navigation.
-- Introduce application composition, shared layouts, and client-side routing.
+- Complete the Application Shell documentation updates.
+- Execute the final branch validation.
+- Integrate `feature/application-shell` through the protected pull request workflow.
 - Establish design tokens and theme management.
 - Introduce reusable interface components.
+- Complete M02 — Visual Foundation and Navigation.
 - Implement backend HTTP integration and authentication.
 - Establish browser-based end-to-end testing.
 - Deliver functional capabilities incrementally.
-
-The first planned development branch of M02 is `feature/application-shell`.
 
 The detailed implementation sequence is available in the [Frontend MVP Roadmap](docs/ROADMAP.md).
 
@@ -73,8 +132,10 @@ The detailed implementation sequence is available in the [Frontend MVP Roadmap](
 | npm                   | 10.9.9               |
 | React                 | 19.3.1               |
 | React DOM             | 19.3.1               |
+| React Router          | 8.5.3                |
 | TypeScript            | 6.0.3                |
 | Vite                  | 8.4.0                |
+| CSS Modules           | Vite integration     |
 | ESLint                | 10.16.0              |
 | Prettier              | 3.10.1               |
 | Vitest                | 5.1.2                |
@@ -82,9 +143,17 @@ The detailed implementation sequence is available in the [Frontend MVP Roadmap](
 | jsdom                 | 31.0.1               |
 | GitHub Actions        | GitHub-hosted CI     |
 
-These versions represent the established technical foundation baseline rather than a statement about the latest available upstream versions.
+These versions describe the established frontend technology baseline rather than the latest available upstream versions.
 
-Dependency declarations are maintained in `package.json`, while exact resolved dependency versions are maintained in `package-lock.json`.
+React Router is installed as an exact production dependency and is used in Declarative Mode.
+
+The routing implementation uses React Router directly through the `react-router` package.
+
+CSS Modules provide component-scoped styling through the existing Vite integration without introducing an additional runtime styling dependency.
+
+Dependency declarations are maintained in `package.json`.
+
+Exact dependency resolutions are maintained in `package-lock.json`.
 
 The required Node.js development version is defined in `.nvmrc`.
 
@@ -96,8 +165,6 @@ Main branch protection is managed through GitHub repository rulesets.
 
 | Technology or Capability | Responsibility                                      |
 | ------------------------ | --------------------------------------------------- |
-| React Router             | Client-side routing and navigation.                 |
-| CSS Modules              | Component-scoped styling.                           |
 | CSS Custom Properties    | Shared design tokens and theme values.              |
 | Fetch API                | Native HTTP communication with the backend.         |
 | React Context            | Shared session and theme state where appropriate.   |
@@ -108,13 +175,15 @@ These technologies and capabilities will be introduced incrementally according t
 
 Additional dependencies should only be introduced when justified by actual project requirements.
 
+The project prioritizes native browser capabilities and existing application dependencies before introducing additional libraries.
+
 For detailed technology decisions, development tools, dependency management, and evaluated alternatives, see the [Technology Stack](docs/TECH_STACK.md).
 
 ## Architecture
 
 The frontend is designed as a client-side rendered single-page application (SPA).
 
-The planned architecture follows a simplified feature-based approach, prioritizing:
+The architecture follows a simplified feature-based approach, prioritizing:
 
 - Simplicity and maintainability.
 - Separation of responsibilities.
@@ -126,7 +195,7 @@ The planned architecture follows a simplified feature-based approach, prioritizi
 
 ### Planned Application Organization
 
-The planned frontend architecture is organized into three primary areas.
+The frontend architecture is organized around three primary areas.
 
 | Area       | Responsibility                                            |
 | ---------- | --------------------------------------------------------- |
@@ -143,9 +212,179 @@ The six primary planned features are:
 - `studio`
 - `moderation`
 
-The architecture will be introduced incrementally as corresponding implementation responsibilities emerge.
+The architecture will evolve incrementally as corresponding implementation responsibilities emerge.
 
 Directories and abstractions should not be created solely to anticipate hypothetical future requirements.
+
+### Implemented Application Organization
+
+The initial application composition, routing, and layout infrastructure is implemented under `src/app`.
+
+The current source organization is:
+
+```text
+src/
+├── app/
+│   ├── layouts/
+│   │   ├── MainLayout.module.css
+│   │   ├── MainLayout.test.tsx
+│   │   ├── MainLayout.tsx
+│   │   ├── ManagementLayout.module.css
+│   │   ├── ManagementLayout.test.tsx
+│   │   ├── ManagementLayout.tsx
+│   │   ├── ReaderLayout.module.css
+│   │   ├── ReaderLayout.test.tsx
+│   │   ├── ReaderLayout.tsx
+│   │   ├── SkipLink.module.css
+│   │   └── SkipLink.tsx
+│   ├── router/
+│   │   ├── AppRouter.test.tsx
+│   │   └── AppRouter.tsx
+│   ├── App.test.tsx
+│   └── App.tsx
+├── test/
+│   └── setup.ts
+├── index.css
+└── main.tsx
+```
+
+The implementation separates React initialization, application-level composition, route definitions, and shared layout responsibilities.
+
+| Component          | Responsibility                                        |
+| ------------------ | ----------------------------------------------------- |
+| `main.tsx`         | React application initialization.                     |
+| `App.tsx`          | Application composition and browser router setup.     |
+| `AppRouter.tsx`    | Declarative routing and navigation focus management.  |
+| `MainLayout`       | General application navigation and content structure. |
+| `ReaderLayout`     | Dedicated reading and preview structure.              |
+| `ManagementLayout` | Contextual creator and administrative management.     |
+| `SkipLink`         | Keyboard-accessible navigation to the main region.    |
+
+The application entry point remains independent of individual route definitions and feature-specific behavior.
+
+Application providers will be introduced at the composition level when their corresponding responsibilities become necessary.
+
+### Application Composition
+
+The current application composition follows this relationship:
+
+```text
+main.tsx
+    └── StrictMode
+        └── App
+            └── BrowserRouter
+                └── AppRouter
+                    ├── MainLayout
+                    ├── ReaderLayout
+                    └── ManagementLayout
+```
+
+The application uses `BrowserRouter` at the composition level and declarative route definitions through `Routes` and `Route`.
+
+The layouts are independently selected by the router rather than nested inside one another.
+
+Each layout renders its matching child route through React Router's `Outlet`.
+
+### Shared Application Layouts
+
+| Layout             | Responsibility                                   |
+| ------------------ | ------------------------------------------------ |
+| `MainLayout`       | Public navigation and general application pages. |
+| `ReaderLayout`     | Dedicated public reading and creator preview.    |
+| `ManagementLayout` | Creator Studio and administrative management.    |
+
+Each layout owns its primary semantic content region.
+
+The Main and Management layouts include skip links that allow keyboard users to bypass repeated navigation.
+
+The Reader Layout does not include general application navigation and establishes a dedicated dark reading environment.
+
+The Management Layout receives an explicit section context to distinguish Creator Studio from administrative moderation.
+
+This context controls presentation and navigation only.
+
+It does not represent an authentication or authorization mechanism.
+
+### Application Routing
+
+The initial routing infrastructure covers all thirteen planned MVP URL patterns.
+
+| Route                                                       | Layout     |
+| ----------------------------------------------------------- | ---------- |
+| `/`                                                         | Main       |
+| `/works/:workId`                                            | Main       |
+| `/login`                                                    | Main       |
+| `/register`                                                 | Main       |
+| `/library`                                                  | Main       |
+| `/works/:workId/read/:installmentId`                        | Reader     |
+| `/studio/works/:workId/installments/:installmentId/preview` | Reader     |
+| `/studio`                                                   | Management |
+| `/studio/works/new`                                         | Management |
+| `/studio/works/:workId`                                     | Management |
+| `/studio/works/:workId/edit`                                | Management |
+| `/studio/works/:workId/installments/:installmentId`         | Management |
+| `/admin/moderation`                                         | Management |
+
+Unknown URLs are handled by a wildcard fallback rendered within the Main Layout.
+
+The fallback provides a recovery link to the home route.
+
+This is a client-side not found state and does not independently establish an HTTP 404 response from the hosting server.
+
+Production hosting will need to support direct navigation to valid SPA routes.
+
+The current routing infrastructure does not verify the existence, visibility, or ownership of resources identified by dynamic URL parameters.
+
+Those responsibilities depend on future backend integration.
+
+Temporary page components remain within the routing implementation until their corresponding feature responsibilities are introduced.
+
+For the complete screen and route reference, see the [Screen Mapping](docs/SCREEN_MAPPING.md).
+
+### Navigation and Accessibility Foundations
+
+The Application Shell introduces the following navigation conventions:
+
+- Route-specific document titles.
+- A single primary content region within the active layout.
+- Programmatically focusable main content.
+- Keyboard-accessible skip links in layouts containing repeated navigation.
+- Focus transfer when the current pathname changes.
+- Preservation of focus when only URL search parameters change.
+- Preservation of initial browser focus during the first application render.
+- Semantic identification of the current navigation page.
+- Visual identification of the active Creator Studio section on descendant routes.
+
+The shared main content target uses the identifier `main-content`.
+
+The element is programmatically focusable without being included in the ordinary sequential keyboard navigation order.
+
+The initial navigation focus policy does not establish specialized focus behavior for future dialogs, forms, reader controls, or asynchronous content transitions.
+
+Those behaviors will be introduced according to their respective feature requirements.
+
+### Styling Organization
+
+Component-specific styles are maintained in colocated CSS Module files.
+
+Initial global styles are maintained in `src/index.css`.
+
+The current layouts use native CSS features, including:
+
+- Flexbox.
+- CSS Grid.
+- Responsive media queries.
+- Dynamic viewport height units with viewport height fallbacks.
+- Inherited color and typography values.
+- System color values where appropriate.
+
+The Management Layout uses a mobile-first structure in which navigation is positioned above the content on smaller viewports.
+
+At larger viewport widths, navigation is positioned alongside the main content.
+
+The current breakpoint, spacing, typography, and color values are provisional.
+
+Shared design tokens and theme management will be established during `feature/design-tokens`.
 
 ### Architectural Boundaries
 
@@ -156,6 +395,8 @@ The backend remains authoritative for business rules, authentication, authorizat
 The frontend must not access the backend database or physical file storage directly.
 
 Frontend route protection improves usability but does not replace backend authorization.
+
+Feature-specific directories and shared infrastructure will be introduced only when actual implementation responsibilities justify them.
 
 For detailed architectural principles, source organization, and dependency boundaries, see the [Frontend Architecture](docs/ARCHITECTURE.md).
 
@@ -203,7 +444,7 @@ The application is available by default at:
 
 http://localhost:5173
 
-The current application foundation can run independently of the backend.
+The current Application Shell can run independently of the backend.
 
 ### Production Build
 
@@ -299,7 +540,50 @@ Shared test initialization is maintained in `src/test/setup.ts`.
 
 Tests should prioritize observable behavior rather than unnecessary coupling to implementation details.
 
-The initial automated test suite has been successfully executed in both the local macOS development environment and the Linux-based continuous integration environment.
+The initial Technical Foundation test suite was successfully executed in both the local macOS development environment and the Linux-based continuous integration environment.
+
+The Application Shell implementation extends this infrastructure with layout behavior, routing integration, navigation, and accessibility-related scenarios.
+
+### Application Shell Test Suite
+
+The locally validated Application Shell test suite consists of five test files.
+
+| Test File                   | Responsibility                           | Tests |
+| --------------------------- | ---------------------------------------- | ----: |
+| `App.test.tsx`              | Application composition and rendering.   |     2 |
+| `MainLayout.test.tsx`       | Shared navigation and content structure. |     4 |
+| `ReaderLayout.test.tsx`     | Reading and preview layout behavior.     |     2 |
+| `ManagementLayout.test.tsx` | Contextual management layout behavior.   |     4 |
+| `AppRouter.test.tsx`        | Routing, navigation, and accessibility.  |    21 |
+| **Total**                   |                                          |    33 |
+
+The current automated tests verify:
+
+- Application composition and initial rendering.
+- Semantic layout structure.
+- Shared and contextual navigation.
+- Rendering of matched child routes.
+- Route resolution for all thirteen planned MVP URL patterns.
+- Correct layout selection.
+- Active navigation semantics.
+- Distinction between active sections and current pages.
+- Unknown route handling.
+- Navigation between layouts.
+- Route-specific document titles.
+- Programmatic focus transfer.
+- Focus preservation during search parameter changes.
+- Keyboard activation of skip links.
+- Keyboard-based recovery from unknown routes.
+
+Routing integration tests use `MemoryRouter` to exercise navigation independently of the browser's actual location.
+
+Parameterized tests verify groups of routes that share the same structural responsibilities.
+
+The Application Shell tests currently validate infrastructure and placeholder behavior rather than complete business functionality.
+
+The latest Application Shell test suite has been successfully validated in the local development environment.
+
+Remote validation of this development branch remains part of its pending pull request integration.
 
 ### Local Validation
 
@@ -321,7 +605,7 @@ The workflow stops when a validation step fails.
 
 During active development, focused validation may be used according to the scope of the change.
 
-Documentation-only branches may consolidate formatting and validation into a single final review rather than execute the complete workflow after every individual document change.
+Documentation-only work may consolidate formatting and validation into a single final review rather than execute the complete workflow after every individual document change.
 
 Local validation complements continuous integration but does not replace the required remote validation.
 
@@ -333,7 +617,9 @@ To generate code coverage reports, run:
 npm run test:coverage
 ```
 
-Coverage results are displayed in the terminal. HTML and LCOV reports are generated in the `coverage/` directory.
+Coverage results are displayed in the terminal.
+
+HTML and LCOV reports are generated in the `coverage/` directory.
 
 - HTML report: `coverage/index.html`.
 - LCOV report: `coverage/lcov.info`.
@@ -345,6 +631,88 @@ Code coverage is used as a quality indicator rather than an isolated implementat
 No mandatory coverage threshold is currently enforced.
 
 The continuous integration workflow executes the coverage-enabled test command to validate the automated test suite and generate coverage reports in a single operation.
+
+#### Application Shell Coverage Baseline
+
+The following coverage results were recorded locally on December 4, 2026, for the Application Shell implementation represented by commit `343c68e`.
+
+| Metric     | Covered | Total | Coverage |
+| ---------- | ------: | ----: | -------: |
+| Statements |      21 |    22 |   95.45% |
+| Branches   |       7 |     8 |   87.50% |
+| Functions  |      13 |    13 |     100% |
+| Lines      |      21 |    22 |   95.45% |
+
+Coverage by source area:
+
+| Source Area       | Statements | Branches | Functions | Lines |
+| ----------------- | ---------: | -------: | --------: | ----: |
+| `src`             |        0/1 |      0/0 |       0/0 |   0/1 |
+| `src/app`         |        1/1 |      0/0 |       1/1 |   1/1 |
+| `src/app/layouts` |        7/7 |      3/4 |       5/5 |   7/7 |
+| `src/app/router`  |      13/13 |      4/4 |       7/7 | 13/13 |
+| **Total**         |      21/22 |      7/8 |     13/13 | 21/22 |
+
+The remaining uncovered statement and line belong to the React application entry point in `main.tsx`.
+
+This entry point is not directly executed by the current component and routing integration tests.
+
+One conditional branch remains uncovered in `ManagementLayout.tsx`.
+
+The current coverage results are accepted as the Application Shell implementation baseline.
+
+Tests are not introduced solely to achieve a particular coverage percentage.
+
+Source files are not excluded from coverage reporting solely to improve aggregate results.
+
+High coverage does not independently establish complete functional correctness, accessibility conformance, or production readiness.
+
+#### Application Shell Local Validation Baseline
+
+| Metric                          |    Result |
+| ------------------------------- | --------: |
+| Test files passed               |         5 |
+| Automated tests passed          |        33 |
+| Automated tests failed          |         0 |
+| Statement coverage              |    95.45% |
+| Branch coverage                 |    87.50% |
+| Function coverage               |      100% |
+| Line coverage                   |    95.45% |
+| Transformed production modules  |       102 |
+| HTML                            |   0.39 kB |
+| HTML (gzip)                     |   0.26 kB |
+| CSS                             |   2.10 kB |
+| CSS (gzip)                      |   0.79 kB |
+| JavaScript                      | 262.12 kB |
+| JavaScript (gzip)               |  82.97 kB |
+| Local production build duration |    399 ms |
+
+The generated CSS and JavaScript artifact filenames recorded during this validation were:
+
+- `index-Db4bebGW.css`
+- `index-BlRUO13Q.js`
+
+The latest dependency audit performed during Application Shell development reported zero known vulnerabilities.
+
+No dependency changes were introduced during the subsequent accessibility implementation.
+
+The recorded metrics represent local historical measurements.
+
+They do not establish mandatory coverage thresholds, performance targets, or controlled benchmark results.
+
+The historical Technical Foundation CI baseline remains preserved separately.
+
+#### Coverage and Test Execution Conventions
+
+The project retains the standard test isolation configuration.
+
+No test isolation settings have been relaxed solely to reduce execution time.
+
+The Vitest environment performance diagnostics may be reviewed as the test suite grows.
+
+Changes to test execution infrastructure should be justified by reproducible evidence and should preserve reliable test isolation.
+
+For detailed testing conventions, see the [Testing Strategy](docs/TESTING.md).
 
 ### End-to-End Testing
 
@@ -363,6 +731,19 @@ The E2E infrastructure will be introduced during M03 — HTTP and Authentication
 
 The existing continuous integration workflow does not currently execute browser-based end-to-end tests.
 
+The current jsdom-based tests do not replace browser-based validation of:
+
+- Actual CSS layout behavior.
+- Responsive viewport behavior.
+- Native browser navigation.
+- Visual focus indicators.
+- Browser compatibility.
+- Backend integration.
+- Complete user journeys.
+- Assistive technology behavior.
+
+Manual browser validation complements the current automated test suite.
+
 ### Continuous Integration
 
 GitHub Actions provides the frontend continuous integration infrastructure.
@@ -373,7 +754,7 @@ The workflow is maintained in:
 
 The frontend maintains an independent validation workflow within its own repository.
 
-The initial workflow does not require the backend application, PostgreSQL, backend file storage, or browser-based end-to-end testing infrastructure.
+The current workflow does not require the backend application, PostgreSQL, backend file storage, or browser-based end-to-end testing infrastructure.
 
 #### Workflow Configuration
 
@@ -417,7 +798,7 @@ The workflow is present on the repository's default branch, enabling manual work
 
 The workflow follows the principle of least privilege.
 
-The initial configuration includes:
+The established configuration includes:
 
 - Read-only repository contents permission.
 - Disabled persistence of checkout credentials.
@@ -482,7 +863,7 @@ The current workflow provides:
 
 HTML and LCOV coverage reports are generated during workflow execution but are not uploaded as persistent workflow artifacts.
 
-The initial workflow does not introduce an external code quality or coverage reporting service.
+The current workflow does not introduce an external code quality or coverage reporting service.
 
 #### Initial CI Baseline
 
@@ -508,6 +889,8 @@ The workflow completed successfully in the GitHub-hosted Linux environment.
 The dependency installation step reported zero known vulnerabilities at the time of execution.
 
 This result represents the dependency audit information available during the recorded installation and does not establish the absence of all security vulnerabilities.
+
+This baseline is retained as a historical record of the initial Technical Foundation CI implementation.
 
 #### Local and CI Validation Baseline
 
@@ -536,7 +919,7 @@ The generated CSS and JavaScript artifact filenames were also preserved:
 - `index-CvAa_uh8.css`
 - `index-ZZHtJv34.js`
 
-The successful remote dependency installation and matching validation results establish an initial cross-environment technical baseline.
+The successful remote dependency installation and matching validation results established an initial cross-environment technical baseline.
 
 These measurements represent historical execution results rather than mandatory performance or coverage targets.
 
@@ -559,7 +942,9 @@ The workflow was validated during the following integration stages:
 
 The final local validation of Pull Request #4 also confirmed that the documentation changes did not alter application behavior or generated production asset filenames and sizes.
 
-The continuous integration workflow is now operational on the repository's default branch.
+The continuous integration workflow is operational on the repository's default branch.
+
+Following the activation of main branch protection, the additional `docs/technical-foundation-completion` branch was successfully validated and integrated through the protected pull request workflow.
 
 The recorded timing and coverage metrics in the initial CI baseline refer specifically to the first documented remote execution.
 
@@ -591,18 +976,27 @@ The status check does not replace meaningful code review, functional acceptance 
 
 The continuous integration infrastructure has been implemented, merged, and successfully validated through pull requests and execution on `main`.
 
-Main branch protection has been configured and activated.
+Main branch protection is configured and active.
 
-The remaining Technical Foundation responsibilities are limited to:
+The final Technical Foundation documentation branch, `docs/technical-foundation-completion`, was successfully integrated through the protected pull request workflow.
 
-- Final documentation updates.
-- Validation of the protected pull request integration workflow.
-- Integration of the final Technical Foundation documentation changes.
-- Formal confirmation of milestone completion.
+M01 — Technical Foundation was formally completed on December 3, 2026.
 
-The final documentation branch is `docs/technical-foundation-completion`.
+The current development milestone is M02 — Visual Foundation and Navigation.
 
-This branch provides the first opportunity to validate the established pull request workflow under the active repository ruleset.
+The `feature/application-shell` development branch has completed its code implementation and local validation.
+
+Its pending integration activities include:
+
+- Completion of affected documentation updates.
+- Final integrated local validation.
+- Final Git diff review.
+- Pull request creation.
+- Required frontend validation status check.
+- Protected integration into `main`.
+- Validation of continuous integration following the merge.
+
+The Application Shell local validation baseline must not be interpreted as an already completed remote CI execution for the branch.
 
 Browser-based end-to-end validation will be integrated incrementally as the corresponding infrastructure and functional scenarios become available.
 
@@ -625,6 +1019,12 @@ The backend provides the REST API, business rules, authentication, authorization
 The frontend will use the native Fetch API and shared HTTP infrastructure to communicate with the backend.
 
 The existing backend session-based authentication and CSRF protection mechanisms will be preserved.
+
+The Application Shell currently operates without backend communication.
+
+Dynamic frontend route parameters do not yet trigger backend resource retrieval.
+
+The existence of creator, library, preview, or administrative routes does not establish authenticated or authorized access to backend resources.
 
 ### Planned Local Integration Environment
 
@@ -682,6 +1082,7 @@ The frontend MVP planning, architectural decisions, technical conventions, and i
 | User profiles                      |     4 |
 | Primary user journeys              |    11 |
 | Primary screens                    |    11 |
+| Planned MVP URL patterns           |    13 |
 | Proposed auxiliary interfaces      |     9 |
 | Shared application layouts         |     3 |
 | Primary frontend features          |     6 |
@@ -695,14 +1096,36 @@ Planned capabilities must not be interpreted as already implemented functionalit
 
 The documentation will evolve alongside the application and verified backend integration contracts.
 
+### Documentation Maintenance
+
+Documentation should remain synchronized with established implementation decisions and verified validation outcomes.
+
+Updates should distinguish:
+
+- Planned responsibilities.
+- Implemented responsibilities.
+- Locally validated behavior.
+- Remotely validated behavior.
+- Integrated changes.
+- Known limitations.
+- Pending implementation activities.
+
+Existing documents should be updated proportionally to the corresponding implementation changes.
+
+Detailed technical information should remain in its corresponding reference document whenever possible.
+
+The README provides the project-level overview and links to more detailed documentation.
+
+Historical validation baselines should remain identifiable and should not be silently replaced with newer measurements.
+
 ## Frontend MVP Roadmap
 
 Frontend development is organized into ten implementation milestones.
 
 | Milestone                                   | Status      |
 | ------------------------------------------- | ----------- |
-| M01 — Technical Foundation                  | In progress |
-| M02 — Visual Foundation and Navigation      | Planned     |
+| M01 — Technical Foundation                  | Completed   |
+| M02 — Visual Foundation and Navigation      | In progress |
 | M03 — HTTP and Authentication               | Planned     |
 | M04 — Public Discovery                      | Planned     |
 | M05 — Reading Experience                    | Planned     |
@@ -712,25 +1135,25 @@ Frontend development is organized into ten implementation milestones.
 | M09 — Reporting and Moderation              | Planned     |
 | M10 — MVP Stabilization                     | Planned     |
 
-### Current Milestone Progress
+### Technical Foundation — Completed
 
-The Technical Foundation milestone was originally organized into four development branches.
+M01 — Technical Foundation was completed on December 3, 2026.
 
-All four originally planned development branches have been completed and merged into `main`.
+The milestone was delivered through four originally planned development branches and one additional documentation branch.
 
-An additional documentation branch was introduced to record the established branch protection configuration and validate the protected integration workflow.
+| Branch                                 | Status    |
+| -------------------------------------- | --------- |
+| `chore/frontend-bootstrap`             | Completed |
+| `chore/frontend-tooling`               | Completed |
+| `docs/frontend-planning`               | Completed |
+| `ci/frontend-validation`               | Completed |
+| `docs/technical-foundation-completion` | Completed |
 
-| Branch                                 | Status      |
-| -------------------------------------- | ----------- |
-| `chore/frontend-bootstrap`             | Completed   |
-| `chore/frontend-tooling`               | Completed   |
-| `docs/frontend-planning`               | Completed   |
-| `ci/frontend-validation`               | Completed   |
-| `docs/technical-foundation-completion` | In progress |
+The additional documentation branch recorded the established branch protection configuration and supported validation of the protected integration workflow.
 
-The additional documentation branch does not expand the approved functional scope of the frontend MVP.
+It did not expand the approved functional scope of the frontend MVP.
 
-The Technical Foundation infrastructure has been established, including:
+The Technical Foundation established:
 
 - Application bootstrap.
 - Development environment.
@@ -744,8 +1167,7 @@ The Technical Foundation infrastructure has been established, including:
 - Validated continuous integration execution on `main`.
 - Active main branch protection.
 - Required frontend validation status check.
-
-Formal milestone completion requires the final documentation changes to be validated and integrated through the protected pull request workflow.
+- Validated protected pull request integration.
 
 ### Technical Foundation Completion Criteria
 
@@ -766,32 +1188,121 @@ Formal milestone completion requires the final documentation changes to be valid
 - [x] All originally planned Technical Foundation branches merged.
 - [x] Main branch protection ruleset created and activated.
 - [x] Required frontend validation status check configured.
-- [ ] Final documentation update validated.
-- [ ] Protected pull request integration workflow validated.
-- [ ] Final Technical Foundation documentation changes merged.
-- [ ] Formal Technical Foundation completion confirmed.
+- [x] Final documentation update validated.
+- [x] Protected pull request integration workflow validated.
+- [x] Final Technical Foundation documentation changes merged.
+- [x] Formal Technical Foundation completion confirmed.
 
-These criteria distinguish established technical infrastructure from the remaining milestone closure activities.
+All Technical Foundation completion criteria have been satisfied.
 
-### Next Implementation Milestone
+No additional Technical Foundation documentation branch is required.
 
-The next implementation milestone is:
+### Current Milestone Progress
 
 **M02 — Visual Foundation and Navigation**
 
-The planned development branches are:
+The milestone establishes the visual, structural, and navigation foundations required by subsequent frontend features.
 
-| Branch                      | Responsibility                                           |
-| --------------------------- | -------------------------------------------------------- |
-| `feature/application-shell` | Establish application composition, routing, and layouts. |
-| `feature/design-tokens`     | Establish shared styles, design tokens, and themes.      |
-| `feature/shared-ui`         | Introduce initial reusable interface components.         |
+| Branch                      | Responsibility                                           | Status      |
+| --------------------------- | -------------------------------------------------------- | ----------- |
+| `feature/application-shell` | Establish application composition, routing, and layouts. | In progress |
+| `feature/design-tokens`     | Establish shared styles, design tokens, and themes.      | Planned     |
+| `feature/shared-ui`         | Introduce initial reusable interface components.         | Planned     |
 
-M02 begins after the Technical Foundation milestone has been formally completed.
+The current development branch is `feature/application-shell`.
+
+Its planned code implementation and local validation have been completed.
+
+Documentation updates and protected pull request integration remain pending.
+
+### Application Shell Implementation History
+
+The Application Shell implementation has been developed through seven focused code commits.
+
+| Commit    | Description                                                       |
+| --------- | ----------------------------------------------------------------- |
+| `fcf8100` | `chore: add React Router dependency`                              |
+| `6f054f1` | `feat: establish application composition and declarative routing` |
+| `a7e2112` | `feat: introduce main layout and shared navigation`               |
+| `4dc4d15` | `feat: introduce reader layout and route integration`             |
+| `b8ea5c6` | `feat: introduce management layout and studio route`              |
+| `bd78876` | `feat: establish initial application routes and navigation`       |
+| `343c68e` | `feat: improve application shell accessibility`                   |
+
+The seven code commits have been pushed to the corresponding remote development branch.
+
+The latest validated code reference is `343c68e`.
+
+Documentation changes are maintained as a separate implementation responsibility within the same development branch.
+
+### Application Shell Progress
+
+- [x] React Router dependency installed.
+- [x] Dependency compatibility validated locally.
+- [x] Application composition established.
+- [x] Declarative routing established.
+- [x] Main Layout implemented.
+- [x] Reader Layout implemented.
+- [x] Management Layout implemented.
+- [x] All thirteen planned MVP URL patterns established.
+- [x] Unknown route handling implemented.
+- [x] Shared navigation established.
+- [x] Contextual management navigation established.
+- [x] Initial responsive layout behavior implemented.
+- [x] Component-scoped styling established.
+- [x] Route-specific document titles implemented.
+- [x] Navigation focus management implemented.
+- [x] Focus preservation during search parameter changes implemented.
+- [x] Keyboard-accessible skip links implemented.
+- [x] Current page and active section semantics distinguished.
+- [x] Automated layout tests implemented.
+- [x] Automated routing integration tests implemented.
+- [x] Automated accessibility-related interaction tests implemented.
+- [x] Local code validation completed.
+- [x] Code coverage generated and reviewed.
+- [x] Dependency audit completed.
+- [x] Implementation commits created and pushed.
+- [ ] Final documentation updates completed.
+- [ ] Final integrated validation completed.
+- [ ] Pull request created and reviewed.
+- [ ] Required pull request validation completed.
+- [ ] Development branch integrated into `main`.
+- [ ] Continuous integration execution following integration validated.
+
+The Application Shell establishes infrastructure rather than completed functional screens.
+
+Authentication, backend integration, and feature-specific behavior remain responsibilities of subsequent implementation milestones.
+
+### Next Development Branch
+
+Following successful integration of `feature/application-shell`, development will proceed with:
+
+`feature/design-tokens`
+
+This branch will establish the initial shared visual foundation, including:
+
+- Global styling conventions.
+- Shared design tokens.
+- Neutral color foundations.
+- Accent color values.
+- Typography foundations.
+- Spacing conventions.
+- Border and radius conventions.
+- Light and dark theme values.
+- System theme preference handling.
+- Theme persistence where appropriate.
+- Consistent focus indicators.
+- Migration of provisional layout values to shared visual foundations.
+
+The subsequent `feature/shared-ui` branch will introduce reusable interface components required by future frontend features.
+
+M02 will be considered complete only after all three development branches satisfy their applicable implementation, documentation, and validation criteria and have been successfully integrated into `main`.
+
+### Milestone Completion and Release Planning
 
 The frontend is developed incrementally through focused branches and pull requests.
 
-Milestone completion depends on applicable functional acceptance criteria, verified backend integration, automated validation, and technical quality requirements.
+Milestone completion depends on applicable functional acceptance criteria, verified backend integration where required, automated validation, and technical quality requirements.
 
 No fixed delivery dates are established.
 
@@ -841,9 +1352,17 @@ perf: reduce unnecessary reader image requests
 
 Commit messages use English and should describe meaningful, coherent changes.
 
-Frequent commits and pushes are encouraged when development produces relevant progress.
+Daily commits and pushes are encouraged whenever development produces meaningful progress, including when implementation continues within the same development branch.
 
-A development branch may contain multiple related commits when each commit represents a meaningful implementation change.
+A development branch may contain multiple related commits when each commit represents a coherent implementation responsibility.
+
+Implementation, testing, configuration, and documentation changes may be separated into focused commits when this improves reviewability.
+
+Artificial commits without meaningful changes are not required.
+
+A completed and validated implementation responsibility may be committed and pushed before the entire development branch is complete.
+
+This approach reduces the accumulation of uncommitted changes and preserves incremental implementation history.
 
 ### Pull Requests
 
@@ -872,21 +1391,24 @@ The general development workflow is:
 2. Create a focused development branch.
 3. Implement the selected responsibility.
 4. Add or update relevant tests.
-5. Update affected documentation.
-6. Execute appropriate local validation.
-7. Review the Git diff.
-8. Commit and push the changes.
-9. Create a pull request.
-10. Review the changes and validation results.
-11. Resolve outstanding pull request review conversations.
-12. Confirm the development branch is up to date with `main`.
-13. Confirm the required continuous integration status check passes.
-14. Confirm the pull request is ready for integration.
-15. Merge the pull request using a merge commit.
-16. Update the local `main` branch.
-17. Review the continuous integration result following integration into `main`.
+5. Execute validation appropriate to the implemented change.
+6. Review the Git diff.
+7. Commit and push the coherent implementation increment.
+8. Repeat implementation and validation as required within the branch.
+9. Update affected documentation.
+10. Execute the final local validation.
+11. Review, commit, and push the final changes.
+12. Create or finalize the pull request.
+13. Review the changes and validation results.
+14. Resolve outstanding pull request review conversations.
+15. Confirm the development branch is up to date with `main`.
+16. Confirm the required continuous integration status check passes.
+17. Confirm the pull request is ready for integration.
+18. Merge the pull request using a merge commit.
+19. Update the local `main` branch.
+20. Review the continuous integration result following integration into `main`.
 
-The project prioritizes frequent, manageable integration changes rather than large pull requests containing unrelated responsibilities.
+The project prioritizes frequent, manageable implementation increments and integration changes rather than large pull requests containing unrelated responsibilities.
 
 If additional commits are introduced during pull request review, the required validation must apply to the latest applicable revision before integration.
 
@@ -916,6 +1438,8 @@ The `main` branch is protected by an active GitHub repository branch ruleset.
 
 The ruleset was created after Pull Request #4 was merged and the continuous integration workflow was successfully validated on `main`.
 
+The first protected pull request integration was subsequently completed through `docs/technical-foundation-completion`.
+
 #### Ruleset Configuration
 
 | Configuration       | Value          |
@@ -943,7 +1467,7 @@ The following four branch rules are enabled:
 | Rule                                  | Responsibility                                |
 | ------------------------------------- | --------------------------------------------- |
 | Restrict deletions                    | Prevent deletion of the protected branch.     |
-| Require a pull request before merging | Require reviewed pull request integration.    |
+| Require a pull request before merging | Require pull request integration.             |
 | Require status checks to pass         | Enforce the required frontend validation job. |
 | Block force pushes                    | Protect the established branch history.       |
 
@@ -1016,20 +1540,19 @@ Branch protection does not replace meaningful pull request review.
 
 The `Protect main` ruleset has been created and its active status confirmed.
 
-The first practical validation of the protected integration workflow will use the `docs/technical-foundation-completion` branch.
+The first practical validation of the protected integration workflow was completed through the `docs/technical-foundation-completion` development branch.
 
-This validation should confirm that:
+The final Technical Foundation documentation changes were successfully validated and integrated into `main`.
 
-- A development branch can be created and updated normally.
-- A pull request can target the protected `main` branch.
-- The `Frontend Validation` status check is displayed as required.
-- The required validation completes successfully.
-- The pull request satisfies the applicable protection requirements.
-- Integration succeeds using the configured merge method.
+This established the ordinary development workflow under the active repository protection configuration.
+
+The integration provided the final evidence required for formal completion of M01 — Technical Foundation on December 3, 2026.
 
 Destructive operations such as branch deletion or force pushes are not required to validate the ordinary development workflow.
 
-The protected pull request validation will provide the final integration evidence for the Technical Foundation milestone.
+Subsequent development branches must satisfy the same applicable protection requirements.
+
+The `feature/application-shell` development branch will follow the established protected pull request integration workflow.
 
 #### Future Protection Evolution
 
@@ -1043,7 +1566,7 @@ Potential future considerations include:
 - Additional reviewer requirements.
 - Code ownership conventions.
 
-These capabilities are not mandatory under the current Technical Foundation configuration.
+These capabilities are not mandatory under the current repository protection configuration.
 
 Additional protection requirements should be introduced only when they provide meaningful quality or security benefits.
 
@@ -1070,6 +1593,59 @@ The design principles include:
 The frontend targets WCAG 2.2 Level AA accessibility requirements.
 
 This target guides implementation and validation and does not represent an existing claim of complete accessibility conformance.
+
+### Established Structural Foundations
+
+The Application Shell introduces initial structural foundations for responsive and accessible interfaces, including:
+
+- Semantic application landmarks.
+- Shared and contextual navigation.
+- Keyboard-accessible skip links.
+- Programmatically focusable main content.
+- Route-specific document titles.
+- Focus management during pathname navigation.
+- Focus preservation during search parameter changes.
+- Semantic identification of current navigation pages.
+- Visual identification of active management sections.
+- Responsive layout organization.
+- A dedicated dark reading environment.
+
+The Main Layout and Management Layout provide navigation regions appropriate to their respective responsibilities.
+
+The Reader Layout remains independent of general application navigation to support future immersive reading experiences.
+
+### Provisional Visual Implementation
+
+The current visual values establish structural layout behavior rather than the definitive visual identity of Metopa.
+
+Component-specific styles are maintained through CSS Modules.
+
+The Management Layout uses a mobile-first approach with a provisional breakpoint of `48rem` and a desktop navigation column of `14rem`.
+
+The Reader Layout establishes a provisional dark background and light foreground without applying visual transformations to future artwork.
+
+These values may be revised during the design tokens implementation.
+
+Shared color values, typography, spacing, borders, radii, theme management, and standardized focus indicators will be introduced through `feature/design-tokens`.
+
+Reusable interface components will be introduced through `feature/shared-ui`.
+
+### Accessibility Validation Boundaries
+
+The current automated test suite verifies selected accessibility-related structural and interaction behaviors.
+
+These include semantic regions, keyboard activation of skip links, document titles, active navigation semantics, and programmatic focus management.
+
+Automated component tests do not independently establish:
+
+- Complete keyboard accessibility.
+- Complete screen reader compatibility.
+- Complete visual accessibility.
+- Color contrast compliance across all future themes.
+- Responsive behavior across all supported devices.
+- Complete WCAG 2.2 Level AA conformance.
+
+Accessibility validation will evolve alongside the design system, implemented features, and browser-based testing infrastructure.
 
 The design system will evolve incrementally alongside implemented features.
 
@@ -1109,6 +1685,10 @@ The frontend release tag will be created after the approved MVP requirements, in
 The compatible backend reference must be documented when the frontend MVP is released.
 
 The original backend MVP tag will remain preserved as a historical reference.
+
+Development milestone completion does not independently establish frontend MVP completion.
+
+The Application Shell implementation does not constitute a functional frontend MVP release.
 
 MVP completion does not automatically establish public production launch readiness.
 

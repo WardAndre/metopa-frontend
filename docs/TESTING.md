@@ -2,13 +2,11 @@
 
 ## 1. Purpose
 
-This document defines the testing strategy, quality standards,
-automated validation workflow, continuous integration requirements,
-and acceptance criteria for the Metopa frontend MVP.
+This document defines the testing strategy, quality standards, automated validation workflow, continuous integration requirements, and acceptance criteria for the Metopa frontend MVP.
 
-The testing strategy prioritizes observable user behavior,
-reliable backend integration, maintainability, accessibility,
-and regression prevention.
+The testing strategy prioritizes observable user behavior, reliable backend integration, maintainability, accessibility, and regression prevention.
+
+Implemented testing capabilities, recorded validation results, and planned testing responsibilities must remain distinguishable throughout frontend development.
 
 Related documents:
 
@@ -36,18 +34,58 @@ The frontend testing strategy aims to:
 - Support accessible interface development.
 - Maintain reliable production builds.
 - Support independent frontend evolution.
+- Preserve reliable application navigation.
+- Support incremental architectural development.
 
-Automated tests should provide meaningful confidence
-in application behavior.
+Automated tests should provide meaningful confidence in application behavior.
 
-Test quantity and code coverage must not become
-isolated implementation objectives.
+Test quantity and code coverage must not become isolated implementation objectives.
+
+### 2.1. Current Testing Context
+
+M01 — Technical Foundation was formally completed on December 3, 2026.
+
+The milestone established:
+
+- Automated component testing.
+- Shared test initialization.
+- Code coverage reporting.
+- Integrated local validation.
+- GitHub Actions continuous integration.
+- Active main branch protection.
+- Required frontend validation.
+- Validated protected pull request integration.
+
+Frontend development is currently progressing through M02 — Visual Foundation and Navigation.
+
+The planned code implementation of `feature/application-shell` has been completed and locally validated.
+
+The latest validated code reference is:
+
+`343c68e`
+
+The Application Shell extends the established testing infrastructure with:
+
+- Application composition tests.
+- Shared layout tests.
+- Routing integration tests.
+- Navigation behavior tests.
+- Unknown route recovery tests.
+- Document title assertions.
+- Accessibility-related interaction tests.
+- Programmatic focus assertions.
+
+The current test suite contains five test files and 33 passing automated tests.
+
+Documentation updates and protected pull request integration remain pending.
+
+HTTP integration, authentication, feature-specific business behavior, and browser-based end-to-end testing remain planned.
 
 ## 3. Testing Principles
 
 Frontend testing follows these principles:
 
-- Test observable behavior rather than implementation details.
+- Test observable behavior rather than unnecessary implementation details.
 - Prefer deterministic and independently executable tests.
 - Introduce tests alongside functional changes.
 - Keep tests understandable and maintainable.
@@ -57,11 +95,15 @@ Frontend testing follows these principles:
 - Prevent tests from depending on execution order.
 - Prefer meaningful assertions over superficial assertions.
 - Maintain a practical balance between testing cost and confidence.
+- Preserve meaningful regression coverage.
+- Distinguish automated validation from manual verification.
+- Keep validation claims aligned with actual execution evidence.
 
 Tests should evolve with the application.
 
-Unnecessary test abstractions should not be introduced
-before repeated testing responsibilities justify them.
+Unnecessary test abstractions should not be introduced before repeated testing responsibilities justify them.
+
+A passing test suite does not independently establish that every functional, visual, accessibility, or security requirement has been satisfied.
 
 ## 4. Testing Technology Stack
 
@@ -76,34 +118,31 @@ before repeated testing responsibilities justify them.
 | Testing Library user-event | 14.6.13 | User interaction simulation.       |
 | jsdom                      | 31.0.1  | DOM testing environment.           |
 | Coverage V8                | 5.1.2   | Source code coverage measurement.  |
+| React Router               | 8.5.3   | Routing integration testing.       |
 
-These versions represent the established testing baseline.
+These versions represent the established frontend testing baseline.
 
-The authoritative dependency versions are maintained
-in `package.json` and `package-lock.json`.
+The authoritative dependency declarations and resolutions are maintained in `package.json` and `package-lock.json`.
 
-GitHub Actions provides the established continuous integration
-infrastructure.
+React Router was introduced as a production dependency during Application Shell development.
 
-The initial `Frontend CI` workflow was successfully validated
-through Pull Request #4 and subsequently integrated into `main`.
+Its `MemoryRouter` capability is used to support controlled routing integration tests.
 
-Continuous integration execution on `main` has also been
-successfully validated.
+No additional development dependency was required.
 
-The active GitHub repository ruleset named `Protect main`
-requires the `Frontend Validation` status check before
-pull request integration into the protected branch.
+GitHub Actions provides the established continuous integration infrastructure.
 
-The workflow executes automated validation, while the
-repository ruleset enforces the configured integration
-requirements.
+The initial `Frontend CI` workflow was successfully validated through Pull Request #4 and subsequently integrated into `main`.
 
-No npm dependencies or test implementations were changed
-when introducing the CI workflow.
+Continuous integration execution on `main` has also been successfully validated.
 
-Repository branch protection does not require additional
-testing dependencies.
+The active GitHub repository ruleset named `Protect main` requires the `Frontend Validation` status check before pull request integration into the protected branch.
+
+The first practical protected pull request integration was successfully completed through `docs/technical-foundation-completion`.
+
+The workflow executes automated validation, while the repository ruleset enforces the configured integration requirements.
+
+Repository protection does not require additional testing dependencies.
 
 ### 4.2. Planned Tools
 
@@ -111,16 +150,34 @@ testing dependencies.
 | ------------------------------------- | ----------------------------------------------- | -------- |
 | Playwright                            | Real browser end-to-end testing.                | Planned  |
 | Automated accessibility testing tools | Additional accessibility checks when justified. | Optional |
+| Mock Service Worker                   | Request interception when justified.            | Optional |
+| Visual regression tooling             | Automated visual comparison when justified.     | Optional |
 
-Additional testing tools must be introduced only
-when actual requirements justify their use.
+Additional testing tools must be introduced only when actual requirements justify their use.
 
-An external paid testing service is not required
-for the initial MVP.
+An external paid testing service is not required for the initial MVP.
+
+### 4.3. Application Shell Tooling Stability
+
+The Application Shell implementation preserves the existing:
+
+- Vitest configuration.
+- Testing Library configuration.
+- Shared test initialization.
+- jsdom environment.
+- V8 coverage configuration.
+- ESLint configuration.
+- TypeScript configuration.
+- npm validation scripts.
+- GitHub Actions workflow.
+
+The increased test coverage results from additional tested application behavior rather than changes to coverage exclusions or measurement configuration.
 
 ## 5. Testing Levels
 
 The frontend uses four complementary testing levels.
+
+Routing integration testing is currently implemented within the component testing infrastructure.
 
 ### 5.1. Unit Testing
 
@@ -139,23 +196,19 @@ Potential unit testing responsibilities include:
 - Theme preference resolution.
 - Resource state presentation decisions.
 
-Unit tests should remain independent of React rendering
-when the tested behavior does not require React.
+Unit tests should remain independent of React rendering when the tested behavior does not require React.
 
-Pure functions should be preferred when they improve
-clarity and testability.
+Pure functions should be preferred when they improve clarity and testability.
 
 Unit tests must not depend on a running backend.
 
 ### 5.2. Component Testing
 
-Component tests validate React components through
-their observable interface behavior.
+Component tests validate React components through their observable interface behavior.
 
-React Testing Library provides the initial
-component testing infrastructure.
+React Testing Library provides the established component testing infrastructure.
 
-Component tests should verify:
+Component tests should verify relevant:
 
 - Semantic rendering.
 - Accessible headings and labels.
@@ -167,18 +220,44 @@ Component tests should verify:
 - Error states.
 - Conditional actions.
 - Confirmation and cancellation behavior.
-- Relevant navigation interactions.
+- Navigation interactions.
+- Document state changes.
+- Keyboard focus behavior.
 
 Component tests should not depend on a running backend.
 
-Network interactions should be controlled through
-appropriate test doubles.
+Network interactions should be controlled through appropriate test doubles when required.
+
+#### 5.2.1. Routing Integration Testing
+
+Routing integration tests validate the relationship between route configuration, shared layouts, rendered content, and navigation behavior.
+
+The Application Shell uses React Router's `MemoryRouter` to establish controlled routing contexts.
+
+The current routing integration tests verify:
+
+- Initial route resolution.
+- Static and dynamic route matching.
+- Correct shared layout selection.
+- Rendering of matched child routes.
+- Shared navigation.
+- Contextual management navigation.
+- Unknown route handling.
+- Document title synchronization.
+- Navigation between layouts.
+- Keyboard activation of skip links.
+- Focus transfer during pathname navigation.
+- Focus preservation during search parameter changes.
+
+These tests exercise actual application routing components rather than replacing the router with mocked navigation functions.
+
+Routing integration tests do not require a running backend.
+
+They do not establish complete browser history, production hosting, or backend integration behavior.
 
 ### 5.3. HTTP Integration Testing
 
-HTTP integration tests validate the interaction
-between frontend API operations and shared
-HTTP infrastructure.
+HTTP integration tests validate the interaction between frontend API operations and shared HTTP infrastructure.
 
 Initial responsibilities include:
 
@@ -196,16 +275,15 @@ Initial responsibilities include:
 
 The initial strategy uses controlled Fetch responses.
 
-These tests do not establish that the real backend
-implements the expected contract.
+These tests do not establish that the real backend implements the expected contract.
 
-Real backend compatibility must also be validated
-through appropriate integration execution.
+Real backend compatibility must also be validated through appropriate integration execution.
+
+HTTP integration tests remain planned for M03 and subsequent functional milestones.
 
 ### 5.4. End-to-End Testing
 
-End-to-end tests validate important user journeys
-through a real browser.
+End-to-end tests validate important user journeys through a real browser.
 
 Playwright is the selected E2E testing tool.
 
@@ -218,8 +296,11 @@ The planned E2E environment uses:
 - Controlled test accounts and resources.
 - Reproducible environment configuration.
 
-E2E tests should prioritize critical workflows
-rather than duplicate every unit and component test.
+E2E tests should prioritize critical workflows rather than duplicate every unit and component test.
+
+Playwright has not yet been installed.
+
+Browser-based E2E infrastructure remains planned for M03 — HTTP and Authentication.
 
 ## 6. Testing Strategy Distribution
 
@@ -227,41 +308,77 @@ rather than duplicate every unit and component test.
 flowchart TD
     Unit["Unit Tests"]
     Component["Component Tests"]
+    Routing["Routing Integration Tests"]
     HTTP["HTTP Integration Tests"]
     E2E["End-to-End Tests"]
     Quality["Frontend Quality Confidence"]
 
     Unit --> Quality
     Component --> Quality
+    Routing --> Quality
     HTTP --> Quality
     E2E --> Quality
 ```
 
-The testing levels address different responsibilities.
+The testing responsibilities complement one another.
 
 Unit tests provide focused validation of individual logic.
 
-Component tests provide confidence in user-facing behavior.
+Component tests establish confidence in user-facing behavior.
 
-HTTP integration tests provide confidence in request
-construction and response interpretation.
+Routing integration tests establish confidence in route composition, layout selection, and navigation behavior.
 
-End-to-end tests provide confidence in complete workflows
-and real application integration.
+HTTP integration tests establish confidence in request construction and response interpretation.
+
+End-to-end tests establish confidence in complete workflows and real application integration.
+
+Routing integration is an established specialization of the current component testing infrastructure rather than a separate testing framework.
 
 No fixed testing ratio is required.
 
-The appropriate distribution depends on the complexity,
-risk, and behavior of the implemented functionality.
+The appropriate distribution depends on the complexity, risk, and behavior of the implemented functionality.
+
+The project should not introduce additional tests merely to satisfy an arbitrary testing pyramid distribution.
 
 ## 7. Test Organization
 
 ### 7.1. Colocated Tests
 
-Unit and component tests should remain close to
-their corresponding source files.
+Unit, component, and routing integration tests should remain close to their corresponding source files.
 
-Example:
+The current Application Shell follows this organization:
+
+```text
+src/
+├── app/
+│   ├── layouts/
+│   │   ├── MainLayout.module.css
+│   │   ├── MainLayout.test.tsx
+│   │   ├── MainLayout.tsx
+│   │   ├── ManagementLayout.module.css
+│   │   ├── ManagementLayout.test.tsx
+│   │   ├── ManagementLayout.tsx
+│   │   ├── ReaderLayout.module.css
+│   │   ├── ReaderLayout.test.tsx
+│   │   ├── ReaderLayout.tsx
+│   │   ├── SkipLink.module.css
+│   │   └── SkipLink.tsx
+│   ├── router/
+│   │   ├── AppRouter.test.tsx
+│   │   └── AppRouter.tsx
+│   ├── App.test.tsx
+│   └── App.tsx
+├── test/
+│   └── setup.ts
+├── index.css
+└── main.tsx
+```
+
+The SkipLink component is exercised through routing integration tests.
+
+A dedicated test file is not mandatory for every production source file when its observable behavior is appropriately covered by a higher-level test.
+
+An illustrative future feature organization is:
 
 ```text
 src/
@@ -279,8 +396,7 @@ src/
             └── DiscoveryPage.test.tsx
 ```
 
-Colocation helps maintain clear relationships
-between implementation and testing responsibilities.
+Colocation helps maintain clear relationships between implementation and testing responsibilities.
 
 Tests must respect frontend feature boundaries.
 
@@ -304,34 +420,37 @@ Examples:
 
 ```text
 renders the Metopa heading
+renders the shared header and management navigation
+preserves focus when only the search parameters change
 displays an empty state when no works are available
 prevents duplicate publication submissions
 preserves public reading when progress persistence fails
 ```
 
+Test descriptions should remain understandable when presented in terminal output or continuous integration reports.
+
 ### 7.3. Shared Test Infrastructure
 
 Shared test initialization is maintained in:
 
-```text
-src/test/setup.ts
-```
+`src/test/setup.ts`
 
 Its current responsibilities include:
 
 - Registering DOM-specific assertions.
 - Cleaning up rendered components after each test.
 
-Additional shared testing utilities may be introduced
-when repeated test setup requirements justify them.
+Additional shared testing utilities may be introduced when repeated test setup requirements justify them.
 
-Feature-specific test fixtures should remain within
-their corresponding feature whenever practical.
+Feature-specific test fixtures should remain within their corresponding feature whenever practical.
+
+The Application Shell currently uses small local rendering helpers in layout and routing tests.
+
+A centralized rendering abstraction has not been introduced.
 
 ### 7.4. Planned E2E Organization
 
-Browser-based tests will remain separate from
-colocated unit and component tests.
+Browser-based tests will remain separate from colocated unit and component tests.
 
 An illustrative future organization is:
 
@@ -346,11 +465,28 @@ e2e/
 └── fixtures/
 ```
 
-The exact organization will be established when
-Playwright is introduced.
+The exact organization will be established when Playwright is introduced.
 
-Directories must not be created before their
-corresponding responsibilities exist.
+Directories must not be created before their corresponding responsibilities exist.
+
+### 7.5. Current Test Distribution
+
+The Application Shell test suite consists of:
+
+| Test File                   | Responsibility                          | Tests |
+| --------------------------- | --------------------------------------- | ----: |
+| `App.test.tsx`              | Application composition and rendering.  |     2 |
+| `MainLayout.test.tsx`       | General layout and navigation.          |     4 |
+| `ReaderLayout.test.tsx`     | Reading and preview layout behavior.    |     2 |
+| `ManagementLayout.test.tsx` | Contextual management layout behavior.  |     4 |
+| `AppRouter.test.tsx`        | Routing, navigation, and accessibility. |    21 |
+| **Total**                   |                                         |    33 |
+
+The original application tests established during M01 remain preserved.
+
+They have been relocated from `src/App.test.tsx` to `src/app/App.test.tsx` as part of application composition restructuring.
+
+All 33 tests passed in the recorded local Application Shell validation.
 
 ## 8. Current Vitest Configuration
 
@@ -358,13 +494,11 @@ Vitest shares the existing Vite configuration.
 
 The configuration is maintained in:
 
-```text
-vite.config.ts
-```
+`vite.config.ts`
 
 The established configuration is:
 
-```typescript
+```ts
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
@@ -386,49 +520,43 @@ export default defineConfig({
 })
 ```
 
-This configuration reflects the established
-technical foundation baseline.
+This configuration reflects the established Technical Foundation baseline.
 
-It may evolve as testing requirements grow.
+It has been preserved throughout Application Shell development.
+
+It may evolve as actual testing requirements grow.
 
 ### 8.1. Explicit Test Imports
 
 Vitest global test functions are disabled.
 
-Test files explicitly import the functions
-required by their implementation.
+Test files explicitly import the functions required by their implementation.
 
 Example:
 
-```typescript
+```ts
 import { describe, expect, it } from 'vitest'
 ```
 
-Explicit imports preserve clear dependencies
-and avoid relying on implicit global functions.
+Explicit imports preserve clear dependencies and avoid relying on implicit global functions.
 
 ### 8.2. DOM Environment
 
 The initial test environment uses jsdom.
 
-jsdom provides DOM functionality without
-launching a real browser.
+jsdom provides DOM functionality without launching a real browser.
 
-It is suitable for many unit and component
-testing scenarios.
+It is suitable for many unit, component, and routing integration testing scenarios.
 
-It does not reproduce every browser behavior,
-layout calculation, visual rendering characteristic,
-or complete network integration condition.
+It does not reproduce every browser behavior, layout calculation, visual rendering characteristic, or complete network integration condition.
 
-Real browser behavior requires appropriate
-additional validation.
+Real browser behavior requires appropriate additional validation.
 
 ### 8.3. Shared Setup
 
 The established shared test setup is:
 
-```typescript
+```ts
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
@@ -438,19 +566,57 @@ afterEach(() => {
 })
 ```
 
-The setup provides DOM-specific assertions and
-explicit component cleanup.
+The setup provides DOM-specific assertions and explicit component cleanup.
 
-Additional global setup should remain limited
-to genuinely shared testing responsibilities.
+Additional global setup should remain limited to genuinely shared testing responsibilities.
+
+### 8.4. Routing Test Context
+
+The production application composition uses `BrowserRouter`.
+
+Focused layout and routing integration tests use `MemoryRouter`.
+
+This distinction allows routing tests to establish a controlled initial location without depending on the actual browser location.
+
+Example:
+
+```tsx
+function renderRouter(initialPath: string) {
+  return render(
+    <MemoryRouter initialEntries={[initialPath]}>
+      <AppRouter />
+    </MemoryRouter>,
+  )
+}
+```
+
+Tests rendering `AppRouter` directly must provide a router context.
+
+Tests rendering `App` must not unnecessarily introduce a second router because the application already establishes its own `BrowserRouter`.
+
+The routing integration tests exercise actual application route configuration.
+
+### 8.5. Test Environment Performance
+
+Vitest reported jsdom environment initialization diagnostics during Application Shell validation.
+
+The diagnostics suggested potential alternatives involving worker pool configuration or reduced test isolation.
+
+These messages did not represent failed tests.
+
+The current Vitest execution and isolation configuration remains unchanged.
+
+The recorded results do not demonstrate a need to introduce alternative worker pools or disable isolation.
+
+Future optimization should be justified by reproducible evidence.
+
+Reliable test isolation must remain a priority.
 
 ## 9. Component Testing Conventions
 
 ### 9.1. Semantic Queries
 
-Component tests should prefer queries that
-represent how users and assistive technologies
-identify interface elements.
+Component tests should prefer queries that represent how users and assistive technologies identify interface elements.
 
 Preferred queries include:
 
@@ -460,53 +626,56 @@ Preferred queries include:
 - `findByRole`
 - `queryByRole`
 
-The appropriate query depends on the tested
-interaction and expected state.
+The appropriate query depends on the tested interaction and expected state.
 
-Test-specific identifiers should be used only
-when semantic queries are insufficient or
-inappropriate.
+Test-specific identifiers should be used only when semantic queries are insufficient or inappropriate.
 
-### 9.2. User Interaction
+### 9.2. User Interaction Simulation
 
-Testing Library user-event should be preferred
-for meaningful user interaction scenarios.
+Testing Library user-event should be preferred for meaningful user interactions.
+
+Relevant interactions include:
+
+- Clicking navigation links.
+- Entering form values.
+- Submitting forms.
+- Selecting options.
+- Activating confirmation controls.
+- Navigating through keyboard focus.
+- Activating links and controls through the keyboard.
+
+Asynchronous interaction methods must be awaited where appropriate.
+
+Tests should assert the resulting observable behavior rather than only verify that an event handler was invoked.
+
+### 9.3. Asynchronous Assertions
+
+Use asynchronous queries and appropriate waiting utilities when behavior requires asynchronous state transitions.
+
+Avoid unnecessary fixed delays.
+
+Tests should wait for meaningful application state rather than arbitrary time intervals.
+
+Expected immediate behavior may use synchronous assertions when appropriate.
+
+### 9.4. Assertion Strategy
+
+Assertions should verify meaningful behavior.
 
 Examples include:
 
-- Typing into form inputs.
-- Selecting options.
-- Clicking actions.
-- Navigating through keyboard interactions.
-- Confirming or cancelling operations.
+- Expected content becomes available.
+- A loading state is removed.
+- A navigation destination is reached.
+- A disabled action remains unavailable.
+- An error message is displayed.
+- A consequential operation requires confirmation.
+- The current document title is updated.
+- Keyboard focus is transferred to the expected element.
 
-Interactions should be awaited when required
-by the testing API.
+Implementation-specific assertions should remain limited to cases where the tested attribute or class represents an explicit component contract.
 
-### 9.3. Asynchronous Behavior
-
-Asynchronous tests should wait for observable
-application behavior.
-
-Avoid arbitrary delays that make tests slow
-or unreliable.
-
-Tests should verify relevant transitions
-between loading, success, error, and empty states.
-
-### 9.4. Implementation Independence
-
-Tests should generally avoid asserting:
-
-- Internal React component state.
-- Private implementation functions.
-- Unrelated CSS class names.
-- Internal component hierarchy.
-- Exact hook invocation counts without a behavioral need.
-
-Implementation-specific assertions may be
-appropriate when they verify an important
-technical responsibility.
+CSS class assertions do not establish visual correctness.
 
 ### 9.5. Example Component Test
 
@@ -529,8 +698,145 @@ describe('App', () => {
 })
 ```
 
-This example illustrates behavior-oriented
-testing through semantic DOM queries.
+This example illustrates behavior-oriented testing through semantic DOM queries.
+
+### 9.6. Scoped Queries
+
+Testing Library's `within` utility may be used to constrain assertions to a meaningful semantic region.
+
+Example:
+
+```tsx
+const main = screen.getByRole('main')
+
+expect(
+  within(main).getByRole('heading', {
+    level: 1,
+    name: 'Minha biblioteca',
+  }),
+).toBeInTheDocument()
+```
+
+Scoped queries improve assertion precision when similar content may exist in different application regions.
+
+They also help verify that route-specific content is rendered inside its intended layout.
+
+### 9.7. Parameterized Tests
+
+Parameterized tests should be used when multiple scenarios share equivalent structural expectations.
+
+The Application Shell uses parameterized tests for:
+
+- Main Layout routes.
+- Reader Layout routes.
+- Management Layout routes.
+- Unknown routes.
+- Keyboard-accessible skip links.
+
+Example:
+
+```tsx
+it.each([
+  ['/', 'Metopa'],
+  ['/login', 'Entrar'],
+  ['/register', 'Cadastro'],
+])('renders %s within the main layout', (path, heading) => {
+  renderRouter(path)
+
+  expect(
+    within(screen.getByRole('main')).getByRole('heading', {
+      level: 1,
+      name: heading,
+    }),
+  ).toBeInTheDocument()
+})
+```
+
+Parameterized tests should not combine unrelated scenarios merely to reduce test file length.
+
+### 9.8. Testing Navigation Semantics
+
+Navigation tests should distinguish between:
+
+- Current-page identification.
+- Active-section identification.
+- Actual navigation destinations.
+- Authorization.
+
+The current Application Shell uses `aria-current="page"` to identify the current linked page.
+
+The Management Layout separately identifies the active Studio section on descendant routes.
+
+A nested Studio route must not incorrectly mark the Studio landing page as the current page.
+
+The corresponding layout test verifies the active section class and the absence of an inappropriate `aria-current` attribute.
+
+This class assertion verifies an explicit styling contract.
+
+Actual visual highlighting remains a browser validation responsibility.
+
+### 9.9. Testing Document Titles
+
+Route integration tests should verify the expected document title.
+
+The current title conventions are:
+
+- Home: `Metopa`.
+- Other pages: `Page title | Metopa`.
+
+The current test suite verifies document titles for all thirteen planned route patterns and representative unknown routes.
+
+Navigation tests also verify that the title changes when the application moves between layouts.
+
+Future functional pages may establish resource-specific document titles.
+
+Tests must evolve accordingly.
+
+### 9.10. Testing Navigation Focus
+
+The current Application Shell transfers focus to the main content region when the pathname changes.
+
+The corresponding tests verify:
+
+```tsx
+expect(screen.getByRole('main')).toHaveFocus()
+```
+
+The tests also verify that:
+
+- Initial rendering does not automatically focus the main content.
+- Keyboard activation of the skip link focuses the main content.
+- Navigation between Main and Management layouts transfers focus.
+- Unknown route recovery transfers focus.
+- Search parameter changes preserve the currently focused element.
+
+The main content target is identified through the shared `main-content` identifier and `tabIndex={-1}`.
+
+### 9.11. Testing Search Parameter Navigation
+
+The current routing integration test uses a small test-only component to observe the router's search parameters.
+
+Conceptually:
+
+```tsx
+function SearchParametersProbe() {
+  const { search } = useLocation()
+
+  return <output aria-label="Current search parameters">{search}</output>
+}
+```
+
+This approach observes the location managed by `MemoryRouter`.
+
+The test verifies the initial search parameters, performs a navigation interaction, and confirms that the search parameters have changed.
+
+Only after confirming the navigation outcome does it verify that the initiating element retains focus.
+
+This avoids a false-positive test that could pass simply because navigation did not occur.
+
+The helper remains local to the routing integration test file.
+
+It does not introduce production application behavior.
 
 ## 10. Test Isolation
 
@@ -538,44 +844,79 @@ Tests should remain independent.
 
 ### 10.1. Component Isolation
 
-Rendered components must be cleaned up
-between tests.
+Rendered components must be cleaned up between tests.
 
-Tests must not rely on DOM content created
-by a previous test.
+Tests must not rely on DOM content created by a previous test.
+
+The established shared setup explicitly invokes Testing Library cleanup after each test.
 
 ### 10.2. Mock Isolation
 
-Mocks and test doubles must be restored or
-reset when appropriate.
+Mocks and test doubles must be restored or reset when appropriate.
 
-A mock configured for one scenario must not
-unexpectedly affect another scenario.
+A mock configured for one scenario must not unexpectedly affect another scenario.
 
 ### 10.3. Browser Storage Isolation
 
-Tests that use local storage or other browser
-storage must establish and restore the relevant
-test state.
+Tests that use local storage or other browser storage must establish and restore the relevant test state.
 
-Authentication credentials and session identifiers
-must not be stored through test-specific shortcuts
-that contradict production behavior.
+Authentication credentials and session identifiers must not be stored through test-specific shortcuts that contradict production behavior.
+
+Theme preference tests will need to isolate persisted preference state.
 
 ### 10.4. Time and Randomness
 
-Tests should control time and random behavior
-when those values affect expected results.
+Tests should control time and random behavior when those values affect expected results.
 
-Uncontrolled time-dependent assertions should
-be avoided.
+Uncontrolled time-dependent assertions should be avoided.
 
 ### 10.5. Test Execution Order
 
 Tests must not depend on an implicit execution order.
 
-A test should remain valid when executed individually
-or as part of the complete test suite.
+A test should remain valid when executed individually or as part of the complete test suite.
+
+### 10.6. Router Isolation
+
+Focused routing tests should establish their own router context and initial location.
+
+Tests must not rely on a location produced by a previous test.
+
+`MemoryRouter` provides the current mechanism for isolated routing scenarios.
+
+Browser history behavior must be evaluated separately when real browser tests are introduced.
+
+### 10.7. Document State Isolation
+
+Some application behaviors intentionally modify browser document state.
+
+Examples include:
+
+- `document.title`.
+- Focused elements.
+- Future theme-related document attributes.
+
+Tests should establish or restore the relevant document state when their assertions depend on it.
+
+The current route components explicitly establish their corresponding document title when rendered.
+
+The current shared setup does not independently reset every document property after each test.
+
+Additional cleanup should be introduced when a concrete isolation requirement emerges.
+
+### 10.8. Test Environment Isolation Policy
+
+The existing Vitest isolation behavior remains enabled through the established configuration.
+
+Application Shell validation reported the cost of initializing jsdom environments.
+
+No configuration changes were introduced solely to reduce that cost.
+
+Disabling test isolation may introduce unintended state sharing between test files.
+
+Alternative worker configurations should be evaluated separately if the growing test suite demonstrates a meaningful performance problem.
+
+Performance improvements must preserve deterministic and independent test execution.
 
 ## 11. Test Data and Mocking
 
@@ -589,77 +930,73 @@ Test data should be:
 - Independent from production data.
 - Limited to the information required by the scenario.
 
-Test fixtures must not contain real user credentials
-or sensitive personal information.
+Test fixtures must not contain real user credentials or sensitive personal information.
+
+The current routing integration tests use illustrative identifiers such as `example-work` and `example-installment`.
+
+These identifiers establish route matching scenarios.
+
+They do not represent actual backend resources.
+
+Future feature integration tests must use identifiers and response structures consistent with verified backend contracts.
 
 ### 11.2. Backend Response Fixtures
 
-Mocked backend responses should reflect
-verified API contracts.
+Mocked backend responses should reflect verified API contracts.
 
-Fixtures must not invent unsupported fields
-or hide known backend limitations.
+Fixtures must not invent unsupported fields or hide known backend limitations.
 
-When backend contracts change, relevant fixtures
-and tests must be reviewed.
+When backend contracts change, relevant fixtures and tests must be reviewed.
 
 ### 11.3. Fetch Mocking
 
-The initial HTTP integration tests may mock
-the native Fetch API using Vitest.
+The initial HTTP integration tests may mock the native Fetch API using Vitest.
 
-Mocked scenarios should verify both request
-construction and response interpretation.
+Mocked scenarios should verify both request construction and response interpretation.
 
-The implementation should avoid mocking the
-entire API feature when the behavior under
-test is its HTTP communication.
+The implementation should avoid mocking the entire API feature when the behavior under test is its HTTP communication.
 
 ### 11.4. Request Interception Libraries
 
-Mock Service Worker or an equivalent request
-interception library may be introduced if
-testing complexity justifies it.
+Mock Service Worker or an equivalent request interception library may be introduced if testing complexity justifies it.
 
-An additional request interception dependency
-is not required by the initial testing foundation.
+An additional request interception dependency is not required by the initial testing foundation.
 
 ### 11.5. Mocking Boundaries
 
-Mocks should be introduced at appropriate
-external boundaries.
+Mocks should be introduced at appropriate external boundaries.
 
-Excessive mocking of internal application
-components can reduce confidence in actual
-application behavior.
+Excessive mocking of internal application components can reduce confidence in actual application behavior.
+
+The current Application Shell uses actual routing and layout components rather than mocked navigation implementations.
 
 ## 12. HTTP Client Test Strategy
 
-The shared HTTP client is a critical
-cross-cutting responsibility.
+The shared HTTP client is a critical cross-cutting responsibility.
 
-Its implementation should include automated
-coverage of the following scenarios.
+Its implementation remains planned for M03.
+
+The corresponding tests should cover the following scenarios.
 
 ### 12.1. Successful Responses
 
 - Parse a successful JSON response.
 - Handle a successful empty response.
-- Preserve the relevant HTTP response information.
+- Preserve relevant HTTP response information.
 - Support appropriate non-JSON responses.
+- Avoid attempting to parse an empty `204 No Content` response as JSON.
 
 ### 12.2. Request Construction
 
+- Construct the correct relative API path.
 - Use the expected HTTP method.
-- Construct the expected relative API path.
-- Preserve supported query parameters.
-- Serialize JSON request bodies correctly.
-- Support form-encoded request bodies.
-- Support native FormData.
-- Preserve appropriate credential behavior.
-
-Multipart requests must not receive an
-incorrect manually constructed content type.
+- Encode query parameters correctly.
+- Serialize JSON request bodies.
+- Construct form-encoded requests where required.
+- Construct multipart requests.
+- Preserve session-compatible credential behavior.
+- Apply appropriate request headers.
+- Allow the browser to construct multipart boundaries.
 
 ### 12.3. Error Responses
 
@@ -675,7 +1012,7 @@ incorrect manually constructed content type.
 
 ### 12.4. Request Cancellation
 
-- Forward AbortSignal where appropriate.
+- Forward `AbortSignal` where appropriate.
 - Distinguish cancelled requests from ordinary failures.
 - Prevent stale responses from overwriting newer state.
 
@@ -686,6 +1023,7 @@ incorrect manually constructed content type.
 - Refresh CSRF information when required.
 - Distinguish authorization failures from known CSRF failures.
 - Prevent unconditional mutation retries following HTTP 403.
+- Preserve the backend authentication-related CSRF lifecycle.
 
 ### 12.6. Mutation Safety
 
@@ -693,14 +1031,19 @@ incorrect manually constructed content type.
 - Handle ambiguous mutation completion.
 - Reconcile authoritative backend state where appropriate.
 - Avoid reporting success before confirmation.
+- Avoid automatically repeating mutations without appropriate justification.
 
-The exact assertions must follow the
-verified backend contract.
+The exact assertions must follow the verified backend contract.
+
+See the [API Integration](./API_INTEGRATION.md) document.
 
 ## 13. Authentication and Session Testing
 
-Authentication tests should cover the
-complete frontend session lifecycle.
+Authentication tests should cover the complete frontend session lifecycle.
+
+The current Application Shell only establishes the corresponding route representations.
+
+Authentication tests remain planned.
 
 ### 13.1. Account Registration
 
@@ -711,9 +1054,7 @@ complete frontend session lifecycle.
 - Handle duplicate or invalid account information.
 - Handle backend and network failures.
 
-Successful registration must not automatically
-establish an authenticated session unless confirmed
-by the backend.
+Successful registration must not automatically establish an authenticated session unless confirmed by the backend.
 
 ### 13.2. Login
 
@@ -735,12 +1076,11 @@ The session infrastructure must distinguish:
 - Unauthenticated.
 - Error.
 
-Tests should verify that an unexpected
-network failure does not automatically
-become an unauthenticated state.
+Tests should verify that an unexpected network failure does not automatically become an unauthenticated state.
 
-Protected content must not be prematurely
-rendered during session initialization.
+Protected content must not be prematurely rendered during session initialization.
+
+Public discovery and reading should remain accessible where authentication is not required.
 
 ### 13.4. Logout
 
@@ -767,8 +1107,23 @@ rendered during session initialization.
 - Prevent unauthorized administrative navigation.
 - Display appropriate access-related feedback.
 
-Frontend route tests do not replace
-backend authorization testing.
+Frontend route tests do not replace backend authorization testing.
+
+### 13.7. Current Application Shell Boundary
+
+The current routing integration tests verify that authentication, personal library, Studio, and administrative route placeholders render within their intended layouts.
+
+They do not verify:
+
+- Successful registration.
+- Successful authentication.
+- Session persistence.
+- Session expiration.
+- Administrative authorization.
+- Creator ownership.
+- Protected backend access.
+
+These responsibilities remain assigned to their corresponding implementation milestones.
 
 ## 14. Public Discovery Testing
 
@@ -799,16 +1154,19 @@ Public work details tests should cover:
 - Unavailable work handling.
 - Contextual authenticated actions.
 
-Public discovery and work details must
-remain accessible without authentication.
+Public discovery and work details must remain accessible without authentication.
 
-The frontend must not independently replace
-backend search, filtering, or pagination behavior.
+The frontend must not independently replace backend search and filtering behavior using incomplete local collections.
+
+The current Application Shell establishes the home and public work details route representations.
+
+It also establishes focus preservation during search parameter changes.
+
+Actual discovery requests, search state, filtering, pagination, and work details functionality remain planned for M04.
 
 ## 15. Reader Testing
 
-The reader requires dedicated testing because
-it represents a central Metopa capability.
+The reader requires dedicated testing because it represents a central Metopa capability.
 
 ### 15.1. Reader Navigation Logic
 
@@ -821,6 +1179,8 @@ Unit tests should cover:
 - Configured reading direction.
 - Empty or unavailable page collections.
 - Adjacent installment availability.
+
+Navigation logic must not assume that installment numbers are consecutive.
 
 ### 15.2. Paged Reader
 
@@ -843,8 +1203,7 @@ Tests should cover:
 - Image failure feedback.
 - Reader navigation.
 
-Browser-specific scrolling and intersection
-behavior require real browser validation.
+Browser-specific scrolling and intersection behavior require real browser validation.
 
 ### 15.4. Public Reading
 
@@ -867,9 +1226,30 @@ Preview tests should verify:
 - Return navigation to the installment editor.
 - No personal reading progress mutations.
 
-Reusing reader presentation must not
-accidentally reuse public reading persistence
-behavior in creator previews.
+Reusing reader presentation must not accidentally reuse public reading persistence behavior in creator previews.
+
+### 15.6. Established Reader Layout Tests
+
+The Application Shell establishes two dedicated Reader Layout tests.
+
+These tests verify that the layout renders matched content in its primary semantic content region for reading and preview contexts.
+
+Routing integration tests additionally verify the two planned reader route patterns.
+
+The current Reader Layout tests confirm the structural absence of general application and management navigation.
+
+They do not validate:
+
+- Artwork retrieval.
+- Image presentation.
+- Reader navigation controls.
+- Reading direction.
+- Presentation modes.
+- Current reading position.
+- Reading progress persistence.
+- Preview authorization.
+
+Functional reader testing remains assigned to M05, M06, and M08.
 
 ## 16. Personal Library Testing
 
@@ -887,11 +1267,13 @@ Library tests should cover:
 - Session expiration.
 - State reconciliation after mutations.
 
-Tests must verify that library membership
-remains independent of reading progress.
+Tests must verify that library membership remains independent of reading progress.
 
-Removing a work from the personal library
-must not independently remove its reading progress.
+Removing a work from the personal library must not independently remove its reading progress.
+
+The current `/library` route renders a temporary representation.
+
+Functional library testing remains planned for M06.
 
 ## 17. Reading Progress Testing
 
@@ -909,8 +1291,7 @@ Reading progress tests should cover:
 - Resuming from a valid recorded page.
 - Handling an unavailable recorded page or installment.
 
-The progress coordination mechanism should be
-tested independently where practical.
+The progress coordination mechanism should be tested independently where practical.
 
 Tests should verify that:
 
@@ -918,9 +1299,11 @@ Tests should verify that:
 - Library membership is not a prerequisite.
 - Progress is not recorded for unauthenticated users.
 - Progress is not recorded during creator preview.
+- Older progress requests cannot overwrite newer confirmed reading positions through uncontrolled concurrent mutations.
 
-A progress persistence failure should not
-unnecessarily interrupt public reading.
+A progress persistence failure should not unnecessarily interrupt public reading.
+
+Reading progress tests remain planned for M06.
 
 ## 18. Creator Studio Testing
 
@@ -950,8 +1333,7 @@ Tests should cover:
 - Backend validation failures.
 - Navigation after confirmed operations.
 
-Create and edit contexts should be tested
-independently even when they reuse form components.
+Create and edit contexts should be tested independently even when they reuse form components.
 
 ### 18.3. Cover Management
 
@@ -980,8 +1362,26 @@ Tests should cover:
 - State refresh following rejected deletion.
 - Navigation following successful deletion.
 
-The frontend must not attempt cascading
-installment or page deletion.
+The frontend must not attempt cascading installment or page deletion.
+
+### 18.5. Established Management Layout Tests
+
+The Application Shell establishes four dedicated Management Layout tests.
+
+These tests cover:
+
+- Shared header and contextual management navigation.
+- Rendering of matched child content.
+- Active Studio section identification on descendant routes.
+- Return navigation to the public application.
+
+Routing integration tests additionally verify the Studio route patterns.
+
+These tests establish structural navigation behavior.
+
+They do not establish authenticated access, resource ownership, work management functionality, or backend integration.
+
+Functional Creator Studio testing remains planned for M07 and M08.
 
 ## 19. Installment and Publication Testing
 
@@ -1023,6 +1423,8 @@ installment or page deletion.
 - Handle rejected reordering.
 - Refresh authoritative page order.
 
+Drag-and-drop must not be the only available reordering mechanism.
+
 ### 19.5. Page Removal
 
 - Identify the selected page.
@@ -1032,35 +1434,48 @@ installment or page deletion.
 - Handle unsuccessful removal.
 - Refresh the page collection.
 
-### 19.6. Publication
+### 19.6. Creator Preview
 
-- Display the current installment status.
-- Present the publication confirmation.
-- Cancel publication without mutation.
+- Retrieve owner-restricted content.
+- Render available pages using the configured presentation mode.
+- Respect the configured reading direction.
+- Provide an appropriate preview context.
+- Return to the installment editor.
+- Avoid reading progress persistence.
+
+### 19.7. Publication
+
+- Represent available publication actions.
+- Request explicit confirmation.
 - Prevent duplicate publication submissions.
-- Handle backend publication validation.
-- Refresh confirmed publication state.
-- Respect published installment restrictions.
+- Handle successful publication.
+- Handle backend publication validation failures.
+- Refresh the resulting installment state.
+- Verify relevant public availability.
+- Respect published content modification restrictions.
 
-Publication tests must not assume that
-successful installment publication overrides
-work-level moderation restrictions.
+Publication tests must not assume that every published installment is publicly accessible regardless of work visibility or moderation state.
 
-## 20. Reporting and Moderation Testing
+The backend remains authoritative for public availability.
+
+Functional installment and publication tests remain planned for M08.
+
+## 20. Moderation Testing
 
 ### 20.1. Work Reporting
 
 Tests should cover:
 
-- Authentication requirements.
-- Supported report reason selection.
-- Description validation.
-- Report submission.
-- Successful submission feedback.
-- Backend rejection.
-- Network failure.
+- Authenticated reporting requirements.
+- Supported report reasons.
+- Required report information.
+- Input validation.
+- Successful report submission.
+- Rejected report submission.
+- Appropriate operation feedback.
+- Prevention of uncontrolled duplicate submissions.
 
-Reporting remains restricted to the work level.
+Submitting a report must not independently restrict a work.
 
 ### 20.2. Administrative Report Collection
 
@@ -1105,20 +1520,27 @@ Tests should cover:
 - Rejected restoration.
 - Updated report and work information.
 
-Restoration must not overwrite the
-original report resolution decision.
+Restoration must not overwrite the original report resolution decision.
 
 ### 20.6. Administrative Access Boundaries
 
-Tests should verify that ordinary authenticated
-users cannot access administrative functionality
-through normal frontend navigation.
+Tests should verify that ordinary authenticated users cannot access administrative functionality through normal frontend navigation.
 
-Real backend integration tests must independently
-verify that unauthorized administrative requests
-are rejected.
+Real backend integration tests must independently verify that unauthorized administrative requests are rejected.
 
 Hidden controls are not a security boundary.
+
+### 20.7. Current Moderation Route Boundary
+
+The Application Shell routing integration tests verify that `/admin/moderation` renders within the Management Layout using the moderation presentation context.
+
+The corresponding navigation must not expose unrelated Studio navigation.
+
+This structural test does not establish administrative authorization.
+
+The current route renders a temporary placeholder without retrieving administrative backend data.
+
+Functional moderation testing remains planned for M09.
 
 ## 21. Cross-Cutting Interface Testing
 
@@ -1137,16 +1559,39 @@ Relevant feature tests should cover:
 | Confirmation            | Consequential operations require explicit user intent.       |
 | Cancellation            | Cancelled confirmations do not execute mutations.            |
 
-Cross-cutting behavior should be tested in
-representative interaction contexts.
+Cross-cutting behavior should be tested in representative interaction contexts.
 
-Every shared component does not need to be
-retested exhaustively within every feature.
+Every shared component does not need to be retested exhaustively within every feature.
+
+### 21.1. Unknown Route Handling
+
+The current Application Shell establishes a client-side unknown route fallback.
+
+The implemented tests cover:
+
+- An unknown general application route.
+- An unknown route under the Studio URL prefix.
+- Rendering within the Main Layout.
+- An understandable page heading.
+- A recovery link to the home route.
+- The expected document title.
+- Keyboard activation of recovery navigation.
+- Focus transfer after returning to the home route.
+
+The unknown route fallback must remain distinguishable from:
+
+- Missing backend resources.
+- Restricted content.
+- Unpublished content.
+- Failed HTTP requests.
+- Unauthorized resource access.
+- Unexpected rendering errors.
+
+These resource-specific and application failure states require their own contextual tests when implemented.
 
 ## 22. Design System Testing
 
-Shared interface components should include
-appropriate automated tests.
+Shared interface components should include appropriate automated tests.
 
 Potential responsibilities include:
 
@@ -1160,22 +1605,70 @@ Potential responsibilities include:
 - Pagination controls.
 - Theme preference behavior.
 
-Shared component tests should verify
-meaningful behavior rather than visual
-implementation details.
+Shared component tests should verify meaningful behavior rather than visual implementation details.
 
-CSS class names alone do not establish
-that a component is visually correct.
+CSS class names alone do not establish that a component is visually correct.
 
-Visual consistency requires browser-based
-or manual validation.
+Visual consistency requires browser-based or manual validation.
+
+### 22.1. Established Structural Foundations
+
+The Application Shell establishes:
+
+- Semantic layout regions.
+- General and contextual navigation.
+- Component-scoped styling.
+- Initial responsive structure.
+- Keyboard-accessible skip links.
+- Navigation focus behavior.
+- Current-page navigation semantics.
+
+The current tests verify selected structural and interaction behavior associated with these foundations.
+
+The definitive visual values remain provisional.
+
+### 22.2. Planned Design Tokens Testing
+
+The `feature/design-tokens` development branch should introduce relevant tests for the selected theme implementation.
+
+Expected scenarios include:
+
+- Default theme resolution.
+- System theme preference handling.
+- Explicit light theme selection.
+- Explicit dark theme selection.
+- Return to system preference.
+- Persistence of non-sensitive theme preferences.
+- Restoration of previously selected preferences.
+- Appropriate handling of invalid persisted values.
+- Theme-related document state updates.
+- Reaction to system preference changes when applicable.
+
+The exact test cases must follow the implemented theme architecture.
+
+Visual contrast and theme presentation require browser-based or manual evaluation.
+
+### 22.3. Planned Shared UI Testing
+
+The `feature/shared-ui` development branch should introduce tests alongside the implemented shared components.
+
+Tests should verify:
+
+- Accessible element semantics.
+- Component properties and meaningful states.
+- User interaction behavior.
+- Disabled and loading behavior when applicable.
+- Appropriate keyboard behavior.
+- Confirmation and cancellation behavior.
+- Relevant focus handling.
+
+The exact initial shared component inventory must remain proportional to actual project requirements.
 
 ## 23. Accessibility Testing
 
 The frontend targets WCAG 2.2 Level AA.
 
-Accessibility validation should combine
-automated and manual evaluation.
+Accessibility validation should combine automated and manual evaluation.
 
 ### 23.1. Automated Accessibility-Oriented Tests
 
@@ -1189,6 +1682,8 @@ Component tests should verify relevant:
 - Dialog semantics.
 - Validation feedback.
 - Accessible operation states.
+- Current-page navigation semantics.
+- Focus behavior.
 
 ### 23.2. Manual Accessibility Review
 
@@ -1207,33 +1702,140 @@ Manual review should include:
 
 ### 23.3. Additional Automated Tools
 
-An accessibility testing library such as
-axe-core may be introduced when the
-application contains sufficient interface
-complexity to justify additional automation.
+An accessibility testing library such as axe-core may be introduced when the application contains sufficient interface complexity to justify additional automation.
 
-The specific integration will be evaluated
-when required.
+The specific integration will be evaluated when required.
 
-Automated accessibility checks do not
-establish complete WCAG conformance.
+Automated accessibility checks do not establish complete WCAG conformance.
 
 ### 23.4. Artwork Accessibility
 
-Generic page identification does not provide
-a complete textual equivalent of visual
-storytelling content.
+Generic page identification does not provide a complete textual equivalent of visual storytelling content.
 
-The backend MVP does not establish a
-complete artwork transcription workflow.
+The backend MVP does not establish a complete artwork transcription workflow.
 
-This limitation must remain explicit during
-accessibility evaluation.
+This limitation must remain explicit during accessibility evaluation.
+
+### 23.5. Established Application Shell Accessibility Behavior
+
+The Application Shell establishes selected accessibility-related structural and interaction behaviors.
+
+The current automated validation includes:
+
+| Responsibility          | Automated Validation                                     |
+| ----------------------- | -------------------------------------------------------- |
+| Semantic content region | Each matched layout exposes a primary main region.       |
+| Navigation labeling     | General and management navigation use accessible labels. |
+| Main content target     | The expected identifier and negative tab index exist.    |
+| Skip link               | Keyboard activation transfers focus to the main region.  |
+| Document titles         | Titles correspond to the matched route.                  |
+| Navigation focus        | Pathname navigation transfers focus.                     |
+| Search parameter state  | Search parameter changes preserve the current focus.     |
+| Current page            | Exact current-page semantics are represented.            |
+| Active section          | Nested Studio routes retain section identification.      |
+| Unknown route recovery  | Keyboard navigation returns to the home route.           |
+
+These responsibilities are exercised through the existing layout and routing integration tests.
+
+### 23.6. Skip Link Validation
+
+The Main and Management layouts include a shared SkipLink component.
+
+The automated test scenarios verify keyboard activation on:
+
+- `/`
+- `/studio`
+- `/admin/moderation`
+
+Each scenario verifies that:
+
+1. The skip link targets `#main-content`.
+2. The main content does not receive focus during initial rendering.
+3. The first simulated Tab interaction focuses the skip link.
+4. Enter activates the skip link.
+5. The main content receives focus.
+
+The Reader Layout does not contain the skip link because its current structure does not include repeated navigation before the main content.
+
+The absence of a skip link in the current reader routes is also covered by routing integration tests.
+
+Visual concealment and visible focused presentation must be evaluated in an actual browser.
+
+### 23.7. Navigation Focus Validation
+
+The current focus policy distinguishes pathname changes from search parameter changes.
+
+| Navigation Context | Expected Behavior |
+| ------------------ | ----------------- |
+| Initial render     | Preserve focus.   |
+| Pathname change    | Focus main.       |
+| Search change      | Preserve focus.   |
+
+The routing integration suite verifies representative pathname transitions between Main and Management layouts.
+
+It also verifies an actual search parameter transition from `?page=0` to `?page=1` without transferring focus to the main content.
+
+This establishes an initial regression safeguard for future search, filtering, and pagination behavior.
+
+Specialized focus handling for forms, dialogs, asynchronous content, and reading position restoration remains planned.
+
+### 23.8. Document Title Validation
+
+The current automated tests verify document titles for:
+
+- All five Main Layout routes.
+- Both Reader Layout routes.
+- All six Management Layout routes.
+- Both representative unknown routes.
+
+Navigation tests also verify title changes during transitions between layouts.
+
+The initial title implementation uses the temporary page heading as its source.
+
+Future feature-specific titles should be tested as functional page implementations replace placeholders.
+
+### 23.9. Current Page and Active Section Validation
+
+The current Studio navigation differentiates:
+
+- Exact current-page matching.
+- Active Studio section presentation.
+
+The expected behavior is:
+
+| Current Location             | Studio Section Highlighted | `aria-current="page"` |
+| ---------------------------- | -------------------------- | --------------------- |
+| `/studio`                    | Yes                        | Present               |
+| `/studio/works/new`          | Yes                        | Absent                |
+| `/studio/works/:workId`      | Yes                        | Absent                |
+| `/studio/works/:workId/edit` | Yes                        | Absent                |
+
+The current tests verify the semantic distinction.
+
+Actual visual rendering of the section highlight requires browser validation.
+
+### 23.10. Accessibility Validation Boundaries
+
+The Application Shell establishes selected accessibility-related automated guarantees.
+
+It does not independently establish:
+
+- Complete keyboard accessibility.
+- Complete focus order correctness across all future screens.
+- Actual visual focus indicator appearance.
+- Screen reader compatibility.
+- Theme-specific contrast compliance.
+- Browser zoom compatibility across all interfaces.
+- Complete artwork accessibility.
+- Complete WCAG 2.2 Level AA conformance.
+
+The current Application Shell accessibility tests must not be represented as a complete accessibility audit.
+
+Applicable manual browser validation remains necessary.
 
 ## 24. Responsive and Visual Validation
 
-The application is intended to support mobile,
-tablet, and desktop viewports.
+The application is intended to support mobile, tablet, and desktop viewports.
 
 Responsive validation should cover:
 
@@ -1258,8 +1860,7 @@ Illustrative viewport references:
 | Desktop       |          1280px |
 | Large desktop |          1440px |
 
-These widths represent validation references
-rather than mandatory CSS breakpoints.
+These widths represent validation references rather than mandatory CSS breakpoints.
 
 Responsive evaluation should verify:
 
@@ -1271,84 +1872,122 @@ Responsive evaluation should verify:
 - Preserved artwork proportions.
 - Appropriate layout adaptation.
 
-Visual regression automation may be
-introduced when justified by actual
-interface complexity.
+Visual regression automation may be introduced when justified by actual interface complexity.
 
-A screenshot comparison service is not
-required for the initial MVP.
+A screenshot comparison service is not required for the initial MVP.
+
+### 24.1. Application Shell Responsive Responsibilities
+
+The current Application Shell introduces native CSS-based responsive layout foundations.
+
+Relevant structures include:
+
+- Flexible header navigation.
+- Wrapping navigation links.
+- Vertically extensible reader content.
+- A mobile-first management workspace.
+- Content-sized management navigation on smaller viewports.
+- Sidebar navigation on larger viewports.
+- Flexible management content columns.
+
+The current Management Layout uses a provisional breakpoint of `48rem`.
+
+Its desktop navigation column uses a provisional width of `14rem`.
+
+These values remain subject to review during design tokens implementation.
+
+### 24.2. Application Shell Browser Validation Checklist
+
+The following checks apply to the current Application Shell:
+
+- [ ] General navigation remains usable on small mobile viewports.
+- [ ] Navigation links wrap without unintended horizontal overflow.
+- [ ] Reader Layout remains usable across representative viewport sizes.
+- [ ] Management navigation remains compact on mobile.
+- [ ] Management navigation becomes a sidebar on larger viewports.
+- [ ] Main content remains accessible when available width decreases.
+- [ ] Skip link becomes visible when focused.
+- [ ] Skip link transfers focus to the main content.
+- [ ] Focus indicators remain visible.
+- [ ] Document titles follow route navigation.
+- [ ] Browser back and forward navigation operate correctly.
+- [ ] Unknown route recovery works in the browser.
+- [ ] The interface remains usable at 200% browser zoom.
+
+This checklist defines applicable manual validation responsibilities.
+
+The checklist must only be marked as completed when the corresponding browser validation has actually been performed and confirmed.
+
+The automated test results do not establish completion of these visual checks.
+
+### 24.3. Current Validation Boundary
+
+The current jsdom-based tests validate semantic structure and selected interaction behavior.
+
+They do not perform actual browser layout calculations.
+
+Responsive CSS correctness, visual focus indication, and browser-specific behavior remain separate validation responsibilities.
+
+These responsibilities should be reviewed again when design tokens and shared UI components are introduced.
 
 ## 25. End-to-End Testing Strategy
 
 ### 25.1. Playwright Adoption
 
-Playwright will be introduced after the
-initial navigation and authentication
-foundations are available.
+Playwright will be introduced after the initial navigation and authentication foundations are available.
 
-The initial E2E infrastructure should
-remain small and focused.
+The initial E2E infrastructure should remain small and focused.
 
-Additional scenarios will be introduced
-alongside the corresponding features.
+Additional scenarios will be introduced alongside the corresponding features.
+
+The planned implementation branch is:
+
+`ci/e2e-foundation`
+
+This branch belongs to M03 — HTTP and Authentication.
 
 ### 25.2. Browser Coverage
 
-The initial automated browser target
-is Chromium.
+The initial automated browser target is Chromium.
 
 Additional browser projects may include:
 
 - Firefox.
 - WebKit.
 
-Browser coverage should expand according
-to compatibility findings, application
-requirements, and available infrastructure.
+Browser coverage should expand according to compatibility findings, application requirements, and available infrastructure.
 
-Playwright WebKit testing does not replace
-all validation in actual Safari environments.
+Playwright WebKit testing does not replace all validation in actual Safari environments.
 
 ### 25.3. Execution Environment
 
-The initial E2E infrastructure should
-prefer Linux-based continuous integration.
+The initial E2E infrastructure should prefer Linux-based continuous integration.
 
-The existing local development environment
-uses macOS Monterey on Intel architecture.
+The existing local development environment uses macOS Monterey on Intel architecture.
 
-Compatibility with future Playwright
-versions and browser binaries must be
-evaluated when E2E testing is introduced.
+Compatibility with future Playwright versions and browser binaries must be evaluated when E2E testing is introduced.
 
-A compatible local Playwright environment
-must not be assumed before validation.
+A compatible local Playwright environment must not be assumed before validation.
 
 ### 25.4. Backend Integration
 
-E2E tests should use a controlled instance
-of the Metopa backend.
+E2E tests should use a controlled instance of the Metopa backend.
 
 Initial backend reference:
 
-- Repository: `WardAndre/metopa`
-- Tag: `backend-mvp-v0.1.0`
-- Commit: `4bfc47e`
+- Repository: `WardAndre/metopa`.
+- Tag: `backend-mvp-v0.1.0`.
+- Commit: `4bfc47e`.
 
-The exact backend revision used by E2E
-tests must remain explicit and reproducible.
+The exact backend revision used by E2E tests must remain explicit and reproducible.
 
-If the frontend requires a validated backend
-contract extension, the E2E backend reference
-must be updated accordingly.
+If the frontend requires a validated backend contract extension, the E2E backend reference must be updated accordingly.
 
-The backend revision must not silently
-follow an unpinned moving branch.
+The backend revision must not silently follow an unpinned moving branch.
 
 ### 25.5. Test Database
 
-E2E tests must use an isolated PostgreSQL
-database.
+E2E tests must use an isolated PostgreSQL database.
 
 The test environment must not depend on:
 
@@ -1358,19 +1997,15 @@ The test environment must not depend on:
 - Existing personal reading progress.
 - Manually created moderation reports.
 
-Database state must be established through
-controlled test setup.
+Database state must be established through controlled test setup.
 
-Backend schema initialization should follow
-the established backend migration process.
+Backend schema initialization should follow the established backend migration process.
 
 ### 25.6. Test File Storage
 
-E2E tests involving covers and pages
-must use isolated file storage.
+E2E tests involving covers and pages must use isolated file storage.
 
-Test uploads must not modify or delete
-ordinary development or production files.
+Test uploads must not modify or delete ordinary development or production files.
 
 Test image fixtures should be:
 
@@ -1382,8 +2017,7 @@ Test image fixtures should be:
 
 ### 25.7. Test Accounts
 
-The E2E environment should support
-controlled accounts representing:
+The E2E environment should support controlled accounts representing:
 
 - An unauthenticated visitor.
 - A regular authenticated user.
@@ -1391,32 +2025,21 @@ controlled accounts representing:
 - A second user for ownership validation.
 - An authorized administrator.
 
-Reader and creator accounts remain
-regular user accounts.
+Reader and creator accounts remain regular user accounts.
 
-Administrative test accounts must be
-provisioned through an appropriate
-backend-supported test setup mechanism.
+Administrative test accounts must be provisioned through an appropriate backend-supported test setup mechanism.
 
-The public registration flow must not
-be modified to grant administrative roles
-for testing convenience.
+The test environment must not introduce an authentication bypass into the production application.
 
 ### 25.8. Test Data Lifecycle
 
-Test data should be isolated between
-independent scenarios.
+Test data should be isolated between independent scenarios.
 
-The initial implementation may use
-sequential execution where shared backend
-resources make parallel execution unsafe.
+The initial implementation may use sequential execution where shared backend resources make parallel execution unsafe.
 
-Parallel execution should only be introduced
-when database, file storage, and account
-isolation are sufficient.
+Parallel execution should only be introduced when database, file storage, and account isolation are sufficient.
 
-Tests must not require another test to
-execute successfully before they can run.
+Tests must not require another test to execute successfully before they can run.
 
 ### 25.9. Browser Test Conventions
 
@@ -1432,9 +2055,7 @@ E2E tests should prioritize:
 
 Avoid unnecessary fixed delays.
 
-Repeated test failures must be investigated
-rather than concealed through excessive
-automatic retries.
+Repeated test failures must be investigated rather than concealed through excessive automatic retries.
 
 ### 25.10. Diagnostic Artifacts
 
@@ -1445,23 +2066,35 @@ E2E execution may generate:
 - Browser traces.
 - Other relevant diagnostic artifacts.
 
-Artifacts should be retained when useful
-for debugging failed executions.
+Artifacts should be retained when useful for debugging failed executions.
 
-Artifacts must not be committed to
-version control.
+Artifacts must not be committed to version control.
 
-Sensitive test information should not
-be unnecessarily exposed through artifacts.
+Sensitive test information should not be unnecessarily exposed through artifacts.
+
+### 25.11. Relationship to Application Shell Tests
+
+The existing Application Shell routing tests provide a useful regression foundation before Playwright is introduced.
+
+Browser-based E2E validation should complement rather than indiscriminately duplicate these tests.
+
+Relevant additional browser responsibilities include:
+
+- Direct navigation to application routes.
+- Browser history behavior.
+- Actual focus and keyboard navigation.
+- Responsive layout behavior.
+- Real authentication session behavior.
+- Real backend resource retrieval.
+- Complete user journeys.
+
+The current 33 automated tests are component and routing integration tests, not browser-based E2E tests.
 
 ## 26. Planned End-to-End Scenarios
 
-The frontend MVP defines fifteen primary
-E2E scenario groups.
+The frontend MVP defines fifteen primary E2E scenario groups.
 
-These groups establish initial regression
-coverage targets rather than a fixed
-number of individual test cases.
+These groups establish initial regression coverage targets rather than a fixed number of individual test cases.
 
 | ID     | Scenario Group                                          | Related Journeys        |
 | ------ | ------------------------------------------------------- | ----------------------- |
@@ -1480,6 +2113,8 @@ number of individual test cases.
 | E2E-13 | Work report submission                                  | J-05                    |
 | E2E-14 | Administrative moderation and work restoration          | J-10, J-11              |
 | E2E-15 | Authentication, ownership, and authorization boundaries | All applicable journeys |
+
+All fifteen E2E scenario groups remain planned.
 
 ### 26.1. E2E-01 — Public Discovery
 
@@ -1505,8 +2140,7 @@ Validate that a visitor can:
 
 Authentication must not be required.
 
-Paged and continuous presentation should be
-covered using appropriate test works.
+Paged and continuous presentation should be covered using appropriate test works.
 
 ### 26.3. E2E-03 — Account Registration
 
@@ -1529,8 +2163,7 @@ Validate that a registered user can:
 5. Log out.
 6. Lose access to protected interfaces.
 
-Invalid credentials and session expiration
-should receive appropriate additional coverage.
+Invalid credentials and session expiration should receive appropriate additional coverage.
 
 ### 26.5. E2E-05 — Personal Library
 
@@ -1551,20 +2184,17 @@ Validate that an authenticated reader can:
 3. Persist a meaningful reading position.
 4. Retrieve the persisted position.
 
-The scenario must not require prior
-library membership.
+The scenario must not require prior library membership.
 
 ### 26.7. E2E-07 — Reading Resumption
 
-Validate that a reader with controlled
-existing progress can:
+Validate that a reader with controlled existing progress can:
 
 1. Access the corresponding work.
 2. View the available resumption action.
 3. Resume at the recorded installment and page.
 
-The scenario must establish its own
-progress data rather than depend on E2E-06.
+The scenario must establish its own progress data rather than depend on E2E-06.
 
 ### 26.8. E2E-08 — Creator Work Management
 
@@ -1577,8 +2207,7 @@ Validate that a creator can:
 5. Manage a cover image.
 6. Retrieve the updated work information.
 
-Creating a work must not automatically
-publish its content.
+Creating a work must not automatically publish its content.
 
 ### 26.9. E2E-09 — Draft and Page Management
 
@@ -1592,8 +2221,7 @@ Validate that a creator can:
 6. Leave the editor.
 7. Reopen the persisted draft.
 
-Additional independent coverage should verify
-eligible draft deletion.
+Additional independent coverage should verify eligible draft deletion.
 
 ### 26.10. E2E-10 — Creator Preview
 
@@ -1604,9 +2232,7 @@ Validate that a creator can:
 3. View the uploaded pages.
 4. Return to the installment editor.
 
-The scenario must verify that preview
-does not create or update personal
-reading progress.
+The scenario must verify that preview does not create or update personal reading progress.
 
 ### 26.11. E2E-11 — Publication
 
@@ -1616,25 +2242,23 @@ Validate that a creator can:
 2. Request publication.
 3. Confirm publication.
 4. Retrieve the updated installment state.
-5. Verify public availability through
-   a separate unauthenticated context.
+5. Verify public availability through a separate unauthenticated context.
 
-Published content modification restrictions
-should also receive appropriate coverage.
+Published content modification restrictions should also receive appropriate coverage.
 
 ### 26.12. E2E-12 — Work Deletion
 
 Validate that a creator can:
 
-1. Access an owned work without installments.
+1. Access an eligible owned work without installments.
 2. Request deletion.
-3. Confirm deletion.
-4. Return to the owned work collection.
-5. Confirm the work is no longer available
-   in that collection.
+3. Confirm the destructive operation.
+4. Verify successful deletion.
+5. Confirm that the work is no longer present in the owned collection.
 
-Additional coverage must verify that works
-containing installments cannot be deleted.
+Additional scenarios must verify cancellation and rejection of deletion when the work contains installments.
+
+The test must not depend on cascading installment deletion.
 
 ### 26.13. E2E-13 — Work Reporting
 
@@ -1654,17 +2278,14 @@ Validate the supported administrative workflows:
 2. Inspect contextual report details.
 3. Initiate review.
 4. Resolve a report without restriction.
-5. Resolve a separate eligible report
-   by restricting a work.
+5. Resolve a separate eligible report by restricting a work.
 6. Verify resulting public unavailability.
 7. Restore an eligible restricted work.
 8. Verify the resulting backend-controlled visibility.
 
-Restriction and restoration scenarios must
-use controlled test data.
+Restriction and restoration scenarios must use controlled test data.
 
-Independent test cases should establish
-their own required moderation state.
+Independent test cases should establish their own required moderation state.
 
 ### 26.15. E2E-15 — Access Boundaries
 
@@ -1677,15 +2298,13 @@ Validate that:
 - Restricted content follows backend visibility rules.
 - Logout prevents continued protected access.
 
-Backend authorization responses must be
-validated independently of hidden frontend controls.
+Backend authorization responses must be validated independently of hidden frontend controls.
 
 ## 27. Code Coverage Strategy
 
 ### 27.1. Coverage Provider
 
-The frontend uses the Vitest V8
-coverage provider.
+The frontend uses the Vitest V8 coverage provider.
 
 Coverage is generated through:
 
@@ -1702,16 +2321,15 @@ The coverage report includes:
 - Function coverage.
 - Line coverage.
 
-Each metric provides a different indication
-of executed source code.
+Each metric provides a different indication of executed source code.
 
-Coverage does not establish that every
-assertion or business scenario is meaningful.
+Coverage does not establish that every assertion or business scenario is meaningful.
+
+A reported 100% coverage value for a particular metric must be interpreted according to the number and nature of the corresponding executable elements.
 
 ### 27.3. Coverage Scope
 
-Production TypeScript and React source
-files are included in coverage calculations.
+Production TypeScript and React source files are included in coverage calculations.
 
 The following are excluded:
 
@@ -1719,11 +2337,13 @@ The following are excluded:
 - Shared test initialization.
 - TypeScript declaration files.
 
-Untested production source files must
-remain included.
+Untested production source files must remain included.
 
-Production code should not be excluded
-solely to improve coverage percentages.
+Production code should not be excluded solely to improve coverage percentages.
+
+CSS files are not measured by the current TypeScript and React source coverage configuration.
+
+High source code coverage therefore does not establish visual CSS correctness.
 
 ### 27.4. Coverage Reports
 
@@ -1735,25 +2355,27 @@ The established reporting formats are:
 | HTML   | `coverage/index.html` |
 | LCOV   | `coverage/lcov.info`  |
 
-Generated coverage reports are excluded
-from version control.
+Generated coverage reports are excluded from version control.
 
 The `Frontend CI` workflow executes `npm run test:coverage`.
 
 Text coverage results are available in the workflow logs.
 
-HTML and LCOV reports are generated on the runner but are
-not uploaded as persistent workflow artifacts.
+HTML and LCOV reports are generated on the runner but are not uploaded as persistent workflow artifacts.
 
-Coverage generation is part of the required
-`Frontend Validation` status check.
+Coverage generation is part of the required `Frontend Validation` status check.
 
-The requirement to execute coverage-enabled tests must remain
-distinct from enforcement of a minimum coverage percentage.
+The requirement to execute coverage-enabled tests must remain distinct from enforcement of a minimum coverage percentage.
+
+On macOS, the generated HTML report may be opened using:
+
+```bash
+open coverage/index.html
+```
 
 ### 27.5. Initial Coverage Baseline
 
-The established baseline is:
+The Technical Foundation established the following coverage baseline:
 
 | File        | Statements | Branches | Functions |   Lines |
 | ----------- | ---------: | -------: | --------: | ------: |
@@ -1761,27 +2383,19 @@ The established baseline is:
 | `main.tsx`  |         0% |     100% |      100% |      0% |
 | **Overall** |    **50%** | **100%** |  **100%** | **50%** |
 
-The same coverage results were recorded locally and in the
-first successful Linux CI execution through Pull Request #4.
+The same coverage results were recorded locally and in the first successful Linux CI execution through Pull Request #4.
 
-The application entry point remains
-included in coverage calculations.
+The application entry point remained included in coverage calculations.
 
-Its executable statements have not yet
-been exercised by the initial component tests.
+Its executable statements were not exercised by the initial component tests.
 
-The reported branch and function percentages
-do not imply that every possible application
-behavior has been tested.
+Files without applicable branches or functions may report complete coverage for those metrics.
 
-Files without applicable branches or
-functions may report complete coverage
-for those metrics.
+This baseline remains preserved as a historical reference.
 
 ### 27.6. Coverage Thresholds
 
-No mandatory coverage threshold is
-established during the initial foundation.
+No mandatory coverage threshold is established during the initial foundation.
 
 The initial strategy is to:
 
@@ -1789,38 +2403,155 @@ The initial strategy is to:
 2. Review untested production code.
 3. Identify meaningful missing scenarios.
 4. Improve coverage alongside feature development.
-5. Evaluate appropriate thresholds after a
-   representative application baseline exists.
+5. Evaluate appropriate thresholds after a representative application baseline exists.
 
-Thresholds may be introduced when they
-provide a meaningful regression safeguard.
+Thresholds may be introduced when they provide a meaningful regression safeguard.
 
-The project does not require artificial
-tests solely to reach an arbitrary percentage.
+The project does not require artificial tests solely to reach an arbitrary percentage.
 
-The active repository ruleset requires successful execution
-of the coverage-enabled validation job.
+The active repository ruleset requires successful execution of the coverage-enabled validation job.
 
 It does not impose a separate coverage threshold.
 
-Any future coverage threshold must be intentionally
-defined and validated before becoming mandatory.
+Any future coverage threshold must be intentionally defined and validated before becoming mandatory.
+
+### 27.7. Application Shell Coverage Baseline
+
+The Application Shell establishes the next recorded coverage baseline.
+
+Validated code reference:
+
+`343c68e`
+
+Local validation date:
+
+December 4, 2026.
+
+The aggregate coverage results are:
+
+| Metric     | Covered | Total | Coverage |
+| ---------- | ------: | ----: | -------: |
+| Statements |      21 |    22 |   95.45% |
+| Branches   |       7 |     8 |   87.50% |
+| Functions  |      13 |    13 |     100% |
+| Lines      |      21 |    22 |   95.45% |
+
+Coverage by source file:
+
+| File                   | Statements |  Branches | Functions |      Lines |
+| ---------------------- | ---------: | --------: | --------: | ---------: |
+| `main.tsx`             |         0% |      100% |      100% |         0% |
+| `App.tsx`              |       100% |      100% |      100% |       100% |
+| `MainLayout.tsx`       |       100% |      100% |      100% |       100% |
+| `ManagementLayout.tsx` |       100% |       75% |      100% |       100% |
+| `ReaderLayout.tsx`     |       100% |      100% |      100% |       100% |
+| `SkipLink.tsx`         |       100% |      100% |      100% |       100% |
+| `AppRouter.tsx`        |       100% |      100% |      100% |       100% |
+| **Overall**            | **95.45%** | **87.5%** |  **100%** | **95.45%** |
+
+Coverage by source area:
+
+| Source Area       | Statements | Branches | Functions | Lines |
+| ----------------- | ---------: | -------: | --------: | ----: |
+| `src`             |        0/1 |      0/0 |       0/0 |   0/1 |
+| `src/app`         |        1/1 |      0/0 |       1/1 |   1/1 |
+| `src/app/layouts` |        7/7 |      3/4 |       5/5 |   7/7 |
+| `src/app/router`  |      13/13 |      4/4 |       7/7 | 13/13 |
+| **Total**         |      21/22 |      7/8 |     13/13 | 21/22 |
+
+The terminal and HTML coverage reports establish the recorded aggregate results.
+
+The directory rows describe the files directly attributed to each displayed source area.
+
+They must not be interpreted as overlapping recursive totals.
+
+### 27.8. Uncovered Application Entry Point
+
+The remaining uncovered statement and line belong to:
+
+`src/main.tsx`
+
+The reported uncovered line is line 6.
+
+The current component and routing integration tests render application components directly rather than executing the browser application's React initialization entry point.
+
+The file remains included in coverage reporting.
+
+No artificial entry point test or coverage exclusion is currently required.
+
+Future real browser E2E execution will exercise the application startup process.
+
+That execution will not automatically contribute to the existing Vitest coverage report unless corresponding coverage instrumentation is deliberately introduced.
+
+### 27.9. Uncovered Management Layout Branch
+
+The coverage report identifies one uncovered conditional branch in:
+
+`src/app/layouts/ManagementLayout.tsx`
+
+The terminal report identifies line 29.
+
+Based on the current implementation, the likely uncovered alternative is associated with:
+
+```tsx
+className={studioMatch ? styles.sectionActive : undefined}
+```
+
+The current application route configuration uses the Studio management context for matching Studio routes.
+
+Consequently, the alternative without the Studio section class may not be exercised within the current valid application composition.
+
+The aggregate HTML report confirms that one layout branch remains uncovered.
+
+The precise conditional path should only be described as definitively identified after reviewing the corresponding source-level coverage detail.
+
+A synthetic route configuration should not be introduced solely to exercise a conditional path that does not represent a meaningful supported application scenario.
+
+The current coverage result is accepted.
+
+The responsibility may be reconsidered if management navigation evolves.
+
+### 27.10. Coverage Evolution
+
+| Metric     | Technical Foundation | Initial Routes | Application Shell |
+| ---------- | -------------------: | -------------: | ----------------: |
+| Statements |                  50% |         88.88% |            95.45% |
+| Branches   |                 100% |           100% |            87.50% |
+| Functions  |                 100% |           100% |              100% |
+| Lines      |                  50% |         88.88% |            95.45% |
+
+The Application Shell adds new executable statements and conditional paths.
+
+The increase in statement and line coverage reflects additional tested application responsibilities.
+
+The decrease in aggregate branch coverage does not independently establish a regression.
+
+Coverage percentages must be interpreted together with:
+
+- Implemented behavior.
+- Test assertions.
+- Uncovered code.
+- Relevant functional scenarios.
+- Application architecture.
+- Actual user interactions.
+
+The current baseline is retained without modifying coverage configuration or introducing artificial coverage-driven tests.
 
 ## 28. Local Validation Workflow
 
 ### 28.1. Available Commands
 
-| Command                 | Responsibility                                      |
-| ----------------------- | --------------------------------------------------- |
-| `npm run lint`          | Static code analysis.                               |
-| `npm run format`        | Format supported files.                             |
-| `npm run format:check`  | Validate formatting.                                |
-| `npm run typecheck`     | Validate TypeScript types.                          |
-| `npm test`              | Interactive local test execution.                   |
-| `npm run test:run`      | Execute tests once.                                 |
-| `npm run test:coverage` | Execute tests and generate coverage.                |
-| `npm run build`         | Validate TypeScript and generate production assets. |
-| `npm run check`         | Execute integrated local validation.                |
+| Command                 | Responsibility                                    |
+| ----------------------- | ------------------------------------------------- |
+| `npm run lint`          | Static code analysis.                             |
+| `npm run format`        | Format supported files.                           |
+| `npm run format:check`  | Validate formatting.                              |
+| `npm run typecheck`     | Validate TypeScript types.                        |
+| `npm test`              | Execute tests in local watch mode.                |
+| `npm run test:run`      | Execute the configured test suite once.           |
+| `npm run test:coverage` | Execute tests and generate coverage reports.      |
+| `npm run build`         | Validate types and generate the production build. |
+| `npm run check`         | Execute the integrated local validation workflow. |
 
 ### 28.2. Integrated Validation
 
@@ -1856,12 +2587,9 @@ flowchart TD
     Tests --> Build
 ```
 
-The production build independently validates
-TypeScript even when it follows a dedicated
-type-checking step.
+The production build independently validates TypeScript even when it follows a dedicated type-checking step.
 
-This preserves validation when the build
-command is executed independently.
+This preserves validation when the build command is executed independently.
 
 ### 28.3. Coverage Execution
 
@@ -1871,46 +2599,35 @@ Coverage generation remains a separate command:
 npm run test:coverage
 ```
 
-This avoids requiring an additional coverage
-execution during every ordinary integrated check.
+This avoids requiring an additional coverage execution during every ordinary integrated check.
 
-Coverage should be reviewed at appropriate
-feature and pull request boundaries.
+Coverage should be reviewed at appropriate feature and pull request boundaries.
 
-The CI workflow runs the coverage-enabled test command
-instead of executing the ordinary test suite separately.
+The CI workflow runs the coverage-enabled test command instead of executing the ordinary test suite separately.
 
 Local validation remains complementary to remote CI validation.
 
-### 28.4. Development Validation Frequency
+### 28.4. Focused Development Validation
 
-Validation should remain proportionate
-to the implemented change.
+During active implementation, focused tests may be executed when appropriate.
 
-During active development:
+Example:
 
-- Run focused tests while implementing relevant behavior.
-- Use targeted validation when diagnosing issues.
-- Run the complete validation workflow before
-  finalizing a functional pull request.
+```bash
+npm run test:run -- src/app/router/AppRouter.test.tsx
+```
 
-Documentation-only branches may consolidate
-formatting and validation into a single final
-review rather than execute the complete workflow
-after every individual document change.
+Focused validation can provide faster feedback while developing a specific component or responsibility.
 
-This approach reduces unnecessary development
-interruptions without removing final quality checks.
+The complete integrated validation should still be executed before finalizing the corresponding development changes.
+
+A successful focused test execution does not establish that the entire test suite passes.
 
 ### 28.5. Local and Remote Validation Boundaries
 
-Local validation provides early feedback before changes
-are integrated into the remote repository.
+Local validation provides early feedback before changes are integrated into the remote repository.
 
-Remote validation provides independent execution in the
-configured GitHub-hosted Linux environment.
-
-The following responsibilities remain distinct:
+Remote validation provides independent execution in the configured GitHub-hosted Linux environment.
 
 | Validation Context      | Responsibility                                          |
 | ----------------------- | ------------------------------------------------------- |
@@ -1920,19 +2637,62 @@ The following responsibilities remain distinct:
 | Required status check   | Enforce remote validation before integration.           |
 | Main branch CI          | Validate the resulting integrated main branch revision. |
 
-A successful `npm run check` execution does not independently
-satisfy the required `Frontend Validation` status check.
+A successful `npm run check` execution does not independently satisfy the required `Frontend Validation` status check.
 
 Local validation does not override repository protection.
 
-Documentation-only changes may use proportionate local
-validation, but they remain subject to the configured
-remote integration requirements.
+Documentation-only changes may use proportionate local validation, but they remain subject to the configured remote integration requirements.
+
+### 28.6. Documentation Validation
+
+Documentation-only branches and documentation update phases may consolidate validation after the affected documents have been updated.
+
+Typical commands:
+
+```bash
+npm run format
+npm run check
+
+git --no-pager diff --check
+git --no-pager diff --stat
+```
+
+The complete validation workflow does not need to execute after every individual documentation edit.
+
+Final documentation review should verify:
+
+- Formatting.
+- Internal documentation consistency.
+- Relevant documentation links.
+- Accurate implementation status.
+- Accurate validation claims.
+- Preservation of architectural and functional scope.
+- Absence of unintended source or dependency changes.
+
+Prettier and application validation do not independently verify every documentation claim or external link.
+
+Documentation review remains a separate responsibility.
+
+### 28.7. Dependency Review
+
+Dependency-related validation may include:
+
+```bash
+npm ls --depth=0
+npm audit
+```
+
+Dependency auditing should be performed when relevant dependencies change and during release preparation.
+
+Repeated audits are not required after every source or documentation edit when no dependency change has occurred.
+
+However, advisory information may change independently of the project's dependency tree.
+
+An earlier zero-vulnerability result must remain associated with the actual recorded audit rather than be represented as a permanent guarantee.
 
 ## 29. Planned End-to-End Commands
 
-The following commands are planned
-for the Playwright implementation:
+The following commands are planned for the Playwright implementation:
 
 | Command                   | Responsibility                      |
 | ------------------------- | ----------------------------------- |
@@ -1941,40 +2701,35 @@ for the Playwright implementation:
 
 These commands are not currently available.
 
-They will be introduced when the
-E2E infrastructure is implemented.
+They will be introduced when the E2E infrastructure is implemented.
 
-Additional execution commands may be
-introduced when justified by development
-and CI requirements.
+Additional commands may be introduced when they represent meaningful execution or diagnostic responsibilities.
+
+The current Application Shell does not introduce new npm scripts.
 
 ## 30. Continuous Integration Strategy
 
-GitHub Actions provides the frontend continuous integration
-infrastructure.
+GitHub Actions provides the frontend continuous integration infrastructure.
 
-The frontend and backend maintain independent
-validation workflows.
+The frontend and backend maintain independent validation workflows.
 
-The initial frontend workflow was implemented through
-`ci/frontend-validation` and successfully validated through
-[Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+The initial frontend workflow was implemented through `ci/frontend-validation` and successfully validated through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
 
 The pull request has been merged into `main`.
 
-The workflow subsequently completed successfully on
-the repository's default branch.
+The workflow subsequently completed successfully on the repository's default branch.
 
-The `Frontend Validation` job is configured as a required
-status check through the active `Protect main` ruleset.
+The `Frontend Validation` job is configured as a required status check through the active `Protect main` ruleset.
 
-Continuous integration execution and repository-level
-enforcement are complementary responsibilities.
+Continuous integration execution and repository-level enforcement are complementary responsibilities.
+
+The first protected pull request integration was successfully completed through the final Technical Foundation documentation branch.
 
 ### 30.1. Workflow Configuration
 
-The workflow is maintained in
-[`frontend-ci.yml`](../.github/workflows/frontend-ci.yml).
+The workflow is maintained in:
+
+[`.github/workflows/frontend-ci.yml`](../.github/workflows/frontend-ci.yml)
 
 | Configuration                   | Value                   |
 | ------------------------------- | ----------------------- |
@@ -1999,35 +2754,25 @@ The workflow is configured to execute on:
 - Pushes to `main`.
 - Manual workflow dispatch.
 
-Pushes to development branches without an associated pull
-request do not independently trigger the workflow.
+Pushes to development branches without an associated pull request do not independently trigger the workflow.
 
-Draft pull requests may be used when early continuous
-integration feedback is useful.
+Draft pull requests may be used when early continuous integration feedback is useful.
 
-The workflow is present on the default branch, allowing
-authorized repository users to initiate manual workflow
-dispatch.
+The workflow is present on the default branch, allowing authorized repository users to initiate manual workflow dispatch.
 
-The pull request trigger and execution following integration
-into `main` have both been successfully validated.
+The pull request trigger and execution following integration into `main` have both been successfully validated.
 
-Manual workflow dispatch is configured but has not been
-individually verified in the recorded execution evidence.
+Manual workflow dispatch is configured but has not been individually verified in the recorded execution evidence.
 
-New commits pushed to an open pull request trigger
-additional validation under the configured workflow events.
+New commits pushed to an open pull request trigger additional validation under the configured workflow events.
 
-Required validation must apply to the latest applicable
-pull request revision.
+Required validation must apply to the latest applicable pull request revision.
 
 ### 30.3. Initial CI Environment
 
 The workflow uses a GitHub-hosted Ubuntu 24.04 runner.
 
-The explicit runner label avoids relying on the moving
-`ubuntu-latest` alias, although runner images may still
-receive updates.
+The explicit runner label avoids relying on the moving `ubuntu-latest` alias, although runner images may still receive updates.
 
 The Node.js runtime is configured through `.nvmrc`.
 
@@ -2039,14 +2784,13 @@ Dependency installation uses:
 npm ci
 ```
 
-The committed lockfile remains the authoritative resolved
-dependency tree.
+The committed lockfile remains the authoritative resolved dependency tree.
 
-Clean dependency installation in the Linux environment
-was successful in the first recorded workflow execution.
+Clean dependency installation in the Linux environment was successful in the first recorded workflow execution.
 
-Subsequent successful pull request and main branch executions
-establish additional validation of the configured CI environment.
+Subsequent successful pull request and main branch executions establish additional validation of the configured CI environment.
+
+The actual remote runtime version output has not been separately recorded in the current documentation.
 
 ### 30.4. Initial CI Validation Steps
 
@@ -2072,58 +2816,21 @@ npm run test:coverage
 npm run build
 ```
 
-Each validation responsibility is represented by a separate
-workflow step to improve failure visibility and diagnostics.
+The individual workflow steps provide clear failure visibility.
 
-The coverage-enabled test command executes the configured
-suite and generates coverage in a single operation.
+The workflow does not execute `npm run test:run` separately because the coverage-enabled command already executes the configured test suite.
 
-The workflow does not separately execute `npm run test:run`.
+### 30.5. Local and CI Validation Relationship
 
-The production build independently validates TypeScript.
+The local integrated workflow executes formatting, linting, type validation, ordinary automated tests, and the production build.
 
-The existing `npm run check` script remains the standard
-integrated local validation workflow.
+The CI workflow executes corresponding validation responsibilities but replaces ordinary test execution with the coverage-enabled command.
 
-### 30.5. Implemented CI Flow
+This preserves meaningful validation without unnecessarily running the test suite twice in CI.
 
-```mermaid
-flowchart TD
-    Trigger["Pull Request / Main Push / Manual Dispatch"]
-    Checkout["Repository Checkout"]
-    Node["Node.js Setup"]
-    Versions["Environment Versions"]
-    Install["npm ci"]
-    Format["Formatting Check"]
-    Lint["ESLint"]
-    Types["TypeScript"]
-    Tests["Tests and Coverage"]
-    Build["Production Build"]
-    Result["CI Result"]
+The current workflow does not require the backend application, PostgreSQL, backend file storage, or Playwright.
 
-    Trigger --> Checkout
-    Checkout --> Node
-    Node --> Versions
-    Versions --> Install
-    Install --> Format
-    Format --> Lint
-    Lint --> Types
-    Types --> Tests
-    Tests --> Build
-    Build --> Result
-```
-
-The initial workflow does not require a running backend,
-PostgreSQL, backend file storage, or Playwright because
-the established unit and component tests are isolated.
-
-The workflow does not deploy the application.
-
-For pull requests targeting `main`, the validation job
-provides the status check required by repository protection.
-
-The result of a successful job does not replace the other
-applicable pull request integration requirements.
+The Application Shell tests can be executed through the existing CI workflow without introducing additional steps.
 
 ### 30.6. Coverage Artifacts and Test Reports
 
@@ -2136,203 +2843,160 @@ The current workflow provides:
 - Production build output.
 - Dependency installation diagnostics.
 
-The Vitest test summary was observed in the initial
-successful CI execution without an additional reporting action.
+The Vitest test summary was observed in the initial successful CI execution without an additional reporting action.
 
-HTML and LCOV coverage reports are generated on the runner
-but are not uploaded as persistent workflow artifacts.
+HTML and LCOV coverage reports are generated on the runner but are not uploaded as persistent workflow artifacts.
 
-CI may retain generated coverage reports as workflow
-artifacts in the future when useful.
+CI may retain generated coverage reports as workflow artifacts in the future when useful.
 
-Coverage artifacts must not be committed to the
-source repository.
+Coverage artifacts must not be committed to the source repository.
 
-The initial configuration does not require an external
-coverage reporting service.
+The initial configuration does not require an external coverage reporting service.
 
 ### 30.7. Dependency Caching
 
 The workflow uses npm caching through `actions/setup-node@v7`.
 
-The cache strategy uses the committed dependency lockfile
-and caches package-manager data rather than `node_modules`.
+The cache strategy uses the committed dependency lockfile and caches package-manager data rather than `node_modules`.
 
-Cached package data does not replace reproducible
-installation through `npm ci`.
+Cached package data does not replace reproducible installation through `npm ci`.
 
 ### 30.8. CI Failure Handling
 
-A failed validation step must produce an unsuccessful
-workflow result.
+A failed validation step must produce an unsuccessful workflow result.
 
-Subsequent ordinary validation steps are skipped
-when an earlier step fails under the current configuration.
+Subsequent ordinary validation steps are skipped when an earlier step fails under the current configuration.
 
-Required checks must not be silently ignored to allow a
-pull request merge.
+Required checks must not be silently ignored to allow a pull request merge.
 
-Failures should be diagnosed and corrected before integration
-into `main`.
+Failures should be diagnosed and corrected before integration into `main`.
 
 Local validation does not replace remote checks.
 
-The active repository ruleset requires the configured
-`Frontend Validation` status check to be satisfied
-before pull request integration.
+The active repository ruleset requires the configured `Frontend Validation` status check to be satisfied before pull request integration.
 
 When validation fails:
 
 1. Identify the unsuccessful workflow step.
 2. Review the corresponding execution logs.
 3. Reproduce the failure locally when practical.
-4. Determine whether the failure is related to application
-   behavior, dependencies, configuration, or infrastructure.
+4. Determine whether the failure is related to application behavior, dependencies, configuration, or infrastructure.
 5. Implement the appropriate correction.
 6. Execute relevant local validation.
 7. Push the corrected revision.
 8. Review the resulting remote validation.
 
-Repeated workflow execution should not be used to conceal
-deterministic application or configuration failures.
+Repeated workflow execution should not be used to conceal deterministic application or configuration failures.
 
-A retry may be appropriate when evidence indicates a
-transient infrastructure failure.
+A retry may be appropriate when evidence indicates a transient infrastructure failure.
 
-An earlier successful execution must not be treated as
-validation of a subsequently modified revision.
+An earlier successful execution must not be treated as validation of a subsequently modified revision.
 
-Repository protection must not be temporarily disabled
-solely to bypass failed validation.
+Repository protection must not be temporarily disabled solely to bypass failed validation.
 
 ### 30.9. Workflow Security and Concurrency
 
 The workflow follows the principle of least privilege.
 
-Repository contents permission is read-only, and checkout
-credential persistence is disabled.
+Repository contents permission is read-only, and checkout credential persistence is disabled.
 
-The initial workflow does not require application-specific
-secrets, deployment permissions, or production infrastructure.
+The initial workflow does not require application-specific secrets, deployment permissions, or production infrastructure.
 
 Actions are referenced by their major version tags.
 
-Pinning actions to immutable commit SHAs may be evaluated
-as an additional supply chain security improvement.
+Pinning actions to immutable commit SHAs may be evaluated as an additional supply chain security improvement.
 
-The concurrency group is based on the workflow name and
-Git reference.
+The concurrency group is based on the workflow name and Git reference.
 
-Earlier executions within the same group can be cancelled
-when a newer execution is triggered.
+Earlier executions within the same group can be cancelled when a newer execution is triggered.
 
 This reduces redundant validation of superseded revisions.
 
-Cancelled executions do not establish successful
-validation of the current revision.
+Cancelled executions do not establish successful validation of the current revision.
 
-The applicable required status check must be satisfied
-before integration.
+The applicable required status check must be satisfied before integration.
 
 ### 30.10. Current CI Status
 
-The initial workflow has been implemented, merged,
-and successfully validated through pull requests
-and execution on `main`.
+The initial workflow has been implemented, merged, and successfully validated through pull requests and execution on `main`.
 
 Historical results are recorded in Section 41.
 
 The established integration stages are:
 
-| Stage                                      | Status     |
+| Integration Stage                          | Result     |
 | ------------------------------------------ | ---------- |
-| Initial local validation                   | Passed     |
+| Initial local CI validation                | Passed     |
 | Initial pull request CI execution          | Passed     |
 | Local validation after documentation edits | Passed     |
-| Final pull request CI execution            | Passed     |
-| Pull Request #4 integration into `main`    | Merged     |
-| CI execution following integration         | Passed     |
-| Main branch protection configuration       | Active     |
-| Required validation status check           | Configured |
+| Final Pull Request #4 CI execution         | Passed     |
+| Pull Request #4 integration                | Merged     |
+| Main branch CI execution                   | Passed     |
+| Main branch protection                     | Active     |
+| Required frontend validation check         | Configured |
+| First protected pull request integration   | Validated  |
+| Technical Foundation completion            | Completed  |
 
-The continuous integration infrastructure is operational
-on the repository's default branch.
+M01 — Technical Foundation was formally completed on December 3, 2026.
 
-The `Protect main` ruleset establishes mandatory
-repository-level integration requirements.
+The current Application Shell implementation has been locally validated.
 
-The remaining Technical Foundation closure responsibilities are:
+Remote validation of `feature/application-shell` remains pending.
 
-- Complete the final technical documentation update.
-- Validate the first pull request under the active ruleset.
-- Integrate the final documentation changes.
-- Confirm formal completion of M01.
+The recorded local Application Shell results must not be represented as already verified GitHub Actions results.
 
-The final documentation branch is
-`docs/technical-foundation-completion`.
+### 30.11. Required Pull Request Validation
 
-Browser-based E2E integration remains planned for
-M03 — HTTP and Authentication.
+The `Frontend Validation` job is configured as a required repository status check.
 
-### 30.11. Required Validation Status Check
+Pull requests must satisfy the applicable status check before integration.
 
-The frontend repository requires the following
-GitHub Actions status check:
+The required validation must correspond to the latest applicable revision.
 
-| Configuration         | Value                 |
-| --------------------- | --------------------- |
-| Workflow              | `Frontend CI`         |
-| Job identifier        | `validate`            |
-| Required status check | `Frontend Validation` |
-| Status check source   | GitHub Actions        |
-| Target branch         | `main`                |
-| Ruleset               | `Protect main`        |
-| Enforcement status    | Active                |
-
-The required status check corresponds to the implemented
-validation job rather than the workflow display name alone.
-
-The required job includes formatting, static analysis,
-TypeScript validation, automated tests, coverage generation,
-and production build validation.
-
-The status check is enforced through repository settings.
-
-No additional npm script or application dependency is
-required to establish this enforcement.
-
-The complete branch protection configuration is
-documented in Section 32.
+If additional commits are introduced or the development branch is updated against `main`, the resulting validation requirements must be satisfied before merging.
 
 ### 30.12. Main Branch Validation
 
-The workflow also executes following pushes to `main`,
-including the integration of approved pull requests.
+The workflow also executes following pushes to `main`, including the integration of approved pull requests.
 
 This execution validates the resulting main branch revision.
 
-Pre-merge validation and post-merge validation serve
-different purposes:
+Pre-merge validation and post-merge validation serve different purposes:
 
 - Pre-merge validation checks the applicable pull request revision.
 - Post-merge validation checks the resulting integrated revision.
 
-A successful pre-merge execution does not eliminate the
-value of validating the resulting main branch revision.
+A successful pre-merge execution does not eliminate the value of validating the resulting main branch revision.
 
 Post-merge failures must be investigated promptly.
 
-Corrections should follow the established development
-branch and protected pull request workflow.
+Corrections should follow the established development branch and protected pull request workflow.
 
-Direct corrective pushes to `main` are not part of
-the established integration strategy.
+Direct corrective pushes to `main` are not part of the established integration strategy.
+
+### 30.13. Application Shell CI Readiness
+
+The current Application Shell implementation introduces no new continuous integration requirements.
+
+Its automated tests use the existing Vitest and jsdom infrastructure.
+
+The current branch does not require:
+
+- Backend startup.
+- PostgreSQL.
+- Backend file storage.
+- Browser binaries.
+- Playwright.
+- Additional GitHub Actions permissions.
+- External testing services.
+
+The existing `Frontend Validation` job is expected to execute all currently configured automated tests and coverage reporting.
+
+Actual remote execution must be confirmed before this expectation is recorded as a successful CI result.
 
 ## 31. End-to-End Continuous Integration
 
-E2E validation will be introduced
-after the corresponding infrastructure
-is implemented.
+E2E validation will be introduced after the corresponding infrastructure is implemented.
 
 The planned E2E workflow requires:
 
@@ -2362,53 +3026,56 @@ flowchart TD
     Backend --> Storage
 ```
 
-The E2E environment must not connect
-to production resources.
+The E2E environment must not connect to production resources.
 
-Application readiness should be established
-through appropriate health checks or
-verified endpoint availability.
+Application readiness should be established through appropriate health checks or verified endpoint availability.
 
-Arbitrary startup delays should not be
-the primary readiness mechanism.
+### 31.1. E2E Workflow Introduction
 
-The initial browser target is Chromium.
+The initial E2E infrastructure should remain focused on foundational integration responsibilities.
 
-Additional browser projects may be
-introduced incrementally.
+It must not unnecessarily duplicate the current component validation workflow.
 
-E2E checks should become mandatory
-when the infrastructure and relevant
-scenario groups are sufficiently stable.
+The exact workflow or job organization will be determined when Playwright is introduced.
 
-The current repository ruleset does not require a
-separate browser-based E2E status check.
+### 31.2. E2E Execution Reliability
 
-Any future required E2E check must correspond to an
-implemented and successfully validated CI responsibility.
+The E2E environment should support deterministic test setup and independent scenarios.
 
-The repository ruleset must be updated deliberately
-when additional required checks are introduced.
+Backend startup, database initialization, browser installation, and application readiness must be handled explicitly.
 
-The established frontend validation job must remain
-operational while E2E infrastructure is introduced.
+Unreliable tests should be investigated before they become mandatory repository checks.
 
-## 32. Main Branch Protection
+### 31.3. E2E Reporting
 
-The frontend `main` branch is protected by an active
-GitHub repository branch ruleset.
+Useful failure diagnostics may include:
 
-The ruleset was configured after Pull Request #4
-was merged and continuous integration execution
-on `main` was successfully validated.
+- Test execution summaries.
+- Browser traces.
+- Screenshots.
+- Application logs.
+- Backend logs.
+- Relevant environment initialization diagnostics.
 
-Branch protection complements the automated testing
-and continuous integration infrastructure.
+Artifacts must not expose sensitive information unnecessarily.
 
-GitHub Actions executes the validation workflow.
+### 31.4. E2E Quality Gate Adoption
 
-The repository ruleset enforces the configured
-integration requirements.
+Browser-based E2E validation may become an additional required repository status check after:
+
+- The execution environment is operational.
+- The initial scenarios are sufficiently stable.
+- Failures produce useful diagnostics.
+- The execution cost remains appropriate.
+- The applicable quality gate has been deliberately configured.
+
+The current repository protection configuration does not require browser-based E2E validation.
+
+## 32. Repository Protection and Integration Requirements
+
+The frontend repository uses an active GitHub repository branch ruleset.
+
+This infrastructure complements the automated validation provided by GitHub Actions.
 
 ### 32.1. Ruleset Configuration
 
@@ -2422,20 +3089,11 @@ integration requirements.
 | Bypass list         | None           |
 | Active branch rules | 4              |
 
-The ruleset targets the repository's default branch.
+The ruleset targets the repository's default branch rather than all development branches.
 
-Ordinary development branches are not targeted
-by this ruleset.
-
-No actors are configured to bypass its protection rules.
-
-The repository ruleset is managed through GitHub
-repository settings rather than through application
-source code or npm dependencies.
+The configuration is maintained through GitHub repository settings.
 
 ### 32.2. Active Branch Rules
-
-The following four branch rules are enabled:
 
 | Rule                                  | Responsibility                                |
 | ------------------------------------- | --------------------------------------------- |
@@ -2444,17 +3102,9 @@ The following four branch rules are enabled:
 | Require status checks to pass         | Enforce the required frontend validation job. |
 | Block force pushes                    | Protect the established branch history.       |
 
-The remaining branch rules are not enabled by the
-initial protection configuration.
-
-These rules establish the required integration workflow
-without unnecessarily restricting ordinary development
-activities on non-targeted branches.
+The ruleset does not unnecessarily restrict ordinary development activities on non-targeted branches.
 
 ### 32.3. Pull Request Requirements
-
-The active ruleset establishes the following
-pull request configuration:
 
 | Configuration                         | Value    |
 | ------------------------------------- | -------- |
@@ -2471,25 +3121,17 @@ pull request configuration:
 
 The project is initially maintained by a single developer.
 
-Mandatory approval from an additional reviewer is not
-required by the initial solo-development workflow.
+Mandatory approval from an additional reviewer is not required by the initial solo-development workflow.
 
-The absence of mandatory reviewer approval does not
-eliminate the responsibility to review changes.
+The absence of mandatory reviewer approval does not eliminate the responsibility to review changes.
 
-Pull request review conversations must be resolved
-before integration.
+Pull request review conversations must be resolved before integration.
 
-The selected integration method uses merge commits
-to preserve individual development commits and
-the relationship between development branches
-and pull requests.
+The selected integration method uses merge commits to preserve individual development commits and the relationship between development branches and pull requests.
 
-Linear history is not required because the selected
-integration strategy permits merge commits.
+Linear history is not required because the selected integration strategy permits merge commits.
 
-This configuration may evolve if the project gains
-additional maintainers.
+This configuration may evolve if the project gains additional maintainers.
 
 ### 32.4. Required Status Check Configuration
 
@@ -2501,178 +3143,83 @@ additional maintainers.
 | Require branches to be up to date before merging | Enabled               |
 | Do not require status checks on creation         | Disabled              |
 
-The implemented validation job is named
-`Frontend Validation` within the `Frontend CI` workflow.
+The required status check corresponds to the job defined in the frontend continuous integration workflow.
 
-The status check was selected from the checks available
-in the repository following successful workflow execution.
-
-The workflow display name alone must not be assumed
-to be the required status check identifier.
-
-The configured status check must correspond to
-the actual validation responsibility.
-
-The current required check covers:
-
-- Clean dependency installation.
-- Formatting validation.
-- Static analysis.
-- TypeScript validation.
-- Automated test execution.
-- Coverage generation.
-- Production build validation.
-
-No separate minimum coverage threshold is currently enforced.
-
-No separate browser-based E2E check is currently required.
+The status check must be satisfied before the corresponding pull request is integrated.
 
 ### 32.5. Branch Synchronization
 
-Development branches must be up to date with `main`
-before pull request integration.
+Development branches must be up to date with `main` before integration.
 
-This requirement reduces the risk of integrating changes
-validated against an outdated target branch.
+If the target branch changes during development, the development branch must be updated appropriately.
 
-When `main` changes during development:
+The resulting required validation must complete successfully.
 
-1. Identify whether the development branch requires an update.
-2. Integrate the current main branch changes appropriately.
-3. Resolve any resulting conflicts.
-4. Review the affected implementation.
-5. Execute relevant local validation when necessary.
-6. Push the updated development revision.
-7. Confirm that the required remote validation succeeds.
+The synchronization requirement reduces the risk of integrating changes validated against an outdated target branch.
 
-An outdated successful check must not be treated
-as sufficient for a newly updated revision.
-
-The additional validation cost is appropriate for
-the project's focused and predominantly sequential
-development workflow.
-
-### 32.6. Protection Boundaries
+### 32.6. Integration Boundaries
 
 The active ruleset is intended to prevent:
 
 - Direct updates to `main` outside the required pull request workflow.
-- Integration without satisfying the required status check.
+- Integration without the required frontend validation.
 - Integration from an outdated development branch.
-- Integration with unresolved review conversations.
+- Integration with unresolved pull request review conversations.
 - Force pushes to `main`.
 - Deletion of `main`.
 
-Ordinary development branches remain available for:
+Development branches remain available for ordinary implementation, validation, documentation, commits, and pushes.
 
-- Feature implementation.
-- Technical improvements.
-- Automated test development.
-- Documentation changes.
-- Frequent commits and pushes.
-- Pull request revisions.
+### 32.7. Validation Responsibility
 
-No bypass actors are configured for the active ruleset.
+The repository ruleset does not execute tests.
 
-Repository administrators retain the ability to manage
-repository configuration according to their permissions.
+It enforces the configured integration requirements.
 
-Protection configuration changes must be intentional
-and reviewed.
+The `Frontend CI` workflow executes the actual automated validation.
 
-Branch protection must not be disabled solely to
-avoid unresolved validation failures.
+The corresponding `Frontend Validation` status check communicates its result to the repository protection infrastructure.
 
-Branch protection does not replace meaningful
-pull request review.
-
-### 32.7. Protected Integration Flow
-
-The established integration workflow is:
-
-```mermaid
-flowchart TD
-    Branch["Development Branch"]
-    Local["Local Validation"]
-    PR["Pull Request"]
-    CI["Frontend Validation"]
-    Gate{"Required Status Check Satisfied?"}
-    Requirements{"Other Integration Requirements Satisfied?"}
-    Fix["Investigate and Correct"]
-    Update["Resolve Outstanding Requirements"]
-    Merge["Merge Commit"]
-    Main["Protected Main"]
-    MainCI["Main Branch CI"]
-
-    Branch --> Local
-    Local --> PR
-    PR --> CI
-    CI --> Gate
-    Gate -->|No| Fix
-    Fix --> Branch
-    Gate -->|Yes| Requirements
-    Requirements -->|No| Update
-    Update --> PR
-    Requirements -->|Yes| Merge
-    Merge --> Main
-    Main --> MainCI
-```
-
-The required status check is necessary for integration,
-but it is not the only applicable requirement.
-
-The pull request must also be eligible for merging,
-including target branch synchronization and resolution
-of outstanding review conversations.
-
-Documentation-only pull requests follow the same
-protected integration workflow.
+Successful local validation does not independently satisfy this remote integration requirement.
 
 ### 32.8. Initial Protection Validation
 
-The `Protect main` ruleset has been created
-and its active status confirmed.
+The `Protect main` ruleset has been created and its active status confirmed.
 
-The configured required status check is
-`Frontend Validation`, with GitHub Actions
-as its source.
+The configured required status check is `Frontend Validation`, with GitHub Actions as its source.
 
-The first practical validation of the protected
-integration workflow will use the
-`docs/technical-foundation-completion` branch.
+The first practical validation of the protected integration workflow was completed through:
 
-The validation should confirm:
+`docs/technical-foundation-completion`
 
-- Normal development branch creation.
-- Normal commits and pushes to the development branch.
+The completed ordinary integration workflow established:
+
+- Development branch creation.
+- Commits and pushes to the development branch.
 - Pull request creation targeting protected `main`.
-- Visibility of the required `Frontend Validation` check.
-- Successful execution of the required validation.
-- Satisfaction of branch synchronization requirements.
+- Execution of the required frontend validation.
 - Satisfaction of applicable pull request requirements.
-- Successful integration using a merge commit.
+- Successful protected integration.
+- Local main branch synchronization.
+- Successful continuous integration execution following integration.
 
-The first protected pull request integration provides
-the remaining practical workflow validation for M01.
+This validation provided the remaining integration evidence required for M01 completion.
 
-The active configuration and successful use of the
-protected integration workflow are distinct
-validation responsibilities.
+M01 was formally completed on December 3, 2026.
 
-Destructive operations are not required to validate
-the ordinary protected development workflow.
+The active configuration and successful use of the protected integration workflow are distinct validation responsibilities.
 
-A successful protected pull request integration
-demonstrates the normal permitted integration path.
+Destructive operations are not required to validate the ordinary protected development workflow.
 
-It does not independently demonstrate that every
-possible prohibited operation has been attempted
-and rejected.
+A successful protected pull request integration demonstrates the normal permitted integration path.
+
+It does not independently demonstrate that every possible prohibited operation has been attempted and rejected.
+
+Subsequent development branches must satisfy the established integration requirements.
 
 ### 32.9. Protection Evolution
 
-Repository protection may evolve as the
-application and its development infrastructure mature.
+Repository protection may evolve as the application and its development infrastructure mature.
 
 Potential future requirements include:
 
@@ -2682,14 +3229,11 @@ Potential future requirements include:
 - Additional reviewer approvals.
 - Code ownership conventions.
 
-Additional required checks must correspond to
-operational and reliable validation infrastructure.
+Additional required checks must correspond to operational and reliable validation infrastructure.
 
-Protection requirements must remain proportionate
-to project needs.
+Protection requirements must remain proportionate to project needs.
 
-The current configuration intentionally avoids
-requiring infrastructure that has not yet been introduced.
+The current configuration intentionally avoids requiring infrastructure that has not yet been introduced.
 
 ## 33. Quality Gates
 
@@ -2706,33 +3250,17 @@ The initial mandatory quality gates are:
 | Pull request           | Changes follow the protected PR workflow.        |
 | Continuous integration | The required `Frontend Validation` check passes. |
 
-Coverage generation is required by the implemented
-CI workflow.
+Coverage generation is required by the implemented CI workflow.
 
-The initial successful pull request execution
-validated the quality pipeline in Linux.
+A minimum coverage percentage is not currently required.
 
-The workflow has also been successfully validated
-following integration into `main`.
+E2E validation becomes an additional required gate after its infrastructure is established, stabilized, and deliberately incorporated into the required repository checks.
 
-Repository-level enforcement is configured through
-the active `Protect main` ruleset.
-
-A minimum coverage percentage is not
-currently required.
-
-E2E validation becomes an additional required gate
-after its infrastructure is established, stabilized,
-and deliberately incorporated into the required
-repository checks.
-
-A successful build or test suite does not independently
-establish production readiness.
+A successful build or test suite does not independently establish production readiness.
 
 ### 33.1. Automated Validation Gates
 
-The required `Frontend Validation` job currently
-executes the following commands:
+The required `Frontend Validation` job currently executes the following commands:
 
 | Validation Step    | Command                 |
 | ------------------ | ----------------------- |
@@ -2743,22 +3271,15 @@ executes the following commands:
 | Tests and coverage | `npm run test:coverage` |
 | Production build   | `npm run build`         |
 
-The workflow executes these responsibilities
-as individual validation steps.
+The workflow executes these responsibilities as individual validation steps.
 
-An unsuccessful required validation step prevents
-the job from establishing successful validation.
+An unsuccessful required validation step prevents the job from establishing successful validation.
 
-The repository ruleset requires the corresponding
-status check before pull request integration.
+The repository ruleset requires the corresponding status check before pull request integration.
 
-The current status check does not enforce
-individual coverage percentage targets.
+The current status check does not enforce individual coverage percentage targets.
 
 ### 33.2. Repository Integration Gates
-
-The active repository ruleset establishes
-the following additional integration requirements:
 
 | Integration Gate        | Requirement                                     |
 | ----------------------- | ----------------------------------------------- |
@@ -2768,17 +3289,13 @@ the following additional integration requirements:
 | Conversation resolution | Outstanding review conversations are resolved.  |
 | Merge method            | Integration uses the permitted merge method.    |
 
-Mandatory approval from an additional reviewer
-is not required by the initial solo-development
-configuration.
+Mandatory approval from an additional reviewer is not required by the initial solo-development configuration.
 
-Meaningful review remains an expected
-development responsibility.
+Meaningful review remains an expected development responsibility.
 
 ### 33.3. Functional Acceptance Gates
 
-Automated validation and repository integration
-requirements do not replace functional acceptance.
+Automated validation and repository integration requirements do not replace functional acceptance.
 
 Feature implementation must satisfy the applicable:
 
@@ -2791,58 +3308,80 @@ Feature implementation must satisfy the applicable:
 - Architectural boundaries.
 - Documentation requirements.
 
-A successful required status check establishes
-the result of the configured automated validation.
+The Application Shell introduces infrastructure rather than completed functional feature pages.
 
-It does not establish that all relevant functional
-or non-functional requirements have been satisfied.
+Functional acceptance requirements must be applied according to the actual change scope.
 
-### 33.4. Quality Gate Evolution
+### 33.4. Documentation Quality Gates
 
-New mandatory quality gates should be introduced
-only when the corresponding infrastructure:
+Documentation changes must:
 
-- Has been implemented.
-- Has been successfully validated.
-- Provides meaningful quality or regression safeguards.
-- Is sufficiently reliable for ordinary development.
-- Has an acceptable maintenance and execution cost.
+- Accurately describe implemented behavior.
+- Preserve the distinction between planned and completed capabilities.
+- Record only confirmed validation outcomes.
+- Preserve relevant architectural and functional decisions.
+- Avoid introducing unrelated implementation requirements.
+- Maintain appropriate formatting and internal consistency.
 
-Required checks should not reference jobs
-that have not yet been implemented.
-
-Future quality gate changes must remain aligned
-with the implementation roadmap.
+Documentation-only changes remain subject to the required remote validation.
 
 ## 34. Regression Testing Strategy
 
-Regression tests should be introduced
-when defects reveal missing behavioral
-coverage.
+Regression tests should be introduced when defects reveal missing behavioral coverage.
 
 A regression fix should generally:
 
 1. Identify the observed incorrect behavior.
 2. Determine the affected responsibility.
-3. Introduce a test reproducing the defect
-   where practical.
+3. Introduce a test reproducing the defect where practical.
 4. Implement the correction.
 5. Verify the corrected behavior.
 6. Execute relevant existing tests.
-7. Document the change through the
-   pull request workflow.
+7. Document the change through the pull request workflow.
 
-Regression tests should remain in the
-test suite unless their underlying
-functionality is intentionally removed.
+Regression tests should remain in the test suite unless their underlying functionality is intentionally removed.
 
-The complete regression suite should
-evolve alongside the MVP.
+The complete regression suite should evolve alongside the MVP.
+
+### 34.1. Application Shell Regression Responsibilities
+
+Subsequent visual foundation and functional implementation branches should preserve:
+
+- Application composition.
+- All supported route patterns.
+- Correct shared layout selection.
+- Unknown route recovery.
+- Navigation between layouts.
+- Current-page semantics.
+- Active management section identification.
+- Document title behavior.
+- Keyboard-accessible skip links.
+- Navigation focus transfer.
+- Focus preservation during search parameter changes.
+
+The corresponding tests should evolve when intended application behavior changes.
+
+For example, temporary page headings and descriptions will change when real feature implementations replace placeholders.
+
+Such changes should be reflected in meaningful updated assertions rather than preserving obsolete placeholder content indefinitely.
+
+### 34.2. Intentional Behavior Changes
+
+An existing test expectation may be updated when the underlying intended behavior changes.
+
+The Application Shell management navigation tests were updated to distinguish active section highlighting from current-page semantics.
+
+The previous expectation marked the Studio landing link as the current page on descendant routes.
+
+The revised expectation verifies that the section remains highlighted without assigning inappropriate current-page semantics.
+
+Changing an assertion is acceptable when it reflects a deliberate and reviewed behavior change.
+
+Assertions must not be weakened solely to make an incorrect implementation pass.
 
 ## 35. Test-Driven Development
 
-Test-Driven Development may be applied
-when it improves implementation clarity.
+Test-Driven Development may be applied when it improves implementation clarity.
 
 It is particularly appropriate for:
 
@@ -2853,22 +3392,20 @@ It is particularly appropriate for:
 - Session state transitions.
 - Progress update coordination.
 - Form validation logic.
+- Theme preference resolution.
+- URL state transformations.
 
-The project does not require strict
-test-first development for every
-individual interface change.
+The project does not require strict test-first development for every individual interface change.
 
-The selected development sequence
-must still produce meaningful tests
-for implemented behavior.
+The selected development sequence must still produce meaningful tests for implemented behavior.
 
-Tests should not be postponed until
-the entire frontend MVP is complete.
+Tests should not be postponed until the entire frontend MVP is complete.
+
+The Application Shell implementation follows an incremental approach in which layout, routing, and navigation tests are introduced alongside the corresponding responsibilities.
 
 ## 36. Manual Testing Strategy
 
-Automated tests should be complemented
-by focused manual validation.
+Automated tests should be complemented by focused manual validation.
 
 Relevant manual responsibilities include:
 
@@ -2884,19 +3421,65 @@ Relevant manual responsibilities include:
 - Browser-specific behavior.
 - Complex creator interactions.
 
-Manual testing should focus on behavior
-that automated tests cannot adequately
-evaluate or that benefits from direct
-human review.
+Manual testing should focus on behavior that automated tests cannot adequately evaluate or that benefits from direct human review.
 
-Manual validation findings should be
-documented when they affect acceptance
-criteria or introduce known limitations.
+Manual validation findings should be documented when they affect acceptance criteria or introduce known limitations.
+
+### 36.1. Application Shell Manual Validation
+
+The current Application Shell requires focused browser review of:
+
+- Initial navigation.
+- Navigation between layouts.
+- Unknown route recovery.
+- Browser history behavior.
+- Document title changes.
+- Keyboard focus.
+- Skip link visibility.
+- Active section presentation.
+- Mobile navigation.
+- Desktop management layout.
+- Browser zoom.
+
+The applicable responsive and accessibility checklist is maintained in Section 24.2.
+
+A successful automated test execution does not independently establish that these manual checks have been completed.
+
+### 36.2. Recording Manual Validation
+
+A manual validation record should identify, when relevant:
+
+- Application revision.
+- Browser.
+- Viewport or device context.
+- Tested interaction.
+- Observed result.
+- Known limitations.
+- Required corrections.
+
+The current Application Shell automated validation is confirmed.
+
+A complete manual browser validation record has not yet been explicitly established in the recorded evidence.
+
+Manual validation must not be reported as completed solely because a checklist has been proposed or automated tests have passed.
+
+### 36.3. Future Manual Validation
+
+Manual validation should continue during:
+
+- Design tokens implementation.
+- Theme management.
+- Shared component development.
+- Reader implementation.
+- Creator workflows.
+- Administrative moderation.
+- Final MVP stabilization.
+
+The scope of manual review should remain proportionate to the corresponding implementation responsibilities.
 
 ## 37. Security Validation
 
-Frontend testing must verify relevant
-security-related integration behavior.
+Frontend testing must verify relevant security-related integration behavior.
 
 Key scenarios include:
 
@@ -2911,32 +3494,55 @@ Key scenarios include:
 - Safe rendering of user-generated text.
 - Removal of private state after session changes.
 
-Tests must not introduce production
-authentication bypasses.
+Tests must not introduce production authentication bypasses.
 
-Frontend security tests complement rather
-than replace backend security testing.
+Frontend security tests complement rather than replace backend security testing.
 
-Backend authorization remains the
-authoritative security boundary.
+Backend authorization remains the authoritative security boundary.
 
-Dependency audit results should be
-reviewed as part of relevant dependency
-changes and release preparation.
+Dependency audit results should be reviewed as part of relevant dependency changes and release preparation.
 
-A successful npm audit does not establish
-the absence of all security vulnerabilities.
+A successful npm audit does not establish the absence of all security vulnerabilities.
 
-Repository branch protection and CI execution
-permissions provide development infrastructure safeguards.
+Repository branch protection and CI execution permissions provide development infrastructure safeguards.
 
-They do not independently establish
-application security.
+They do not independently establish application security.
+
+### 37.1. Application Shell Security Boundary
+
+The current Application Shell defines route representations for future protected capabilities.
+
+The current implementation does not provide:
+
+- Authentication guards.
+- Administrative authorization checks.
+- Creator ownership verification.
+- Backend resource retrieval.
+- Protected mutation operations.
+
+The corresponding routes render temporary placeholders.
+
+Routing tests verify presentation behavior rather than authorized resource access.
+
+The Management Layout section property does not represent authentication or authorization information.
+
+Actual security integration tests must be introduced alongside M03 and subsequent functional milestones.
+
+### 37.2. Dependency Audit Baseline
+
+The latest dependency audit performed during Application Shell development reported zero known vulnerabilities.
+
+React Router was the only additional direct production dependency introduced by the branch.
+
+No subsequent dependencies were added or updated during the accessibility implementation.
+
+This audit result represents the recorded dependency advisory information available at the time of execution.
+
+It is not a comprehensive application security assessment.
 
 ## 38. Performance Validation
 
-Performance validation should evolve
-with actual application functionality.
+Performance validation should evolve with actual application functionality.
 
 Initial considerations include:
 
@@ -2949,24 +3555,74 @@ Initial considerations include:
 - Unnecessary component rendering.
 - Memory usage during continuous reading.
 
-The initial MVP does not establish
-mandatory performance budgets before
-representative functionality exists.
+The initial MVP does not establish mandatory performance budgets before representative functionality exists.
 
-Performance findings should guide
-targeted improvements.
+Performance findings should guide targeted improvements.
 
-Build duration and bundle size should
-not be treated as complete measures
-of end-user application performance.
+Build duration and bundle size should not be treated as complete measures of end-user application performance.
+
+### 38.1. Application Shell Build Baseline
+
+The current locally validated Application Shell production build reported:
+
+| Metric                          |    Result |
+| ------------------------------- | --------: |
+| Transformed modules             |       102 |
+| HTML                            |   0.39 kB |
+| HTML (gzip)                     |   0.26 kB |
+| CSS                             |   2.10 kB |
+| CSS (gzip)                      |   0.79 kB |
+| JavaScript                      | 262.12 kB |
+| JavaScript (gzip)               |  82.97 kB |
+| Local production build duration |    399 ms |
+
+These measurements establish a historical implementation reference.
+
+They do not establish mandatory future bundle size limits.
+
+### 38.2. Test Execution Performance
+
+The current Application Shell test suite contains 33 tests across five files.
+
+The latest ordinary automated test execution completed in 6.99 seconds.
+
+The latest coverage-enabled execution completed in 6.92 seconds.
+
+Vitest reported significant jsdom environment initialization costs.
+
+These results do not establish a demonstrated need for changing the existing test execution configuration.
+
+The recorded durations are individual observations rather than controlled benchmarks.
+
+Comparisons must consider:
+
+- Operating system.
+- Available processor resources.
+- Memory availability.
+- Worker configuration.
+- System load.
+- Test suite complexity.
+- Coverage instrumentation.
+
+### 38.3. Performance Optimization Boundaries
+
+Performance optimizations should not introduce unnecessary architectural complexity.
+
+The project does not currently require:
+
+- Reduced test isolation.
+- Additional test execution frameworks.
+- Mandatory bundle size limits.
+- Dedicated performance monitoring infrastructure.
+- Artificially optimized test assertions.
+
+Future optimization should address reproducible limitations while preserving meaningful validation.
 
 ## 39. Pull Request Validation
 
-Each functional pull request should
-include validation information.
+Each functional pull request should include validation information.
 
-The established pull request structure
-uses English Markdown and includes:
+The established pull request structure uses English Markdown and includes:
 
 - Summary.
 - Changes.
@@ -2986,131 +3642,80 @@ Validation information should identify:
 - Known limitations.
 - Backend integration implications.
 
-Do not claim that a validation operation
-was executed when it was not performed.
+Do not claim that a validation operation was executed when it was not performed.
 
-Planned tests must remain distinguishable
-from implemented and passing tests.
+Planned tests must remain distinguishable from implemented and passing tests.
 
-Documentation-only changes may use
-proportionate local validation while still
-satisfying applicable CI checks.
+Documentation-only changes may use proportionate local validation while still satisfying applicable CI checks.
 
-Pull requests targeting `main`, including documentation-only
-changes, trigger the current CI workflow under
-the configured workflow events.
+Pull requests targeting `main`, including documentation-only changes, trigger the current CI workflow under the configured workflow events.
 
-Validation results should refer to the latest
-applicable revision being reviewed.
+Validation results should refer to the latest applicable revision being reviewed.
 
 ### 39.1. Local Pull Request Preparation
 
-Before finalizing a pull request:
+Before finalizing a functional pull request:
 
-1. Review the intended implementation scope.
-2. Verify relevant functional responsibilities.
-3. Add or update appropriate automated tests.
-4. Update affected documentation.
-5. Execute appropriate local validation.
+1. Complete the intended implementation scope.
+2. Add or update relevant tests.
+3. Update affected documentation.
+4. Execute appropriate local validation.
+5. Review relevant coverage findings.
 6. Review the Git diff.
-7. Confirm the absence of unintended changes.
-8. Record the actual validation results.
+7. Confirm known limitations.
+8. Commit and push the intended changes.
 
-The complete local validation workflow should
-be executed before finalizing functional changes.
+The project encourages daily commits and pushes whenever meaningful and coherent progress exists.
 
-Documentation-only changes may consolidate
-validation into a single final review.
+A development branch may contain multiple implementation commits before its final pull request preparation.
 
-### 39.2. Remote Pull Request Validation
+### 39.2. Remote Validation
 
-Pull requests targeting `main` must satisfy
-the required `Frontend Validation` status check.
+The pull request must satisfy the required `Frontend Validation` status check.
 
-The check is produced by GitHub Actions
-and enforced by the active `Protect main`
-repository ruleset.
+The remote validation result must correspond to the latest applicable revision.
 
-The pull request review must confirm that:
+Additional commits may invalidate earlier validation results.
 
-- The required status check is present.
-- The applicable validation execution is successful.
-- Validation applies to the latest applicable revision.
-- The development branch is up to date with `main`.
-- Outstanding review conversations are resolved.
-- No blocking integration conflicts remain.
-- The pull request satisfies the configured merge requirements.
+The pull request must remain under review until its applicable integration requirements have been satisfied.
 
-Local validation alone does not satisfy
-the required remote status check.
+### 39.3. Pull Request Review
 
-### 39.3. Pull Request Revisions
+Review should verify:
 
-A pull request may contain multiple related commits.
+- Intended implementation responsibilities.
+- Meaningful automated tests.
+- Actual validation results.
+- Architectural consistency.
+- Appropriate documentation changes.
+- Dependency changes where applicable.
+- Known limitations.
+- Absence of unintended changes.
 
-New commits pushed during review trigger additional
-continuous integration validation under the configured
-workflow events.
+The initial solo-development workflow does not require an additional reviewer approval.
 
-When implementation or documentation changes after
-a successful validation:
+Meaningful review remains necessary.
 
-- Review the new changes.
-- Execute relevant local validation where appropriate.
-- Confirm the required remote validation for the
-  updated revision.
-- Update the pull request description when validation
-  results or implementation scope materially change.
+### 39.4. Branch Synchronization
 
-A previous successful execution must not be used
-to claim that an unvalidated revision has passed.
+Before integration, the development branch must satisfy the configured synchronization requirement.
 
-### 39.4. Draft Pull Requests
+If `main` has changed, the development branch must be updated appropriately.
 
-Draft pull requests may be used when early validation
-or incremental review is useful.
-
-Typical examples include:
-
-- Continuous integration infrastructure changes.
-- Multi-commit technical improvements.
-- Functional implementation that requires
-  early integration feedback.
-- Documentation preparation following an
-  implemented technical change.
-
-Draft pull requests remain subject to the
-configured workflow events.
-
-A successful CI execution does not independently
-establish that a draft pull request is ready
-for integration.
-
-The pull request should be marked ready for review
-after its applicable implementation and validation
-responsibilities have been satisfied.
+The resulting required validation must complete successfully.
 
 ### 39.5. Merge Readiness
 
 A pull request is ready for integration when:
 
-- Its applicable implementation responsibilities are complete.
-- Relevant automated tests pass.
-- Appropriate local validation has been completed.
-- Required remote validation is satisfied.
-- The branch is up to date with `main`.
+- The intended scope is complete.
+- Applicable local validation is complete.
+- The required frontend validation passes.
+- The development branch is up to date.
 - Outstanding review conversations are resolved.
-- The change scope has been reviewed.
-- Relevant documentation is current.
-- The pull request is eligible for the configured merge method.
-
-The initial solo-development ruleset does not require
-approval from an additional reviewer.
-
-Reviewing the actual change remains an expected
-development responsibility.
-
-The selected integration method uses merge commits.
+- The changes have been reviewed.
+- Applicable repository protection requirements are satisfied.
+- The selected merge method is permitted.
 
 ### 39.6. Post-Merge Validation
 
@@ -3122,17 +3727,50 @@ After integrating a pull request:
 4. Investigate any unexpected validation failure.
 5. Record significant findings when relevant.
 
-The resulting main branch revision should remain
-usable and validated.
+The resulting main branch revision should remain usable and validated.
 
-Post-merge validation complements the required
-pre-merge quality gate.
+Post-merge validation complements the required pre-merge quality gate.
+
+### 39.7. Application Shell Pull Request Status
+
+The current development branch is:
+
+`feature/application-shell`
+
+The latest validated code reference is:
+
+`343c68e`
+
+The Application Shell implementation has completed local code validation.
+
+The current validation preparation status is:
+
+| Responsibility                   | Status        |
+| -------------------------------- | ------------- |
+| Code implementation              | Completed     |
+| Automated tests                  | Passed        |
+| Formatting validation            | Passed        |
+| ESLint validation                | Passed        |
+| TypeScript validation            | Passed        |
+| Production build                 | Passed        |
+| Code coverage generation         | Completed     |
+| Coverage review                  | Completed     |
+| Dependency audit                 | Completed     |
+| Code commits and remote push     | Completed     |
+| Complete manual browser review   | Not confirmed |
+| Documentation updates            | In progress   |
+| Final integrated validation      | Pending       |
+| Final documentation diff review  | Pending       |
+| Pull request creation and review | Pending       |
+| Required remote validation       | Pending       |
+| Protected integration            | Pending       |
+| Post-merge CI validation         | Pending       |
+
+The Application Shell local validation results must not be interpreted as an already completed protected pull request integration.
 
 ## 40. Definition of Done
 
-A frontend functionality is considered
-complete when applicable requirements
-have been satisfied.
+A frontend functionality is considered complete when applicable requirements have been satisfied.
 
 ### 40.1. Functional Completion
 
@@ -3196,29 +3834,19 @@ have been satisfied.
 - [ ] The pull request is merged using the configured merge method.
 - [ ] The resulting CI execution on `main` is reviewed.
 
-Checklist items apply according to
-the nature and scope of the change.
+Checklist items apply according to the nature and scope of the change.
 
-Infrastructure that has not yet been
-introduced must not be represented as
-an existing validation requirement.
+Infrastructure that has not yet been introduced must not be represented as an existing validation requirement.
 
-The Definition of Done describes the applicable
-completion responsibilities rather than a claim
-that all future functionality has already
-satisfied these criteria.
+The Definition of Done describes applicable completion responsibilities rather than a claim that all future functionality has already satisfied these criteria.
 
-Successful automated validation does not replace
-the applicable functional, integration, interface,
-or documentation responsibilities.
+Successful automated validation does not replace applicable functional, integration, interface, or documentation responsibilities.
 
 ### 40.7. Documentation and Infrastructure Completion
 
-Documentation-only and technical infrastructure changes
-do not necessarily implement user-facing functionality.
+Documentation-only and technical infrastructure changes do not necessarily implement user-facing functionality.
 
-Their completion should be evaluated against
-their actual responsibilities.
+Their completion should be evaluated against their actual responsibilities.
 
 Applicable criteria include:
 
@@ -3232,20 +3860,60 @@ Applicable criteria include:
 - [ ] The protected pull request workflow is completed.
 - [ ] Known limitations and remaining responsibilities are documented.
 
-Functional acceptance criteria should not be artificially
-applied to changes that do not implement the
-corresponding functionality.
+Functional acceptance criteria should not be artificially applied to changes that do not implement the corresponding functionality.
 
-Repository-level integration requirements remain
-applicable to documentation and infrastructure changes.
+Repository-level integration requirements remain applicable to documentation and infrastructure changes.
+
+### 40.8. Application Shell Completion Checklist
+
+The current Application Shell validation preparation includes:
+
+- [x] React Router dependency installed and locally validated.
+- [x] Application composition tests established.
+- [x] Main Layout tests established.
+- [x] Reader Layout tests established.
+- [x] Management Layout tests established.
+- [x] All thirteen planned MVP route patterns covered.
+- [x] Unknown route scenarios covered.
+- [x] Navigation between layouts covered.
+- [x] Current-page semantics covered.
+- [x] Active Studio section behavior covered.
+- [x] Document title behavior covered.
+- [x] Keyboard-accessible skip link behavior covered.
+- [x] Navigation focus transfer covered.
+- [x] Search parameter focus preservation covered.
+- [x] Keyboard recovery from unknown routes covered.
+- [x] All 33 automated tests passing locally.
+- [x] Formatting validation passing.
+- [x] ESLint validation passing.
+- [x] TypeScript validation passing.
+- [x] Production build passing.
+- [x] Coverage reports generated.
+- [x] Coverage limitations reviewed.
+- [x] Dependency audit reviewed.
+- [x] Seven code commits created and pushed.
+- [ ] Applicable manual browser validation confirmed.
+- [ ] Affected documentation updates completed.
+- [ ] Final integrated local validation completed.
+- [ ] Final Git diff reviewed.
+- [ ] Documentation changes committed and pushed.
+- [ ] Pull request created and reviewed.
+- [ ] Required `Frontend Validation` status check satisfied.
+- [ ] Applicable repository integration requirements satisfied.
+- [ ] Development branch merged into `main`.
+- [ ] Continuous integration following integration reviewed successfully.
+
+The Application Shell branch remains in progress until its applicable completion criteria have been satisfied.
 
 ## 41. Initial Testing Baseline
 
-After the `chore/frontend-tooling`
-branch, the frontend testing foundation
-contains two automated component tests.
+This section preserves the historical Technical Foundation validation results and the subsequent Application Shell validation baseline.
 
-### 41.1. Existing Tests
+The two baselines must remain distinguishable.
+
+### 41.1. Existing Technical Foundation Tests
+
+After the `chore/frontend-tooling` branch, the frontend testing foundation contained two automated component tests.
 
 | Test File          | Responsibility                               |
 | ------------------ | -------------------------------------------- |
@@ -3256,7 +3924,9 @@ Implemented scenarios:
 - Render the Metopa heading.
 - Render the platform description.
 
-### 41.2. Recorded Test Results
+This test file was subsequently relocated to `src/app/App.test.tsx` during Application Shell development.
+
+### 41.2. Recorded Technical Foundation Test Results
 
 | Metric          | Result |
 | --------------- | -----: |
@@ -3266,10 +3936,9 @@ Implemented scenarios:
 | Failed tests    |      0 |
 | Pass rate       |   100% |
 
-### 41.3. Recorded Quality Validation
+### 41.3. Recorded Technical Foundation Quality Validation
 
-The initial local foundation successfully
-completed:
+The initial local foundation successfully completed:
 
 - Formatting validation.
 - ESLint validation.
@@ -3280,11 +3949,9 @@ completed:
 - Integrated local validation.
 - npm security audit.
 
-The recorded npm audit reported zero
-known vulnerabilities at the time
-of execution.
+The recorded npm audit reported zero known vulnerabilities at the time of execution.
 
-### 41.4. Recorded Coverage
+### 41.4. Recorded Technical Foundation Coverage
 
 | Metric     | Result |
 | ---------- | -----: |
@@ -3293,92 +3960,65 @@ of execution.
 | Functions  |   100% |
 | Lines      |    50% |
 
-### 41.5. Recorded Production Build
+### 41.5. Recorded Technical Foundation Production Build
 
 | Artifact          |      Size |
 | ----------------- | --------: |
 | HTML              |   0.39 kB |
+| HTML (gzip)       |   0.26 kB |
 | CSS               |   0.31 kB |
 | CSS (gzip)        |   0.20 kB |
 | JavaScript        | 219.15 kB |
 | JavaScript (gzip) |  68.55 kB |
 
-The initial testing and formatting infrastructure
-preserved the reported production JavaScript
-and CSS artifact filenames.
+The initial testing and formatting infrastructure preserved the reported production JavaScript and CSS artifact filenames.
 
-These results establish a historical
-technical baseline.
+These results establish a historical technical baseline.
 
-They do not represent permanent
-coverage or performance targets.
+### 41.6. First Remote CI Execution
 
-### 41.6. Validation Environment
+The first successful frontend continuous integration execution was recorded on December 2, 2026.
 
-The baseline was validated locally using:
+| Reference                           | Value                    |
+| ----------------------------------- | ------------------------ |
+| Pull request                        | #4                       |
+| Branch                              | `ci/frontend-validation` |
+| Workflow                            | `Frontend CI`            |
+| Job                                 | `Frontend Validation`    |
+| Runner                              | `ubuntu-24.04`           |
+| Workflow result                     | Success                  |
+| Workflow duration                   | 21 seconds               |
+| Job duration                        | 17 seconds               |
+| Dependency installation             | Successful               |
+| Reported dependency vulnerabilities | 0                        |
 
-- macOS Monterey 12.7.6.
-- Intel x86_64 architecture.
-- Node.js 22.23.5.
-- npm 10.9.9.
+The execution validated clean dependency installation, formatting, linting, TypeScript validation, automated tests, coverage generation, and the production build.
 
-Independent Linux CI execution and clean dependency installation
-were subsequently validated in the first successful execution
-of `Frontend CI` through Pull Request #4.
+### 41.7. First Remote CI Test Results
 
-The workflow uses `.nvmrc` as its Node.js version reference.
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      1 |
+| Tests passed       |      2 |
+| Tests failed       |      0 |
+| Statement coverage |    50% |
+| Branch coverage    |   100% |
+| Function coverage  |   100% |
+| Line coverage      |    50% |
 
-The exact remotely reported Node.js and npm versions
-and runner architecture have not been individually
-confirmed in the recorded evidence.
+The remote execution reproduced the recorded local test results and coverage percentages.
 
-### 41.7. Initial Remote CI Baseline
-
-The first successful remote execution was recorded on
-December 2, 2026, through
-[Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
-
-| Metric                              |     Result |
-| ----------------------------------- | ---------: |
-| Workflow duration                   | 21 seconds |
-| Validation job duration             | 17 seconds |
-| Test files passed                   |          1 |
-| Automated tests passed              |          2 |
-| Automated tests failed              |          0 |
-| Statement coverage                  |        50% |
-| Branch coverage                     |       100% |
-| Function coverage                   |       100% |
-| Line coverage                       |        50% |
-| Reported dependency vulnerabilities |          0 |
-| Transformed modules                 |         16 |
-| Production build duration           |      74 ms |
-
-The dependency installation step reported zero known
-vulnerabilities at the time of execution.
-
-This does not establish the absence of all
-security vulnerabilities.
-
-The workflow logs and Vitest job summary confirmed that
-all configured tests passed.
-
-No persistent workflow artifacts were uploaded.
-
-### 41.8. Local and CI Validation Comparison
-
-The local validation in `ci/frontend-validation` and the
-first successful Linux CI execution produced matching test
-results, coverage metrics, and production asset sizes.
+### 41.8. Local and Remote Technical Foundation Comparison
 
 | Metric                    | Local (macOS) | CI (Linux) |
 | ------------------------- | ------------: | ---------: |
 | Test files passed         |             1 |          1 |
 | Automated tests passed    |             2 |          2 |
 | Automated tests failed    |             0 |          0 |
-| Statements                |           50% |        50% |
-| Branches                  |          100% |       100% |
-| Functions                 |          100% |       100% |
-| Lines                     |           50% |        50% |
+| Statement coverage        |           50% |        50% |
+| Branch coverage           |          100% |       100% |
+| Function coverage         |          100% |       100% |
+| Line coverage             |           50% |        50% |
 | Transformed modules       |            16 |         16 |
 | HTML                      |       0.39 kB |    0.39 kB |
 | HTML (gzip)               |       0.26 kB |    0.26 kB |
@@ -3388,91 +4028,33 @@ results, coverage metrics, and production asset sizes.
 | JavaScript (gzip)         |      68.55 kB |   68.55 kB |
 | Production build duration |        347 ms |      74 ms |
 
-Generated CSS and JavaScript artifact filenames
-remained unchanged:
+Recorded production asset filenames:
 
 - `index-CvAa_uh8.css`
 - `index-ZZHtJv34.js`
 
-Matching reported artifact filenames and sizes support the
-initial cross-environment baseline; they are not a separate
-byte-for-byte artifact comparison.
+Matching reported filenames and sizes do not independently establish byte-for-byte equality of every production asset.
 
-These measurements are historical results, not mandatory
-performance or coverage targets.
+The recorded local and remote build durations must not be interpreted as a controlled performance benchmark.
 
-Build durations measured in different environments
-are not controlled benchmarks.
+### 41.9. Subsequent Local CI Branch Validation
 
-### 41.9. Subsequent Pull Request Validation
-
-Following the initial successful CI execution,
-the technical documentation was updated to
-reflect the implemented infrastructure.
-
-The documentation update affected:
-
-- `README.md`.
-- `docs/TECH_STACK.md`.
-- `docs/TESTING.md`.
-- `docs/ROADMAP.md`.
-
-The complete local validation workflow was
-successfully executed again.
-
-Recorded validation commands included:
-
-```bash
-npm run format
-npm run check
-```
-
-The final local validation completed:
-
-- Formatting validation.
-- ESLint validation.
-- TypeScript validation.
-- Automated component testing.
-- Production build validation.
-
-Recorded results:
+After the CI-related documentation update, the integrated local validation workflow completed successfully.
 
 | Metric                    | Result |
 | ------------------------- | -----: |
 | Test files passed         |      1 |
 | Automated tests passed    |      2 |
 | Automated tests failed    |      0 |
-| Test execution duration   |  3.78s |
+| Test execution duration   | 3.78 s |
 | Transformed modules       |     16 |
 | Production build duration | 262 ms |
 
-The generated production asset filenames
-and reported sizes remained unchanged.
+The generated production asset filenames and reported sizes remained unchanged.
 
-No application source code, dependency declarations,
-lockfiles, test implementations, or build configurations
-were modified by the documentation update.
+The documentation changes did not modify application source code or dependency configuration.
 
-The subsequent CI execution for Pull Request #4
-also completed successfully.
-
-Individual execution times and detailed coverage
-metrics for this subsequent remote execution
-have not been separately recorded.
-
-### 41.10. Main Branch Validation
-
-Pull Request #4 was successfully integrated
-into `main`.
-
-The `Frontend CI` execution triggered by the
-resulting main branch update completed successfully.
-
-This confirms successful workflow execution
-following integration into the repository's
-default branch.
-
-The available validation record is:
+### 41.10. CI Integration History
 
 | Validation Stage                           | Result |
 | ------------------------------------------ | ------ |
@@ -3483,130 +4065,539 @@ The available validation record is:
 | Pull Request #4 integration                | Merged |
 | Main branch CI execution                   | Passed |
 
-The exact timing, dependency audit output,
-and individual coverage measurements from
-the post-merge execution have not been
-separately recorded in this document.
+The exact timing, dependency audit output, and individual coverage measurements from the post-merge execution have not been separately recorded in this document.
 
-The first successful remote execution remains
-the detailed historical CI baseline.
+The first successful remote execution remains the detailed historical CI baseline.
 
 ### 41.11. Repository Protection Baseline
 
-Following successful continuous integration
-execution on `main`, the initial repository
-protection configuration was established.
+Following successful continuous integration execution on `main`, the initial repository protection configuration was established.
 
-| Capability                           | Status      |
-| ------------------------------------ | ----------- |
-| GitHub Actions workflow              | Operational |
-| Pull request CI execution            | Validated   |
-| Main branch CI execution             | Validated   |
-| `Protect main` ruleset               | Active      |
-| Required pull request integration    | Configured  |
-| Required `Frontend Validation` check | Configured  |
-| GitHub Actions status check source   | Configured  |
-| Required branch synchronization      | Configured  |
-| Required conversation resolution     | Configured  |
-| Force push protection                | Configured  |
-| Branch deletion protection           | Configured  |
-| Merge commit integration             | Configured  |
+| Capability                         | Status     |
+| ---------------------------------- | ---------- |
+| Repository ruleset                 | Active     |
+| Required pull request integration  | Configured |
+| Required frontend validation check | Configured |
+| Required branch synchronization    | Configured |
+| Required conversation resolution   | Configured |
+| Force push protection              | Configured |
+| Branch deletion protection         | Configured |
+| Merge commit integration           | Configured |
+| First protected PR integration     | Validated  |
 
-The repository ruleset establishes the
-initial mandatory integration requirements.
+The final Technical Foundation documentation branch established practical validation of the protected integration workflow.
 
-These requirements were configured without
-introducing additional npm dependencies
-or changing the existing automated test suite.
+The corresponding configuration is documented in Section 32.
 
-The first successful protected pull request
-integration remains a separate practical
-validation responsibility.
+### 41.12. Technical Foundation Completion
 
-### 41.12. Remaining Validation Responsibilities
+The initial continuous integration infrastructure has been implemented, merged, and successfully validated through pull requests and execution on `main`.
 
-The initial continuous integration infrastructure
-has been implemented, merged, and successfully
-validated through pull requests and execution on `main`.
+Main branch protection and the required status check have been configured.
 
-Main branch protection and the required status
-check have been configured.
-
-The remaining Technical Foundation validation
-responsibilities are:
-
-- Complete the final documentation update.
-- Execute appropriate final local validation.
-- Review the final documentation changes.
-- Create a pull request targeting protected `main`.
-- Confirm the required `Frontend Validation` status.
-- Satisfy the configured integration requirements.
-- Integrate the final documentation changes.
-- Confirm formal completion of M01.
-
-The documentation branch used for this
-responsibility is:
+The remaining Technical Foundation validation responsibilities were completed through:
 
 `docs/technical-foundation-completion`
 
-The initial protected pull request provides
-practical validation of the ordinary integration
-workflow under the active repository ruleset.
+The completed milestone closure includes:
 
-No E2E tests have been introduced yet.
+- [x] Final documentation update.
+- [x] Applicable final local validation.
+- [x] Final documentation review.
+- [x] Pull request creation targeting protected `main`.
+- [x] Required `Frontend Validation` status check.
+- [x] Applicable integration requirements.
+- [x] Final documentation integration.
+- [x] Post-merge continuous integration validation.
+- [x] Formal completion of M01.
 
-The absence of E2E infrastructure does not
-prevent completion of M01 because this
-responsibility is assigned to M03.
+Completion date:
+
+December 3, 2026.
+
+No E2E tests were required to complete M01 because that responsibility is assigned to M03.
+
+### 41.13. Application Shell Implementation Reference
+
+Current development branch:
+
+`feature/application-shell`
+
+Latest validated code reference:
+
+`343c68e`
+
+The Application Shell was developed through seven focused implementation commits.
+
+| Commit    | Responsibility                    |
+| --------- | --------------------------------- |
+| `fcf8100` | React Router dependency adoption. |
+| `6f054f1` | Application composition.          |
+| `a7e2112` | Main Layout.                      |
+| `4dc4d15` | Reader Layout.                    |
+| `b8ea5c6` | Management Layout.                |
+| `bd78876` | Initial routes and navigation.    |
+| `343c68e` | Application accessibility.        |
+
+All seven code commits have been pushed to the corresponding remote development branch.
+
+The current documentation updates remain a separate responsibility within the same branch.
+
+### 41.14. Application Shell Test Suite
+
+| Test File                   | Tests |
+| --------------------------- | ----: |
+| `App.test.tsx`              |     2 |
+| `MainLayout.test.tsx`       |     4 |
+| `ReaderLayout.test.tsx`     |     2 |
+| `ManagementLayout.test.tsx` |     4 |
+| `AppRouter.test.tsx`        |    21 |
+| **Total**                   |    33 |
+
+The current test suite establishes application composition, layout structure, routing, navigation, and accessibility-related behavior.
+
+#### Application Composition Tests
+
+`src/app/App.test.tsx`
+
+The two tests verify:
+
+- The Metopa heading.
+- The platform description.
+
+The tests preserve the original Technical Foundation rendering responsibilities within the new application composition structure.
+
+#### Main Layout Tests
+
+`src/app/layouts/MainLayout.test.tsx`
+
+The four tests verify:
+
+- Shared header and primary navigation.
+- Rendering of matched child content.
+- Current-page semantics for the home link.
+- Navigation to the home route.
+
+#### Reader Layout Tests
+
+`src/app/layouts/ReaderLayout.test.tsx`
+
+The two tests verify:
+
+- Reading content rendering within the primary content region.
+- Reuse of the layout for creator preview content.
+
+#### Management Layout Tests
+
+`src/app/layouts/ManagementLayout.test.tsx`
+
+The four tests verify:
+
+- Shared header and contextual management navigation.
+- Rendering of matched child content.
+- Active Studio section behavior on descendant routes without inappropriate current-page semantics.
+- Return navigation to the public application.
+
+#### Routing Integration Tests
+
+`src/app/router/AppRouter.test.tsx`
+
+The 21 tests are distributed as follows:
+
+| Test Group                           | Tests |
+| ------------------------------------ | ----: |
+| Main Layout routes                   |     5 |
+| Reader Layout routes                 |     2 |
+| Management Layout routes             |     6 |
+| Unknown routes                       |     2 |
+| Navigation between layouts           |     1 |
+| Keyboard-accessible skip links       |     3 |
+| Search parameter focus preservation  |     1 |
+| Keyboard recovery from unknown route |     1 |
+| **Total**                            |    21 |
+
+The existing route tests also verify document titles and primary content region configuration.
+
+Navigation tests verify relevant focus behavior.
+
+### 41.15. Application Shell Route Test Matrix
+
+The current routing integration suite covers all thirteen planned MVP URL patterns.
+
+| Tested Location                                                       | Expected Heading  | Layout     |
+| --------------------------------------------------------------------- | ----------------- | ---------- |
+| `/`                                                                   | Metopa            | Main       |
+| `/works/example-work`                                                 | Detalhes da obra  | Main       |
+| `/login`                                                              | Entrar            | Main       |
+| `/register`                                                           | Cadastro          | Main       |
+| `/library`                                                            | Minha biblioteca  | Main       |
+| `/works/example-work/read/example-installment`                        | Leitor            | Reader     |
+| `/studio/works/example-work/installments/example-installment/preview` | Pré-visualização  | Reader     |
+| `/studio`                                                             | Creator Studio    | Management |
+| `/studio/works/new`                                                   | Criar obra        | Management |
+| `/studio/works/example-work`                                          | Gerenciar obra    | Management |
+| `/studio/works/example-work/edit`                                     | Editar obra       | Management |
+| `/studio/works/example-work/installments/example-installment`         | Editar publicação | Management |
+| `/admin/moderation`                                                   | Moderação         | Management |
+
+Representative unknown route scenarios:
+
+| Tested Location   | Expected Heading      | Layout |
+| ----------------- | --------------------- | ------ |
+| `/unknown`        | Página não encontrada | Main   |
+| `/studio/unknown` | Página não encontrada | Main   |
+
+These scenarios verify route resolution and layout responsibilities.
+
+They do not establish actual backend resource availability or completed functional screen behavior.
+
+### 41.16. Application Shell Local Integrated Validation
+
+The final code implementation was validated locally on December 4, 2026.
+
+Executed commands:
+
+```bash
+npm run format
+npm run check
+npm run test:coverage
+```
+
+The formatting operation completed without additional changes to the listed project files.
+
+Integrated validation results:
+
+| Validation Responsibility | Result |
+| ------------------------- | ------ |
+| Prettier formatting check | Passed |
+| ESLint                    | Passed |
+| TypeScript validation     | Passed |
+| Automated tests           | Passed |
+| Production build          | Passed |
+
+Automated test execution:
+
+| Metric                  | Result |
+| ----------------------- | -----: |
+| Test files passed       |      5 |
+| Automated tests passed  |     33 |
+| Automated tests failed  |      0 |
+| Test pass rate          |   100% |
+| Test execution duration | 6.99 s |
+
+The integrated local validation completed successfully.
+
+### 41.17. Application Shell Coverage-Enabled Execution
+
+The separate coverage-enabled execution also completed successfully.
+
+| Metric                      | Result |
+| --------------------------- | -----: |
+| Test files passed           |      5 |
+| Automated tests passed      |     33 |
+| Automated tests failed      |      0 |
+| Coverage execution duration | 6.92 s |
+| Statement coverage          | 95.45% |
+| Branch coverage             | 87.50% |
+| Function coverage           |   100% |
+| Line coverage               | 95.45% |
+
+Absolute coverage totals:
+
+| Metric     | Covered | Total |
+| ---------- | ------: | ----: |
+| Statements |      21 |    22 |
+| Branches   |       7 |     8 |
+| Functions  |      13 |    13 |
+| Lines      |      21 |    22 |
+
+The terminal report and HTML report establish the recorded coverage baseline.
+
+Detailed coverage interpretation is maintained in Section 27.
+
+### 41.18. Application Shell Test Environment Diagnostics
+
+The latest ordinary test execution reported:
+
+| Diagnostic                        |  Result |
+| --------------------------------- | ------: |
+| Test execution duration           |  6.99 s |
+| jsdom environment creations       |       5 |
+| Aggregate environment duration    | 10.11 s |
+| Environment share of tracked time |     57% |
+
+The coverage-enabled execution reported:
+
+| Diagnostic                        | Result |
+| --------------------------------- | -----: |
+| Coverage execution duration       | 6.92 s |
+| jsdom environment creations       |      5 |
+| Aggregate environment duration    | 8.83 s |
+| Environment share of tracked time |    55% |
+
+Aggregate environment durations may exceed overall elapsed execution time because work can occur across multiple workers.
+
+These diagnostics do not represent failed tests.
+
+The current test environment and isolation configuration remain unchanged.
+
+The measurements do not establish a need to introduce `vmThreads`, disable isolation, or otherwise modify the current worker configuration.
+
+### 41.19. Application Shell Production Build
+
+The final locally validated production build reported:
+
+| Metric                         |    Result |
+| ------------------------------ | --------: |
+| Transformed production modules |       102 |
+| HTML                           |   0.39 kB |
+| HTML (gzip)                    |   0.26 kB |
+| CSS                            |   2.10 kB |
+| CSS (gzip)                     |   0.79 kB |
+| JavaScript                     | 262.12 kB |
+| JavaScript (gzip)              |  82.97 kB |
+| Production build duration      |    399 ms |
+
+Recorded production asset filenames:
+
+- `index-Db4bebGW.css`
+- `index-BlRUO13Q.js`
+
+The production build completed successfully.
+
+These results represent the local application revision associated with commit `343c68e`.
+
+### 41.20. Application Shell Dependency Validation
+
+The latest dependency audit performed during Application Shell development reported zero known vulnerabilities.
+
+The direct dependency inventory was verified using:
+
+```bash
+npm ls --depth=0
+```
+
+Recorded dependency inventory:
+
+| Dependency Category       | Total |
+| ------------------------- | ----: |
+| Production dependencies   |     3 |
+| Development dependencies  |    19 |
+| Total direct dependencies |    22 |
+
+The Application Shell introduced React Router 8.5.3 as its only additional direct production dependency.
+
+No additional testing dependency was required.
+
+The subsequent accessibility implementation did not change dependencies.
+
+The recorded audit result must not be interpreted as a guarantee that all dependencies remain free of vulnerabilities indefinitely.
+
+### 41.21. Automated Test Suite Evolution
+
+The automated test suite evolved incrementally during Application Shell implementation.
+
+| Implementation Stage    | Test Files | Tests Passed |
+| ----------------------- | ---------: | -----------: |
+| Technical Foundation    |          1 |            2 |
+| Application composition |          1 |            2 |
+| Main Layout             |          2 |            6 |
+| Reader Layout           |          3 |           10 |
+| Management Layout       |          5 |           15 |
+| Initial routes          |          5 |           28 |
+| Accessibility           |          5 |           33 |
+
+The initial routes and navigation implementation established 28 passing automated tests.
+
+The accessibility implementation introduced five additional test scenarios and expanded assertions in existing tests.
+
+The current Application Shell baseline contains 31 more automated tests than the Technical Foundation baseline.
+
+Test quantity remains an implementation observation rather than a mandatory delivery target.
+
+### 41.22. Technical Baseline Comparison
+
+| Metric              | Technical Foundation | Application Shell |
+| ------------------- | -------------------: | ----------------: |
+| Test files          |                    1 |                 5 |
+| Tests passed        |                    2 |                33 |
+| Tests failed        |                    0 |                 0 |
+| Statement coverage  |                  50% |            95.45% |
+| Branch coverage     |                 100% |            87.50% |
+| Function coverage   |                 100% |              100% |
+| Line coverage       |                  50% |            95.45% |
+| Transformed modules |                   16 |               102 |
+| HTML                |              0.39 kB |           0.39 kB |
+| CSS                 |              0.31 kB |           2.10 kB |
+| CSS (gzip)          |              0.20 kB |           0.79 kB |
+| JavaScript          |            219.15 kB |         262.12 kB |
+| JavaScript (gzip)   |             68.55 kB |          82.97 kB |
+
+The Application Shell introduces additional application behavior, additional executable source code, and more meaningful interaction coverage.
+
+The lower aggregate branch coverage does not independently establish a quality regression.
+
+These measurements provide historical references for future implementation.
+
+### 41.23. Accessibility Implementation Comparison
+
+The accessibility implementation extends the initial route and navigation baseline.
+
+| Metric                    | Initial Routes | Accessibility |
+| ------------------------- | -------------: | ------------: |
+| Tests passed              |             28 |            33 |
+| Tests failed              |              0 |             0 |
+| Statement coverage        |         88.88% |        95.45% |
+| Branch coverage           |           100% |        87.50% |
+| Function coverage         |           100% |          100% |
+| Line coverage             |         88.88% |        95.45% |
+| Transformed modules       |            100 |           102 |
+| CSS                       |        1.68 kB |       2.10 kB |
+| CSS (gzip)                |        0.61 kB |       0.79 kB |
+| JavaScript                |      261.24 kB |     262.12 kB |
+| JavaScript (gzip)         |       82.72 kB |      82.97 kB |
+| Production build duration |         368 ms |        399 ms |
+
+The accessibility implementation increased recorded statement and line coverage by 6.57 percentage points.
+
+The branch coverage difference reflects an additional uncovered conditional path.
+
+The combined gzip-compressed CSS and JavaScript size increased by 0.43 kB.
+
+These changes are recorded for implementation history.
+
+They do not establish a need for additional dependencies or immediate performance optimization.
+
+### 41.24. Application Shell Validation Interpretation
+
+The current recorded validation establishes:
+
+- Successful local execution of all configured automated tests.
+- Successful component and routing integration testing.
+- Successful formatting validation.
+- Successful static analysis.
+- Successful TypeScript validation.
+- Successful V8 coverage generation.
+- Successful production build.
+- Recorded dependency audit review.
+- Preservation of the established test infrastructure.
+
+The current validation does not independently establish:
+
+- Successful remote Application Shell CI execution.
+- Completed protected integration of the Application Shell branch.
+- Complete responsive browser validation.
+- Complete accessibility conformance.
+- Functional backend integration.
+- Authentication correctness.
+- Authorization correctness.
+- Complete user journey implementation.
+- Production readiness.
+
+These responsibilities must be evaluated through their corresponding implementation and validation activities.
+
+### 41.25. Remaining Application Shell Validation Responsibilities
+
+The current remaining responsibilities include:
+
+- Confirm applicable manual browser validation.
+- Complete affected documentation updates.
+- Execute consolidated formatting and integrated local validation.
+- Review the final Git diff.
+- Commit and push documentation changes.
+- Create and review the corresponding pull request.
+- Confirm successful required remote validation.
+- Satisfy applicable repository integration requirements.
+- Merge the development branch into `main`.
+- Synchronize the local main branch.
+- Confirm successful continuous integration following integration.
+
+The Application Shell branch remains in progress until the applicable completion conditions have been satisfied.
+
+No additional HTTP integration, authentication, backend services, or Playwright infrastructure is required to complete the current structural implementation.
 
 ## 42. Testing Implementation Roadmap
 
-Testing infrastructure evolves alongside
-the frontend implementation roadmap.
+Testing infrastructure evolves alongside the frontend implementation roadmap.
 
-| Milestone                            | Testing Responsibility                                                                       |
-| ------------------------------------ | -------------------------------------------------------------------------------------------- |
-| 1 — Technical Foundation             | Establish unit and component testing, coverage, local validation, CI, and branch protection. |
-| 2 — Visual Foundation and Navigation | Validate layouts, routing, shared components, and themes.                                    |
-| 3 — HTTP and Authentication          | Validate HTTP behavior, sessions, authentication, and initial E2E infrastructure.            |
-| 4 — Public Discovery                 | Validate search, filtering, pagination, and work details.                                    |
-| 5 — Reading Experience               | Validate navigation, presentation modes, and reader behavior.                                |
-| 6 — Library and Reading Progress     | Validate membership, progress persistence, and resumption.                                   |
-| 7 — Creator Work Management          | Validate work forms, metadata, covers, and deletion.                                         |
-| 8 — Creator Publication              | Validate drafts, uploads, ordering, preview, and publication.                                |
-| 9 — Reporting and Moderation         | Validate reporting, moderation decisions, and restoration.                                   |
-| 10 — MVP Stabilization               | Execute complete regression, accessibility, responsive, and integration validation.          |
+| Milestone                                   | Testing Responsibility                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| M01 — Technical Foundation                  | Establish unit and component testing, coverage, local validation, CI, and branch protection. |
+| M02 — Visual Foundation and Navigation      | Validate layouts, routing, navigation, shared components, and themes.                        |
+| M03 — HTTP and Authentication               | Validate HTTP behavior, sessions, authentication, and initial E2E infrastructure.            |
+| M04 — Public Discovery                      | Validate search, filtering, pagination, and work details.                                    |
+| M05 — Reading Experience                    | Validate navigation, presentation modes, and reader behavior.                                |
+| M06 — Personal Library and Reading Progress | Validate membership, progress persistence, and resumption.                                   |
+| M07 — Creator Work Management               | Validate work forms, metadata, covers, and deletion.                                         |
+| M08 — Creator Publication                   | Validate drafts, uploads, ordering, preview, and publication.                                |
+| M09 — Reporting and Moderation              | Validate reporting, moderation decisions, and restoration.                                   |
+| M10 — MVP Stabilization                     | Execute complete regression, accessibility, responsive, and integration validation.          |
 
-The detailed implementation sequence
-is maintained in the
-[Frontend Roadmap](./ROADMAP.md).
+The detailed implementation sequence is maintained in the [Frontend Roadmap](./ROADMAP.md).
 
-Testing must be performed incrementally
-rather than concentrated exclusively
-in the final stabilization milestone.
+Testing must be performed incrementally rather than concentrated exclusively in the final stabilization milestone.
 
-The initial testing and continuous integration
-infrastructure established during M01 will
-support subsequent functional milestones.
+### 42.1. M01 Testing Status
 
-M02 will introduce relevant tests for:
+**Status:** Completed.
 
-- Application composition.
-- Client-side routing.
-- Shared layouts.
-- Navigation behavior.
-- Unknown route handling.
-- Theme management.
-- Shared interface components.
-- Applicable accessibility behavior.
+The Technical Foundation established:
 
-M03 will extend the testing infrastructure
-with HTTP integration, authentication, and
-browser-based end-to-end validation.
+- Automated component testing.
+- Shared test initialization.
+- V8 coverage reporting.
+- Integrated local validation.
+- Operational GitHub Actions.
+- Active main branch protection.
+- Required frontend validation.
+- Validated protected pull request integration.
 
-The current required frontend validation job
-must remain operational as additional testing
-responsibilities are introduced.
+The milestone was completed on December 3, 2026.
+
+### 42.2. M02 Testing Status
+
+**Status:** In progress.
+
+The Application Shell establishes:
+
+- Application composition tests.
+- Layout tests.
+- Routing integration tests.
+- Navigation tests.
+- Unknown route tests.
+- Accessibility-related interaction tests.
+
+The remaining M02 testing responsibilities include:
+
+- Application Shell final validation and protected integration.
+- Design tokens behavior.
+- Theme preference resolution.
+- Theme preference persistence.
+- Initial shared UI component behavior.
+- Applicable manual responsive validation.
+- Applicable accessibility review.
+- Preservation of existing application regression coverage.
+
+### 42.3. Next Testing Responsibilities
+
+Following successful Application Shell integration, development will proceed with:
+
+`feature/design-tokens`
+
+Relevant testing responsibilities include:
+
+- Theme resolution.
+- System preference handling.
+- Explicit theme selection.
+- Preference persistence.
+- Preservation of existing layout and routing behavior.
+- Applicable accessibility-related document state.
+
+The subsequent `feature/shared-ui` branch will introduce tests alongside reusable interface components.
+
+M03 will extend the testing infrastructure with HTTP integration, authentication, and browser-based end-to-end validation.
+
+The current required frontend validation job must remain operational as additional testing responsibilities are introduced.
 
 ## 43. Current and Planned Quality Infrastructure
 
@@ -3617,21 +4608,29 @@ responsibilities are introduced.
 | jsdom                                      | Operational                          |
 | Shared test initialization                 | Operational                          |
 | Initial component tests                    | Operational                          |
+| Application composition tests              | Locally validated                    |
+| Main Layout tests                          | Locally validated                    |
+| Reader Layout tests                        | Locally validated                    |
+| Management Layout tests                    | Locally validated                    |
+| React Router MemoryRouter                  | Established                          |
+| Routing integration tests                  | Locally validated                    |
+| Unknown route handling tests               | Locally validated                    |
+| Document title tests                       | Locally validated                    |
+| Navigation focus tests                     | Locally validated                    |
+| Keyboard-accessible skip link tests        | Locally validated                    |
+| Search parameter focus tests               | Locally validated                    |
 | Coverage reporting                         | Operational                          |
 | Formatting validation                      | Operational                          |
 | ESLint validation                          | Operational                          |
 | TypeScript validation                      | Operational                          |
 | Production build validation                | Operational                          |
 | Integrated local validation                | Operational                          |
-| HTTP client tests                          | Planned                              |
-| Authentication tests                       | Planned                              |
-| Feature-specific test suites               | Planned                              |
 | GitHub Actions                             | Operational                          |
-| Clean dependency installation in Linux CI  | Validated                            |
-| Remote tests and coverage                  | Validated                            |
-| Vitest job summary                         | Validated                            |
-| Pull request CI execution                  | Validated                            |
-| CI execution on `main`                     | Validated                            |
+| Clean dependency installation in Linux CI  | Validated during M01                 |
+| Remote tests and coverage                  | Validated during M01                 |
+| Vitest job summary                         | Validated during M01                 |
+| Pull request CI execution                  | Validated during M01                 |
+| CI execution on `main`                     | Validated during M01                 |
 | Main branch protection ruleset             | Active                               |
 | Required frontend validation status check  | Configured                           |
 | Required branch synchronization            | Configured                           |
@@ -3639,8 +4638,15 @@ responsibilities are introduced.
 | Force push protection                      | Configured                           |
 | Branch deletion protection                 | Configured                           |
 | Merge commit integration                   | Configured                           |
-| First protected pull request integration   | Pending milestone closure            |
+| First protected pull request integration   | Validated                            |
 | Manual workflow dispatch                   | Configured; not separately validated |
+| Application Shell remote CI execution      | Pending                              |
+| Application Shell manual browser review    | Not confirmed                        |
+| Theme management tests                     | Planned                              |
+| Shared UI component tests                  | Planned                              |
+| HTTP client tests                          | Planned                              |
+| Authentication tests                       | Planned                              |
+| Feature-specific test suites               | Planned                              |
 | Playwright                                 | Planned                              |
 | Real backend E2E environment               | Planned                              |
 | Mandatory coverage thresholds              | Deferred                             |
@@ -3648,24 +4654,13 @@ responsibilities are introduced.
 | Dedicated visual regression infrastructure | Deferred                             |
 | Additional automated accessibility tooling | Optional                             |
 
-The status reflects the established Technical Foundation
-infrastructure after Pull Request #4 was merged,
-continuous integration execution on `main` succeeded,
-and the `Protect main` repository ruleset was activated.
+The status reflects the completed Technical Foundation and the locally validated Application Shell code implementation.
 
-Operational infrastructure and configured repository
-requirements must remain distinguishable from
-pending practical integration validation.
+Operational infrastructure, locally validated behavior, configured repository requirements, and completed protected integration must remain distinguishable.
 
-The first protected pull request integration
-is assigned to the final documentation branch
-of the Technical Foundation milestone.
+Planned and deferred capabilities must not be represented as already implemented.
 
-Planned and deferred capabilities must not
-be represented as already implemented.
-
-The status register must be reviewed as infrastructure
-and functional capabilities evolve.
+The status register must be reviewed as infrastructure and functional capabilities evolve.
 
 ## 44. Testing Boundaries
 
@@ -3680,13 +4675,12 @@ The initial MVP does not require:
 - A dedicated test management platform.
 - A complete performance benchmarking platform.
 - An automated replacement for manual accessibility review.
+- A separate test file for every production source file.
+- A fixed testing pyramid ratio.
 
-Additional testing infrastructure may
-be introduced when justified by
-application complexity or identified risks.
+Additional testing infrastructure may be introduced when justified by application complexity or identified risks.
 
-The current continuous integration and repository
-protection strategy does not require:
+The current continuous integration and repository protection strategy does not require:
 
 - Mandatory approval from an additional reviewer.
 - External code quality reporting services.
@@ -3696,80 +4690,72 @@ protection strategy does not require:
 - Production deployment validation.
 - A separate browser-based E2E status check before its infrastructure is established.
 
-These boundaries preserve the initial lightweight
-development and quality infrastructure.
+These boundaries preserve the initial lightweight development and quality infrastructure.
 
-Additional validation responsibilities may become
-mandatory when their implementation and reliability
-justify repository-level enforcement.
+Additional validation responsibilities may become mandatory when their implementation and reliability justify repository-level enforcement.
+
+The current Application Shell does not require artificial tests for unsupported route configurations merely to exercise every conditional implementation path.
+
+Coverage limitations should remain visible and be evaluated according to meaningful application behavior.
 
 ## 45. Testing Decisions Summary
 
-| Decision                         | Selected Approach                                             |
-| -------------------------------- | ------------------------------------------------------------- |
-| Automated test runner            | Vitest                                                        |
-| Component testing                | React Testing Library                                         |
-| User interaction testing         | Testing Library user-event                                    |
-| DOM environment                  | jsdom                                                         |
-| Test organization                | Colocated unit and component tests                            |
-| Test imports                     | Explicit                                                      |
-| Initial HTTP testing             | Controlled Fetch responses                                    |
-| Coverage provider                | V8                                                            |
-| Coverage reports                 | Text, HTML, LCOV                                              |
-| Initial coverage thresholds      | None                                                          |
-| E2E framework                    | Playwright                                                    |
-| Initial E2E browser              | Chromium                                                      |
-| E2E backend                      | Explicitly pinned backend revision                            |
-| E2E data                         | Isolated database and file storage                            |
-| CI platform                      | GitHub Actions                                                |
-| CI workflow                      | `Frontend CI`                                                 |
-| CI dependency installation       | `npm ci`                                                      |
-| Initial CI environment           | GitHub-hosted Ubuntu 24.04                                    |
-| CI runtime reference             | `.nvmrc`                                                      |
-| CI test execution                | `npm run test:coverage`                                       |
-| CI reports                       | Logs and Vitest job summary; no persistent coverage artifacts |
-| CI permissions                   | Read-only repository contents                                 |
-| Main branch CI                   | Operational and validated                                     |
-| Main branch protection           | Active GitHub repository branch ruleset                       |
-| Repository ruleset               | `Protect main`                                                |
-| Protected branch                 | Default branch (`main`)                                       |
-| Bypass actors                    | None                                                          |
-| Required pull requests           | Enabled                                                       |
-| Required status check            | `Frontend Validation`                                         |
-| Status check source              | GitHub Actions                                                |
-| Required branch synchronization  | Enabled                                                       |
-| Required conversation resolution | Enabled                                                       |
-| Required reviewer approvals      | 0                                                             |
-| Allowed merge method             | Merge commit                                                  |
-| Force push protection            | Enabled                                                       |
-| Branch deletion protection       | Enabled                                                       |
-| Mandatory coverage generation    | Included in the required validation job                       |
-| Accessibility                    | Automated and manual validation                               |
-| Responsive behavior              | Browser-based and manual validation                           |
-| Development validation           | Incremental and proportionate                                 |
-| Final PR validation              | Integrated local checks and required remote validation        |
-| Post-merge validation            | CI execution on the resulting main branch revision            |
-| Regression strategy              | Preserve tests for meaningful corrected behavior              |
+| Decision                      | Selected Approach                                          |
+| ----------------------------- | ---------------------------------------------------------- |
+| Automated test runner         | Vitest                                                     |
+| Component testing             | React Testing Library                                      |
+| User interaction testing      | Testing Library user-event                                 |
+| DOM environment               | jsdom                                                      |
+| Test organization             | Colocated unit and component tests                         |
+| Test imports                  | Explicit                                                   |
+| Shared test initialization    | DOM assertions and component cleanup                       |
+| Routing integration testing   | React Router MemoryRouter                                  |
+| Route scenario distribution   | Parameterized tests where appropriate                      |
+| Navigation assertions         | Semantic and observable outcomes                           |
+| Focus assertions              | DOM-focused element assertions                             |
+| Search parameter observation  | Router location within the test context                    |
+| Initial HTTP testing          | Controlled Fetch responses                                 |
+| Request interception library  | Optional when justified                                    |
+| Coverage provider             | V8                                                         |
+| Coverage reporting            | Text, HTML, and LCOV                                       |
+| Coverage scope                | Production source files, including untested entry points   |
+| Coverage thresholds           | Deferred until justified                                   |
+| Coverage interpretation       | Meaningful tested behavior rather than percentages alone   |
+| Test environment isolation    | Preserve established Vitest isolation behavior             |
+| Browser-based E2E framework   | Playwright, planned                                        |
+| Initial E2E browser           | Chromium                                                   |
+| Initial E2E environment       | Linux-based continuous integration                         |
+| Backend E2E reference         | Explicitly versioned backend                               |
+| E2E database                  | Isolated PostgreSQL                                        |
+| E2E file storage              | Isolated test storage                                      |
+| Test data                     | Controlled and independent                                 |
+| Continuous integration        | GitHub Actions                                             |
+| CI dependency installation    | `npm ci`                                                   |
+| CI test execution             | Coverage-enabled automated tests                           |
+| Required status check         | `Frontend Validation`                                      |
+| Repository protection         | Active `Protect main` ruleset                              |
+| Merge strategy                | Merge commits                                              |
+| Required reviewer approval    | Not required by the initial solo-development configuration |
+| Coverage artifact persistence | Deferred until justified                                   |
+| Accessibility testing         | Automated interaction tests and manual browser evaluation  |
+| Responsive behavior           | Browser-based and manual validation                        |
+| Development validation        | Incremental and proportionate                              |
+| Documentation validation      | Consolidated when appropriate                              |
+| Final PR validation           | Integrated local checks and required remote validation     |
+| Post-merge validation         | CI execution on the resulting main branch revision         |
+| Regression strategy           | Preserve tests for meaningful corrected behavior           |
 
-These decisions establish the initial testing,
-quality, and protected integration baseline.
+These decisions establish the initial testing, quality, and protected integration baseline.
 
-Planned testing capabilities remain subject
-to implementation and appropriate validation.
+Planned testing capabilities remain subject to implementation and appropriate validation.
 
-The initial repository protection configuration
-must evolve deliberately when additional quality
-gates become necessary.
+The initial repository protection configuration must evolve deliberately when additional quality gates become necessary.
 
 ## 46. Testing Strategy Evolution
 
-The testing strategy must remain
-aligned with the frontend requirements,
-architecture, backend contracts, and
-implementation roadmap.
+The testing strategy must remain aligned with the frontend requirements, architecture, backend contracts, and implementation roadmap.
 
-Changes to testing infrastructure
-should document:
+Changes to testing infrastructure should document:
 
 - The problem being addressed.
 - The limitations of the existing approach.
@@ -3781,22 +4767,37 @@ should document:
 - Maintenance cost.
 - Expected quality benefits.
 
-The established automated validation and
-repository protection infrastructure should
-remain reliable throughout incremental development.
+The project should prioritize:
 
-Additional required checks must be introduced
-only after their corresponding validation
-infrastructure has been implemented and
-successfully evaluated.
+- Meaningful automated validation.
+- Deterministic test execution.
+- Clear and maintainable tests.
+- Reliable backend integration.
+- Accessibility-oriented behavior.
+- Proportionate development practices.
+- Reproducible validation environments.
+- Controlled introduction of additional quality gates.
 
-Changes to quality gates must preserve
-a practical balance between development
-efficiency and meaningful quality confidence.
+The Technical Foundation established the initial automated testing and protected integration infrastructure.
 
-The objective is not to maximize
-testing infrastructure or test count.
+The Application Shell extends this foundation with layout, routing, navigation, and accessibility-related tests.
 
-The objective is to establish reliable,
-maintainable, and meaningful confidence
-in the Metopa frontend application.
+The current locally validated Application Shell test suite contains 33 passing automated tests across five files.
+
+The current coverage configuration and test environment remain unchanged.
+
+Subsequent implementation branches must preserve meaningful existing regression coverage while introducing new tests according to actual requirements.
+
+The next testing responsibilities include design tokens, theme management, and initial shared interface components.
+
+HTTP integration, authentication, and browser-based end-to-end testing will follow during M03.
+
+The testing strategy should evolve alongside implemented functionality rather than anticipate unnecessary infrastructure.
+
+Successful validation must remain associated with the actual revision and execution context.
+
+Local validation, remote validation, manual review, functional acceptance, and protected integration are complementary responsibilities.
+
+The objective is not to maximize the number of tests, coverage percentages, or validation tools.
+
+The objective is to provide meaningful confidence that Metopa remains reliable, maintainable, accessible, and functionally correct throughout incremental development.
