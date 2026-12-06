@@ -1,7 +1,9 @@
+@import './shared/styles/tokens.css';
+
 :root {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-base);
+  font-weight: var(--font-weight-regular);
   color-scheme: light dark;
 }
 
@@ -16,5 +18,5 @@ body {
 }
 
 main {
-  padding: 1rem;
+  padding: var(--space-4);
 }
