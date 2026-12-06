@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, useLocation } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import ThemeProvider from '../providers/ThemeProvider'
 import AppRouter from './AppRouter'
 
 function renderRouter(initialPath: string) {
@@ -9,6 +10,7 @@ function renderRouter(initialPath: string) {
     <MemoryRouter initialEntries={[initialPath]}>
       <AppRouter />
     </MemoryRouter>,
+    { wrapper: ThemeProvider },
   )
 }
 
@@ -19,6 +21,10 @@ function SearchParametersProbe() {
 }
 
 describe('AppRouter', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+  })
+
   describe('main routes', () => {
     it.each([
       ['/', 'Metopa'],
@@ -29,9 +35,13 @@ describe('AppRouter', () => {
     ])('renders %s within the main layout', (path, heading) => {
       renderRouter(path)
 
-      expect(screen.getByRole('banner')).toBeInTheDocument()
+      const header = screen.getByRole('banner')
+
+      expect(header).toBeInTheDocument()
 
       expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+
+      expect(within(header).getByRole('combobox', { name: 'Tema' })).toBeInTheDocument()
 
       const main = screen.getByRole('main')
 
@@ -82,6 +92,8 @@ describe('AppRouter', () => {
         screen.queryByRole('navigation', { name: 'Navegação de gerenciamento' }),
       ).not.toBeInTheDocument()
 
+      expect(screen.queryByRole('combobox', { name: 'Tema' })).not.toBeInTheDocument()
+
       expect(screen.queryByRole('link', { name: 'Ir para o conteúdo' })).not.toBeInTheDocument()
 
       expect(document.title).toBe(`${heading} | Metopa`)
@@ -103,7 +115,11 @@ describe('AppRouter', () => {
     ])('renders %s within the management layout', (path, heading, section) => {
       renderRouter(path)
 
-      expect(screen.getByRole('banner')).toBeInTheDocument()
+      const header = screen.getByRole('banner')
+
+      expect(header).toBeInTheDocument()
+
+      expect(within(header).getByRole('combobox', { name: 'Tema' })).toBeInTheDocument()
 
       const navigation = screen.getByRole('navigation', {
         name: 'Navegação de gerenciamento',
@@ -147,6 +163,7 @@ describe('AppRouter', () => {
     it.each(['/unknown', '/studio/unknown'])('renders the not found page for %s', (path) => {
       renderRouter(path)
 
+      const header = screen.getByRole('banner')
       const main = screen.getByRole('main')
 
       expect(
@@ -157,6 +174,8 @@ describe('AppRouter', () => {
       ).toBeInTheDocument()
 
       expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+
+      expect(within(header).getByRole('combobox', { name: 'Tema' })).toBeInTheDocument()
 
       expect(within(main).getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute(
         'href',
@@ -246,6 +265,7 @@ describe('AppRouter', () => {
           <SearchParametersProbe />
           <AppRouter />
         </MemoryRouter>,
+        { wrapper: ThemeProvider },
       )
 
       const link = screen.getByRole('link', {

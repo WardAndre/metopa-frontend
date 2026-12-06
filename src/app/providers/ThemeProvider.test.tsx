@@ -265,4 +265,10 @@ describe('ThemeProvider', () => {
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
   })
+
+  it('rejects theme context access outside the provider', () => {
+    expect(() => renderHook(() => useTheme())).toThrow(
+      'useTheme must be used within a ThemeProvider',
+    )
+  })
 })
