@@ -1,0 +1,25 @@
+:root {
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-base);
+  font-weight: var(--font-weight-regular);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+main {
+  padding: var(--space-4);
+}
+
+a {
+  color: var(--color-accent);
+}

@@ -1,0 +1,27 @@
+/* Light theme */
+
+:root {
+  --color-background: #fafafa;
+  --color-surface: #ffffff;
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
+  --color-border: #e4e4e7;
+  --color-accent: #3659a2;
+
+  color-scheme: light;
+}
+
+/* Dark theme */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #18181b;
+    --color-surface: #27272a;
+    --color-text-primary: #fafafa;
+    --color-text-secondary: #a1a1aa;
+    --color-border: #3f3f46;
+    --color-accent: #a9bfff;
+
+    color-scheme: dark;
+  }
+}
