@@ -7,6 +7,9 @@
   --color-text-secondary: light-dark(#52525b, #a1a1aa);
   --color-border: light-dark(#e4e4e7, #3f3f46);
   --color-accent: light-dark(#3659a2, #a9bfff);
+
+  --color-control-border: var(--color-text-secondary);
+  --color-focus: var(--color-accent);
 }
 
 :root[data-theme='light'] {
@@ -15,4 +18,11 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-control-border: ButtonText;
+    --color-focus: Highlight;
+  }
 }

@@ -14,6 +14,7 @@ body {
   margin: 0;
   background-color: var(--color-background);
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 
 main {
@@ -22,4 +23,9 @@ main {
 
 a {
   color: var(--color-accent);
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }

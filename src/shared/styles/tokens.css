@@ -32,4 +32,14 @@
 
   --radius-sm: 4px;
   --radius-md: 8px;
+
+  /* Focus */
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Interactive targets */
+
+  --target-size-min: 24px;
+  --control-min-height: 2.75rem;
 }

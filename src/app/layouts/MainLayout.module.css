@@ -10,6 +10,10 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size-min);
+  min-inline-size: var(--target-size-min);
   color: inherit;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
@@ -21,9 +25,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
 }
 
 .navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size-min);
+  min-inline-size: var(--target-size-min);
   color: inherit;
 }
 
