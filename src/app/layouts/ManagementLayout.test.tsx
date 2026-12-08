@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import ThemeProvider from '../providers/ThemeProvider'
 import ManagementLayout from './ManagementLayout'
 import styles from './ManagementLayout.module.css'
 
@@ -17,10 +18,15 @@ function renderLayout(initialPath = '/studio') {
         </Route>
       </Routes>
     </MemoryRouter>,
+    { wrapper: ThemeProvider },
   )
 }
 
 describe('ManagementLayout', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+  })
+
   it('renders the shared header and management navigation', () => {
     renderLayout()
 
@@ -40,6 +46,8 @@ describe('ManagementLayout', () => {
       'href',
       '/studio',
     )
+
+    expect(within(header).getByRole('combobox', { name: 'Tema' })).toBeInTheDocument()
   })
 
   it('renders the matched child route inside the main content', () => {

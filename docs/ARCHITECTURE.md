@@ -2,13 +2,19 @@
 
 ## 1. Purpose
 
-This document defines the architectural principles, application structure, dependency boundaries, component responsibilities, state management, and integration patterns for the Metopa frontend MVP.
+This document defines the architectural principles, application structure,
+dependency boundaries, component responsibilities, state management, and
+integration patterns for the Metopa frontend MVP.
 
-The architecture prioritizes simplicity, maintainability, high cohesion, low coupling, testability, accessibility, and incremental development.
+The architecture prioritizes simplicity, maintainability, high cohesion,
+low coupling, testability, accessibility, and incremental development.
 
-This document distinguishes established implementation responsibilities from architectural capabilities planned for subsequent development milestones.
+This document is the primary reference for frontend architectural decisions.
+Detailed functional requirements, visual specifications, HTTP contracts,
+validation evidence, and implementation planning are maintained in their
+corresponding documents.
 
-Related documents:
+Related documentation:
 
 - [Frontend MVP Requirements](./REQUIREMENTS.md).
 - [User Profiles and Journeys](./USER_JOURNEYS.md).
@@ -30,57 +36,40 @@ Metopa consists of two independently maintained applications.
 | Backend     | `WardAndre/metopa`          |
 | Frontend    | `WardAndre/metopa-frontend` |
 
-The frontend is implemented as a client-side rendered Single-Page Application (SPA) using React, TypeScript, and Vite.
+The frontend is implemented as a client-side rendered single-page application
+(SPA) using React, TypeScript, and Vite.
 
-The frontend is designed to communicate with the backend through a REST API.
+The applications maintain independent source code, dependency management,
+architecture, builds, automated tests, continuous integration, versioning,
+and release history.
 
-Each application maintains independent:
+Their integration boundary is the backend REST API.
 
-- Source code.
-- Architecture.
-- Dependency management.
-- Build processes.
-- Automated tests.
-- Continuous integration.
-- Versioning and release history.
-
-The frontend does not depend directly on backend Java classes, repositories, database schemas, or internal module implementations.
-
-The independent repository organization allows the frontend and backend to evolve separately while preserving explicit integration contracts.
+The frontend does not depend directly on backend Java classes, repositories,
+database schemas, or internal module implementations.
 
 ### 2.2. Backend Reference
 
-The frontend MVP targets the completed backend MVP.
+The frontend MVP targets the following backend reference:
 
-- Repository: https://github.com/WardAndre/metopa
-- Reference tag: `backend-mvp-v0.1.0`
-- Reference commit: `4bfc47e`
+| Reference  | Value                |
+| ---------- | -------------------- |
+| Repository | `WardAndre/metopa`   |
+| MVP tag    | `backend-mvp-v0.1.0` |
+| Commit     | `4bfc47e`            |
 
-Backend architecture documentation:
+Backend documentation:
 
-https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/ARCHITECTURE.md
+- [Backend repository](https://github.com/WardAndre/metopa).
+- [Backend architecture](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/ARCHITECTURE.md).
+- [Backend API documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/API.md).
 
-Backend API documentation:
+The backend remains authoritative for authentication, authorization, resource
+ownership, business validation, work and installment lifecycle, publication,
+library membership, reading progress, moderation, file storage, reconciliation,
+and data persistence.
 
-https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/API.md
-
-The backend remains authoritative for:
-
-- Authentication.
-- Authorization.
-- Resource ownership.
-- Business validation.
-- Work and installment lifecycle.
-- Publication state.
-- Reading progress persistence.
-- Library membership.
-- Moderation decisions.
-- File storage and reconciliation.
-- Data persistence.
-
-Frontend architecture must respect these boundaries.
-
-The Application Shell implementation does not introduce changes to the established backend integration reference.
+Frontend presentation and validation must respect these responsibilities.
 
 ### 2.3. System Context
 
@@ -97,186 +86,148 @@ flowchart LR
 
 The frontend must not access PostgreSQL or backend file storage directly.
 
-All backend resource access must respect the corresponding HTTP contracts and security requirements.
+Backend resource access must follow the applicable HTTP contracts and
+security requirements.
 
-The current Application Shell operates independently of the backend.
-
-The HTTP communication relationship shown in the diagram will become operational during subsequent implementation milestones.
+The current frontend operates independently of the backend. HTTP integration
+remains planned for subsequent implementation milestones.
 
 ### 2.4. Current Implementation Context
 
-M01 — Technical Foundation was formally completed on December 3, 2026.
+M01 — Technical Foundation was completed on December 3, 2026.
 
-The established Technical Foundation includes:
+Development is currently progressing through M02 — Visual Foundation and
+Navigation.
 
-- Independent frontend repository.
-- React and TypeScript application foundation.
-- Vite development and production build infrastructure.
-- Reproducible dependency management.
-- Code quality tooling.
-- Automated testing infrastructure.
-- V8 coverage reporting.
-- Technical planning documentation.
-- GitHub Actions continuous integration.
-- Active main branch protection.
-- Validated protected pull request integration workflow.
+| Branch                      | Status                             |
+| --------------------------- | ---------------------------------- |
+| `feature/application-shell` | Completed and integrated           |
+| `feature/design-tokens`     | Code complete; integration pending |
+| `feature/shared-ui`         | Planned                            |
 
-Frontend development is currently progressing through M02 — Visual Foundation and Navigation.
+The Application Shell was integrated through pull request #6, with merge
+commit `3fa7fa5`.
 
-The planned code implementation of `feature/application-shell` has been completed and locally validated.
+The latest validated design tokens code reference is `1898b74`.
 
-The latest validated code reference is commit `343c68e`.
+The current implementation establishes:
 
-The Application Shell establishes application composition, declarative routing, shared layouts, initial navigation, responsive structure, and accessibility-related navigation behavior.
+- Application composition and declarative routing.
+- Main, Reader, and Management layouts.
+- Navigation and structural accessibility foundations.
+- Shared design tokens and semantic theme styles.
+- Application-level theme management.
+- Shared theme context and native preference selection.
+- Browser-local preference persistence.
+- Dedicated dark reader presentation.
+- Responsive and visual accessibility foundations.
+- Automated layout, routing, provider, and component tests.
 
-Documentation updates and protected pull request integration remain pending.
+Consolidated automated validation was successfully executed on December 7,
+2026, against the existing code implementation and the documentation revision
+available at that time.
 
-The following architectural capabilities remain planned:
+Consolidated automated validation was successfully repeated on December 8,
+2026, following documentation refinement.
 
-- Shared design tokens.
-- Explicit theme management.
-- General-purpose shared UI components.
-- Shared HTTP infrastructure.
-- Authentication session management.
-- Protected navigation.
-- Feature-specific backend integration.
-- Functional reader presentation.
-- Creator management functionality.
-- Administrative moderation.
-- Browser-based end-to-end testing.
+Local browser inspection has been partially confirmed. Complete manual
+browser validation and protected integration remain pending.
 
-The current implementation represents an intermediate architectural foundation rather than a completed functional frontend MVP.
+Detailed validation evidence is maintained in the
+[Testing Strategy](./TESTING.md).
+
+Functional features, general-purpose shared UI components, HTTP communication,
+authentication, route protection, and browser-based end-to-end testing remain
+planned.
+
+The current application represents an architectural foundation rather than
+a completed functional frontend MVP.
 
 ## 3. Architectural Principles
 
-The following principles guide frontend development.
-
-### 3.1. Simplicity
+### 3.1. Simplicity and Incremental Evolution
 
 Use the simplest architecture that correctly satisfies current requirements.
 
-Avoid introducing architectural layers, external dependencies, or reusable abstractions without an identifiable need.
+Introduce directories, interfaces, hooks, providers, dependencies, and reusable
+abstractions only when their responsibilities justify them.
 
-A small implementation should remain small until its responsibilities justify additional structure.
+The architecture should evolve alongside implemented functionality rather
+than anticipate every possible future requirement.
 
-### 3.2. Separation of Responsibilities
-
-Separate:
-
-- Application composition.
-- Feature-specific behavior.
-- Shared infrastructure.
-- Presentation.
-- HTTP communication.
-- Session management.
-- Backend-owned business state.
-
-Each responsibility should have a clear ownership boundary.
-
-The current Application Shell applies this principle by separating React initialization, application composition, routing, and shared layouts.
-
-### 3.3. High Cohesion
-
-Code belonging to the same functionality should remain close together.
-
-Components, API operations, types, hooks, styles, and tests should be organized according to their functional responsibility.
-
-Component-specific CSS Modules and automated tests should remain colocated with their corresponding components.
-
-### 3.4. Low Coupling
-
-Features should avoid depending on implementation details of other features.
-
-Shared capabilities should be introduced only when they represent genuinely shared responsibilities.
-
-Application layouts should remain independent of feature-specific business operations.
-
-### 3.5. Incremental Evolution
-
-The architecture will evolve as functionalities are implemented.
-
-Directories, interfaces, hooks, and components should not be created solely to anticipate hypothetical requirements.
-
-The current Application Shell introduces only the source directories required by its implemented responsibilities.
-
-Feature directories, providers, and shared infrastructure will be introduced incrementally.
-
-### 3.6. Backend Authority
-
-The frontend may represent and communicate backend business constraints to improve usability.
-
-It must not independently redefine those constraints or treat frontend validation as a security boundary.
-
-A matching frontend route does not establish the existence, ownership, visibility, or accessibility of a backend resource.
-
-### 3.7. Testability
-
-Architectural decisions should support automated testing of observable behavior.
-
-Pure logic should remain independent from React rendering when that separation improves clarity and testability.
-
-The application routing configuration should remain testable independently of the actual browser history.
-
-### 3.8. Accessibility
-
-Accessibility is a cross-cutting architectural concern.
-
-Shared components and interaction patterns should support:
-
-- Semantic HTML.
-- Keyboard navigation.
-- Accessible names.
-- Appropriate focus management.
-- Understandable operation feedback.
-- Consistent navigation behavior.
-- Responsive and usable interfaces.
-
-The Application Shell establishes initial structural accessibility behavior.
-
-These foundations do not establish complete WCAG conformance.
-
-Accessibility must continue to be considered throughout visual foundation development, shared component implementation, feature development, and stabilization.
-
-## 4. Architectural Style
-
-The frontend uses a simplified feature-based architecture.
-
-The application is organized around three primary areas:
-
-- `app`
-- `features`
-- `shared`
-
-Each area has a distinct responsibility.
-
-```mermaid
-flowchart TD
-    App["app - Application Composition"]
-    Features["features - Functional Capabilities"]
-    Shared["shared - Reusable Infrastructure"]
-    Backend["Metopa REST API"]
-
-    App --> Features
-    App --> Shared
-    Features --> Shared
-    Shared --> Backend
-```
-
-Feature-specific API operations communicate with the backend through shared HTTP infrastructure.
-
-The diagram represents the intended logical dependency structure rather than independent deployment units.
-
-The frontend does not require:
+The current application does not require:
 
 - A strict enterprise layered architecture.
 - A complete Clean Architecture implementation.
 - Microfrontend infrastructure.
-- An independent frontend backend-for-frontend service.
-- A centralized state management framework.
+- A backend-for-frontend service.
+- A centralized application state management framework.
 
-The architectural structure should remain proportional to actual application complexity.
+### 3.2. Separation of Responsibilities
+
+Application composition, feature behavior, shared infrastructure, presentation,
+HTTP communication, session management, and backend-owned business state
+must have identifiable ownership boundaries.
+
+Application layouts must remain independent of feature-specific business
+operations.
+
+Shared theme consumers depend on the theme context contract rather than the
+application-level provider implementation.
+
+### 3.3. High Cohesion and Low Coupling
+
+Components, API operations, types, hooks, styles, and tests belonging to the
+same functionality should remain close together.
+
+Features should not depend on the private implementation of other features.
+
+Shared infrastructure should represent genuinely reusable or cross-cutting
+responsibilities.
+
+Component-specific CSS Modules and tests should remain colocated with their
+corresponding components.
+
+### 3.4. Backend Authority
+
+Frontend validation and access handling improve usability but do not replace
+backend validation or authorization.
+
+A matching route does not establish that a resource exists, is publicly
+available, or belongs to the current user.
+
+Frontend business constraints must remain consistent with verified backend
+contracts.
+
+### 3.5. Testability
+
+Architectural decisions should support testing of observable behavior.
+
+Pure logic should remain independent of React rendering when doing so improves
+clarity and testability.
+
+Application routing, shared contracts, and feature-specific operations should
+be testable without unnecessary application composition.
+
+### 3.6. Accessibility
+
+Accessibility is a cross-cutting architectural responsibility.
+
+Application composition and shared components should support semantic HTML,
+keyboard navigation, accessible names, appropriate focus management,
+understandable feedback, and responsive interfaces.
+
+The established accessibility foundations do not constitute complete WCAG
+conformance.
+
+Detailed visual and interaction conventions are maintained in the
+[Design System](./DESIGN_SYSTEM.md).
+
+## 4. Architectural Style and Source Organization
 
 ### 4.1. Architectural Areas
+
+The frontend follows a simplified feature-based architecture.
 
 | Area       | Responsibility                                            |
 | ---------- | --------------------------------------------------------- |
@@ -288,31 +239,25 @@ The `app` area establishes how the application is assembled.
 
 The `features` area establishes what the application can do.
 
-The `shared` area establishes reusable technical and presentation capabilities.
+The `shared` area provides reusable technical and presentation capabilities.
 
-### 4.2. Current Architectural Implementation
+The intended logical dependency structure is:
 
-The `app` area has been introduced through the Application Shell implementation.
+```mermaid
+flowchart TD
+    App["app"] --> Features["features"]
+    App --> Shared["shared"]
+    Features --> Shared
+    Shared --> Backend["Metopa REST API"]
+```
 
-It currently contains:
+The backend communication relationship will be established through shared
+HTTP infrastructure.
 
-- Application composition.
-- Route definitions.
-- Shared layouts.
-- Navigation focus management.
-- Temporary route-level components.
-- Layout-specific accessibility infrastructure.
-- Colocated component and routing integration tests.
+### 4.2. Current Source Structure
 
-The `features` and `shared` areas have not yet been introduced because their corresponding functional and reusable infrastructure responsibilities remain planned.
-
-Their absence from the current source tree does not represent an architectural inconsistency.
-
-## 5. Current and Planned Source Structure
-
-### 5.1. Current Implementation
-
-Following completion of the Application Shell code implementation, the source structure consists of:
+The following source organization represents the design tokens implementation
+associated with commit `1898b74`.
 
 ```text
 src/
@@ -329,32 +274,36 @@ src/
 │   │   ├── ReaderLayout.tsx
 │   │   ├── SkipLink.module.css
 │   │   └── SkipLink.tsx
+│   ├── providers/
+│   │   ├── ThemeProvider.test.tsx
+│   │   └── ThemeProvider.tsx
 │   ├── router/
 │   │   ├── AppRouter.test.tsx
 │   │   └── AppRouter.tsx
 │   ├── App.test.tsx
 │   └── App.tsx
+├── shared/
+│   ├── styles/
+│   │   ├── global.css
+│   │   ├── themes.css
+│   │   └── tokens.css
+│   └── theme/
+│       ├── themeContext.ts
+│       ├── ThemeSelector.module.css
+│       ├── ThemeSelector.test.tsx
+│       └── ThemeSelector.tsx
 ├── test/
 │   └── setup.ts
 ├── index.css
 └── main.tsx
 ```
 
-This structure represents the locally validated implementation associated with commit `343c68e`.
+The application currently implements the `app` and `shared` architectural areas.
 
-The original application component and its corresponding test have been moved into `src/app`.
+The `features` area has not yet been introduced because functional feature
+responsibilities remain planned.
 
-The React initialization entry point remains in `src/main.tsx`.
-
-Global styles remain in `src/index.css`.
-
-Layout-specific styles and tests are colocated with their corresponding components.
-
-The routing configuration is maintained independently from the application composition root.
-
-No empty feature, provider, or shared infrastructure directories have been introduced.
-
-### 5.2. Target Organization
+### 4.3. Target Source Organization
 
 The planned source organization is:
 
@@ -378,456 +327,317 @@ src/
 │   ├── hooks/
 │   ├── session/
 │   ├── styles/
+│   ├── theme/
 │   ├── types/
 │   ├── ui/
 │   └── utils/
 ├── test/
 │   └── setup.ts
+├── index.css
 └── main.tsx
 ```
 
-This structure is a reference architecture rather than a mandatory directory template.
+This structure is a reference architecture rather than a mandatory directory
+template.
 
-Directories should only be created when corresponding implementation responsibilities exist.
+Directories should only be created when their implementation responsibilities
+emerge.
 
-Empty directories and placeholder modules are not required.
+Empty directories and placeholder infrastructure modules are not required.
 
-The current global stylesheet may be reorganized when shared styles and design tokens are introduced.
+### 4.4. Dependency Boundaries
 
-Application providers will be introduced when shared lifecycle or state requirements justify them.
+The following dependency rules apply:
 
-The exact location of reusable theme infrastructure and other cross-cutting capabilities will be established during their implementation.
+| Source     | Target                 | Rule                          |
+| ---------- | ---------------------- | ----------------------------- |
+| `app`      | `features`             | Allowed                       |
+| `app`      | `shared`               | Allowed                       |
+| `features` | `shared`               | Allowed                       |
+| Feature    | Its own implementation | Allowed                       |
+| Feature    | Another feature        | Through justified public APIs |
+| `features` | `app`                  | Not allowed                   |
+| `shared`   | `features`             | Not allowed                   |
+| `shared`   | `app`                  | Not allowed                   |
 
-### 5.3. Source Organization Responsibilities
+Features may compose intentionally exposed capabilities from other features.
 
-| Location          | Current Responsibility                       |
-| ----------------- | -------------------------------------------- |
-| `src/main.tsx`    | React application initialization.            |
-| `src/app/App.tsx` | Application composition and browser routing. |
-| `src/app/router`  | Route definitions and navigation behavior.   |
-| `src/app/layouts` | Shared layouts and layout accessibility.     |
-| `src/index.css`   | Initial global styles.                       |
-| `src/test`        | Shared test initialization.                  |
+Examples include:
 
-The source organization should evolve according to meaningful ownership boundaries.
+- Public work details composing library membership actions.
+- Public work details composing reading resumption actions.
+- Public work details composing work reporting actions.
+- Creator Studio reusing reader presentation for draft preview.
 
-Moving a component into `shared` solely because it is used by more than one application layout is not automatically required.
+A feature must not access another feature's private API implementation,
+internal state, or unrelated components.
 
-For example, `SkipLink` currently remains within `app/layouts` because its implementation depends on the established application layout contract.
+When necessary, a feature may expose selected components, functions, hooks,
+and types through an `index.ts` public entry point.
 
-It may be reconsidered when the general-purpose shared UI infrastructure is introduced.
+Public entry points must not automatically re-export every internal
+implementation. Internal feature imports should not unnecessarily pass
+through their own public entry points.
 
-## 6. Application Composition
+Circular dependencies must be avoided.
 
-The `app` area is responsible for composing the application.
+Potential resolutions include:
 
-Its responsibilities include:
+- Moving genuinely shared responsibilities into `shared`.
+- Composing capabilities within `app`.
+- Exposing a smaller public feature capability.
+- Passing data and behavior through explicit component properties.
+- Redesigning the dependency direction.
 
-- Application-level configuration.
-- Route definitions.
-- Shared layout composition.
-- Provider composition.
-- Application-wide navigation behavior.
-- Route-level access handling.
-- Global style integration.
+Shared infrastructure must not conceal invalid architectural dependencies.
 
-The `app` area may depend on features and shared infrastructure.
+### 4.5. Architectural Enforcement
 
-It must not become a centralized implementation of feature-specific business behavior.
+The initial architecture is enforced through directory ownership, import
+conventions, code review, pull request review, and architectural documentation.
 
-### 6.1. Application Entry Point
+ESLint and TypeScript provide general code quality and type validation.
 
-`src/main.tsx` is the browser application entry point.
+A dedicated automated feature-boundary enforcement mechanism has not yet been
+introduced.
 
-Its established responsibilities are limited to:
+Additional enforcement should be considered when actual application complexity
+justifies it.
+
+## 5. Application Composition
+
+### 5.1. Application Entry Point
+
+`src/main.tsx` owns browser application initialization.
+
+Its responsibilities are limited to:
 
 - Initializing the React root.
-- Loading the global stylesheet.
+- Importing the global stylesheet.
 - Rendering the application.
 - Enabling React Strict Mode.
 
-The current entry point imports the application component from `src/app/App.tsx`.
+Individual route definitions, providers, layouts, and functional components
+belong to the corresponding application areas.
 
-It does not define individual application routes, layouts, or feature components.
-
-Application initialization that becomes more complex should be delegated to appropriate application components or providers.
-
-### 6.2. Application Component
+### 5.2. Composition Root
 
 `src/app/App.tsx` acts as the application composition root.
 
-The current implementation composes `BrowserRouter` and `AppRouter`.
-
-Conceptually:
+The current implementation is:
 
 ```tsx
-<BrowserRouter>
-  <AppRouter />
-</BrowserRouter>
+import { BrowserRouter } from 'react-router'
+import ThemeProvider from './providers/ThemeProvider'
+import AppRouter from './router/AppRouter'
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <BrowserRouter>
+        <AppRouter />
+      </BrowserRouter>
+    </ThemeProvider>
+  )
+}
 ```
 
-The application component owns the browser router configuration.
+The ThemeProvider is positioned above BrowserRouter because it does not
+depend on routing and its lifecycle should remain independent of individual
+route and layout changes.
 
-The routing configuration remains within a separate component.
+The established application composition is:
 
-This separation supports:
+```mermaid
+flowchart TD
+    Entry["main.tsx"] --> StrictMode["StrictMode"]
+    StrictMode --> App["App"]
+    App --> ThemeProvider["ThemeProvider"]
+    ThemeProvider --> BrowserRouter["BrowserRouter"]
+    BrowserRouter --> AppRouter["AppRouter"]
 
-- A minimal browser entry point.
-- Explicit application composition.
-- Independent routing integration tests.
-- Future provider composition.
-- Controlled application-level configuration.
+    AppRouter --> Main["MainLayout"]
+    AppRouter --> Reader["ReaderLayout"]
+    AppRouter --> Studio["ManagementLayout: studio"]
+    AppRouter --> Admin["ManagementLayout: moderation"]
+```
 
-The application component should not contain the implementation of public discovery, reading, authentication forms, or other individual functionalities.
+The two management contexts reuse the same layout component.
 
-### 6.3. Routing
+The application composition root should not contain feature-specific business
+behavior.
 
-Routing is maintained within:
+### 5.3. Routing
 
-`src/app/router/AppRouter.tsx`
+Routing is maintained in `src/app/router/AppRouter.tsx`.
 
-The frontend uses React Router 8.5.3 in Declarative Mode.
+The application uses React Router in Declarative Mode through the
+`react-router` package.
 
-React Router is installed as an exact production dependency through the `react-router` package.
+The current implementation uses BrowserRouter, Routes, Route, Outlet, Link,
+NavLink, `useLocation`, and `useMatch`.
 
-The current routing implementation uses:
-
-- `BrowserRouter`.
-- `Routes`.
-- `Route`.
-- `Outlet`.
-- `Link`.
-- `NavLink`.
-- `useLocation`.
-- `useMatch`.
-
-The routing configuration connects:
-
-- Public routes.
-- Guest-oriented routes.
-- Routes intended for authenticated users.
-- Routes intended for resource owners.
-- Routes intended for administrators.
-- Shared layouts.
-- Unknown route handling.
-
-The current implementation establishes route matching and presentation structure.
-
-Actual authentication and authorization checks remain planned for the corresponding integration milestones.
-
-Feature components should not depend on the internal implementation of application route configuration.
-
-The route inventory is defined in the [Screen Mapping](./SCREEN_MAPPING.md).
-
-#### 6.3.1. Declarative Route Organization
-
-Shared layout routes are declared without adding unnecessary URL segments.
-
-Each layout renders its matched child route through React Router's `Outlet`.
+Shared layout route groups do not introduce unnecessary URL segments.
 
 The home route is represented by an index route within the Main Layout.
 
-The reader and management route groups remain independent of the Main Layout.
+Reader and Management layout groups remain independent of the Main Layout.
 
-This prevents unrelated application navigation from being inherited by dedicated reader or management interfaces.
+All thirteen planned MVP URL patterns are established, together with a
+wildcard fallback.
 
-#### 6.3.2. Implemented Route Inventory
+The complete route inventory is maintained in the
+[Screen Mapping](./SCREEN_MAPPING.md).
 
-The current routing configuration establishes all thirteen planned MVP URL patterns.
+### 5.4. Route Parameters and Temporary Pages
 
-| Route                                                       | Layout     |
-| ----------------------------------------------------------- | ---------- |
-| `/`                                                         | Main       |
-| `/works/:workId`                                            | Main       |
-| `/login`                                                    | Main       |
-| `/register`                                                 | Main       |
-| `/library`                                                  | Main       |
-| `/works/:workId/read/:installmentId`                        | Reader     |
-| `/studio/works/:workId/installments/:installmentId/preview` | Reader     |
-| `/studio`                                                   | Management |
-| `/studio/works/new`                                         | Management |
-| `/studio/works/:workId`                                     | Management |
-| `/studio/works/:workId/edit`                                | Management |
-| `/studio/works/:workId/installments/:installmentId`         | Management |
-| `/admin/moderation`                                         | Management |
+Dynamic resource identifiers are represented through route parameters such
+as `workId` and `installmentId`.
 
-The thirteen URL patterns represent the eleven planned primary screens, including the additional work editing and creator preview contexts.
+The current route representations do not retrieve backend resources.
 
-A wildcard fallback is also established.
+Static routes such as `/studio/works/new` remain distinct from dynamic
+resource routes such as `/studio/works/:workId`.
 
-The fallback is not counted as an additional primary functional screen.
-
-#### 6.3.3. Route Parameters
-
-Dynamic resource identifiers are represented through route parameters.
-
-The established route parameters include:
-
-- `workId`.
-- `installmentId`.
-
-Route parameters will be consumed by the corresponding feature-level page components when backend integration is introduced.
-
-The current placeholder components do not retrieve resources based on route parameters.
-
-A matching route does not establish that a resource exists or is available to the current user.
-
-Static routes such as `/studio/works/new` remain distinct from dynamic resource routes such as `/studio/works/:workId`.
-
-Their expected route resolution is covered by automated integration tests.
-
-#### 6.3.4. Unknown Route Handling
-
-Unknown URLs are handled by a wildcard route within the Main Layout.
-
-The current fallback renders:
-
-- A clear page heading.
-- Explanatory feedback.
-- A navigation link to the home route.
-- The general application navigation structure.
-
-The current fallback component is named `NotFoundPage`.
-
-It represents an unknown client-side route.
-
-It does not independently represent:
-
-- An HTTP 404 response from the hosting server.
-- A missing backend resource.
-- An inaccessible private resource.
-- A restricted work.
-- An unpublished installment.
-
-These resource-related states must be handled by the corresponding feature and backend integration context.
-
-Production hosting must support direct navigation to valid SPA routes.
-
-#### 6.3.5. Temporary Route Components
-
-The current `AppRouter` contains temporary route representations.
-
-These include:
+The current AppRouter contains temporary route representations, including:
 
 - `HomePage`.
 - `PlaceholderPage`.
 - `PageHeading`.
 - `NotFoundPage`.
 
-`PlaceholderPage` receives a title and description to represent functionality that will be introduced during subsequent milestones.
+These components establish route matching, layout selection, document titles,
+and navigation behavior before functional feature pages are introduced.
 
-`PageHeading` provides a temporary shared relationship between the visible page heading and the document title.
+Feature-specific pages should progressively replace the corresponding
+placeholders.
 
-These components allow routing, layout selection, navigation, and accessibility behavior to be implemented before functional feature pages exist.
+AppRouter must not become a centralized implementation of feature behavior.
 
-Feature-specific page implementations should progressively replace the corresponding placeholders.
+### 5.5. Unknown Routes
 
-The temporary components do not establish permanent feature boundaries.
+Unknown URLs are handled by a wildcard route within the Main Layout.
 
-The routing configuration must not accumulate actual feature-specific business behavior as placeholders are replaced.
+The fallback provides an explanatory heading, recovery feedback, general
+navigation, and a link to the home route.
 
-### 6.4. Layouts
+The fallback represents an unknown client-side route.
 
-The application defines three primary layout responsibilities.
+It does not independently represent an HTTP 404 response, missing backend
+resource, restricted work, unpublished installment, or unauthorized resource.
 
-| Layout            | Responsibility                                                        |
-| ----------------- | --------------------------------------------------------------------- |
-| Main Layout       | Public discovery, work details, authentication, and personal library. |
-| Reader Layout     | Public reading and protected creator previews.                        |
-| Management Layout | Creator Studio and administrative moderation.                         |
+Feature-specific resource errors must be handled within their corresponding
+functional context.
 
-Layouts provide shared presentation and navigation structure.
+Production hosting must support direct navigation to valid SPA routes.
 
-Layouts must not become containers for unrelated feature-specific data retrieval or business operations.
+### 5.6. Application Layouts
 
-The Management Layout may be shared by creator and administrative screens without sharing their access permissions.
+Layouts own shared presentation, navigation, and primary content structure.
 
-#### 6.4.1. Application Composition Structure
+| Layout             | Responsibility                                       |
+| ------------------ | ---------------------------------------------------- |
+| `MainLayout`       | General application pages and public navigation.     |
+| `ReaderLayout`     | Public reading and owner-restricted creator preview. |
+| `ManagementLayout` | Creator Studio and administrative management.        |
 
-The established composition follows this relationship:
+Each layout renders its matched child route through `Outlet`.
 
-```mermaid
-flowchart TD
-    Entry["main.tsx"]
-    StrictMode["StrictMode"]
-    App["App"]
-    BrowserRouter["BrowserRouter"]
-    AppRouter["AppRouter"]
-    Main["MainLayout"]
-    Reader["ReaderLayout"]
-    Studio["ManagementLayout: studio"]
-    Admin["ManagementLayout: moderation"]
+Layouts must not independently retrieve feature-specific resources or
+perform protected business operations.
 
-    Entry --> StrictMode
-    StrictMode --> App
-    App --> BrowserRouter
-    BrowserRouter --> AppRouter
+#### Main Layout
 
-    AppRouter --> Main
-    AppRouter --> Reader
-    AppRouter --> Studio
-    AppRouter --> Admin
-```
+The Main Layout provides:
 
-The two Management Layout contexts reuse the same component.
-
-They do not represent two independent layout implementations.
-
-Only the layout corresponding to the matched route is rendered.
-
-#### 6.4.2. Main Layout
-
-The Main Layout provides general application navigation.
-
-Its current responsibilities include:
-
-- Platform identification.
-- Shared header.
-- Primary navigation.
+- Platform identification and home navigation.
+- Shared header and primary navigation.
+- Theme preference selection.
 - Keyboard-accessible skip link.
 - Primary content region.
-- Rendering the matched child route.
 
-The current primary navigation includes:
+Current primary navigation connects home, personal library, Creator Studio,
+login, and registration.
 
-| Interface Label | Destination |
-| --------------- | ----------- |
-| Início          | `/`         |
-| Biblioteca      | `/library`  |
-| Studio          | `/studio`   |
-| Entrar          | `/login`    |
-| Cadastrar       | `/register` |
+The navigation is not yet session-aware and does not expose a direct
+administrative moderation link.
 
-The platform name also provides navigation to the home route.
-
-The current navigation is provisional and does not depend on authentication session state.
-
-Session-aware navigation will be introduced during M03.
-
-The general application navigation does not expose a direct administrative moderation link.
-
-#### 6.4.3. Reader Layout
+#### Reader Layout
 
 The Reader Layout provides a dedicated reading and preview structure.
 
-Its current responsibilities are limited to:
+It owns the primary content region, minimum viewport height, and a local
+dark color-scheme context.
 
-- Providing the primary content region.
-- Rendering the matched reader or preview route.
-- Establishing a provisional dark reading environment.
-- Supporting content that may grow vertically.
+It does not render general application navigation, management navigation,
+or the ThemeSelector.
 
-The Reader Layout does not include the general application header or management navigation.
+A skip link is not currently required because no repeated navigation
+precedes the main content.
 
-It does not require a skip link because no repeated navigation block precedes its main content.
+Artwork retrieval, page navigation, reading direction, progress, and
+preview authorization belong to functional features rather than the layout.
 
-The Reader Layout does not currently implement:
+#### Management Layout
 
-- Artwork retrieval.
-- Page rendering.
-- Page navigation.
-- Reading direction.
-- Presentation mode selection.
-- Reading progress.
-- Reader controls.
-- Creator preview authorization.
-
-These responsibilities belong to the future reader and Studio features.
-
-The shared layout must not independently determine whether a reading context is public or owner-restricted.
-
-#### 6.4.4. Management Layout
-
-The Management Layout provides the shared creator and administrative management structure.
-
-Its current responsibilities include:
+The Management Layout provides:
 
 - Platform identification.
 - Return navigation to the public application.
 - Contextual management navigation.
+- Theme preference selection.
 - Keyboard-accessible skip link.
+- Responsive workspace structure.
 - Primary content region.
-- Responsive workspace organization.
-- Rendering the matched child route.
 
-The component receives an explicit section property.
+Its section property distinguishes presentation contexts:
 
 ```ts
 type ManagementSection = 'studio' | 'moderation'
 ```
 
-The route configuration determines the appropriate section.
+The route configuration determines the section.
 
-The section property defines presentation context rather than user permissions.
+The Studio and moderation contexts expose their corresponding navigation
+without exposing each other's links.
 
-The Studio context displays creator management navigation.
+The section property represents presentation context, not authorization.
 
-The moderation context displays administrative moderation navigation.
+The workspace uses a mobile-first layout with navigation above the content
+on smaller viewports and alongside the content on larger viewports.
 
-The two contexts do not expose each other's navigation links.
+### 5.7. Application Providers
 
-The Management Layout uses a mobile-first structure.
+Application providers compose cross-cutting state and lifecycle responsibilities.
 
-On smaller viewports, management navigation is positioned above the main content.
+The current provider is:
 
-On larger viewports, management navigation is positioned alongside the main content.
+```text
+src/app/providers/ThemeProvider.tsx
+```
 
-The component remains independent of creator resource retrieval, administrative report retrieval, and protected business operations.
+Its implementation supplies the shared theme context and coordinates browser
+theme state, document synchronization, and persistence.
 
-#### 6.4.5. Layout Boundaries
+The provider remains mounted during ordinary navigation between application
+layouts.
 
-Shared layouts must remain focused on structural responsibilities.
+Future providers should be introduced only when their shared state or lifecycle
+responsibilities justify them.
 
-They may compose shared navigation, application-wide state, and presentation infrastructure.
+Providers that require routing must be composed within the appropriate router
+context.
 
-They should not independently implement:
+The exact placement of future session infrastructure will be determined
+during authentication implementation.
 
-- Public discovery requests.
-- Library mutations.
-- Reader content retrieval.
-- Reading progress persistence.
-- Work creation.
-- Installment publication.
-- Moderation operations.
+The ThemeProvider must remain independent of authentication session state.
 
-Feature-specific pages and coordinating components remain responsible for these capabilities.
+### 5.8. Navigation Accessibility
 
-### 6.5. Providers
+Each layout owns one primary semantic content region.
 
-Application providers compose state and infrastructure required across multiple application areas.
-
-Initial candidates include:
-
-- Authentication session provider.
-- Theme provider.
-
-Neither provider has been introduced by the current Application Shell implementation.
-
-Providers should only be introduced when shared state or lifecycle requirements justify them.
-
-Feature-specific state should not automatically become application-wide context.
-
-Provider ordering and dependencies should remain explicit.
-
-The application composition root provides the initial location for composing future providers.
-
-The exact placement and dependency order of theme and session providers must follow their actual implementation responsibilities.
-
-Providers that depend on routing must be composed within the appropriate router context.
-
-Providers that do not require routing should not depend unnecessarily on router implementation details.
-
-### 6.6. Navigation Accessibility
-
-Navigation accessibility is an application-wide structural responsibility.
-
-The current Application Shell establishes consistent behavior across its shared layouts.
-
-#### 6.6.1. Main Content Contract
-
-Each layout provides one primary semantic content region.
-
-The common main content target uses:
+The common main content contract is:
 
 ```tsx
 <main id="main-content" tabIndex={-1}>
@@ -835,184 +645,59 @@ The common main content target uses:
 </main>
 ```
 
-Individual layouts may apply additional component-specific styling.
+The negative tab index enables programmatic focus without introducing an
+additional sequential keyboard navigation stop.
 
-The shared identifier establishes a consistent destination for programmatic focus management.
+Feature pages must not introduce nested main elements or duplicate the
+`main-content` identifier.
 
-The negative tab index allows the main element to receive focus programmatically without introducing an additional stop in the ordinary sequential keyboard navigation order.
+The Main and Management layouts use the layout-specific `SkipLink` component.
 
-Only one of the shared layouts is rendered for a matched route.
+The component renders an anchor targeting `#main-content`. Its click handler
+prevents default fragment navigation and transfers focus programmatically
+to the primary content region.
 
-This prevents duplicate main content identifiers under the current composition.
+The link remains visually concealed until focused.
 
-Feature-level page components should not introduce a nested `main` element inside the shared layout's main content region.
+AppRouter observes the current pathname and retains the previous pathname
+using a React ref.
 
-#### 6.6.2. Skip Link
-
-The Main Layout and Management Layout use the shared `SkipLink` component.
-
-Its responsibility is to allow keyboard users to bypass repeated navigation and move directly to the main content region.
-
-The component is maintained in:
-
-- `src/app/layouts/SkipLink.tsx`.
-- `src/app/layouts/SkipLink.module.css`.
-
-The skip link uses a native anchor with the destination `#main-content`.
-
-The current click handler prevents the default fragment navigation and transfers focus programmatically to the main content element.
-
-The current implementation therefore does not add a fragment-only navigation entry to the browser history.
-
-The skip link remains keyboard-accessible while visually concealed until it receives focus.
-
-It must not be hidden using mechanisms that remove it from sequential keyboard navigation.
-
-The Reader Layout does not currently require this component because it does not contain repeated navigation before its main content.
-
-#### 6.6.3. Navigation Focus Management
-
-The Application Shell maintains an initial focus policy within `AppRouter`.
-
-The current implementation observes the pathname through `useLocation`.
-
-A React ref retains the previous pathname.
-
-When the pathname changes, an effect transfers focus to the main content element.
-
-The current policy is:
+The navigation focus policy is:
 
 | Navigation Context         | Focus Behavior                    |
 | -------------------------- | --------------------------------- |
-| Initial application render | Preserve initial focus.           |
+| Initial application render | Preserve initial browser focus.   |
 | Pathname change            | Focus the main content.           |
 | Search parameter change    | Preserve current focus.           |
 | Fragment-only change       | No pathname-based focus transfer. |
 
-The policy intentionally distinguishes page navigation from URL search state updates.
+The current policy uses the browser's default focus behavior and does not
+establish specialized scroll restoration.
 
-This distinction supports future discovery interactions that update search parameters without unnecessarily interrupting keyboard focus.
+Dialogs, forms, asynchronous content, reader controls, and reading position
+restoration require their own appropriate focus behavior.
 
-The current effect uses the default focus behavior of the browser.
+The temporary PageHeading component updates the document title.
 
-The implementation does not provide specialized scroll restoration or reading position restoration.
+The home page uses `Metopa`. Other pages use `Page title | Metopa`.
 
-It also does not establish a complete focus management solution for:
+Future functional pages may introduce resource-specific document titles.
 
-- Asynchronous resource loading.
-- Form validation.
-- Dialogs.
-- Confirmation interfaces.
-- Reader controls.
-- Route-level loading boundaries.
-- Resource-specific interactions.
+Navigation must distinguish current-page semantics from visual section
+selection.
 
-These responsibilities must be introduced when their corresponding features are implemented.
+The Studio navigation link uses exact end matching for its current-page
+semantics. A separate match against `/studio/*` controls active-section
+presentation.
 
-#### 6.6.4. Document Titles
+A descendant Studio route must not incorrectly identify the Studio landing
+page as the current page.
 
-The current temporary page heading component updates `document.title` through a React effect.
+## 6. Feature Organization
 
-The home page uses:
+The following six primary features define the intended functional architecture.
 
-```text
-Metopa
-```
-
-Other implemented route representations use:
-
-```text
-Page title | Metopa
-```
-
-Examples include:
-
-| Page                      | Document Title                  |
-| ------------------------- | ------------------------------- |
-| Home                      | Metopa                          |
-| Login                     | Entrar \| Metopa                |
-| Personal library          | Minha biblioteca \| Metopa      |
-| Creator Studio            | Creator Studio \| Metopa        |
-| Reader                    | Leitor \| Metopa                |
-| Administrative moderation | Moderação \| Metopa             |
-| Unknown route             | Página não encontrada \| Metopa |
-
-The initial implementation derives the document title from the temporary page heading.
-
-Future functional pages may require resource-specific document titles.
-
-For example, public work details may use the actual work title after successful retrieval.
-
-The document title responsibility should remain explicit as placeholder components are replaced.
-
-No external document metadata dependency is currently required.
-
-#### 6.6.5. Current Page and Active Section
-
-The application distinguishes the current navigation page from an active management section.
-
-General navigation uses React Router's `NavLink` to represent current-page navigation.
-
-The home navigation link uses exact end matching.
-
-The Studio navigation link also uses exact end matching for its `aria-current="page"` semantics.
-
-A separate match against `/studio/*` controls the visual section highlight.
-
-Consequently:
-
-| Location                     | Studio Section Highlighted | Current Page |
-| ---------------------------- | -------------------------- | ------------ |
-| `/studio`                    | Yes                        | Yes          |
-| `/studio/works/new`          | Yes                        | No           |
-| `/studio/works/:workId`      | Yes                        | No           |
-| `/studio/works/:workId/edit` | Yes                        | No           |
-
-The visual section highlight must not be interpreted as a declaration that the linked Studio landing page is the current page.
-
-The administrative moderation context uses its own navigation link.
-
-This distinction provides a clearer semantic representation of navigation state.
-
-#### 6.6.6. Accessibility Responsibility Boundaries
-
-Application-level accessibility establishes shared navigation and structural conventions.
-
-Feature-specific accessibility responsibilities remain with the corresponding feature or reusable component.
-
-Examples include:
-
-- Accessible form validation.
-- Accessible operation feedback.
-- Dialog focus containment and restoration.
-- Reader control interaction.
-- Accessible page reordering.
-- Meaningful artwork alternatives.
-- Asynchronous content announcements.
-
-The current accessibility implementation is a foundation rather than a complete accessibility solution.
-
-Detailed visual and accessibility requirements are maintained in the [Design System](./DESIGN_SYSTEM.md).
-
-### 6.7. Application Shell Implementation Boundaries
-
-The current Application Shell implementation establishes infrastructure rather than functional feature pages.
-
-The application does not yet communicate with the backend.
-
-The currently defined authenticated, owner-restricted, and administrative route representations are not protected by session or authorization guards.
-
-These routes render placeholders only.
-
-They do not retrieve private resources or expose protected business operations.
-
-Actual frontend access handling must be introduced before the corresponding protected functionality becomes operational.
-
-The backend remains authoritative for every protected resource and operation.
-
-## 7. Feature Organization
-
-The frontend defines six primary functional features.
+These features remain planned and will be introduced incrementally.
 
 | Feature      | Responsibility                                               |
 | ------------ | ------------------------------------------------------------ |
@@ -1023,17 +708,11 @@ The frontend defines six primary functional features.
 | `studio`     | Creator work and installment management.                     |
 | `moderation` | Work reporting and administrative moderation.                |
 
-These features represent frontend capabilities.
+Frontend features do not need to correspond directly to backend modules.
 
-They do not need to correspond directly to individual backend modules.
+### 6.1. Internal Feature Organization
 
-The feature organization described in this section remains planned.
-
-The corresponding directories will be introduced incrementally according to the implementation roadmap.
-
-### 7.1. Internal Feature Organization
-
-A feature may contain the following elements when required:
+A feature may contain:
 
 ```text
 feature/
@@ -1046,663 +725,569 @@ feature/
 └── index.ts
 ```
 
-This is an illustrative structure rather than a mandatory directory template.
+This is an illustrative organization rather than a mandatory template.
 
-A small feature may initially require only a page, an API operation, and associated types.
+A small feature may initially require only a page, an API operation, and
+associated types.
 
-As complexity grows, responsibilities may be separated into appropriate directories.
+Introduce internal subdivisions, shared hooks, and public entry points
+according to actual implementation needs.
 
-Tests and component-specific styles should remain colocated with their corresponding source files.
+Tests and component-specific styles remain colocated.
 
-Feature-level public entry points should only be introduced when the corresponding external capabilities become necessary.
+### 6.2. Authentication
 
-### 7.2. Authentication Feature
+The `auth` feature owns:
 
-The `auth` feature owns user-facing authentication and registration interactions.
-
-Its responsibilities include:
-
-- Login page.
-- Registration page.
-- Authentication form components.
-- Registration form components.
-- Input validation.
-- Authentication-related feedback.
-- Account registration API operations.
+- Login and registration pages.
+- Authentication and registration forms.
+- Input validation and operation feedback.
+- Account registration operations.
 - Login and logout interaction flows.
 
-The authentication feature interacts with shared session infrastructure.
+It consumes shared session infrastructure rather than maintaining an
+independent authenticated identity.
 
-It must not maintain a separate, competing source of authenticated user state.
+Other features must be able to access session capabilities without importing
+authentication forms.
 
-Shared session capabilities must remain available to other features without requiring them to import authentication form components.
+### 6.3. Discovery
 
-The existing `/login` and `/register` route placeholders will be replaced by the corresponding authentication feature pages.
-
-### 7.3. Discovery Feature
-
-The `discovery` feature owns public work discovery and work details.
-
-Its responsibilities include:
+The `discovery` feature owns:
 
 - Paginated public work collections.
-- Title search.
-- Genre filtering.
+- Title search and genre filtering.
 - Discovery URL state.
 - Work summary presentation.
 - Public work details.
 - Published installment presentation.
-- Discovery-related loading and error states.
+- Discovery-specific loading and error states.
 
-Public discovery requests should remain within this feature.
+Public work details may compose capabilities exposed by the reader, library,
+and moderation features.
 
-Personalized actions displayed in public work details may compose capabilities exposed by the library, reader, and moderation features.
+Discovery must not independently implement library mutations, reading
+progress persistence, or work reporting.
 
-The discovery feature must not independently implement library mutations, progress persistence, or work reporting.
+### 6.4. Reader
 
-The home route and public work details route will compose the corresponding discovery feature pages.
+The `reader` feature owns reading presentation, page navigation, reading
+direction, presentation mode, current position, adjacent installment
+navigation, and reading progress.
 
-### 7.4. Reader Feature
+Reader presentation must remain reusable for authorized creator previews.
 
-The `reader` feature owns the reading experience.
+Reading progress remains separate from core page presentation.
 
-Its responsibilities include:
+Public reading does not require authentication.
 
-- Public reader pages.
-- Reusable reader presentation.
-- Page navigation.
-- Reading direction.
-- Presentation mode.
-- Current reading position.
-- Adjacent installment navigation.
-- Reading content loading.
-- Reading progress retrieval.
-- Reading progress persistence.
-- Reading resumption.
+The detailed reader architecture is defined in Section 12.
 
-Reader presentation components should remain reusable for authorized creator previews.
+### 6.5. Library
 
-Reading progress must remain separate from the core presentation responsibilities of the reader.
+The `library` feature owns:
 
-Public reading must remain accessible without authentication.
-
-The reader feature will operate within the established Reader Layout.
-
-The layout itself does not own reader business behavior.
-
-### 7.5. Library Feature
-
-The `library` feature owns personal library behavior.
-
-Its responsibilities include:
-
-- Personal library page.
+- Personal library presentation.
 - Library membership retrieval.
-- Library membership actions.
-- Adding works.
-- Removing works.
+- Adding and removing works.
 - Library-specific state and feedback.
 
 Library membership must remain independent of reading progress.
 
-Other features may use intentionally exposed library capabilities without accessing its internal implementation.
+Other features may use intentionally exposed library capabilities without
+accessing private library implementation.
 
-The existing `/library` route placeholder will be replaced by the corresponding authenticated library page.
+### 6.6. Creator Studio
 
-### 7.6. Studio Feature
+The `studio` feature owns:
 
-The `studio` feature owns creator-facing content management functionality.
-
-Its responsibilities include:
-
-- Creator Studio.
-- Owned work collections.
-- Work creation.
-- Work metadata editing.
-- Cover image management.
+- Creator work collections.
+- Work creation and metadata editing.
+- Cover management.
 - Eligible work deletion.
-- Installment creation.
-- Draft installment editing.
-- Page image uploads.
-- Page organization.
+- Installment creation and draft editing.
+- Page upload and organization.
 - Draft deletion.
-- Draft preview orchestration.
+- Creator preview orchestration.
 - Installment publication.
-- Creator-facing resource state and feedback.
 
 Work and installment management may initially remain within the same feature.
 
-The feature may introduce internal subdivisions if its responsibilities grow sufficiently complex.
+Internal `works` and `installments` subdivisions may be introduced when
+implementation complexity justifies them.
 
-A possible future internal organization is:
+Studio owns protected resource retrieval and preview access.
 
-```text
-studio/
-├── works/
-├── installments/
-├── components/
-└── api/
+It may reuse reader presentation through an intentional public feature
+boundary.
+
+The detailed Creator Studio architecture is defined in Section 13.
+
+### 6.7. Moderation
+
+The `moderation` feature owns work reporting, administrative report
+collections, contextual report details, review initiation, report resolution,
+work restriction, and eligible restoration.
+
+Public-facing reporting and administrative moderation may share feature
+types and API operations but must maintain distinct access requirements.
+
+The ability to submit a work report does not grant access to administrative
+data or capabilities.
+
+The detailed moderation architecture is defined in Section 14.
+
+## 7. Shared Infrastructure
+
+The `shared` area contains reusable capabilities that remain independent
+of application composition and feature implementations.
+
+### 7.1. Infrastructure Overview
+
+| Location         | Responsibility                         | Status      |
+| ---------------- | -------------------------------------- | ----------- |
+| `shared/api`     | Shared HTTP transport                  | Planned     |
+| `shared/hooks`   | General-purpose reusable hooks         | Planned     |
+| `shared/session` | Shared authentication session          | Planned     |
+| `shared/styles`  | Design tokens and global styling       | Implemented |
+| `shared/theme`   | Theme contracts and preference control | Implemented |
+| `shared/types`   | Genuinely shared types                 | Planned     |
+| `shared/ui`      | General-purpose UI components          | Planned     |
+| `shared/utils`   | Feature-independent utilities          | Planned     |
+
+The absence of planned directories from the current source tree does not
+represent an architectural inconsistency.
+
+### 7.2. Shared HTTP and Session Infrastructure
+
+Shared HTTP infrastructure centralizes transport behavior rather than
+feature-specific API operations.
+
+Shared session infrastructure provides authentication state and related
+operations across application areas.
+
+Session infrastructure must remain independent of login and registration
+page presentation.
+
+The corresponding architectural contracts are defined in Sections 10 and 11.
+
+### 7.3. Shared UI
+
+Shared UI components represent reusable interface behavior rather than
+specific business functionality.
+
+Potential components include buttons, inputs, selects, dialogs, loading
+indicators, empty states, error states, confirmation dialogs, and pagination
+controls.
+
+The initial inventory should follow actual implementation requirements.
+
+Shared UI components must receive relevant data and behavior through explicit
+properties rather than directly retrieving feature-specific backend data.
+
+The existing SkipLink remains within `app/layouts` because it depends on the
+application layout contract.
+
+The existing ThemeSelector remains within `shared/theme` because it represents
+a theme-specific responsibility.
+
+Neither component requires the immediate creation of a general-purpose
+shared UI abstraction.
+
+### 7.4. Shared Hooks, Types, and Utilities
+
+Hooks, types, and utilities should remain within their owning feature or
+infrastructure area unless they represent genuinely shared responsibilities.
+
+Potential shared types include pagination structures, common API errors,
+and cross-feature values when justified.
+
+Feature-specific request and response types belong to their corresponding
+features.
+
+The `useTheme()` hook remains colocated with the theme context contract.
+
+Navigation focus management remains within AppRouter.
+
+General-purpose shared directories must not become collections of unrelated
+application code.
+
+### 7.5. Shared Styles
+
+Shared styling infrastructure is maintained in `src/shared/styles`.
+
+| File         | Responsibility                               |
+| ------------ | -------------------------------------------- |
+| `tokens.css` | Theme-independent structural design values.  |
+| `themes.css` | Semantic colors and effective color schemes. |
+| `global.css` | Global presentation and accessibility rules. |
+
+The stylesheet entry point is `src/index.css`.
+
+It imports the shared styles in the following order:
+
+```css
+@import './shared/styles/tokens.css';
+@import './shared/styles/themes.css';
+@import './shared/styles/global.css';
 ```
 
-This subdivision is not required before the corresponding implementation needs emerge.
+Shared styles do not depend on React components or feature-specific
+implementation details.
 
-Creator previews should reuse reader presentation capabilities through an appropriate public feature boundary.
+Component styles remain colocated through CSS Modules.
 
-The Studio must remain responsible for retrieving owner-restricted resources and controlling preview access.
+Detailed token values and visual conventions are maintained in the
+[Design System](./DESIGN_SYSTEM.md).
 
-Studio management pages will use the Management Layout with the Studio presentation context.
+### 7.6. Shared Theme Infrastructure
 
-Creator preview will use the Reader Layout.
+The shared theme contract is maintained in:
 
-### 7.7. Moderation Feature
+```text
+src/shared/theme/themeContext.ts
+```
 
-The `moderation` feature owns work reporting and administrative moderation interactions.
+Its conceptual state contract is:
 
-Its responsibilities include:
+```ts
+type ThemePreference = 'system' | 'light' | 'dark'
 
-- Work report submission.
-- Report form components.
-- Administrative report collection.
-- Contextual report details.
-- Review initiation.
-- Report resolution.
-- Work restriction.
-- Eligible work restoration.
-- Moderation-specific state and feedback.
+type ResolvedTheme = 'light' | 'dark'
 
-Public-facing reporting and administrative moderation may share feature-specific types and API operations.
+type ThemeContextValue = {
+  preference: ThemePreference
+  resolvedTheme: ResolvedTheme
+  setPreference: (preference: ThemePreference) => void
+}
+```
 
-However, they must maintain distinct access requirements.
+The contract distinguishes selected preference from effective application
+theme.
 
-Administrative data and capabilities must never be exposed solely because a user can submit work reports.
+The application-level ThemeProvider supplies the context value.
 
-The administrative moderation page will use the Management Layout with the moderation presentation context.
+The `useTheme()` hook exposes the shared context and throws an explicit
+error when used outside its provider:
 
-The existing administrative route placeholder does not establish authorization.
+```text
+useTheme must be used within a ThemeProvider
+```
 
-## 8. Shared Infrastructure
+This behavior identifies invalid application composition rather than
+creating an independent fallback state.
 
-The `shared` area contains capabilities that are independent of specific application features.
+The ThemeSelector consumes `useTheme()` to display and change the selected
+preference through a native select element.
 
-It must not depend on the application composition area or feature implementations.
+It does not directly access local storage, system media queries, document
+attributes, backend resources, or application routing.
 
-Shared code should be introduced when its responsibility is genuinely reusable or cross-cutting.
-
-The shared infrastructure described in this section remains planned unless explicitly identified as implemented elsewhere in this document.
-
-### 8.1. Shared HTTP Infrastructure
-
-`shared/api` contains the common HTTP communication infrastructure.
-
-Responsibilities include:
-
-- API base path handling.
-- Fetch request construction.
-- Common request options.
-- Response parsing.
-- HTTP status handling.
-- CSRF handling.
-- Request cancellation.
-- Appropriate error normalization.
-
-It must not contain every feature-specific API operation.
-
-For example:
-
-- Public work discovery belongs to `discovery`.
-- Library mutations belong to `library`.
-- Reading progress operations belong to `reader`.
-- Work publication operations belong to `studio`.
-- Moderation operations belong to `moderation`.
-
-Shared session-related endpoint operations may reside within the shared session infrastructure when required.
-
-### 8.2. Shared Session Infrastructure
-
-`shared/session` contains authentication session capabilities required across the application.
-
-Its responsibilities may include:
-
-- Current authenticated identity.
-- Session initialization.
-- Session state representation.
-- Session refresh.
-- Session invalidation.
-- Shared authentication state access.
-- Session-related backend operations.
-
-Session infrastructure must remain independent of authentication page presentation.
-
-It must not import application routing or individual feature implementations.
-
-The application composition layer connects session infrastructure to protected navigation.
-
-### 8.3. Shared UI Components
-
-`shared/ui` contains reusable interface components that do not represent specific business functionalities.
-
-Potential components include:
-
-- Button.
-- Input.
-- Select.
-- Dialog.
-- Loading indicator.
-- Error state.
-- Empty state.
-- Confirmation dialog.
-- Pagination controls.
-
-Components should be introduced according to actual implementation needs.
-
-Shared UI components must not directly retrieve feature-specific backend data.
-
-They should receive the information and behavior required through explicit component properties.
-
-The existing layout-specific `SkipLink` component does not require the immediate creation of a general-purpose shared UI directory.
-
-Its location may be reviewed when the shared UI foundation is implemented.
-
-### 8.4. Shared Styles
-
-`shared/styles` contains application-wide styling infrastructure.
-
-Responsibilities may include:
-
-- Global styles.
-- CSS reset or normalization rules.
-- Design tokens.
-- Theme definitions.
-- Shared typography.
-- Common accessibility-related styles.
-
-Feature-specific styles should remain close to the corresponding feature or component.
-
-CSS Modules provide component-scoped styling and are already used by the Application Shell.
-
-The current global stylesheet remains in `src/index.css`.
-
-Shared design tokens and theme infrastructure will be introduced through `feature/design-tokens`.
-
-The visual conventions are defined in the [Design System](./DESIGN_SYSTEM.md).
-
-### 8.5. Shared Hooks
-
-`shared/hooks` contains reusable React Hooks with feature-independent responsibilities.
-
-Hooks should not be moved into shared infrastructure solely because they might become reusable in the future.
-
-A hook used exclusively by one feature should remain within that feature unless it represents a clearly shared architectural responsibility.
-
-The current navigation focus behavior remains within `AppRouter`.
-
-No separate global navigation hook is required by the current implementation.
-
-### 8.6. Shared Types
-
-`shared/types` contains types that genuinely represent shared application contracts or infrastructure.
-
-Examples may include:
-
-- Common pagination structures.
-- Common API error representations.
-- Shared infrastructure types.
-- Cross-feature domain values when justified.
-
-Feature-specific request and response types should remain within their corresponding features.
-
-The shared types directory must not become a centralized collection of every application type.
-
-Component-specific properties and temporary route representation types should remain colocated with their corresponding implementation.
-
-### 8.7. Shared Utilities
-
-`shared/utils` contains feature-independent utility functions.
-
-Utilities should be small, explicit, and testable.
-
-Feature-specific transformations and business-related presentation logic should remain within the appropriate feature boundary.
-
-Utilities should only be introduced when they provide a meaningful implementation responsibility.
-
-## 9. Dependency Boundaries
-
-### 9.1. Allowed Dependencies
-
-The primary dependency direction is:
+The dependency direction is:
 
 ```mermaid
 flowchart TD
-    App["app"] --> Features["features"]
-    App --> Shared["shared"]
-    Features --> Shared
+    App["app/App"] --> Provider["app/providers/ThemeProvider"]
+    Provider --> Context["shared/theme/themeContext"]
+    Provider --> Browser["Browser APIs"]
+
+    Layouts["app/layouts"] --> Selector["shared/theme/ThemeSelector"]
+    Layouts --> Styles["shared/styles"]
+    Selector --> Context
+    Selector --> Styles
 ```
 
-The following dependency rules apply:
+The provider and consumers depend on the shared contract rather than each
+other.
 
-| Source     | Target                 | Rule                                                |
-| ---------- | ---------------------- | --------------------------------------------------- |
-| `app`      | `features`             | Allowed                                             |
-| `app`      | `shared`               | Allowed                                             |
-| `features` | `shared`               | Allowed                                             |
-| Feature    | Its own implementation | Allowed                                             |
-| Feature    | Another feature        | Allowed only through justified public capabilities. |
-| `features` | `app`                  | Not allowed                                         |
-| `shared`   | `features`             | Not allowed                                         |
-| `shared`   | `app`                  | Not allowed                                         |
+The runtime requirement for a provided context does not create a reverse
+source-code dependency.
 
-Dependency direction should remain understandable and consistent.
+## 8. Component and Form Architecture
 
-The current Application Shell has not introduced feature-to-feature dependencies.
-
-Its internal dependencies follow the application composition structure.
-
-### 9.2. Feature-to-Feature Dependencies
-
-Features may need to compose capabilities from other features.
-
-Examples include:
-
-- Public work details composing a library membership action.
-- Public work details composing a reading resumption action.
-- Public work details composing a work reporting action.
-- Creator Studio reusing reader presentation for draft preview.
-
-These dependencies must be intentional.
-
-A feature must not access another feature's private API implementation, internal state, or unrelated components.
-
-Dependencies should target explicitly exposed capabilities.
-
-### 9.3. Public Feature Boundaries
-
-A feature may expose selected components, types, hooks, or functions through an `index.ts` file.
-
-Example:
-
-```text
-features/
-└── library/
-    ├── components/
-    ├── api/
-    ├── hooks/
-    └── index.ts
-```
-
-The public entry point should expose only capabilities intended for external use.
-
-It must not automatically re-export every internal feature implementation.
-
-A public entry point is not required until a feature needs to expose a meaningful capability.
-
-Internal feature imports should not unnecessarily pass through the feature's own public entry point.
-
-### 9.4. Circular Dependencies
-
-Circular dependencies must be avoided.
-
-If two features require each other's internal implementation, their responsibilities should be reviewed.
-
-Possible resolutions include:
-
-- Moving genuinely shared responsibilities into `shared`.
-- Composing both capabilities within the `app` area.
-- Exposing a smaller public feature capability.
-- Redesigning the dependency direction.
-- Passing information and behavior through component properties.
-
-Shared infrastructure must not be used merely to conceal an architectural dependency problem.
-
-### 9.5. Architectural Enforcement
-
-The initial architecture is enforced through:
-
-- Clear directory ownership.
-- Explicit import conventions.
-- Code review.
-- Pull request review.
-- Architectural documentation.
-
-The existing ESLint and TypeScript validation infrastructure provides general code quality and type validation.
-
-The current project does not have a dedicated automated feature-boundary enforcement mechanism.
-
-Additional automated dependency-boundary enforcement may be introduced if the application grows sufficiently complex.
-
-The current MVP does not require a dedicated architecture enforcement framework.
-
-## 10. Component Architecture
-
-### 10.1. Route-Level Components
+### 8.1. Route-Level Components
 
 Route-level components represent primary application screens.
 
-Their responsibilities may include:
+They may coordinate route parameters, URL search state, data retrieval,
+screen-level state, and feature-specific user actions.
 
-- Reading route parameters.
-- Reading URL search parameters.
-- Coordinating feature data retrieval.
-- Composing relevant interface components.
-- Handling screen-level states.
-- Coordinating screen-specific user actions.
+Complex behavior may be extracted into feature hooks or coordinating
+components when justified.
 
-Route-level components should not accumulate unrelated responsibilities.
+Route-level components must not accumulate unrelated responsibilities.
 
-Complex behavior may be extracted into feature-specific hooks, components, or utilities when justified.
+### 8.2. Feature Components
 
-The current route-level representations remain temporary.
+Feature components represent focused functional or presentation
+responsibilities.
 
-They will be replaced by feature-specific page components as corresponding functionality is introduced.
+Examples include work cards, installment lists, library actions, work forms,
+cover uploaders, page organizers, and report details panels.
 
-### 10.2. Feature Components
+These components may depend on their corresponding feature types, API
+operations, and hooks.
 
-Feature components represent a specific functional capability or presentation responsibility.
+They should remain within their feature unless an intentional external
+capability is required.
 
-Examples include:
+### 8.3. Presentation and Orchestration
 
-- WorkCard.
-- WorkDetails.
-- InstallmentList.
-- LibraryAction.
-- ReadingProgressAction.
-- WorkForm.
-- CoverUploader.
-- PageOrganizer.
-- ReportForm.
-- ReportDetailsPanel.
+Separate presentation from asynchronous orchestration when complexity,
+reuse, or testability justifies the separation.
 
-Feature components may depend on relevant feature types and feature-specific hooks.
+Presentation components should receive the data and actions required to
+render their interfaces.
 
-They should remain within the corresponding feature unless an intentional public boundary is required.
+Orchestration may reside in route-level components, feature hooks, API
+operations, or coordinating components.
 
-### 10.3. Presentation and Orchestration
+A strict container and presentational component split is not required for
+every component.
 
-Where appropriate, separate presentation from asynchronous operation orchestration.
+ThemeSelector is an established example of a focused presentation component
+that delegates lifecycle and persistence to a provider through a shared
+state contract.
 
-Presentation components should receive the data and actions required to render their interface.
+### 8.4. Component Interfaces and Reuse
 
-Orchestration may reside in:
+Component properties must be explicitly typed.
 
-- Route-level components.
-- Feature-specific hooks.
-- Feature API operations.
-- Appropriate feature-level coordinating components.
+Prefer passing the information and callbacks required by a component rather
+than unrelated application state.
 
-A strict container/presentational component split is not required for every component.
+Reusable components should have:
 
-The separation should be driven by actual complexity, reuse, or testability requirements.
-
-Shared application layouts should remain independent of feature-specific orchestration.
-
-### 10.4. Component Properties
-
-Component properties should be explicitly typed.
-
-Prefer passing the information required by the component rather than unrelated application state.
-
-Avoid unnecessary propagation of large objects through multiple component levels.
-
-Callbacks should describe meaningful interactions rather than expose unrelated internal state mutation.
-
-The current Management Layout section property is an example of an explicit and narrowly scoped component interface.
-
-It represents the management presentation context without requiring the layout to infer application permissions.
-
-### 10.5. Component Reuse
-
-Reuse should be introduced when components share meaningful behavior or responsibilities.
-
-Similar appearance alone does not necessarily justify a shared abstraction.
-
-A reusable component should have:
-
-- A clear purpose.
-- A reasonably small public interface.
+- A clear responsibility.
+- A small public interface.
 - Predictable behavior.
 - Appropriate accessibility.
 - Relevant automated tests.
 
-Avoid constructing universal components that attempt to support every possible future use case.
+Similar appearance alone does not necessarily justify a shared abstraction.
 
-The current Application Shell reuses the Management Layout across creator and administrative contexts.
+Avoid universal components that attempt to anticipate every future use case.
 
-It also reuses the SkipLink component across layouts containing repeated navigation.
+### 8.5. Forms
 
-These abstractions correspond to existing implementation needs.
+Forms should use native HTML semantics and React state where appropriate.
 
-## 11. State Management
+The initial MVP does not require an external form management library or a
+universal form generator.
 
-### 11.1. Local State
+Forms coordinate input values, constraints, validation feedback, submission
+state, and operation results.
 
-React local state is the default state management mechanism.
+Frontend validation improves usability. Backend validation remains
+authoritative.
 
-It is suitable for:
+Field-level backend errors should be associated with relevant form controls
+when possible.
 
-- Form inputs.
-- Selected items.
-- Dialog visibility.
-- Temporary interaction state.
-- Loading and error state.
-- Component-specific presentation preferences.
+Create and edit contexts may share form presentation while preserving
+operation-specific behavior.
+
+Forms must prevent uncontrolled duplicate submissions, preserve valid user
+input after recoverable failures, and report success only after confirmed
+operation completion.
+
+Form-specific focus management should remain independent of general
+pathname-based navigation where appropriate.
+
+## 9. State Management
+
+### 9.1. Local State
+
+React local state is the default mechanism for component-specific state.
+
+It is suitable for form inputs, selected items, dialog visibility, temporary
+interactions, loading states, and contextual presentation preferences.
 
 State should remain as close as possible to its owning responsibility.
 
-The current Application Shell does not require a general-purpose application state store.
+### 9.2. Shared State
 
-### 11.2. Shared State
+React Context may be used for state that genuinely needs to be accessed
+across application areas.
 
-React Context may be used for state that genuinely needs to be accessed across application areas.
+The current implemented shared state responsibility is application theme
+preference.
 
-Initial shared state candidates include:
-
-- Authentication session.
-- Theme preference.
+Authentication session state remains planned.
 
 Context must not become a centralized store for all backend resources.
 
-No application-level Context provider has been introduced by the current Application Shell implementation.
+### 9.3. URL State
 
-### 11.3. URL State
+Shareable navigation state should be represented through the URL when
+appropriate.
 
-Shareable navigation state should be represented through the URL when appropriate.
+Public discovery will use URL search parameters for title search, genre
+filtering, and the current result page.
 
-Public discovery will use URL search parameters for:
+Resource identifiers use route parameters.
 
-- Title search.
-- Genre filter.
-- Current result page.
+Avoid maintaining unnecessary independent copies of URL-controlled state.
 
-Resource identifiers are represented through route parameters.
+The established navigation focus policy preserves focus during search
+parameter changes.
 
-URL state supports:
+### 9.4. Derived State and References
 
-- Browser navigation history.
-- Page refresh.
-- Direct navigation.
-- Shareable discovery locations.
-- Navigation continuity.
-
-The application should avoid maintaining unnecessary independent copies of URL-controlled state.
-
-The current Application Shell establishes route matching and navigation infrastructure.
-
-Feature-specific discovery search parameter handling remains planned.
-
-The application-wide focus policy preserves focus when only URL search parameters change.
-
-### 11.4. Derived State
-
-Values that can be calculated from existing state should generally be derived rather than independently stored.
+Values calculated from existing state should generally be derived rather
+than independently stored.
 
 Examples include:
 
-- Whether a form has required input.
-- Whether previous or next page navigation is available.
-- Whether the current reading position is the final page.
-- Whether a management section matches the current route.
+- Form submission eligibility.
+- Reader navigation boundaries.
+- Current management section.
+- Effective application theme.
 
-Derived state should remain consistent with its authoritative source.
+The Management Layout derives Studio section presentation from route
+matching.
 
-The current Management Layout derives the Studio section highlight from the router match rather than maintaining separate navigation state.
+The ThemeProvider derives effective theme from preference and system theme.
 
-### 11.5. Backend State
+React refs may retain non-rendering values, such as the previous pathname
+used by AppRouter.
 
-The backend remains the authoritative source for persisted business information.
+Refs should not replace state when a value affects rendered output.
 
-Frontend representations of backend state should be updated after relevant successful operations.
+### 9.5. Backend and Asynchronous State
 
-Avoid maintaining multiple independent copies of the same resource state when doing so creates unnecessary synchronization problems.
+The backend remains authoritative for persisted business information.
 
-The current Application Shell does not retrieve or maintain backend resource state.
+Frontend resource state should be updated after relevant successful
+operations.
 
-### 11.6. Asynchronous State
+Avoid maintaining competing copies of the same backend resource.
 
-Data retrieval and mutation operations should explicitly represent relevant states.
+Asynchronous operations should represent relevant initial, loading, success,
+and error states.
 
-Common states include:
+Empty collections and unavailable resources must retain their distinct
+meanings.
 
-- Initial.
-- Loading.
-- Success.
-- Error.
+Prevent uncontrolled duplicate mutations and stale responses replacing
+newer state.
 
-Empty collections and unavailable resources should be represented according to their specific meaning.
+### 9.6. Theme State Architecture
 
-Mutations should prevent uncontrolled duplicate submissions.
+The theme implementation uses React state, React Context, native browser
+subscriptions, and CSS.
 
-Stale responses must not overwrite more recent user selections or resource information.
+The state ownership model is:
 
-These asynchronous resource responsibilities will be introduced through HTTP integration and functional feature implementation.
+| State or Value       | Source                                    |
+| -------------------- | ----------------------------------------- |
+| Selected preference  | React state owned by ThemeProvider.       |
+| System theme         | Browser media query subscription.         |
+| Effective theme      | Derived from preference and system theme. |
+| Document theme       | Root document `data-theme` attribute.     |
+| Persisted preference | Browser local storage.                    |
+| Reader color scheme  | Local CSS declaration.                    |
 
-### 11.7. External State Management
+The ThemeProvider uses:
+
+- `useState` for the selected preference.
+- `useSyncExternalStore` for the browser system preference.
+- `useLayoutEffect` for document theme synchronization.
+- `useEffect` for preference persistence.
+
+The effective theme is derived as follows:
+
+```ts
+const resolvedTheme = preference === 'system' ? systemTheme : preference
+```
+
+System preference is obtained through the media query:
+
+```text
+(prefers-color-scheme: dark)
+```
+
+System changes affect the effective application theme only when the selected
+preference is `system`.
+
+Explicit light and dark preferences remain authoritative for ordinary
+application presentation.
+
+The provider removes media query listeners during subscription cleanup.
+
+The document synchronization effect restores the previous root theme attribute
+during cleanup.
+
+#### Persistence
+
+The selected preference is persisted using the local storage key:
+
+```text
+metopa.theme
+```
+
+Only `system`, `light`, and `dark` are accepted persisted values.
+
+The effective theme is not independently persisted.
+
+| Condition                    | Behavior                            |
+| ---------------------------- | ----------------------------------- |
+| Missing persisted preference | Default to system.                  |
+| Invalid persisted preference | Default to system.                  |
+| Storage read failure         | Default to system.                  |
+| Storage write failure        | Preserve selection in memory.       |
+| Unavailable `matchMedia`     | Resolve system preference to light. |
+
+Recoverable browser storage failures must not prevent application rendering
+or continued in-memory theme selection.
+
+#### Theme State Flow
+
+```mermaid
+flowchart TD
+    Storage["Local Storage"] --> Preference["Selected Preference"]
+    Selector["ThemeSelector"] --> Preference
+    Preference --> Storage
+
+    Preference --> Resolved["Resolved Theme"]
+    System["System Color Preference"] --> Resolved
+
+    Resolved --> Document["Document data-theme"]
+    Document --> CSS["Semantic Theme Colors"]
+```
+
+The document attribute represents the effective theme, not necessarily the
+selected preference.
+
+For example, a selected preference of `system` may resolve to
+`data-theme="dark"`.
+
+The theme implementation does not provide account synchronization, backend
+preference persistence, live cross-tab synchronization, or independent
+layout-specific theme stores.
+
+Theme state remains non-sensitive presentation state and is independent of
+authentication.
+
+### 9.7. External State Management
 
 Redux, Zustand, and TanStack Query are not required for the initial MVP.
 
-The initial implementation relies on:
+The selected approach uses React local state, Context where justified, URL
+state, native browser subscriptions, feature hooks, and shared HTTP
+infrastructure when implemented.
 
-- React local state.
-- React Context where justified.
-- URL state.
-- Feature-specific hooks.
-- Shared HTTP infrastructure.
+External state management libraries may be reconsidered when actual
+application complexity justifies them.
 
-External state management libraries may be reconsidered when actual application complexity justifies them.
+## 10. HTTP Communication Architecture
 
-### 11.8. Non-Rendering References
+**Status:** Planned.
 
-React refs may be used to retain values that do not independently require component rendering.
+HTTP integration will be introduced during M03 and subsequent feature
+implementation.
 
-The current Application Shell uses a ref to retain the previous pathname for navigation focus management.
-
-This value is not part of user-facing presentation state.
-
-References should not replace state when a value affects rendered output.
-
-## 12. HTTP Communication Architecture
-
-The HTTP communication architecture remains planned for M03 and subsequent feature implementation.
-
-### 12.1. Communication Flow
+### 10.1. Communication Flow
 
 HTTP communication follows a feature-oriented structure.
 
@@ -1720,362 +1305,265 @@ flowchart TD
     Client <--> Backend
 ```
 
-A feature-specific hook is not mandatory for every HTTP operation.
+A feature-specific hook is not mandatory for every operation.
 
-Simple feature components may directly coordinate a feature API operation when appropriate.
+Simple components may directly coordinate appropriate feature API operations.
 
-### 12.2. Shared HTTP Client
+### 10.2. Shared HTTP Client
 
-The shared HTTP client will use the native Fetch API.
-
-It centralizes recurring transport-level behavior.
+The shared client will use the native Fetch API.
 
 Its responsibilities include:
 
-- Request configuration.
 - API path resolution.
-- Session-compatible request handling.
-- JSON response handling.
-- Empty response handling.
+- Request configuration.
+- Session-compatible requests.
+- JSON and empty response handling.
 - HTTP error representation.
 - CSRF-related request configuration.
 - Request cancellation where appropriate.
 
-The shared client must not contain feature-specific business decisions.
+The client must remain independent of feature-specific business decisions
+and application route configuration.
 
-For example, it must not independently determine whether a work can be deleted or whether an installment can be published.
+### 10.3. Feature API Operations
 
-### 12.3. Feature API Operations
+Feature API operations define the relevant endpoint, HTTP method,
+parameters, request body, response representation, and contextual handling.
 
-Feature API operations represent specific backend interactions.
+They should communicate the intended operation without exposing unnecessary
+transport implementation details.
 
-They should define:
+Feature-specific request and response types belong to the owning feature.
 
-- The required endpoint.
-- The HTTP method.
-- Request parameters.
-- Request body when applicable.
-- Expected response representation.
-- Feature-specific handling when necessary.
+Separate transport types from presentation models only when a meaningful
+transformation is required.
 
-API operations should remain independently testable.
+TypeScript types do not guarantee runtime response validity. Runtime
+validation should be introduced where justified.
 
-Their interfaces should communicate the intended operation rather than expose unnecessary transport implementation details.
+Backend contracts must be verified before dependent functionality is
+implemented.
 
-### 12.4. Request and Response Types
+### 10.4. Cancellation and Mutations
 
-Backend contracts should be represented using TypeScript types.
+Resource retrieval should support cancellation where appropriate, particularly
+during search, filtering, pagination, route transitions, resource selection
+changes, and component unmounting.
 
-Feature-specific request and response types belong to their corresponding features.
+Stale responses must not overwrite more recent user selections or resource
+information.
 
-Separate API transport types from presentation models when a meaningful transformation is required.
+Mutations require explicit user intent.
 
-Do not introduce duplicate types or mapping layers when the backend response already satisfies the frontend's needs.
+The frontend must prevent duplicate submissions, represent operation
+progress, handle backend validation, and refresh authoritative resource
+state when appropriate.
 
-TypeScript types do not guarantee that runtime responses match their declared structure.
+Failed or ambiguous mutations must not be automatically repeated without
+considering their consequences and the corresponding API contract.
 
-Runtime validation should be introduced where justified.
+Success feedback requires confirmed operation completion.
 
-Exact backend contracts must be verified before implementing dependent frontend behavior.
+### 10.5. HTTP Error Handling
 
-### 12.5. Request Cancellation
+Shared infrastructure provides a consistent representation of transport
+and HTTP failures.
 
-Data retrieval operations should support cancellation where appropriate.
+Features remain responsible for contextual presentation and recovery.
 
-This is especially relevant for:
+Internal backend exception information must not be directly exposed to users.
 
-- Rapidly changing search criteria.
-- Genre filter changes.
-- Pagination changes.
-- Route transitions.
-- Resource selection changes.
-- Component unmounting.
+Detailed endpoint contracts, request configuration, authentication flows,
+CSRF behavior, and status handling are maintained in
+[API Integration](./API_INTEGRATION.md).
 
-The frontend must also prevent stale request responses from replacing newer results.
+## 11. Authentication, Route Access, and Security
 
-### 12.6. Mutation Handling
+**Status:** Authentication and protected route handling remain planned.
 
-Mutation operations should use explicit user intent.
-
-The frontend should:
-
-- Prevent accidental duplicate submissions.
-- Communicate operation progress.
-- Handle backend validation failures.
-- Refresh authoritative resource state when appropriate.
-- Communicate success only when the operation has been confirmed.
-
-Failed or ambiguous mutations must not be automatically repeated without considering their consequences.
-
-The API contract determines whether a particular operation is safely repeatable.
-
-### 12.7. Error Representation
-
-The shared HTTP infrastructure should provide a consistent representation of transport and HTTP failures.
-
-Feature components remain responsible for presenting errors in their specific interaction context.
-
-A failure during public discovery may require a different user response than a failure during installment publication.
-
-Internal backend exception information must not be exposed directly to users.
-
-Detailed HTTP contracts and status handling are defined in the [API Integration](./API_INTEGRATION.md) document.
-
-## 13. Authentication Session Architecture
-
-Authentication session infrastructure remains planned.
-
-The current Application Shell does not initialize an authenticated session.
-
-### 13.1. Session Ownership
+### 11.1. Session Ownership
 
 The backend owns the authentication session.
 
-The browser manages session cookies according to the backend and browser security configuration.
+The browser manages session cookies according to backend and browser
+security configuration.
 
-The frontend represents the current authentication state for user interface and navigation purposes.
+The frontend represents authentication state for interface and navigation
+purposes.
 
-It does not independently authenticate users or generate trusted authorization information.
+It does not independently authenticate users or generate trusted
+authorization information.
 
-### 13.2. Session State Model
+### 11.2. Shared Session State
 
-The frontend session should distinguish at least the following states:
+Shared session infrastructure should distinguish at least:
 
-| State           | Meaning                                                                 |
-| --------------- | ----------------------------------------------------------------------- |
-| Checking        | Current authentication state is being determined.                       |
-| Authenticated   | A valid authenticated identity has been retrieved.                      |
-| Unauthenticated | No valid authenticated session is available.                            |
-| Error           | Session state could not be determined because of an unexpected failure. |
+| State           | Meaning                                            |
+| --------------- | -------------------------------------------------- |
+| Checking        | Authentication state is being determined.          |
+| Authenticated   | A valid authenticated identity has been retrieved. |
+| Unauthenticated | No valid authenticated session is available.       |
+| Error           | Session state could not be determined.             |
 
-An unexpected network or server error must not automatically be interpreted as an unauthenticated session.
+Unexpected network or server failures must not automatically be interpreted
+as an unauthenticated session.
 
-The checking state prevents premature rendering of protected content.
+The checking state prevents premature protected content rendering.
 
-### 13.3. Session Initialization
+A future session provider will expose shared session capabilities to the
+application and features.
 
-Application initialization should retrieve the current authenticated identity when required.
+Public discovery and public reading must remain usable when authentication
+is not required.
 
-The session provider makes the resulting state available to application composition and features.
+The ThemeProvider must remain independent of session initialization.
 
-Public application areas must remain usable when authentication is not required.
-
-A session initialization failure should not unnecessarily prevent public discovery or reading.
-
-### 13.4. Authentication Flow
+### 11.3. Authentication Lifecycle
 
 Authentication follows the backend contract.
 
-The general sequence is:
+The intended interaction is:
 
 ```mermaid
 sequenceDiagram
     participant User
     participant Auth as Authentication Feature
     participant Session as Shared Session
-    participant API as Shared HTTP Infrastructure
+    participant HTTP as Shared HTTP Client
     participant Backend
 
     User->>Auth: Submit credentials
     Auth->>Session: Request authentication
-    Session->>API: Prepare authentication request
-    API->>Backend: Retrieve required CSRF information
-    Backend-->>API: CSRF information
-    API->>Backend: Submit credentials
-    Backend-->>API: Authentication response
-    API->>Backend: Retrieve current identity
-    Backend-->>API: Authenticated identity
-    API-->>Session: Confirmed session information
+    Session->>HTTP: Prepare authentication request
+    HTTP->>Backend: Retrieve required CSRF information
+    Backend-->>HTTP: CSRF information
+    HTTP->>Backend: Submit credentials
+    Backend-->>HTTP: Authentication response
+    HTTP->>Backend: Retrieve current identity
+    Backend-->>HTTP: Authenticated identity
+    HTTP-->>Session: Confirmed session information
     Session-->>Auth: Updated session state
     Auth-->>User: Continue authorized navigation
 ```
 
-CSRF information must be refreshed when required by the backend authentication lifecycle.
+This diagram represents architectural interaction rather than the complete
+HTTP contract.
 
-The diagram represents the architectural interaction rather than the complete HTTP contract.
+CSRF information must be refreshed according to the backend authentication
+lifecycle.
 
-### 13.5. Logout
+Shared HTTP and session infrastructure must avoid circular dependencies.
 
-Logout must invoke the appropriate backend authentication operation.
+Confirmed logout clears frontend authenticated identity and relevant
+session-dependent state, prevents continued access to protected interfaces,
+and returns the user to an accessible location.
 
-After confirmed logout:
+Failed or ambiguous logout must not be reported as successfully completed
+without appropriate confirmation.
 
-- Clear the frontend authenticated identity.
-- Clear session-dependent state where necessary.
-- Prevent continued access to protected interfaces.
-- Return to an appropriate accessible location.
+Expired sessions may require renewed authentication.
 
-A failed or ambiguous logout operation should not be presented as successfully completed without appropriate confirmation.
+Previously requested mutations must not be automatically replayed after
+reauthentication.
 
-### 13.6. Expired Sessions
+Non-sensitive theme preferences remain independent of login, logout, and
+session expiration.
 
-The application should handle expired sessions consistently.
+### 11.4. Route Access
 
-Protected operations may require renewed authentication.
+The intended access model distinguishes:
 
-Public discovery and reading should remain available.
+| Access Context   | Responsibility                                  |
+| ---------------- | ----------------------------------------------- |
+| Public           | Discovery, work details, and published reading. |
+| Guest-oriented   | Login and account registration interactions.    |
+| Authenticated    | Personal library and creator entry points.      |
+| Owner-restricted | Owned work, draft, and preview resources.       |
+| Administrative   | Backend-authorized moderation capabilities.     |
 
-A session expiration must not automatically replay previously requested mutations after reauthentication.
+Application composition owns route-level access handling.
 
-### 13.7. CSRF Handling
+Features own contextual resource access and operation failure handling.
 
-The shared HTTP and session infrastructure must coordinate CSRF information according to the backend contract.
+Authentication-required navigation may redirect users to login while
+preserving a validated internal return destination.
 
-CSRF handling should remain centralized where appropriate.
+The frontend must avoid open redirects.
 
-The session infrastructure and HTTP client must not create circular dependencies.
+Resource ownership must be established through appropriate backend
+operations, not inferred from URL parameters.
 
-Transport-level CSRF behavior should remain independent of application route configuration.
+Administrative authorization must follow verified backend identity and
+authorization information.
 
-The exact endpoint sequence and token lifecycle are defined in the [API Integration](./API_INTEGRATION.md) document.
+Usernames, email addresses, client-side flags, or management layout context
+must not establish administrative access.
 
-### 13.8. Sensitive Information
+The current route representations contain placeholders only.
 
-The frontend must not persist:
+Authentication guards and authorization checks have not yet been implemented.
 
-- User passwords.
-- Session identifiers.
-- Authentication credentials.
-- Backend secrets.
+These placeholders do not retrieve private resources or execute protected
+business operations.
 
-Authentication information must not be duplicated into local storage.
+Protected functional pages must not become operational before corresponding
+authentication and authorization integration is established.
 
-Non-sensitive presentation preferences may use browser storage.
+### 11.5. Security Boundaries
 
-## 14. Route Access Architecture
+The following requirements apply throughout the architecture:
 
-The current application establishes route definitions and layout selection.
+- Backend authorization is authoritative.
+- Frontend route protection is not a security boundary.
+- Resource identifiers do not establish ownership.
+- Session cookies remain browser-managed.
+- CSRF protection follows the backend contract.
+- Authentication credentials must not be duplicated into local storage.
+- Client-side environment variables must be treated as public.
+- External data must be treated as untrusted.
+- User-generated content must be rendered safely.
+- Administrative data must only be retrieved within authorized contexts.
 
-The access architecture described in this section defines the intended behavior when authentication and authorization infrastructure are introduced.
+Passwords, session identifiers, authentication credentials, backend secrets,
+and sensitive backend information must not be unnecessarily persisted or
+logged.
 
-### 14.1. Public Routes
+React's ordinary escaped text rendering should be preferred for user-generated
+text.
 
-Public routes support discovery, work details, and published reading without authentication.
+Unsafe HTML rendering requires a justified requirement and appropriate
+sanitization.
 
-Public route rendering must not depend unnecessarily on successful authentication initialization.
+The `metopa.theme` storage entry contains only a validated non-sensitive
+presentation preference. It does not establish identity, authentication,
+authorization, or ownership.
 
-Public reading remains available to unauthenticated visitors.
+Browser storage remains client-controlled.
 
-### 14.2. Authenticated Routes
+Dependency security, backend authorization, deployment configuration, and
+safe resource access remain distinct responsibilities.
 
-Authenticated routes require a valid session.
+Frontend architecture alone cannot guarantee the security of the complete
+system.
 
-Examples include:
+## 12. Reader Architecture
 
-- Personal library.
-- Creator Studio.
-- Work creation.
+The Reader Layout is implemented.
 
-When authentication is required, the application may redirect the user to login.
+Functional reader presentation, resource retrieval, navigation, and reading
+progress remain planned.
 
-The intended internal destination should be preserved when appropriate.
+### 12.1. Reader Responsibilities
 
-### 14.3. Owner-Restricted Resources
+The reader separates content retrieval, presentation, page ordering,
+navigation, reading direction, presentation mode, current position, and
+progress persistence.
 
-Creator management routes require resource ownership.
+These responsibilities should not be unnecessarily combined into a single
+large component.
 
-The frontend must retrieve owned resources through the appropriate protected backend endpoints.
-
-Ownership must not be inferred solely from URL parameters or frontend state.
-
-The backend determines whether access and requested mutations are permitted.
-
-### 14.4. Administrative Routes
-
-Administrative routes require backend-confirmed administrative authorization.
-
-An authenticated session alone is not sufficient to grant administrative access.
-
-The frontend may use authorization information returned by the backend to control navigation and presentation.
-
-Administrative capabilities must not be inferred from usernames, email addresses, or client-side flags.
-
-The exact identity and authorization representation must follow the available backend contract.
-
-The Management Layout section property does not represent administrative authorization.
-
-### 14.5. Access Handling Responsibilities
-
-Application composition is responsible for route-level access handling.
-
-Features remain responsible for contextual resource access and operation failures.
-
-A route guard improves navigation behavior.
-
-It does not replace backend authentication, authorization, or ownership validation.
-
-Shared layouts should not become the primary implementation boundary for feature-specific authorization.
-
-### 14.6. Safe Navigation Continuity
-
-Authentication return destinations must be validated as internal application locations.
-
-The frontend must avoid open redirect behavior.
-
-Previously requested mutations must require appropriate renewed user intent.
-
-Authentication-related navigation must preserve meaningful user context without automatically repeating consequential operations.
-
-### 14.7. Current Access Implementation Boundary
-
-The Application Shell currently defines public, guest-oriented, authenticated, owner-restricted, and administrative route representations.
-
-The access classification describes their intended functional responsibility.
-
-Frontend authentication guards and authorization checks have not yet been implemented.
-
-The current private and administrative route representations contain placeholders only.
-
-Direct access to these placeholders does not expose private resources or protected operations.
-
-The following responsibilities remain assigned to M03:
-
-- Session initialization.
-- Authentication state representation.
-- Authentication-required navigation.
-- Session-aware general navigation.
-- Safe authentication return destinations.
-- Appropriate access-denied feedback.
-- Administrative access handling based on verified backend information.
-
-Owner-restricted resource access will also be validated during the corresponding Studio and creator preview implementation milestones.
-
-No protected functional page should rely solely on the existence of its route or layout.
-
-## 15. Reader Architecture
-
-The reader is a central capability of Metopa.
-
-Its architecture must support multiple presentation modes while maintaining a consistent reading experience.
-
-The Application Shell currently provides the structural Reader Layout.
-
-Functional reader presentation, resource retrieval, navigation, and progress behavior remain planned.
-
-### 15.1. Reader Responsibilities
-
-The reader separates:
-
-- Content retrieval.
-- Reader presentation.
-- Page ordering.
-- Navigation behavior.
-- Reading direction.
-- Presentation mode.
-- Current position.
-- Progress persistence.
-
-These responsibilities should not be unnecessarily combined into a single large component.
-
-### 15.2. Reader Composition
-
-The planned conceptual component structure includes:
-
-- `Reader`.
-- `PagedReader`.
-- `ContinuousReader`.
-- Reader controls.
-- Reader navigation logic.
+The planned conceptual composition is:
 
 ```mermaid
 flowchart TD
@@ -2095,62 +1583,32 @@ flowchart TD
     Reader --> Navigation
 ```
 
-The Reader Layout is already established.
+The exact component implementation may evolve while preserving responsibility
+boundaries.
 
-The remaining components represent planned functional responsibilities.
+### 12.2. Reader Coordinator and Presentation Modes
 
-Their exact implementation may evolve while preserving the architectural separation.
+The `Reader` coordinator receives ordered page information, selects the
+appropriate presentation mode, coordinates the current position, connects
+reader controls, and exposes meaningful position changes.
 
-### 15.3. Reader Coordinator
+It must not independently determine resource authorization.
 
-The `Reader` component coordinates the presentation of available page content.
+`PagedReader` provides page-oriented presentation, including active page
+display, supported page arrangements, reading direction, navigation, and
+page loading or failure states.
 
-Its responsibilities may include:
+`ContinuousReader` provides continuous ordered page presentation, progressive
+image loading, current position detection, and appropriate navigation.
 
-- Selecting the appropriate presentation mode.
-- Receiving ordered page information.
-- Coordinating the current position.
-- Connecting reader controls.
-- Applying the configured reading direction.
-- Exposing meaningful reading position changes.
+Presentation capabilities must remain aligned with backend-supported modes
+and approved MVP requirements.
 
-It should not independently determine whether the user is authorized to access a resource.
+### 12.3. Reader Navigation
 
-### 15.4. Paged Reader
+Reader navigation should remain independently testable where practical.
 
-`PagedReader` represents page-oriented reading.
-
-Responsibilities may include:
-
-- Displaying the active page or supported page arrangement.
-- Navigating between available page positions.
-- Respecting configured reading direction.
-- Handling page loading and failure states.
-- Supporting accessible navigation controls.
-
-The initial implementation should follow the presentation capabilities supported by the backend and approved MVP requirements.
-
-### 15.5. Continuous Reader
-
-`ContinuousReader` represents continuous reading presentation.
-
-Responsibilities may include:
-
-- Displaying ordered pages in a continuous layout.
-- Loading visual content progressively.
-- Determining the current reading position.
-- Preserving artwork proportions.
-- Supporting appropriate reader navigation.
-
-Continuous reading should avoid unnecessary resource loading where practical.
-
-The current Reader Layout uses a minimum viewport height rather than a fixed viewport height, allowing future content to grow vertically.
-
-### 15.6. Reader Navigation
-
-Navigation logic should remain independently testable when possible.
-
-Relevant responsibilities include:
+Its responsibilities include:
 
 - Valid page positions.
 - Previous and next page behavior.
@@ -2158,41 +1616,16 @@ Relevant responsibilities include:
 - First and last page boundaries.
 - Adjacent installment availability.
 
-Pure functions should be preferred for logic that does not require React state or browser APIs.
+Prefer pure functions when navigation logic does not require React state
+or browser APIs.
 
-Reader-specific navigation and position restoration must be coordinated with the established application-wide navigation focus policy.
+Reader-specific navigation and position restoration must be coordinated
+with the established application-wide focus policy.
 
-### 15.7. Public Reading
+### 12.4. Public Reading and Creator Preview
 
-Public reading retrieves published installment information and public page content.
-
-Public reading does not require authentication.
-
-When a valid authenticated session exists, the reading context may coordinate progress retrieval and persistence.
-
-Reading progress failures should not unnecessarily prevent publicly available reading content from being displayed.
-
-### 15.8. Creator Preview
-
-Creator preview retrieves owner-restricted installment and page information.
-
-The preview context belongs to the Studio workflow.
-
-It may reuse public reader presentation components through an intentional reader feature boundary.
-
-The preview must:
-
-- Use protected content access.
-- Respect resource ownership.
-- Clearly identify its preview context.
-- Provide navigation back to the installment editor.
-- Avoid personal reading progress mutations.
-
-Public and private resource retrieval must not be interchangeable solely because presentation components are shared.
-
-The current preview route uses the Reader Layout but does not yet retrieve protected content.
-
-### 15.9. Reader Context Separation
+Public reading and creator preview share presentation capabilities but
+maintain distinct resource access contexts.
 
 ```mermaid
 flowchart TD
@@ -2210,1290 +1643,719 @@ flowchart TD
     Public --> Progress
 ```
 
-The common reader presentation receives the content and behavior appropriate to the current context.
+Public reading retrieves published installment information and public
+page content without requiring authentication.
 
-Creator preview must not depend on progress persistence.
+Authenticated public reading may coordinate reading progress retrieval and
+persistence.
 
-The shared Reader Layout does not change the separation between public and protected resource retrieval.
+Progress persistence failures should not unnecessarily prevent public
+content from being displayed.
 
-### 15.10. Reading Progress
+Creator preview belongs to the Studio workflow and retrieves owner-restricted
+installment and page information.
 
-Reading progress is managed within the reader feature but remains separate from core page presentation.
+Creator preview must:
 
-Progress persistence should:
+- Respect protected content access and resource ownership.
+- Clearly identify the preview context.
+- Provide navigation back to the installment editor.
+- Avoid personal reading progress mutations.
 
-- Apply only to authenticated public reading.
-- Represent the meaningful current reading position.
-- Avoid excessive duplicate requests.
-- Avoid uncontrolled concurrent updates.
-- Preserve the latest meaningful position.
-- Handle unsuccessful updates appropriately.
+Shared presentation does not make public and private resource retrieval
+interchangeable.
 
-The implementation should coordinate progress mutations to prevent older requests from overwriting newer reading positions.
+### 12.5. Reading Progress
 
-Exact update timing and request coordination will be refined during implementation.
+Reading progress belongs to the reader feature but remains separate from
+core presentation.
 
-### 15.11. Image Loading
+Progress persistence should apply only to authenticated public reading.
 
-The reader should retrieve artwork directly through appropriate content endpoints.
+The implementation should represent meaningful reading position changes,
+avoid unnecessary duplicate requests, coordinate concurrent mutations, and
+prevent older updates from replacing newer reading positions.
 
-The frontend should avoid unnecessarily storing all image data in application state.
+Exact update timing and request coordination will be determined during
+implementation.
 
-Image loading may include:
+Library membership and reading progress remain independent responsibilities.
 
-- Progressive loading.
-- Lazy loading where appropriate.
-- Selective preloading of adjacent content.
-- Contextual failure handling.
+### 12.6. Artwork Loading
 
-Artwork proportions and colors must be preserved.
+Artwork should be retrieved through appropriate content endpoints.
 
-The dedicated reading environment must not apply visual transformations to artwork solely to match the surrounding application theme.
+Avoid unnecessarily storing complete image data in application state.
 
-## 16. Creator Studio Architecture
+Potential loading techniques include progressive loading, lazy loading,
+selective adjacent content preloading, and contextual failure handling.
 
-Creator Studio functionality remains planned.
+Artwork colors, proportions, and page ordering must remain preserved.
 
-The current Management Layout provides the structural foundation for creator-facing management pages.
+Application themes must not recolor or invert artwork.
 
-### 16.1. Resource Hierarchy
+### 12.7. Dedicated Reader Presentation
 
-Creator Studio manages the following conceptual resource hierarchy:
+The Reader Layout establishes a local dark color-scheme context.
+
+Its ordinary presentation consumes shared semantic color tokens:
+
+```css
+color-scheme: dark;
+background-color: var(--color-background);
+color: var(--color-text-primary);
+```
+
+Native CSS color resolution maintains the dedicated reader presentation
+without modifying the selected global theme preference, resolved application
+theme, root document attribute, or persisted preference.
+
+This responsibility belongs to CSS presentation rather than a separate
+reader theme provider.
+
+The Reader Layout uses minimum viewport height rather than fixed height,
+allowing content to grow vertically.
+
+Forced-colors environments may override ordinary reader colors according
+to browser accessibility settings.
+
+## 13. Creator Studio Architecture
+
+**Status:** Planned functional implementation.
+
+The established Management Layout provides the structural foundation for
+creator management pages.
+
+### 13.1. Resource Hierarchy
 
 ```mermaid
 flowchart TD
-    Studio["Creator Studio"]
-    Work["Owned Work"]
-    Metadata["Work Metadata"]
-    Cover["Cover Image"]
-    Installments["Installments"]
-    Pages["Pages"]
-    Preview["Draft Preview"]
-    Publication["Publication"]
-
-    Studio --> Work
-    Work --> Metadata
-    Work --> Cover
-    Work --> Installments
-    Installments --> Pages
-    Installments --> Preview
-    Installments --> Publication
+    Studio["Creator Studio"] --> Work["Owned Work"]
+    Work --> Metadata["Work Metadata"]
+    Work --> Cover["Cover Image"]
+    Work --> Installments["Installments"]
+    Installments --> Pages["Pages"]
+    Installments --> Preview["Draft Preview"]
+    Installments --> Publication["Publication"]
 ```
 
 The hierarchy represents creator interaction responsibilities.
 
-The backend remains authoritative for resource relationships and ownership.
+The backend remains authoritative for resource relationships, ownership,
+lifecycle, and operation validation.
 
-### 16.2. Work Forms
+### 13.2. Work Forms and Cover Management
 
-Work creation and editing should reuse form components where their responsibilities overlap.
+Work creation and editing should reuse relevant form presentation.
 
-The form should represent:
+Forms represent metadata, work type, reading direction, presentation mode,
+genres, and validation feedback.
 
-- Required metadata.
-- Supported work type.
-- Reading direction.
-- Presentation mode.
-- Selected genres.
-- Validation feedback.
+Creation and editing operations must remain distinct.
 
-Creation and editing contexts may have different API operations.
+Cover management coordinates file selection, local preview when appropriate,
+upload, replacement, removal, and operation feedback.
 
-Reusable form presentation must not obscure those operation differences.
+Cover state must be synchronized with authoritative backend state after
+relevant successful mutations.
 
-### 16.3. Cover Management
+### 13.3. Installment and Page Management
 
-Cover management should remain a distinct responsibility within work management.
+Installment management coordinates draft creation, metadata editing, page
+management, preview, and publication.
 
-It coordinates:
+Draft and published states must remain distinguishable.
 
-- File selection.
-- Local preview when appropriate.
-- Upload.
-- Replacement.
-- Removal.
-- Operation feedback.
+Controls should reflect operations appropriate to the available backend
+state.
 
-Cover state must be synchronized with the backend following relevant mutations.
+Page management separates file selection, upload coordination, page
+presentation, ordering, removal, and operation status.
 
-### 16.4. Installment Management
+The initial upload implementation may coordinate selected files through
+sequential backend requests.
 
-Installment management coordinates draft creation, metadata editing, page management, preview, and publication.
+Successful uploads must remain preserved when a later upload fails.
 
-Draft and published installment states must remain distinguishable.
+Page ordering must reflect authoritative backend state.
 
-The frontend should present only operations appropriate to the available backend state.
+Drag-and-drop must not be the only available page reordering mechanism.
 
-The backend validates every requested operation.
-
-### 16.5. Page Upload and Organization
-
-Page management should separate:
-
-- File selection.
-- Upload coordination.
-- Existing page presentation.
-- Page ordering.
-- Page removal.
-- Operation status.
-
-The initial upload implementation may coordinate multiple selected files through sequential backend requests.
-
-Successful uploads must remain preserved if a later upload fails.
-
-Page reordering must reflect the authoritative backend page order.
-
-The implementation must not require drag-and-drop as the only available reordering mechanism.
-
-### 16.6. Publication
+### 13.4. Publication and Destructive Operations
 
 Publication is an explicit user operation.
 
-It must:
+The interface must identify the affected installment, request appropriate
+confirmation, prevent duplicate submissions, handle backend validation,
+and refresh publication state after confirmed completion.
 
-- Identify the affected installment.
-- Present relevant confirmation.
-- Prevent uncontrolled duplicate submissions.
-- Submit the publication request.
-- Handle backend validation.
-- Refresh the resulting publication state.
+The frontend must not assume public availability before the backend
+confirms the corresponding state.
 
-The frontend must not independently assume that an installment has become publicly available before the backend confirms the relevant state.
+Destructive operations such as work deletion, draft installment deletion,
+page removal, and cover removal require appropriate explicit confirmation.
 
-### 16.7. Destructive Operations
+Work deletion must respect the backend rule that the work has no
+installments.
 
-Destructive operations must require appropriate explicit confirmation.
+Frontend controls may reflect known resource constraints but cannot replace
+backend validation.
 
-Examples include:
+## 14. Moderation Architecture
 
-- Work deletion.
-- Draft installment deletion.
-- Draft page removal.
-- Cover removal.
+**Status:** Planned functional implementation.
 
-Work deletion must respect the backend rule that the work has no installments.
+The current administrative route and Management Layout establish presentation
+structure only.
 
-Frontend controls may reflect known resource constraints but cannot replace backend validation.
+### 14.1. Work Reporting
 
-## 17. Moderation Architecture
+Work reporting is exposed through public work details and implemented
+within the moderation feature.
 
-Moderation functionality remains planned.
+The reporting responsibility includes form presentation, validation,
+submission, and feedback.
 
-The Application Shell establishes the administrative moderation route and its management presentation context.
+Report submission requires authentication.
 
-### 17.1. Work Reporting
+Submitting a report must not independently restrict a work.
 
-Work reporting is exposed through the public work details interaction context.
+### 14.2. Administrative Moderation
 
-The moderation feature owns:
+Administrative moderation coordinates report retrieval, selection,
+contextual details, review initiation, report resolution, work restriction,
+and eligible restoration.
 
-- Report form presentation.
-- Report input validation.
-- Report submission.
-- Reporting feedback.
-
-Submitting a report requires authentication.
-
-Report submission must not independently restrict a work.
-
-### 17.2. Administrative Moderation
-
-Administrative moderation is composed within the administrative route context.
-
-The moderation feature owns:
-
-- Report collection retrieval.
-- Selected report representation.
-- Contextual report details.
-- Review initiation.
-- Report resolution.
-- Work restoration.
-
-The report details panel should initially use the report information available through the backend administrative report collection contract.
+The report details panel should initially use information available through
+the administrative report collection contract.
 
 A dedicated report detail endpoint must not be assumed.
 
-Administrative content must only be retrieved after the corresponding access requirements have been satisfied.
+Administrative information must only be retrieved after corresponding
+access requirements have been satisfied.
 
-### 17.3. Moderation State
+### 14.3. Moderation State and Restoration
 
-The frontend represents the report and moderation states returned by the backend.
+The frontend represents backend-defined moderation states and available
+actions.
 
-Available administrative actions must follow backend-defined state transitions.
+It must not construct a competing moderation state machine.
 
-The frontend must not independently construct a competing moderation state machine.
+The backend validates and applies every moderation action.
 
-Presentation logic may determine which controls are appropriate for the known state.
+Restoration remains associated with the eligible moderation report.
 
-The backend remains responsible for validating and applying every moderation action.
+A general-purpose administrative work management feature is outside the
+approved MVP scope.
 
-### 17.4. Restoration
+Restoration does not independently guarantee public visibility when other
+publication requirements are not satisfied.
 
-Work restoration remains associated with the eligible moderation report.
+## 15. Styling, Accessibility, and Interface States
 
-A general-purpose administrative work management feature is outside the approved MVP scope.
+### 15.1. Styling Architecture
 
-Restoration does not independently guarantee public visibility when other publication requirements are not satisfied.
+The frontend uses native CSS, CSS Modules, CSS Custom Properties, and native
+browser color-scheme capabilities.
 
-## 18. Form Architecture
+Global styles remain limited to application-wide visual foundations.
 
-Forms should use native HTML semantics and React state where appropriate.
+Component-specific styles remain colocated with their corresponding
+components.
 
-The initial MVP does not require an external form management library.
+The architecture does not require a separate styling runtime, token
+compilation process, or external UI framework.
 
-### 18.1. Form Responsibilities
+The current design foundation contains structural and semantic tokens
+consumed through shared CSS Custom Properties.
 
-A form should coordinate:
+Components should consume stable semantic color names rather than duplicate
+complete light and dark stylesheets.
 
-- Input values.
-- Relevant input constraints.
-- Validation feedback.
-- Submission state.
-- Submission action.
-- Success and failure handling.
+Component-specific dimensions may remain local when they do not represent
+shared design responsibilities.
 
-### 18.2. Validation
+The exact design token inventory, typography, spacing, palettes, and visual
+conventions belong to the [Design System](./DESIGN_SYSTEM.md).
 
-Frontend validation improves usability by identifying invalid input before submission.
+### 15.2. Document Theme Integration
 
-Backend validation remains authoritative.
+The root document's `data-theme` attribute represents the effective
+application theme.
 
-Frontend constraints must align with supported backend values and limits.
+The theme stylesheet establishes the corresponding CSS color-scheme context.
 
-Backend field-level errors should be associated with relevant form controls when possible.
+```css
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 
-### 18.3. Form Reuse
-
-Forms may be shared between create and edit contexts when their field responsibilities overlap.
-
-Operation-specific behavior should remain explicit.
-
-Avoid introducing a universal form generator for the initial MVP.
-
-### 18.4. Submission Behavior
-
-Forms must avoid uncontrolled duplicate submissions.
-
-Valid user input should be preserved when recoverable failures occur.
-
-Success feedback must follow confirmed operation completion.
-
-Form-specific focus management and validation feedback should remain independent of the general pathname-based navigation focus policy where appropriate.
-
-## 19. Styling Architecture
-
-The frontend uses native CSS and CSS Modules.
-
-CSS Custom Properties are the selected mechanism for future shared design tokens and theme values.
-
-The current Application Shell establishes component-scoped styling and provisional global styles.
-
-### 19.1. Global Styles
-
-Global styles should remain limited to application-wide concerns.
-
-Examples include:
-
-- Base typography.
-- Box sizing.
-- Document-level styles.
-- Shared design tokens.
-- Theme definitions.
-- Common accessibility rules.
-
-The current global stylesheet is maintained in:
-
-`src/index.css`
-
-It establishes the initial application-wide styling foundation.
-
-The global stylesheet will be reviewed when design tokens and shared theme infrastructure are introduced.
-
-### 19.2. Component Styles
-
-Component-specific styles use CSS Modules where appropriate.
-
-The current implementation includes:
-
-- `MainLayout.module.css`.
-- `ManagementLayout.module.css`.
-- `ReaderLayout.module.css`.
-- `SkipLink.module.css`.
-
-CSS Modules provide component-scoped class names through the existing Vite integration.
-
-No additional runtime styling dependency is required.
-
-Styles should remain close to the component that owns their responsibility.
-
-Example of a future feature component:
-
-```text
-WorkCard.tsx
-WorkCard.module.css
-WorkCard.test.tsx
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 ```
 
-Component-specific styles should not unnecessarily depend on unrelated component internals.
+Semantic color tokens use native `light-dark()` resolution.
 
-### 19.3. Design Tokens
+Before React initializes, the stylesheet declares support for light and
+dark color schemes.
 
-Shared design values will be represented through CSS Custom Properties.
+The ThemeProvider restores the selected preference and applies the effective
+theme through its layout effect.
 
-Components should use semantic design tokens instead of unnecessarily duplicating literal colors, spacing values, and other shared presentation values.
+A separate pre-render theme initialization script has not been introduced.
 
-The current Application Shell contains provisional visual values.
+A brief difference between the initial browser color scheme and a persisted
+explicit preference remains possible.
 
-These values will be reviewed during `feature/design-tokens`.
+The implementation does not guarantee the absence of an initial theme
+flash under every loading condition.
 
-The design token implementation should preserve existing layout responsibilities and accessible navigation behavior.
+### 15.3. Responsive Architecture
 
-The introduction of design tokens should not require changes to functional feature boundaries.
+Responsive behavior should use native CSS where practical.
 
-### 19.4. Theme Management
-
-Theme management is a shared presentation responsibility.
-
-The planned application theme infrastructure supports:
-
-- Light theme.
-- Dark theme.
-- System theme preference.
-- Explicit user theme selection.
-- Persistence of non-sensitive theme preferences.
-
-The initial theme should respect the system preference unless an explicit user preference has been established.
-
-Non-sensitive theme preferences may be persisted using browser storage.
-
-The current Application Shell uses initial browser-compatible color scheme behavior but does not provide explicit theme management or persisted user theme selection.
-
-The Reader Layout currently establishes a dedicated dark presentation.
-
-This presentation must remain independent of visual transformations to artwork.
-
-A shared theme provider will be introduced only when the corresponding lifecycle and state responsibilities justify it.
-
-Detailed visual rules are maintained in the [Design System](./DESIGN_SYSTEM.md).
-
-### 19.5. Responsive Layout Architecture
-
-Responsive behavior should be implemented through native CSS where practical.
-
-The current Application Shell uses:
-
-- Flexbox.
-- Flexible navigation wrapping.
-- CSS Grid.
-- Responsive media queries.
-- Minimum viewport height values.
-- Flexible content columns.
-
-The Main Layout uses flexible header and navigation organization.
-
-The Reader Layout allows content to grow vertically.
+The current application uses flexible headers and navigation, CSS Grid,
+media queries, minimum viewport height, logical control sizing, and long
+content wrapping.
 
 The Management Layout uses a mobile-first workspace structure.
 
-Its current provisional dimensions include:
+The Reader Layout supports vertically growing content.
 
-| Property                        | Value   |
-| ------------------------------- | ------- |
-| Desktop layout breakpoint       | `48rem` |
-| Desktop navigation column width | `14rem` |
+Avoid JavaScript-based viewport state when native CSS can correctly handle
+presentation behavior.
 
-On smaller viewports, the Management Layout uses a content-sized navigation row followed by a flexible main content row.
+Exact responsive dimensions are maintained in the Design System.
 
-On larger viewports, the layout uses a navigation column and a flexible content column.
+### 15.4. Accessibility Responsibilities
 
-The current breakpoint, spacing, and visual values are implementation foundations rather than final design system constraints.
+Application composition owns structural navigation and focus conventions.
 
-The application should avoid introducing JavaScript-based viewport state when native CSS can correctly handle the corresponding presentation behavior.
+Shared styling establishes common visual accessibility foundations,
+including focus indicators, semantic control borders, interactive target
+sizing, and initial forced-colors adaptations.
 
-### 19.6. Accessibility-Related Styles
+Feature-specific components remain responsible for accessible form feedback,
+dialog focus behavior, reader controls, page organization, meaningful
+artwork alternatives, and asynchronous content announcements.
 
-Accessibility-related styling should preserve:
+The established global focus convention uses a low-specificity
+`:focus-visible` selector for common interactive elements.
 
-- Visible keyboard focus.
-- Accessible skip link behavior.
-- Understandable current-page presentation.
-- Understandable active-section presentation.
-- Responsive content accessibility.
+The SkipLink retains its own focused presentation because it must become
+visible whenever it receives focus.
 
-The current skip link uses system color values for its visible focused state.
+The implementation preserves browser-managed forced-colors adjustments.
 
-It remains keyboard-accessible when visually concealed.
+The project targets WCAG 2.2 Level AA without claiming established complete
+conformance.
 
-The current Application Shell does not establish a complete shared focus styling system.
+The current theme architecture relies on modern browser capabilities,
+including CSS Custom Properties, `color-scheme`, `light-dark()`, media
+query change events, and logical CSS properties.
 
-Consistent focus indicators and theme-specific contrast values will be refined during the remaining visual foundation implementation.
+A parallel legacy browser theme architecture has not been introduced.
 
-Detailed accessibility requirements and visual values belong to the Design System.
+Complete browser compatibility and visual accessibility require separate
+validation.
 
-## 20. Interface States and Error Handling
+### 15.5. Interface States
 
-### 20.1. Shared State Presentation
+Reusable UI components may represent loading, empty collections, request
+failures, unavailable content, confirmation, and access-related feedback.
 
-Reusable UI components may represent:
+Shared presentation must remain independent of feature-specific business
+behavior.
 
-- Loading.
-- Empty collections.
-- Request failures.
-- Unavailable content.
-- Confirmation.
-- Access-related feedback.
+Features determine appropriate contextual recovery.
 
-Shared state presentation must remain independent of feature-specific business behavior.
+Examples include retrying discovery requests, preserving form input,
+identifying failed uploads, continuing public reading after progress
+persistence failures, and handling denied administrative access.
 
-These general-purpose interface components remain planned for the shared UI foundation and subsequent feature implementation.
+### 15.6. Unexpected Errors and Diagnostics
 
-### 20.2. Contextual Error Handling
+React error boundaries may be introduced when justified by application
+requirements.
 
-Features should determine the appropriate response to failures within their responsibility.
+The current application does not contain a dedicated application-wide error
+boundary.
 
-Examples include:
+Rendering error boundaries do not replace asynchronous request handling.
 
-- Retry a failed discovery request.
-- Preserve form input after a failed submission.
-- Identify a failed page upload.
-- Continue public reading after a progress persistence failure.
-- Prevent unauthorized administrative access.
+The unknown route fallback does not replace resource-specific or rendering
+error handling.
 
-A shared error representation should not remove the contextual responsibility of the corresponding feature.
+The explicit error produced by `useTheme()` outside its provider represents
+invalid application composition rather than an ordinary recoverable resource
+failure.
 
-### 20.3. Unexpected Rendering Errors
+Development diagnostics should avoid unnecessary exposure of private or
+sensitive information.
 
-Application-level error handling may be introduced to prevent unexpected rendering failures from unnecessarily affecting the entire interface.
+The initial MVP does not require an external paid frontend monitoring service.
 
-React error boundaries may be used when justified by application responsibilities.
+## 16. Testing Architecture
 
-They do not replace explicit asynchronous request error handling.
+Testing infrastructure uses Vitest, React Testing Library, jsdom, and V8
+coverage reporting.
 
-The current Application Shell does not introduce a dedicated application-wide error boundary.
+Detailed testing scenarios, commands, coverage measurements, validation
+history, and quality gates belong to the
+[Testing Strategy](./TESTING.md).
 
-The unknown route fallback is not a substitute for rendering error handling.
+### 16.1. Test Organization
 
-### 20.4. Logging
+Tests remain colocated with their corresponding source files.
 
-Development diagnostics may assist debugging.
-
-Passwords, session identifiers, CSRF tokens, private user information, and sensitive backend responses must not be unnecessarily logged.
-
-The MVP does not require an external paid frontend monitoring service.
-
-### 20.5. Unknown Routes and Resource Errors
-
-The current Application Shell provides a client-side unknown route fallback.
-
-This fallback establishes recovery navigation when no application route matches the requested location.
-
-Future features must distinguish unknown routes from resource-specific failures.
-
-A matching work details route may still refer to:
-
-- A missing work.
-- An unpublished work.
-- A restricted work.
-- An inaccessible private resource.
-- A failed backend request.
-
-The corresponding interface behavior must follow the backend response and feature context.
-
-A generic route fallback should not replace meaningful contextual error handling.
-
-## 21. Testing Architecture
-
-The frontend supports automated unit, component, and routing integration testing through Vitest and React Testing Library.
-
-The current testing infrastructure uses jsdom and V8 coverage reporting.
-
-### 21.1. Colocated Tests
-
-Tests should remain close to the corresponding source files.
-
-The current Application Shell follows this convention:
+Shared test initialization is maintained in:
 
 ```text
-src/
-└── app/
-    ├── layouts/
-    │   ├── MainLayout.tsx
-    │   ├── MainLayout.module.css
-    │   ├── MainLayout.test.tsx
-    │   ├── ManagementLayout.tsx
-    │   ├── ManagementLayout.module.css
-    │   ├── ManagementLayout.test.tsx
-    │   ├── ReaderLayout.tsx
-    │   ├── ReaderLayout.module.css
-    │   └── ReaderLayout.test.tsx
-    ├── router/
-    │   ├── AppRouter.tsx
-    │   └── AppRouter.test.tsx
-    ├── App.tsx
-    └── App.test.tsx
+src/test/setup.ts
 ```
 
-The SkipLink behavior is exercised through routing integration tests.
+Its responsibilities include DOM-specific assertions and component cleanup
+after each test.
 
-A separate test file is not required solely because the component has its own source file.
+Shared testing utilities should only be introduced when repeated
+requirements justify them.
 
-A future feature may organize tests as follows:
+Separate test files are not required for every source file when observable
+behavior is appropriately exercised through integration tests.
 
-```text
-features/
-└── discovery/
-    ├── components/
-    │   ├── WorkCard.tsx
-    │   ├── WorkCard.module.css
-    │   └── WorkCard.test.tsx
-    └── api/
-        ├── works.ts
-        └── works.test.ts
-```
+The SkipLink and theme context contracts are examples of responsibilities
+covered through existing integration and provider tests.
 
-Test files use the established `.test.ts` and `.test.tsx` naming conventions.
+### 16.2. Unit and Component Testing
 
-The configured test discovery also supports `.spec.ts` and `.spec.tsx` files.
+Pure logic should remain independently testable when practical.
 
-### 21.2. Shared Test Initialization
+Relevant future examples include reader navigation, page ordering,
+URL handling, form validation, request construction, and HTTP error
+normalization.
 
-Shared test initialization remains in:
+Component tests prioritize observable behavior, semantic rendering,
+accessible controls, user interaction, and contextual state.
 
-`src/test/setup.ts`
+Avoid unnecessary coupling to internal React implementation details.
 
-Its responsibilities currently include:
+### 16.3. Routing Integration
 
-- DOM-specific assertions.
-- Component cleanup after each test.
+Production application composition uses BrowserRouter.
 
-Additional shared testing utilities should only be introduced when repeated test requirements justify them.
-
-The current layout and router tests retain small local rendering helpers.
-
-These helpers do not require a centralized testing utility abstraction.
-
-### 21.3. Unit Testing
-
-Unit tests should prioritize independently testable logic.
-
-Examples include:
-
-- Reader navigation.
-- Page ordering transformations.
-- URL parameter handling.
-- Form validation.
-- HTTP error normalization.
-- Request construction.
-
-Pure logic should remain independently testable when its responsibilities do not require React rendering or browser APIs.
-
-### 21.4. Component Testing
-
-Component tests should prioritize observable behavior.
-
-Relevant concerns include:
-
-- Semantic rendering.
-- Accessible interface controls.
-- User interactions.
-- Loading and error states.
-- Validation feedback.
-- Navigation actions.
-- Operation confirmation.
-
-Tests should avoid unnecessary coupling to internal React implementation details.
-
-The current Application Shell component tests verify the behavior of the application composition and three shared layouts.
-
-### 21.5. API Integration Testing
-
-Feature API operations and shared HTTP behavior should be tested using controlled request and response scenarios.
-
-The initial implementation may mock Fetch directly.
-
-An additional request interception library may be considered if testing complexity justifies it.
-
-API integration testing will be introduced alongside the corresponding HTTP infrastructure and functional features.
-
-### 21.6. End-to-End Testing
-
-Browser-based end-to-end testing will be introduced using Playwright.
-
-E2E tests should remain separate from colocated unit and component tests.
-
-A dedicated end-to-end test structure will be introduced when the E2E infrastructure is implemented.
-
-E2E tests will validate relevant interactions using the actual frontend and backend.
-
-The current Application Shell tests do not replace browser-based integration validation.
-
-### 21.7. Routing Integration Testing
-
-The separation between `App` and `AppRouter` enables independent routing integration tests.
-
-Production composition uses `BrowserRouter`.
-
-Focused routing and layout tests use `MemoryRouter`.
-
-This allows tests to control the initial location without depending on the actual browser history.
-
-The current routing test architecture follows this relationship:
+Focused route and layout tests may use MemoryRouter to control the initial
+location independently of actual browser history.
 
 ```mermaid
 flowchart TD
     Test["Routing Integration Test"]
+    Provider["ThemeProvider"]
     MemoryRouter["MemoryRouter"]
-    AppRouter["AppRouter"]
+    Router["AppRouter"]
     Layout["Matched Layout"]
     Content["Matched Route Content"]
 
-    Test --> MemoryRouter
-    MemoryRouter --> AppRouter
-    AppRouter --> Layout
+    Test --> Provider
+    Provider --> MemoryRouter
+    MemoryRouter --> Router
+    Router --> Layout
     Layout --> Content
 ```
 
-The `App` component already composes a browser router.
+Tests rendering AppRouter directly must provide the required router and
+theme contexts.
 
-Tests that render `App` should not unnecessarily introduce another router around it.
+Tests rendering App should not unnecessarily introduce another provider
+or router around its existing composition.
 
-Tests that render `AppRouter` directly must provide an appropriate router context.
+### 16.4. Theme Infrastructure Testing
 
-The current tests validate:
+ThemeProvider tests exercise the actual provider through the shared
+`useTheme()` hook.
 
-- All thirteen planned MVP URL patterns.
-- Correct layout selection.
-- Dynamic and static route matching.
-- Unknown route handling.
-- Shared navigation.
-- Contextual management navigation.
-- Navigation between layouts.
-- Current-page semantics.
-- Route-specific document titles.
-- Main content focus management.
-- Focus preservation during search parameter changes.
-- Keyboard activation of skip links.
-- Recovery navigation from unknown routes.
+Controlled browser media query and storage scenarios verify state resolution,
+preference persistence, failure handling, document synchronization, and
+subscription lifecycle.
 
-Parameterized tests are used where several routes share the same structural expectations.
+ThemeSelector tests use the shared context contract with controlled
+preference values and change callbacks.
 
-### 21.8. Accessibility-Related Testing
+Shared component tests must not import application-level provider
+implementations.
 
-The current Application Shell tests exercise accessibility-related structural and interaction behavior.
+Application integration tests exercise the real provider, selector, router,
+and layouts together.
 
-Relevant assertions include:
+Modified browser state and mocks must be restored between tests.
 
-- Semantic content regions.
-- Accessible navigation labels.
-- Main content identifiers.
-- Programmatically focusable main content.
-- Current-page navigation semantics.
-- Keyboard-accessible skip links.
-- Focus transfer during route changes.
-- Focus preservation during search parameter changes.
+### 16.5. HTTP and End-to-End Testing
 
-The tests use Testing Library's semantic queries, DOM assertions, and user interaction utilities.
+Future HTTP infrastructure and feature API operations should be tested
+using controlled request and response scenarios.
 
-These tests establish selected behavioral guarantees.
+The initial implementation may mock Fetch directly.
 
-They do not independently validate:
+Additional request interception infrastructure should only be introduced
+when testing complexity justifies it.
 
-- Actual visual focus indicators.
-- Complete keyboard accessibility.
-- Actual browser layout and responsive behavior.
-- Complete screen reader compatibility.
-- Theme-specific contrast.
-- Complete WCAG conformance.
+Browser-based end-to-end testing will use Playwright and remain separate
+from colocated unit and component tests.
 
-Manual browser validation and future browser-based automated tests complement these checks.
+End-to-end scenarios will exercise the actual frontend and backend.
 
-### 21.9. Current Application Shell Validation
+### 16.6. Validation Boundaries
 
-The current locally validated Application Shell test suite consists of five test files and 33 passing automated tests.
-
-The corresponding source reference is commit `343c68e`.
-
-The integrated local validation and coverage-enabled test execution completed successfully.
-
-Detailed test distribution, coverage measurements, validation commands, and known coverage limitations are maintained in the [Testing Strategy](./TESTING.md).
-
-The remaining uncovered application entry point and conditional branch do not require artificial tests solely to increase coverage percentages.
+The design tokens implementation contains seven automated test files and
+55 passing tests in the consolidated local validation recorded on
+December 7, 2026.
 
 The current test isolation configuration remains unchanged.
 
-The Application Shell validation does not establish completed backend integration, functional feature behavior, or full accessibility conformance.
+The jsdom-based test suite establishes selected structural, interaction,
+routing, and theme state behavior.
 
-Remote validation and protected integration of the development branch remain pending.
+It does not independently establish actual CSS rendering, visual contrast,
+responsive geometry, forced-colors presentation, complete browser
+compatibility, assistive technology behavior, or WCAG conformance.
 
-## 22. Security Boundaries
+Manual browser validation and future browser-based automated testing
+complement the current suite.
 
-The frontend must respect the following security principles:
+Coverage measurements and historical validation evidence are maintained in
+the Testing Strategy rather than duplicated in this document.
 
-- Backend authorization is authoritative.
-- Frontend route protection is not an authorization boundary.
-- Resource identifiers do not establish ownership.
-- Session cookies remain browser-managed.
-- CSRF protection follows the backend contract.
-- Authentication credentials must not be persisted in browser storage.
-- Client-side environment variables are public.
-- External data must be treated as untrusted.
-- User-generated content must be rendered safely.
-- Administrative data must only be retrieved within authorized contexts.
+## 17. Performance and Code Conventions
 
-React's normal escaped text rendering should be preferred for user-generated textual content.
+### 17.1. Performance Principles
 
-Unsafe HTML rendering should not be introduced without a clearly justified requirement and appropriate sanitization.
-
-Frontend architecture cannot independently guarantee the security of the complete system.
-
-Deployment configuration and backend security controls remain essential.
-
-### 22.1. Application Shell Security Boundary
-
-The current Application Shell contains route representations for future protected functionalities.
-
-These routes do not currently implement authentication or authorization guards.
-
-They also do not retrieve private backend resources or execute protected business operations.
-
-The existence of an administrative route or management layout section does not establish administrative access.
-
-Protected functional capabilities must not be introduced without the corresponding authentication and authorization integration.
-
-The current frontend navigation structure must never be interpreted as a replacement for backend security controls.
-
-### 22.2. Dependency Security
-
-Production dependencies should be introduced only when justified by implementation requirements.
-
-Dependency versions and resolutions must remain reproducible through the committed dependency lockfile.
-
-The Application Shell introduced React Router as its only additional direct production dependency.
-
-The latest npm audit performed during the branch implementation reported zero known vulnerabilities.
-
-No subsequent dependency changes were introduced during the accessibility implementation.
-
-A successful dependency audit does not independently establish application security.
-
-Dependency security, backend authorization, safe resource access, and production configuration remain distinct responsibilities.
-
-## 23. Performance Principles
-
-The architecture prioritizes practical performance rather than speculative optimization.
+The architecture prioritizes practical performance rather than speculative
+optimization.
 
 Initial considerations include:
 
-- Avoiding unnecessary production dependencies.
-- Avoiding unnecessary component state.
-- Avoiding duplicated backend requests.
-- Respecting backend pagination.
-- Preventing stale asynchronous responses.
-- Loading artwork progressively.
-- Avoiding unnecessary image transformations.
-- Keeping feature responsibilities focused.
+- Avoid unnecessary production dependencies.
+- Keep state close to its owning responsibility.
+- Avoid duplicated backend requests.
+- Respect backend pagination.
+- Prevent stale asynchronous responses.
+- Load artwork progressively.
+- Avoid unnecessary image transformations.
+- Keep feature responsibilities focused.
+- Prefer native CSS for responsive presentation.
 
-Additional optimization techniques may include:
+The current application uses eagerly imported layouts and declarative
+route definitions.
 
-- Route-level lazy loading.
-- Selective memoization.
-- Request deduplication.
-- More advanced caching.
-- Virtualization for sufficiently large collections.
+Route-level lazy loading has not yet been introduced.
 
-These techniques should be introduced when application behavior or measurements justify them.
+The ThemeProvider derives effective theme without duplicate state and
+maintains a stable application-level lifecycle.
 
-React memoization must not be applied indiscriminately.
+System preference subscriptions are cleaned up appropriately.
 
-### 23.1. Current Application Shell Performance Context
+The current implementation does not introduce speculative context
+memoization or a dedicated external theme store.
 
-The current Application Shell uses eagerly imported layout components and declarative route definitions.
+Potential future optimizations include selective memoization, lazy loading,
+request deduplication, caching, and virtualization.
 
-Route-level lazy loading has not been introduced.
+These techniques should be introduced when observed behavior or measurements
+justify them.
 
-The implemented navigation and placeholder components do not justify additional route-loading infrastructure at this stage.
+Dependency and production bundle references are maintained in the
+[Technology Stack](./TECH_STACK.md).
 
-The locally recorded production build provides an initial bundle reference for subsequent implementation.
+### 17.2. Naming Conventions
 
-The Application Shell implementation resulted in:
+English is used for source code, routes, technical documentation, test
+descriptions, commits, and pull requests.
 
-- 102 transformed production modules.
-- A JavaScript bundle of 262.12 kB.
-- A gzip-compressed JavaScript bundle of 82.97 kB.
-- A CSS bundle of 2.10 kB.
-- A gzip-compressed CSS bundle of 0.79 kB.
+Brazilian Portuguese is used for user-facing interface content.
 
-These measurements correspond to the validated code reference `343c68e`.
+Complete internationalization infrastructure remains outside the initial
+MVP scope.
 
-They are historical implementation measurements rather than mandatory performance budgets.
+| Element             | Convention                  | Example                    |
+| ------------------- | --------------------------- | -------------------------- |
+| React component     | PascalCase                  | `ThemeProvider`            |
+| React hook          | camelCase with `use` prefix | `useTheme`                 |
+| Function            | Descriptive camelCase       | `readThemePreference`      |
+| Type or interface   | PascalCase                  | `ThemePreference`          |
+| Directory           | Consistent lowercase naming | `shared/theme`             |
+| CSS Custom Property | Descriptive kebab-case      | `--color-text-primary`     |
+| CSS Module          | Component name and suffix   | `ThemeSelector.module.css` |
+| Component test      | Component name and suffix   | `ThemeSelector.test.tsx`   |
 
-The project should evaluate bundle growth as actual feature implementations and additional dependencies are introduced.
+Names should communicate actual responsibilities.
 
-### 23.2. Rendering and State Efficiency
+Shared visual token names should represent semantic responsibilities
+rather than temporary literal values.
 
-The current navigation focus policy uses a React ref to preserve the previous pathname without introducing an additional state-driven render.
+### 17.3. Imports and Colocation
 
-The Management Layout derives its active section presentation from router matching.
+Relative imports remain sufficient for the current project.
 
-Responsive layout organization is handled through native CSS.
+Path aliases may be introduced when directory depth or readability
+establishes a meaningful need.
 
-These implementation decisions avoid unnecessary state synchronization and additional dependencies.
+Path aliases must not conceal invalid architectural dependencies.
 
-They do not establish a comprehensive application performance optimization strategy.
+Component files, styles, and tests should remain colocated.
 
-Performance-sensitive functional behavior will be evaluated as the corresponding features become available.
-
-## 24. Naming and Code Organization
-
-### 24.1. Language
-
-Use English for:
-
-- Source code identifiers.
-- Component names.
-- Type names.
-- Function names.
-- Route identifiers.
-- Technical documentation.
-- Test descriptions.
-- Commit messages.
-- Pull request descriptions.
-
-Use Brazilian Portuguese for the user-facing interface.
-
-Complete internationalization infrastructure remains outside the initial MVP scope.
-
-### 24.2. Components
-
-React components use PascalCase.
-
-Established examples:
+Example:
 
 ```text
-App.tsx
-AppRouter.tsx
-MainLayout.tsx
-ReaderLayout.tsx
-ManagementLayout.tsx
-SkipLink.tsx
+ThemeSelector.tsx
+ThemeSelector.module.css
+ThemeSelector.test.tsx
 ```
 
-Future examples:
+A higher-level integration test may cover a component when that test
+appropriately exercises its observable behavior.
+
+## 18. Architecture Decisions and Evolution
+
+### 18.1. Architectural Decision Summary
+
+The following table summarizes the approved architectural direction and
+its current implementation status.
+
+| Responsibility       | Selected Approach                             | Status      |
+| -------------------- | --------------------------------------------- | ----------- |
+| Repository structure | Independent frontend and backend              | Established |
+| Rendering            | Client-side rendered SPA                      | Established |
+| Architecture         | Simplified feature-based organization         | Partial     |
+| Composition          | Explicit application root and providers       | Established |
+| Routing              | Declarative React Router                      | Established |
+| Layouts              | Main, Reader, and Management                  | Established |
+| State management     | Local state, Context, URL state               | Partial     |
+| Styling              | Native CSS and CSS Modules                    | Established |
+| Design tokens        | CSS Custom Properties                         | Established |
+| Theme management     | Application provider and shared context       | Established |
+| Theme subscription   | Native media query and `useSyncExternalStore` | Established |
+| Theme persistence    | Non-sensitive local storage                   | Established |
+| Shared UI            | Incremental application-owned components      | Planned     |
+| HTTP communication   | Native Fetch API                              | Planned     |
+| Authentication       | Existing backend session model                | Planned     |
+| Route protection     | Application-level access handling             | Planned     |
+| Reader behavior      | Separate presentation, navigation, progress   | Planned     |
+| Creator preview      | Shared reader with protected content          | Planned     |
+| Automated testing    | Colocated unit and component tests            | Established |
+| End-to-end testing   | Separate Playwright infrastructure            | Planned     |
+| Boundary enforcement | Import conventions and review                 | Established |
+
+An established decision does not imply completion of every associated
+functional capability.
+
+The established Reader Layout, for example, does not imply that functional
+reading behavior has been implemented.
+
+### 18.2. Deferred Decisions
+
+The current foundation does not require final implementation decisions for:
 
-```text
-WorkCard.tsx
-WorkDetailsPage.tsx
-InstallmentEditor.tsx
-PagedReader.tsx
-```
-
-Component names should communicate their primary responsibility.
-
-### 24.3. Hooks
-
-React Hooks use camelCase names beginning with `use`.
-
-Examples:
-
-```text
-useSession.ts
-usePublishedWorks.ts
-useReadingProgress.ts
-```
-
-Hooks should represent meaningful reusable stateful behavior.
-
-A custom hook is not required merely to wrap an existing React or React Router hook.
-
-### 24.4. Functions and Utilities
-
-Functions use descriptive camelCase names.
-
-Examples:
-
-```text
-getPublishedWorks
-createWork
-updateReadingProgress
-resolveReport
-```
-
-Names should communicate behavior and responsibility.
-
-### 24.5. Types
-
-TypeScript types and interfaces use PascalCase.
-
-Established examples include:
-
-```text
-ManagementSection
-ManagementLayoutProps
-PageHeadingProps
-PlaceholderPageProps
-```
-
-Future examples include:
-
-```text
-PublishedWork
-CreateWorkRequest
-ReadingProgressResponse
-SessionState
-```
-
-Names should reflect the role of the represented information.
-
-Avoid unnecessary prefixes or suffixes that do not improve understanding.
-
-### 24.6. Directories
-
-Feature and infrastructure directory names use consistent lowercase terminology.
-
-Directories should describe actual responsibilities rather than generic organizational categories.
-
-The current established directories include:
-
-```text
-app/
-layouts/
-router/
-test/
-```
-
-Future directories should follow the approved feature-based reference organization when their responsibilities emerge.
-
-### 24.7. Imports
-
-Imports should respect architectural dependency boundaries.
-
-Relative imports are sufficient for the initial project.
-
-The current Application Shell uses relative imports for its internal source dependencies.
-
-Path aliases may be introduced if directory depth or readability establishes a meaningful need.
-
-Path aliases must not be used to conceal invalid architectural dependencies.
-
-### 24.8. Component Styles and Test Files
-
-Component-specific CSS Modules use the component name followed by `.module.css`.
-
-Component test files use the corresponding component name followed by `.test.tsx`.
-
-Examples:
-
-```text
-MainLayout.tsx
-MainLayout.module.css
-MainLayout.test.tsx
-```
-
-Files should remain colocated when they belong to the same component responsibility.
-
-A component may be covered through a higher-level integration test when that test appropriately exercises its observable behavior.
-
-## 25. Implementation Strategy
-
-The planned architecture is introduced incrementally.
-
-Implementation should follow actual feature and infrastructure requirements rather than create the complete target directory structure in advance.
-
-### 25.1. Technical Foundation
-
-**Status:** Completed.
-
-M01 — Technical Foundation was formally completed on December 3, 2026.
-
-The established foundation includes:
-
-- React and TypeScript.
-- Vite.
-- ESLint.
-- Prettier.
-- EditorConfig.
-- Vitest.
-- React Testing Library.
-- jsdom.
-- V8 coverage reporting.
-- Shared development conventions.
-- Integrated local validation.
-- Technical planning documentation.
-- GitHub Actions continuous integration.
-- Active main branch protection.
-- Required frontend validation.
-- Validated protected pull request integration.
-
-The Technical Foundation provides the implementation and validation environment used by subsequent milestones.
-
-### 25.2. Application Foundation
-
-**Status:** In progress.
-
-M02 — Visual Foundation and Navigation establishes:
-
-- Application composition.
-- Routing.
-- Shared layouts.
-- Initial responsive structure.
-- Accessibility-related navigation behavior.
-- Global style foundations.
-- Design tokens.
-- Theme management.
-- Initial reusable UI components.
-
-The milestone consists of three development branches.
-
-| Branch                      | Architectural Responsibility               | Status      |
-| --------------------------- | ------------------------------------------ | ----------- |
-| `feature/application-shell` | Composition, routing, layouts, navigation. | In progress |
-| `feature/design-tokens`     | Shared visual and theme foundations.       | Planned     |
-| `feature/shared-ui`         | Initial reusable interface components.     | Planned     |
-
-The Application Shell code implementation has been completed and locally validated.
-
-Its documentation and protected pull request integration remain pending.
-
-The current source organization establishes the `app` area without prematurely introducing feature or shared infrastructure directories.
-
-The remaining M02 branches will establish shared visual conventions and reusable interface components.
-
-### 25.3. Integration Foundation
-
-**Status:** Planned.
-
-Subsequent implementation introduces:
-
-- Shared HTTP infrastructure.
-- Authentication session management.
-- Account registration.
-- Login and logout.
-- Protected navigation.
-- Session-aware application navigation.
-- Initial browser-based end-to-end testing infrastructure.
-
-The integration foundation must preserve the backend session and CSRF security model.
-
-The current route placeholders will be replaced by functional pages as their corresponding implementation responsibilities become available.
-
-### 25.4. Functional Development
-
-**Status:** Planned.
-
-Features are introduced incrementally through:
-
-- Public discovery.
-- Public work details.
-- Reading experience.
-- Personal library.
-- Reading progress.
-- Creator work management.
-- Installment management and publication.
-- Reporting and moderation.
-
-Architectural boundaries should evolve alongside implemented functionality.
-
-Each functional milestone should preserve the established application composition, layout responsibilities, accessibility foundations, and dependency direction.
-
-### 25.5. Stabilization
-
-**Status:** Planned.
-
-The final MVP stabilization milestone includes:
-
-- Cross-feature integration review.
-- End-to-end regression testing.
-- Accessibility review.
-- Responsive behavior review.
-- Error handling review.
-- Performance review.
-- Security integration review.
-- Documentation consistency.
-- Release preparation.
-
-The detailed implementation sequence is maintained in the [Frontend Roadmap](./ROADMAP.md).
-
-### 25.6. Incremental Architectural Development
-
-Architectural development follows focused implementation increments.
-
-Meaningful progress may be committed and pushed daily, including when implementation continues within the same development branch.
-
-A development branch may contain multiple related commits.
-
-The Application Shell was implemented through separate increments covering:
-
-- Routing dependency adoption.
-- Application composition.
-- Main Layout.
-- Reader Layout.
-- Management Layout.
-- Initial routes and navigation.
-- Accessibility foundations.
-
-This approach supports focused validation, reviewability, and preservation of meaningful development history.
-
-Architecture documentation should be updated when a significant responsibility has been established rather than after every individual commit.
-
-Changes must be integrated through the established protected pull request workflow.
-
-## 26. Architecture Decisions
-
-The following decisions establish the approved architectural direction for the frontend MVP.
-
-### 26.1. Established and Planned Decisions
-
-| Decision                  | Selected Approach                                 | Implementation Status |
-| ------------------------- | ------------------------------------------------- | --------------------- |
-| Application architecture  | Simplified feature-based architecture.            | Partially established |
-| Rendering                 | Client-side rendered SPA.                         | Established           |
-| Repository organization   | Independent frontend and backend repositories.    | Established           |
-| Application composition   | `app`.                                            | Established           |
-| Functional capabilities   | `features`.                                       | Planned               |
-| Shared infrastructure     | `shared`.                                         | Planned               |
-| Routing                   | React Router in Declarative Mode.                 | Established           |
-| Application layouts       | Main, Reader, and Management.                     | Established           |
-| HTTP communication        | Native Fetch API.                                 | Planned               |
-| API organization          | Shared transport and feature-specific operations. | Planned               |
-| Authentication            | Existing backend session model.                   | Planned               |
-| Shared session            | Dedicated shared session infrastructure.          | Planned               |
-| State management          | Local React state, Context, and URL state.        | Selected              |
-| Styling                   | Native CSS and CSS Modules.                       | Established           |
-| Theme values              | CSS Custom Properties.                            | Planned               |
-| Reader architecture       | Separate presentation, navigation, and progress.  | Planned               |
-| Creator preview           | Reuse reader presentation with protected content. | Planned               |
-| Testing                   | Colocated unit and component tests.               | Established           |
-| Routing integration tests | MemoryRouter and behavior-oriented assertions.    | Established           |
-| End-to-end testing        | Separate Playwright infrastructure.               | Planned               |
-| Architectural enforcement | Import conventions and review initially.          | Established           |
-
-An established architectural decision does not necessarily indicate that all corresponding future feature implementations are complete.
-
-For example, the established Reader Layout does not imply that functional reader presentation is implemented.
-
-### 26.2. Application Shell Decisions
-
-The Application Shell establishes the following implementation decisions.
-
-| Decision                  | Selected Approach                                |
-| ------------------------- | ------------------------------------------------ |
-| Router dependency         | Exact `react-router` production dependency.      |
-| Router version            | 8.5.3.                                           |
-| Router mode               | Declarative Mode.                                |
-| Browser router ownership  | Application composition root.                    |
-| Route configuration       | Dedicated `AppRouter` component.                 |
-| Layout composition        | Independent layout route groups and `Outlet`.    |
-| Temporary pages           | Reusable placeholder component.                  |
-| Unknown routes            | Main Layout wildcard fallback.                   |
-| Management context        | Explicit Studio or moderation section property.  |
-| Main content focus target | Shared `main-content` identifier.                |
-| Main content focusability | `tabIndex={-1}`.                                 |
-| Skip link                 | Shared layout-specific component.                |
-| Navigation focus policy   | Transfer focus when the pathname changes.        |
-| Search parameter updates  | Preserve current focus.                          |
-| Initial application focus | Preserve browser focus.                          |
-| Document titles           | Temporary page heading-based title management.   |
-| Active management section | Visual section match separate from current page. |
-| Responsive workspace      | Mobile-first CSS Grid.                           |
-| Component styling         | Colocated CSS Modules.                           |
-| Router testing            | MemoryRouter-based integration tests.            |
-
-These decisions reflect the locally validated implementation associated with commit `343c68e`.
-
-### 26.3. Deferred Architectural Decisions
-
-The current Application Shell does not require a final implementation decision for:
-
-- Theme provider composition.
 - Session provider composition.
-- Shared HTTP client implementation.
-- API response runtime validation.
-- Feature-level asynchronous request coordination.
-- Route-level lazy loading.
-- General-purpose dialog infrastructure.
-- Shared form components.
+- Detailed shared HTTP client implementation.
+- Runtime API response validation.
+- Feature-level request coordination.
+- General-purpose dialog and form infrastructure.
 - Reader scroll restoration.
+- Route-level lazy loading.
 - Advanced client-side caching.
 - Automated feature-boundary enforcement.
+- Cross-tab theme synchronization.
+- Additional legacy browser theme fallbacks.
+- Separate pre-render theme initialization.
 
-These responsibilities will be evaluated when corresponding implementation requirements emerge.
+These decisions will be evaluated when corresponding requirements or
+observed limitations justify them.
 
-Deferring an implementation decision does not remove the applicable approved functional or architectural requirements.
+Deferring an implementation decision does not remove approved functional
+or architectural requirements.
 
-## 27. Architectural Anti-Patterns
+### 18.3. Architectural Anti-Patterns
 
-The following patterns should be avoided:
+Avoid the following patterns:
 
-- A single application component containing every screen and operation.
-- A centralized API file containing all feature-specific backend operations.
-- Global state for unrelated local interactions.
-- Shared components that depend on feature internals.
-- Features importing application composition internals.
-- Circular feature dependencies.
-- Duplicated authentication session state.
+- Centralized application components containing unrelated feature behavior.
+- A single API module containing every feature-specific operation.
+- Shared infrastructure importing application or feature implementations.
+- Circular feature dependencies and access to private feature internals.
+- Competing authentication, theme, or backend resource state.
 - Frontend-only authorization enforcement.
 - Business rules that contradict backend validation.
-- Unnecessary abstractions created before use.
-- Empty architecture directories without responsibilities.
+- Unnecessary abstractions or empty architecture directories.
 - Universal components with excessive unrelated options.
-- Automatic repetition of failed mutations.
-- Unnecessary persistence of private resource information.
-- Reading progress mutations during creator preview.
-- Introducing infrastructure solely to imitate backend architectural patterns.
-- Implementing feature-specific data retrieval directly in shared layouts.
+- Automatic replay of failed or ambiguous mutations.
+- Feature-specific data retrieval within shared layouts.
 - Treating route matching as confirmation of resource availability.
-- Treating a management presentation context as authorization.
-- Introducing nested main content regions within the established layouts.
-- Adding a second router around components that already compose their own router.
-- Moving focus unnecessarily during URL search parameter changes.
-- Treating active-section presentation as current-page semantics.
-- Applying visual theme transformations directly to artwork.
-- Introducing artificial tests solely to improve code coverage percentages.
-- Introducing visual or architectural dependencies without demonstrated need.
+- Treating management presentation context as authorization.
+- Reading progress mutations during creator preview.
+- Nested primary main regions.
+- Duplicate routers or providers around existing application composition.
+- Unnecessary focus transfers during URL search parameter changes.
+- Confusing active management sections with current-page semantics.
+- Theme-specific artwork recoloring or inversion.
+- Duplicated semantic color values and independent layout theme stores.
+- Treating theme preference storage as authenticated account state.
+- Removing focus indicators without an appropriate replacement.
+- Indiscriminate overflow suppression to conceal responsive problems.
+- Artificial tests introduced solely to increase coverage.
+- Treating automated coverage as proof of visual correctness.
+- Dependencies introduced without demonstrated implementation need.
 
-Temporary route-level representations should be progressively replaced by functional feature components.
+### 18.4. Incremental Evolution
 
-They must not evolve into a permanent centralized implementation of feature behavior within `AppRouter`.
+The architecture evolves alongside the implementation roadmap.
 
-## 28. Architectural Evolution
+The Technical Foundation established the development, validation, and
+integration environment.
 
-The architecture is intended to support the current MVP requirements while allowing controlled future evolution.
+The Application Shell established composition, routing, layouts, and
+navigation accessibility.
 
-Architecture changes should document:
+The design tokens implementation establishes shared visual infrastructure,
+theme lifecycle management, and reusable theme contracts without changing
+the approved functional scope or introducing additional dependencies.
+
+The next development branch is `feature/shared-ui`, following successful
+integration of `feature/design-tokens`.
+
+Shared UI must consume established visual tokens and preserve theme,
+accessibility, and dependency boundaries.
+
+Subsequent milestones will introduce HTTP communication, session
+management, protected navigation, and functional features.
+
+Detailed branch history, milestone status, implementation dependencies, and
+completion criteria are maintained in the
+[Frontend Roadmap](./ROADMAP.md).
+
+### 18.5. Architectural Change Management
+
+Significant architectural changes should document:
 
 1. The problem being addressed.
-2. The limitations of the existing structure.
-3. The alternatives considered.
-4. The selected architectural approach.
+2. Limitations of the existing structure.
+3. Alternatives considered.
+4. The selected approach.
 5. Affected dependency boundaries.
 6. Testing implications.
 7. Backend integration implications.
 8. Migration requirements when applicable.
 
-Significant architectural changes must be reviewed through the pull request workflow.
+Architectural changes must remain aligned with approved requirements and
+be reviewed through the protected pull request workflow.
 
-The architecture must remain aligned with the approved functional requirements and application development roadmap.
+Documentation should distinguish approved direction, implemented
+responsibilities, validation evidence, integrated changes, deferred
+decisions, and known limitations.
 
-Documentation should distinguish:
+Historical implementation and validation details should remain in their
+corresponding reference documents.
 
-- Approved architectural direction.
-- Currently implemented responsibilities.
-- Locally validated behavior.
-- Remotely validated behavior.
-- Integrated changes.
-- Deferred implementation decisions.
-- Known limitations.
+The architecture must remain proportional to actual application complexity.
 
-The current Application Shell establishes the initial composition, routing, layout, and accessibility-related navigation foundations.
-
-The next planned architectural evolution introduces shared design tokens and theme management through `feature/design-tokens`.
-
-The subsequent shared UI implementation will establish reusable interface components according to actual application requirements.
-
-These changes should preserve existing routing behavior, layout separation, navigation semantics, and meaningful automated test coverage.
-
-The architecture should evolve in proportion to actual implementation needs.
-
-Its objective is not architectural complexity.
-
-Its objective is to provide a maintainable, reliable, accessible, and content-focused frontend for Metopa.
+Its objective is a maintainable, reliable, accessible, and content-focused
+frontend rather than architectural complexity.

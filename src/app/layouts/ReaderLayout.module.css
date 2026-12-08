@@ -1,8 +1,8 @@
 .reader {
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 1rem;
-  background-color: #18181b;
-  color: #fafafa;
+  padding: var(--space-4);
   color-scheme: dark;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
 }
