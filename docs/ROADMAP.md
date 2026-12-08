@@ -1,14 +1,21 @@
 # Frontend MVP Roadmap
 
-## 1. Purpose
+## 1. Purpose and Project Context
 
-This document defines the incremental implementation roadmap for the Metopa frontend Minimum Viable Product (MVP).
+This document defines the incremental implementation roadmap for the Metopa
+frontend Minimum Viable Product (MVP).
 
-It establishes the implementation milestones, development branches, functional scope, dependencies, expected deliverables, validation requirements, and release criteria.
+It establishes implementation milestones, development branches, dependencies,
+functional responsibilities, requirement traceability, completion criteria,
+and release preparation.
 
-The roadmap prioritizes incremental delivery, maintainability, continuous validation, and controlled architectural evolution.
+The roadmap prioritizes incremental delivery, maintainability, continuous
+validation, and controlled architectural evolution.
 
-Related documents:
+Detailed technical specifications remain in their corresponding reference
+documents.
+
+### 1.1. Related Documentation
 
 - [Frontend MVP Requirements](./REQUIREMENTS.md).
 - [User Profiles and Journeys](./USER_JOURNEYS.md).
@@ -19,44 +26,23 @@ Related documents:
 - [API Integration](./API_INTEGRATION.md).
 - [Testing Strategy](./TESTING.md).
 
-## 2. Project Context
+### 1.2. Repository Organization
 
-Metopa is a platform for publishing, discovering, and reading comics, manga, webtoons, graphic novels, and other forms of visual storytelling.
-
-The frontend MVP is designed to integrate with the completed backend MVP.
-
-M01 — Technical Foundation was formally completed on December 3, 2026.
-
-All five Technical Foundation development branches have been completed and merged into `main`, including the additional documentation closure branch.
-
-Continuous integration has been successfully validated through pull requests and execution on the default branch.
-
-The frontend repository uses an active branch protection ruleset requiring pull request integration and successful frontend validation.
-
-Frontend development is currently progressing through M02 — Visual Foundation and Navigation.
-
-The code implementation of `feature/application-shell` has been completed and locally validated.
-
-The latest validated code reference for this branch is commit `343c68e`.
-
-Documentation updates, final validation, and protected pull request integration remain pending.
-
-Backend-dependent frontend functionality remains planned.
-
-### 2.1. Repository Organization
+Metopa maintains independently versioned frontend and backend repositories.
 
 | Repository                  | Responsibility                                 |
 | --------------------------- | ---------------------------------------------- |
 | `WardAndre/metopa`          | Backend application and business capabilities. |
 | `WardAndre/metopa-frontend` | Web frontend and user interaction.             |
 
-The repositories remain independently maintained.
+Each repository maintains its own development branches, pull requests,
+automated validation, version references, and release history.
 
-Each repository has its own development branches, pull requests, automated validation, versioning, and release history.
+The HTTP API establishes the integration boundary between the applications.
 
-The frontend repository maintains an independent GitHub Actions workflow and repository protection configuration.
+### 1.3. Backend MVP Baseline
 
-### 2.2. Backend Baseline
+The backend MVP was completed on November 29, 2026.
 
 | Reference               | Value                |
 | ----------------------- | -------------------- |
@@ -70,96 +56,90 @@ The frontend repository maintains an independent GitHub Actions workflow and rep
 | Flyway migrations       | 18                   |
 | Passing automated tests | 495                  |
 
-Backend MVP completion date: November 29, 2026.
+This reference establishes the initial frontend integration baseline.
 
-The backend reference establishes the initial frontend integration baseline.
+The original backend MVP tag must remain preserved.
 
-The recorded backend metrics describe the completed MVP baseline rather than permanent project constraints.
+Backend contract extensions may be introduced when verified frontend
+integration requirements justify them.
 
-### 2.3. Frontend Scope
+### 1.4. Approved Frontend Scope
 
-The approved frontend MVP defines:
+| Scope Indicator                    | Count |
+| ---------------------------------- | ----: |
+| Functional requirements            |    70 |
+| User profiles                      |     4 |
+| Primary user journeys              |    11 |
+| Primary screens                    |    11 |
+| Planned MVP URL patterns           |    13 |
+| Proposed auxiliary interfaces      |     9 |
+| Shared application layouts         |     3 |
+| Primary frontend features          |     6 |
+| Documented backend HTTP operations |    38 |
+| Primary E2E scenario groups        |    15 |
+| Implementation milestones          |    10 |
 
-- 70 functional requirements.
-- Four user profiles.
-- Eleven primary user journeys.
-- Eleven primary screens.
-- Thirteen planned MVP URL patterns.
-- Nine proposed auxiliary interfaces.
-- Three shared application layouts.
-- Six primary frontend features.
-- 38 documented backend HTTP operations.
-- Fifteen planned end-to-end scenario groups.
-- Ten implementation milestones.
+Infrastructure implementation does not independently expand the approved
+functional scope.
 
-Detailed scope and acceptance requirements are maintained in the corresponding planning documents.
+The existence of a route, shared layout, design token, or reusable component
+does not establish completion of the corresponding functional requirements.
 
-The establishment of continuous integration, repository protection, and application navigation infrastructure does not expand the approved functional MVP scope.
+### 1.5. Roadmap Principles
 
-The existence of a frontend route does not establish implementation of its corresponding functional requirements.
-
-## 3. Roadmap Principles
-
-Frontend implementation follows these principles:
+Frontend development follows these principles:
 
 - Deliver functionality incrementally.
-- Keep development branches focused.
-- Maintain a usable and validated main branch.
-- Introduce tests alongside implemented functionality.
-- Preserve approved architectural boundaries.
-- Avoid unnecessary production dependencies.
-- Avoid premature abstractions.
+- Keep development branches focused and reviewable.
+- Maintain a validated main branch.
+- Introduce tests alongside implementation.
+- Preserve established architectural boundaries.
+- Avoid unnecessary dependencies and premature abstractions.
 - Prefer verified backend contracts.
-- Introduce infrastructure when corresponding needs emerge.
+- Introduce infrastructure when actual requirements emerge.
 - Document meaningful technical decisions.
-- Review changes through pull requests.
-- Maintain independent frontend and backend evolution.
-- Preserve meaningful implementation history through incremental commits.
+- Commit and push coherent implementation increments regularly.
+- Preserve independent frontend and backend evolution.
+- Keep documentation proportional to its purpose.
 
 The roadmap establishes implementation order rather than fixed delivery dates.
 
-Branch names and subdivisions represent an initial implementation plan.
+Branches may be split, combined, or renamed when justified without silently
+changing the approved MVP scope.
 
-Branches may be split, combined, or renamed when justified without changing the approved MVP scope.
+## 2. Milestone Plan and Current Progress
 
-Repository protection requirements must be respected throughout incremental development.
+### 2.1. Milestone Status Register
 
-Successful automated validation does not independently establish functional or milestone completion.
+Documentation snapshot: December 8, 2026.
 
-## 4. Milestone Overview
+| ID  | Milestone                             | Status      | Completion Date  |
+| --- | ------------------------------------- | ----------- | ---------------- |
+| M01 | Technical Foundation                  | Completed   | December 3, 2026 |
+| M02 | Visual Foundation and Navigation      | In progress | Not established  |
+| M03 | HTTP and Authentication               | Planned     | Not established  |
+| M04 | Public Discovery                      | Planned     | Not established  |
+| M05 | Reading Experience                    | Planned     | Not established  |
+| M06 | Personal Library and Reading Progress | Planned     | Not established  |
+| M07 | Creator Work Management               | Planned     | Not established  |
+| M08 | Creator Publication                   | Planned     | Not established  |
+| M09 | Reporting and Moderation              | Planned     | Not established  |
+| M10 | MVP Stabilization                     | Planned     | Not established  |
 
-| ID  | Milestone                             | Status      |
-| --- | ------------------------------------- | ----------- |
-| M01 | Technical Foundation                  | Completed   |
-| M02 | Visual Foundation and Navigation      | In progress |
-| M03 | HTTP and Authentication               | Planned     |
-| M04 | Public Discovery                      | Planned     |
-| M05 | Reading Experience                    | Planned     |
-| M06 | Personal Library and Reading Progress | Planned     |
-| M07 | Creator Work Management               | Planned     |
-| M08 | Creator Publication                   | Planned     |
-| M09 | Reporting and Moderation              | Planned     |
-| M10 | MVP Stabilization                     | Planned     |
+Status definitions:
 
-M01 was completed on December 3, 2026.
+| Status      | Meaning                                             |
+| ----------- | --------------------------------------------------- |
+| Planned     | Implementation has not started.                     |
+| In progress | Applicable implementation or closure work remains.  |
+| Blocked     | A dependency or unresolved issue prevents progress. |
+| Completed   | Applicable completion criteria have been satisfied. |
 
-The milestone established the development foundation, automated validation infrastructure, continuous integration, and protected pull request integration workflow.
+Code implementation, local validation, manual validation, remote validation,
+protected integration, and milestone completion remain distinct
+responsibilities.
 
-The current milestone is M02.
-
-Its first development branch, `feature/application-shell`, has completed its planned code implementation and local validation.
-
-The remaining Application Shell documentation and integration responsibilities must be completed before the branch is considered complete.
-
-M03 through M10 remain planned.
-
-Milestone status must be updated according to confirmed implementation and validation evidence.
-
-The current milestone status register is maintained in Section 29.
-
-## 5. Milestone Dependencies
-
-The planned implementation follows a primarily sequential development strategy.
+### 2.2. Preferred Implementation Sequence
 
 ```mermaid
 flowchart TD
@@ -168,7 +148,7 @@ flowchart TD
     M03["M03 - HTTP and Authentication"]
     M04["M04 - Public Discovery"]
     M05["M05 - Reading Experience"]
-    M06["M06 - Library and Reading Progress"]
+    M06["M06 - Personal Library and Reading Progress"]
     M07["M07 - Creator Work Management"]
     M08["M08 - Creator Publication"]
     M09["M09 - Reporting and Moderation"]
@@ -187,29 +167,117 @@ flowchart TD
     M10 --> Release
 ```
 
-This sequence represents the preferred implementation order.
+This sequence supports focused solo development.
 
-It does not imply that every milestone is technically dependent on every immediately preceding milestone.
+It does not imply that every milestone is technically dependent on every
+immediately preceding milestone.
 
-For example, creator work management primarily depends on application foundations, authentication, and HTTP integration rather than personal library functionality.
+For example, Creator Work Management primarily depends on the application
+foundation and authentication infrastructure rather than personal library
+functionality.
 
-The sequential approach supports focused solo development and reduces unnecessary concurrent work.
+### 2.3. Development Branch Inventory
 
-## 6. M01 — Technical Foundation
+The original M01 through M09 implementation plan contained 35 development
+branches.
+
+The additional Technical Foundation documentation closure branch increased
+the inventory to 36.
+
+| Milestone | Planned Inventory | Completed | In Progress | Not Started |
+| --------- | ----------------: | --------: | ----------: | ----------: |
+| M01       |                 5 |         5 |           0 |           0 |
+| M02       |                 3 |         1 |           1 |           1 |
+| M03       |                 5 |         0 |           0 |           5 |
+| M04       |                 3 |         0 |           0 |           3 |
+| M05       |                 4 |         0 |           0 |           4 |
+| M06       |                 3 |         0 |           0 |           3 |
+| M07       |                 5 |         0 |           0 |           5 |
+| M08       |                 5 |         0 |           0 |           5 |
+| M09       |                 3 |         0 |           0 |           3 |
+| **Total** |            **36** |     **6** |       **1** |      **29** |
+
+Candidate M10 stabilization branches remain conditional and are excluded
+from this fixed planning reference.
+
+Approximately 16.67% of the current branch inventory has been completed
+and integrated.
+
+Branch counts represent organizational progress rather than equivalent units
+of development effort or functional completion.
+
+### 2.4. Current Development Reference
+
+| Reference             | Value                   |
+| --------------------- | ----------------------- |
+| Current milestone     | M02                     |
+| Development branch    | `feature/design-tokens` |
+| Latest code commit    | `1898b74`               |
+| Current phase         | Documentation closure   |
+| Code increments       | 6 of 6 completed        |
+| Total increments      | 6 of 7 completed        |
+| Protected integration | Pending                 |
+
+The Application Shell was previously integrated through pull request #6.
+
+Its merge commit is `3fa7fa5`.
+
+All six design tokens code increments have been committed and pushed.
+
+Consolidated local automated validation was successfully executed on
+December 7, 2026, against the code implementation and the documentation
+revision available at that time.
+
+Documentation refinement and consolidated automated revalidation were
+completed on December 8, 2026.
+
+Local browser inspection has been partially confirmed, with no application
+defect requiring a code correction identified.
+
+Final evidence documentation, applicable manual validation confirmation,
+and protected integration remain pending.
+
+Detailed validation evidence is maintained in
+[Testing Strategy](./TESTING.md).
+
+### 2.5. Automated Quality Baseline
+
+| Metric             | Technical Foundation | Application Shell | Design Tokens |
+| ------------------ | -------------------: | ----------------: | ------------: |
+| Test files         |                    1 |                 5 |             7 |
+| Passing tests      |                    2 |                33 |            55 |
+| Statement coverage |                  50% |            95.45% |        98.36% |
+| Branch coverage    |                 100% |            87.50% |        95.65% |
+| Function coverage  |                 100% |              100% |          100% |
+| Line coverage      |                  50% |            95.45% |        98.33% |
+
+These measurements correspond to distinct implementation baselines.
+
+The Design Tokens coverage values were confirmed by the consolidated
+December 7 execution.
+
+Detailed test scenarios, historical measurements, and coverage findings
+remain in [Testing Strategy](./TESTING.md).
+
+Dependency inventories, runtime versions, and detailed build measurements
+remain in [Technology Stack](./TECH_STACK.md).
+
+Automated quality metrics must not be interpreted as a functional completion
+percentage.
+
+## 3. M01 — Technical Foundation
 
 **Status:** Completed.
 
 **Completion date:** December 3, 2026.
 
-### 6.1. Objective
+### 3.1. Objective and Dependencies
 
-Establish the frontend application, development environment, code quality infrastructure, automated testing foundation, technical documentation, continuous integration, and repository protection.
+Establish the frontend application, reproducible development environment,
+code quality infrastructure, automated testing, planning documentation,
+continuous integration, and repository protection.
 
-This milestone prepares the repository for subsequent functional implementation.
-
-The milestone establishes a reproducible development foundation and a protected integration workflow.
-
-### 6.2. Prerequisites
+Initial prerequisites:
 
 - Completed backend MVP reference.
 - Approved frontend planning.
@@ -218,802 +286,227 @@ The milestone establishes a reproducible development foundation and a protected 
 
 All prerequisites have been satisfied.
 
-### 6.3. Development Branches
+### 3.2. Completed Development Branches
 
-| Branch                     | Responsibility                                     | Status    |
-| -------------------------- | -------------------------------------------------- | --------- |
-| `chore/frontend-bootstrap` | Initialize the React and Vite application.         | Completed |
-| `chore/frontend-tooling`   | Establish code quality and testing infrastructure. | Completed |
-| `docs/frontend-planning`   | Consolidate approved frontend planning.            | Completed |
-| `ci/frontend-validation`   | Establish automated CI validation.                 | Completed |
+| Branch                                 | Responsibility                               |
+| -------------------------------------- | -------------------------------------------- |
+| `chore/frontend-bootstrap`             | Initialize React, TypeScript, and Vite.      |
+| `chore/frontend-tooling`               | Establish development and testing tools.     |
+| `docs/frontend-planning`               | Consolidate approved frontend planning.      |
+| `ci/frontend-validation`               | Establish automated continuous integration.  |
+| `docs/technical-foundation-completion` | Document and validate protected integration. |
 
-All four originally planned development branches have been successfully merged into `main`.
+All five branches have been completed and merged into `main`.
 
-The initial planning documentation merge was synchronized locally at commit `54065e6`.
+The fifth branch was introduced as an additional milestone closure
+responsibility.
 
-The continuous integration branch was completed through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
+It did not expand the functional MVP scope.
 
-The initial and final pull request CI executions completed successfully.
+### 3.3. Established Capabilities
 
-Following integration into `main`, the workflow was also successfully executed on the repository's default branch.
+#### Application and Runtime
 
-The repository protection ruleset was subsequently created and activated.
-
-#### Additional Milestone Closure Branch
-
-An additional documentation branch was introduced after the original four development branches were completed.
-
-| Branch                                 | Responsibility                                       | Status    |
-| -------------------------------------- | ---------------------------------------------------- | --------- |
-| `docs/technical-foundation-completion` | Document branch protection and validate integration. | Completed |
-
-This branch recorded the established repository protection configuration, documented mandatory continuous integration requirements, and supported the first practical validation of the protected pull request integration workflow.
-
-The branch did not introduce application functionality, additional dependencies, or new architectural requirements.
-
-The Technical Foundation milestone therefore consists of four originally planned development branches and one additional documentation closure branch.
-
-All five branches have been completed and merged.
-
-Branch counts indicate organizational progress rather than equal units of effort or functional completion.
-
-### 6.4. Application Bootstrap
-
-The `chore/frontend-bootstrap` branch established:
-
-- React.
-- React DOM.
+- React and React DOM.
 - TypeScript.
 - Vite.
-- Initial ESLint configuration.
+- Minimal application entry point and initial content.
+- Initial global styling.
 - Node.js version configuration.
-- npm dependency management.
-- Committed dependency lockfile.
-- Minimal application entry point.
-- Initial application content.
-- Initial global styles.
-- Repository documentation.
+- npm dependency management and committed lockfile.
 
 The original Vite demonstration content was removed.
 
-The resulting application remained intentionally minimal.
+#### Development Tooling
 
-### 6.5. Development Tooling
-
-The `chore/frontend-tooling` branch established:
-
-- Prettier configuration.
-- ESLint and Prettier compatibility.
+- ESLint.
+- Prettier.
 - EditorConfig.
-- Shared VS Code settings.
-- Recommended editor extensions.
+- Shared VS Code settings and recommended extensions.
 - Vitest.
-- React Testing Library.
-- Testing Library DOM.
+- React Testing Library and supporting testing libraries.
 - jsdom.
-- Testing Library jest-dom.
-- Testing Library user-event.
 - Shared test initialization.
 - Initial automated component tests.
-- V8 coverage reporting.
+- V8 coverage generation.
 - Integrated local validation scripts.
 
-### 6.6. Frontend Planning Documentation
+#### Planning Documentation
 
-The `docs/frontend-planning` branch consolidated:
+The planning branch established nine detailed technical documents and
+updated the README documentation index.
 
-- Functional and non-functional requirements.
-- User profiles and journeys.
-- Screen mapping and routes.
-- Technology stack.
-- Frontend architecture.
-- Design system.
-- API integration strategy.
-- Testing strategy.
-- Implementation roadmap.
+The initial planning integration was synchronized locally at commit
+`54065e6`.
 
-The README provides navigation to the detailed technical documentation.
+#### Continuous Integration
 
-The planning branch was merged into `main`, adding nine technical planning documents and updating the README documentation index.
+The workflow was introduced through
+[Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
 
-Documentation must distinguish implemented capabilities from planned behavior.
+Established infrastructure:
 
-### 6.7. Continuous Integration
-
-The `ci/frontend-validation` branch established the initial GitHub Actions workflow in [`.github/workflows/frontend-ci.yml`](../.github/workflows/frontend-ci.yml).
-
-The workflow was implemented, successfully validated, and merged into `main` through Pull Request #4.
-
-Continuous integration execution following integration into `main` also completed successfully.
-
-The continuous integration infrastructure is operational and is associated with the active repository protection configuration.
-
-#### Workflow Configuration
-
-| Configuration             | Value                   |
-| ------------------------- | ----------------------- |
-| Workflow name             | `Frontend CI`           |
-| Job identifier            | `validate`              |
-| Job name                  | `Frontend Validation`   |
-| Runner                    | `ubuntu-24.04`          |
-| Timeout                   | 20 minutes              |
-| Repository checkout       | `actions/checkout@v7`   |
-| Node.js setup             | `actions/setup-node@v7` |
-| Node.js version reference | `.nvmrc`                |
-| Dependency cache          | npm                     |
-| Dependency installation   | `npm ci`                |
-| Repository permissions    | `contents: read`        |
-
-The workflow disables checkout credential persistence and cancels superseded executions within the same concurrency group.
-
-Implemented workflow responsibilities:
-
-- Repository checkout.
-- Node.js environment setup using `.nvmrc`.
-- Node.js and npm version reporting.
-- Clean dependency installation using `npm ci`.
-- Formatting validation.
-- ESLint validation.
-- TypeScript validation.
-- Automated test execution and V8 coverage generation using `npm run test:coverage`.
+- Workflow: `Frontend CI`.
+- Job: `Frontend Validation`.
+- Linux-based clean dependency installation.
+- Formatting, linting, and TypeScript validation.
+- Automated tests and V8 coverage.
 - Production build validation.
+- Pull request and main branch execution.
 
-Tests and coverage are executed in a single operation rather than running the same suite twice.
-
-Configured execution triggers:
-
-- Pull requests targeting `main`.
-- Pushes to `main`.
-- Manual workflow dispatch.
-
-Pull request execution and execution following integration into `main` have both been validated.
-
-Manual workflow dispatch is configured but has not been individually verified in the recorded execution evidence.
-
-The initial workflow does not require backend services or Playwright.
-
-No deployment, external coverage service, persistent coverage artifact upload, or mandatory coverage threshold is configured.
-
-The GitHub Actions extension (`github.vscode-github-actions`) is included in `.vscode/extensions.json` as an optional development tool.
-
-Its installation does not affect workflow execution.
-
-#### Initial Remote Validation
-
-The first successful remote execution was recorded on December 2, 2026, through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
-
-Clean dependency installation, formatting, linting, TypeScript validation, automated tests, coverage, and the production build completed successfully.
-
-The recorded results are summarized in Section 6.8 and detailed in the [Testing Strategy](./TESTING.md).
-
-#### Final Pull Request Validation
-
-Following the initial successful CI execution, four documentation files were updated:
-
-- `README.md`.
-- `docs/TECH_STACK.md`.
-- `docs/TESTING.md`.
-- `docs/ROADMAP.md`.
-
-The documentation update was validated using the integrated local validation workflow.
-
-The subsequent pull request CI execution completed successfully.
-
-Pull Request #4 was then merged into `main`.
-
-No application source code, dependencies, lockfiles, or automated test implementations were modified by the documentation update.
-
-#### Main Branch Validation
-
-The continuous integration workflow executed successfully following integration of Pull Request #4 into `main`.
-
-The established integration stages are:
-
-| Stage                                      | Status |
-| ------------------------------------------ | ------ |
-| Initial local validation                   | Passed |
-| Initial pull request CI execution          | Passed |
-| Local validation after documentation edits | Passed |
-| Final pull request CI execution            | Passed |
-| Pull Request #4 integration                | Merged |
-| Main branch CI execution                   | Passed |
-
-Detailed execution metrics remain associated with the first documented CI execution and the available local validation evidence.
-
-Individual timing, coverage, and dependency audit measurements from the subsequent remote executions have not been separately recorded.
+The workflow is maintained in
+[`.github/workflows/frontend-ci.yml`](../.github/workflows/frontend-ci.yml).
 
 #### Repository Protection
 
-After the workflow was successfully validated on `main`, the frontend repository protection ruleset was configured.
+The active `Protect main` ruleset requires:
 
-The ruleset is named `Protect main` and is active.
+- Pull request integration.
+- Successful required frontend validation.
+- Branch synchronization with `main`.
+- Resolution of outstanding review conversations.
+- The configured merge commit strategy.
 
-The required status check is `Frontend Validation`.
+The ruleset restricts force pushes and deletion of the protected branch.
 
-The continuous integration workflow executes validation.
+Detailed workflow and ruleset settings remain in
+[Technology Stack](./TECH_STACK.md).
 
-The repository ruleset enforces the configured integration requirements.
+### 3.4. Validation and Integration History
 
-The established branch protection configuration is documented in Sections 6.11 and 16.6.
+| Event                               | Result     |
+| ----------------------------------- | ---------- |
+| Initial local technical validation  | Passed     |
+| First remote CI execution           | Passed     |
+| Final Pull Request #4 validation    | Passed     |
+| Pull Request #4 integration         | Completed  |
+| Main branch CI execution            | Passed     |
+| Repository protection               | Active     |
+| Required Frontend Validation        | Configured |
+| Protected documentation integration | Completed  |
+| Post-merge validation               | Passed     |
+| Formal milestone closure            | Completed  |
 
-### 6.8. Recorded Technical Baseline
+The first successful remote execution was recorded on December 2, 2026.
 
-The completed bootstrap and tooling branches established the following local runtime and dependency baseline:
+The initial local and remote automated baseline contained two passing tests
+in one test file.
 
-| Technology | Version |
-| ---------- | ------- |
-| Node.js    | 22.23.5 |
-| npm        | 10.9.9  |
-| React      | 19.3.1  |
-| TypeScript | 6.0.3   |
-| Vite       | 8.4.0   |
-| ESLint     | 10.16.0 |
-| Prettier   | 3.10.1  |
-| Vitest     | 5.1.2   |
+The additional documentation closure branch established practical validation
+of the protected pull request workflow.
 
-Recorded automated validation:
+Its documentation changes did not introduce application functionality,
+new dependencies, workflow changes, or additional mandatory quality gates.
 
-| Metric                   |    Result |
-| ------------------------ | --------: |
-| Automated tests          |         2 |
-| Passed tests             |         2 |
-| Failed tests             |         0 |
-| Statement coverage       |       50% |
-| Branch coverage          |      100% |
-| Function coverage        |      100% |
-| Line coverage            |       50% |
-| JavaScript bundle        | 219.15 kB |
-| JavaScript bundle (gzip) |  68.55 kB |
-| CSS bundle               |   0.31 kB |
-| CSS bundle (gzip)        |   0.20 kB |
+Detailed historical execution results remain in
+[Testing Strategy](./TESTING.md).
 
-The recorded local npm audit for this baseline reported zero known vulnerabilities.
+### 3.5. Completion Criteria
 
-#### Initial Remote CI Baseline
-
-The first CI run in Pull Request #4 reproduced the local test results, coverage metrics, and reported production asset sizes.
-
-| Metric                                                        | Result |
-| ------------------------------------------------------------- | -----: |
-| Workflow duration                                             |   21 s |
-| Validation job duration                                       |   17 s |
-| Test files passed                                             |      1 |
-| Tests passed                                                  |      2 |
-| Tests failed                                                  |      0 |
-| Statement coverage                                            |    50% |
-| Branch coverage                                               |   100% |
-| Function coverage                                             |   100% |
-| Line coverage                                                 |    50% |
-| Known dependency vulnerabilities reported during installation |      0 |
-| Transformed modules                                           |     16 |
-| Production build duration                                     |  74 ms |
-
-The corresponding local build completed in 347 ms.
-
-The CSS and JavaScript artifact filenames remained `index-CvAa_uh8.css` and `index-ZZHtJv34.js`, respectively, in the recorded local and remote builds.
-
-Matching reported filenames and sizes do not independently establish byte-for-byte equality of all production assets.
-
-The Vitest test summary is available in GitHub Actions.
-
-Text coverage results are available in the workflow logs.
-
-HTML and LCOV reports are not uploaded as persistent artifacts by the initial workflow.
-
-The configured Node.js version is read from `.nvmrc`.
-
-The exact Node.js and npm versions reported by the remote runner have not been individually confirmed from the recorded execution evidence.
-
-These measurements provide a historical reference rather than mandatory performance or coverage targets.
-
-Build durations from different environments are not controlled performance benchmarks.
-
-A reported zero known vulnerabilities does not establish the absence of all security risks.
-
-#### Subsequent Local Validation
-
-After the CI documentation update, the integrated local validation workflow completed successfully.
-
-| Metric                    | Result |
-| ------------------------- | -----: |
-| Test files passed         |      1 |
-| Automated tests passed    |      2 |
-| Automated tests failed    |      0 |
-| Test execution duration   | 3.78 s |
-| Transformed modules       |     16 |
-| Production build duration | 262 ms |
-
-The reported production asset filenames and sizes remained unchanged.
-
-The documentation changes did not modify the application source code or dependency configuration.
-
-#### Established Integration Baseline
-
-| Capability                         | Status      |
-| ---------------------------------- | ----------- |
-| Local development environment      | Operational |
-| Reproducible dependency management | Operational |
-| Formatting and static analysis     | Operational |
-| TypeScript validation              | Operational |
-| Automated component tests          | Operational |
-| Coverage reporting                 | Operational |
-| Production build                   | Validated   |
-| Integrated local validation        | Operational |
-| Technical planning documentation   | Established |
-| GitHub Actions workflow            | Operational |
-| Linux dependency installation      | Validated   |
-| Pull request CI execution          | Validated   |
-| Main branch CI execution           | Validated   |
-| Main branch protection             | Active      |
-| Required frontend validation check | Configured  |
-| Protected pull request integration | Validated   |
-
-The Technical Foundation measurements remain preserved as historical records.
-
-The subsequent Application Shell implementation baseline is maintained in Section 7.4 and the corresponding Testing Strategy documentation.
-
-### 6.9. Completion Criteria
-
-#### Technical Foundation Criteria
-
-- [x] Independent frontend repository established.
-- [x] React, TypeScript, and Vite initialized.
-- [x] Node.js development environment established.
-- [x] Dependency lockfile committed.
-- [x] Minimal application rendering validated.
-- [x] Formatting infrastructure established.
-- [x] Static analysis established.
-- [x] TypeScript validation operational.
-- [x] Initial automated tests passing.
-- [x] Coverage reporting operational.
-- [x] Production build validated.
-- [x] Integrated local validation operational.
-- [x] Initial planning documentation completed and reviewed.
-- [x] README documentation index updated.
-- [x] GitHub Actions workflow implemented and validated in an initial pull request run.
+- [x] Independent frontend application established.
+- [x] Reproducible runtime and dependency management established.
+- [x] Application rendering and production build validated.
+- [x] Formatting, linting, and TypeScript validation operational.
+- [x] Automated tests and coverage generation operational.
+- [x] Integrated local validation established.
+- [x] Planning documentation completed and reviewed.
+- [x] GitHub Actions workflow implemented.
 - [x] Clean dependency installation validated in Linux CI.
-- [x] Initial remote formatting, lint, type, test, coverage, and build checks passing.
-- [x] GitHub Actions extension recommendation established.
-- [x] CI-related documentation changes reviewed and validated together.
-- [x] Final CI checks passing for the latest revision of Pull Request #4.
-- [x] All four originally planned Technical Foundation branches merged into `main`.
-- [x] Successful CI execution on `main` verified.
+- [x] Pull request and main branch CI execution validated.
 - [x] Main branch protection configured.
-- [x] Required validation status check configured.
+- [x] Required Frontend Validation configured.
+- [x] Protected pull request integration successfully exercised.
+- [x] Final documentation changes integrated.
+- [x] Post-merge CI execution validated.
+- [x] All applicable milestone closure responsibilities satisfied.
 
-#### Milestone Closure Criteria
+### 3.6. Outcome
 
-- [x] Final Technical Foundation documentation updated and reviewed.
-- [x] Final documentation changes validated locally.
-- [x] Final documentation changes reviewed for unintended modifications.
-- [x] Documentation pull request created against protected `main`.
-- [x] Required `Frontend Validation` status check satisfied.
-- [x] Applicable protected pull request integration requirements satisfied.
-- [x] Final documentation pull request merged using the configured merge method.
-- [x] Continuous integration execution following the final documentation merge validated.
-
-All applicable Technical Foundation and milestone closure criteria have been satisfied.
+M01 provides a reproducible, documented, and validated development
+foundation.
 
 The milestone was formally completed on December 3, 2026.
 
-The initial planning review does not establish that every backend contract or planned feature has been verified.
+No additional standalone Technical Foundation documentation branch is
+required solely to record the completed integration.
 
-Those responsibilities remain assigned to their corresponding implementation milestones.
+Completion of M01 does not establish implementation of the frontend
+functional MVP.
 
-### 6.10. Expected Outcome
-
-The frontend repository provides a reproducible, documented, and validated development foundation.
-
-The repository includes:
-
-- An independent frontend application.
-- An established local development environment.
-- Reproducible dependency management.
-- Formatting and static analysis infrastructure.
-- Automated testing infrastructure.
-- Code coverage reporting.
-- Production build validation.
-- Technical planning documentation.
-- Operational continuous integration.
-- Active main branch protection.
-- Mandatory pull request validation.
-- A documented and validated integration workflow.
-
-The expected Technical Foundation outcome has been achieved.
-
-Completion of M01 does not establish that functional frontend MVP requirements have already been implemented.
-
-### 6.11. Repository Protection Configuration
-
-The frontend repository uses GitHub repository rulesets to protect its default branch.
-
-The ruleset was created after Pull Request #4 was merged and continuous integration execution on `main` succeeded.
-
-#### Ruleset Configuration
-
-| Configuration       | Value          |
-| ------------------- | -------------- |
-| Ruleset name        | `Protect main` |
-| Ruleset type        | Branch ruleset |
-| Enforcement status  | Active         |
-| Target branches     | Default branch |
-| Protected branch    | `main`         |
-| Bypass list         | None           |
-| Active branch rules | 4              |
-
-The ruleset targets the default branch rather than all development branches.
-
-No bypass actors are configured.
-
-The ruleset is managed through GitHub repository settings.
-
-#### Active Branch Rules
-
-| Rule                                  | Responsibility                                |
-| ------------------------------------- | --------------------------------------------- |
-| Restrict deletions                    | Prevent deletion of the protected branch.     |
-| Require a pull request before merging | Require integration through pull requests.    |
-| Require status checks to pass         | Enforce the required frontend validation job. |
-| Block force pushes                    | Protect the established branch history.       |
-
-Ordinary development branches remain available for incremental implementation, testing, documentation, commits, and pushes.
-
-#### Pull Request Requirements
-
-| Configuration                         | Value    |
-| ------------------------------------- | -------- |
-| Required approvals                    | 0        |
-| Code Owners review required           | Disabled |
-| Approval of most recent push required | Disabled |
-| Conversation resolution required      | Enabled  |
-| Allowed merge method                  | Merge    |
-| Squash merge                          | Disabled |
-| Rebase merge                          | Disabled |
-| Linear history required               | Disabled |
-
-The project is initially maintained by one developer.
-
-The configured workflow therefore does not require mandatory approval from an additional reviewer.
-
-Meaningful review remains an expected responsibility before integration.
-
-The selected merge method preserves individual development commits and their relationship with the corresponding pull request.
-
-#### Required Status Check
-
-| Configuration                                    | Value                 |
-| ------------------------------------------------ | --------------------- |
-| Workflow                                         | `Frontend CI`         |
-| Job identifier                                   | `validate`            |
-| Required status check                            | `Frontend Validation` |
-| Status check source                              | GitHub Actions        |
-| Require status checks to pass                    | Enabled               |
-| Require branches to be up to date before merging | Enabled               |
-| Do not require status checks on creation         | Disabled              |
-
-The required validation covers:
-
-- Clean dependency installation.
-- Formatting validation.
-- Static analysis.
-- TypeScript validation.
-- Automated test execution.
-- Coverage generation.
-- Production build validation.
-
-No minimum coverage percentage is currently enforced.
-
-No separate browser-based E2E check is currently required.
-
-The applicable validation must correspond to the latest relevant pull request revision.
-
-The development branch must be up to date with `main` before integration.
-
-Detailed validation requirements are maintained in the [Testing Strategy](./TESTING.md).
-
-### 6.12. Final Documentation and Protected Integration
-
-The final Technical Foundation documentation update was completed through:
-
-`docs/technical-foundation-completion`
-
-The affected documentation files were:
-
-| Document             | Responsibility                                      |
-| -------------------- | --------------------------------------------------- |
-| `README.md`          | Record project status and active integration rules. |
-| `docs/TECH_STACK.md` | Record established repository infrastructure.       |
-| `docs/TESTING.md`    | Record mandatory validation and quality gates.      |
-| `docs/ROADMAP.md`    | Record milestone progress and completion criteria.  |
-
-The branch did not introduce:
-
-- New application functionality.
-- New production dependencies.
-- New development dependencies.
-- Changes to the existing test suite.
-- Changes to the continuous integration workflow.
-- Additional mandatory quality gates.
-
-#### Consolidated Local Validation
-
-The final documentation changes were validated together using:
-
-```bash
-npm run format
-npm run check
-```
-
-The Git diff was reviewed to preserve the documentation-only scope.
-
-The integrated local validation completed successfully.
-
-The two existing automated tests passed, and the production build remained operational.
-
-#### Protected Pull Request Validation
-
-The final documentation pull request was successfully validated and merged under the active repository ruleset.
-
-The local `main` branch was synchronized following integration.
-
-The resulting continuous integration execution on `main` was successfully validated.
-
-The active ruleset configuration and successful practical integration represent distinct validation responsibilities.
-
-Destructive operations such as force pushes or branch deletion are not required to validate the normal permitted development workflow.
-
-Successful protected pull request integration does not independently demonstrate that every possible prohibited operation has been attempted and rejected.
-
-#### Formal Milestone Closure
-
-The following conditions have been satisfied:
-
-- The final documentation changes were validated.
-- The final documentation pull request satisfied the applicable repository ruleset.
-- The documentation pull request was successfully merged.
-- The resulting continuous integration execution on `main` succeeded.
-- The applicable completion criteria were reviewed.
-
-M01 was formally completed on December 3, 2026.
-
-The previous documentation revision represented a pre-merge snapshot.
-
-The confirmed completion status and date are recorded in this Application Shell documentation update, following the established milestone closure convention.
-
-No additional standalone Technical Foundation documentation branch is required solely to record the completed integration.
-
-### 6.13. Transition to M02
-
-Following formal completion of the Technical Foundation, frontend development proceeded to:
-
-**M02 — Visual Foundation and Navigation**
-
-The first development branch is:
-
-`feature/application-shell`
-
-The established development tooling, validation infrastructure, and repository protection remain operational.
-
-The initial application composition, routing, shared layouts, navigation, and accessibility-related infrastructure have been implemented in this branch.
-
-No backend-dependent frontend functionality was required to begin M02.
-
-The remaining implementation and integration responsibilities are defined in Section 7.
-
-## 7. M02 — Visual Foundation and Navigation
+## 4. M02 — Visual Foundation and Navigation
 
 **Status:** In progress.
 
-### 7.1. Objective
+### 4.1. Objective and Dependencies
 
-Establish the application composition, shared layouts, client-side routing, visual identity, theme management, and initial reusable interface components.
+Establish application composition, shared layouts, client-side routing,
+visual identity, theme management, and initial reusable interface components.
 
-The milestone provides the structural and visual foundation required by subsequent frontend functionality.
+Dependency:
 
-### 7.2. Dependencies
-
-- M01 — Technical Foundation.
+- Completed M01 — Technical Foundation.
 
 The required dependency has been satisfied.
 
-### 7.3. Development Branches
+### 4.2. Development Branches
 
-| Branch                      | Responsibility                                           | Status      |
-| --------------------------- | -------------------------------------------------------- | ----------- |
-| `feature/application-shell` | Establish application composition, routing, and layouts. | In progress |
-| `feature/design-tokens`     | Establish shared styles, design tokens, and themes.      | Planned     |
-| `feature/shared-ui`         | Introduce initial reusable interface components.         | Planned     |
+| Branch                      | Responsibility                              | Status      |
+| --------------------------- | ------------------------------------------- | ----------- |
+| `feature/application-shell` | Application composition, routing, layouts.  | Completed   |
+| `feature/design-tokens`     | Shared visual values and theme foundations. | In progress |
+| `feature/shared-ui`         | Initial reusable interface components.      | Planned     |
 
-The Application Shell code implementation is complete and locally validated.
+The milestone does not require backend-dependent functionality.
 
-Its documentation update and protected integration remain pending.
+### 4.3. Application Shell
 
-The remaining two development branches have not yet been started.
+**Branch:** `feature/application-shell`.
 
-### 7.4. Application Shell
+**Status:** Completed and integrated.
 
-The `feature/application-shell` branch establishes the application composition and navigation infrastructure within `src/app`.
+**Pull request:** [Pull Request #6](https://github.com/WardAndre/metopa-frontend/pull/6).
 
-#### Implemented Capabilities
+**Merge commit:** `3fa7fa5`.
 
-The following capabilities have been implemented:
+**Historical validated code reference:** `343c68e`.
 
-- React Router 8.5.3 installed as an exact production dependency.
+#### Implemented Responsibilities
+
+- React Router 8.5.3 as an exact production dependency.
 - Declarative client-side routing.
 - Application composition root.
-- Main Layout.
-- Reader Layout.
-- Management Layout.
-- Initial route definitions covering all thirteen planned MVP URL patterns.
-- Shared navigation.
-- Contextual management navigation.
-- Unknown route handling.
-- Component-scoped styling through CSS Modules.
-- Initial responsive layout foundations.
+- Main, Reader, and Management layouts.
+- All thirteen planned MVP URL patterns.
+- General and contextual navigation.
+- Unknown route recovery.
+- Component-scoped CSS Modules.
+- Initial responsive layout structure.
 - Route-specific document titles.
 - Programmatically focusable main content.
 - Keyboard-accessible skip links.
-- Focus transfer during pathname navigation.
+- Navigation focus transfer.
 - Focus preservation during search parameter changes.
-- Semantic identification of the current navigation page.
-- Visual identification of active management sections.
-- Automated layout and routing integration tests.
-- Automated accessibility-related interaction tests.
+- Current-page and active-section semantics.
+- Automated layout, routing, and accessibility-oriented tests.
 
-The application uses the `react-router` package directly.
+The Management Layout uses an explicit presentation context to distinguish
+Creator Studio from administrative moderation.
 
-No additional routing, styling, or accessibility dependency has been introduced.
+This context does not establish authorization.
 
-#### Application Composition
+The Reader Layout remains independent of general application navigation.
 
-The current composition follows this relationship:
+The client-side fallback does not independently establish an HTTP 404
+response.
 
-```text
-main.tsx
-    └── StrictMode
-        └── App
-            └── BrowserRouter
-                └── AppRouter
-                    ├── MainLayout
-                    ├── ReaderLayout
-                    └── ManagementLayout
-```
+All feature-specific routes remain temporary representations until their
+corresponding functionality is implemented.
 
-The application entry point remains responsible for React initialization.
-
-The application composition establishes the browser router.
-
-Route definitions and navigation focus management are maintained in `AppRouter`.
-
-Each layout owns its primary content region and renders matching child routes through React Router's `Outlet`.
-
-The layouts are independent rather than nested inside one another.
-
-#### Implemented Source Organization
-
-```text
-src/
-├── app/
-│   ├── layouts/
-│   │   ├── MainLayout.module.css
-│   │   ├── MainLayout.test.tsx
-│   │   ├── MainLayout.tsx
-│   │   ├── ManagementLayout.module.css
-│   │   ├── ManagementLayout.test.tsx
-│   │   ├── ManagementLayout.tsx
-│   │   ├── ReaderLayout.module.css
-│   │   ├── ReaderLayout.test.tsx
-│   │   ├── ReaderLayout.tsx
-│   │   ├── SkipLink.module.css
-│   │   └── SkipLink.tsx
-│   ├── router/
-│   │   ├── AppRouter.test.tsx
-│   │   └── AppRouter.tsx
-│   ├── App.test.tsx
-│   └── App.tsx
-├── test/
-│   └── setup.ts
-├── index.css
-└── main.tsx
-```
-
-Feature directories and shared infrastructure will be introduced when corresponding implementation responsibilities emerge.
-
-Temporary route representations remain within the application routing implementation.
-
-For detailed architectural responsibilities and dependency boundaries, see the [Frontend Architecture](./ARCHITECTURE.md).
-
-#### Shared Layouts
-
-| Layout             | Established Responsibility                        |
-| ------------------ | ------------------------------------------------- |
-| `MainLayout`       | General navigation and public application pages.  |
-| `ReaderLayout`     | Dedicated reading and preview presentation.       |
-| `ManagementLayout` | Contextual creator and administrative management. |
-
-The Main and Management layouts provide keyboard-accessible skip links.
-
-The Reader Layout remains independent of general navigation and establishes a provisional dark reading environment.
-
-The Management Layout receives an explicit section context to distinguish Creator Studio from administrative moderation.
-
-This context controls presentation and does not establish authorization.
-
-#### Initial Route Coverage
-
-| Route                                                       | Layout     |
-| ----------------------------------------------------------- | ---------- |
-| `/`                                                         | Main       |
-| `/works/:workId`                                            | Main       |
-| `/login`                                                    | Main       |
-| `/register`                                                 | Main       |
-| `/library`                                                  | Main       |
-| `/works/:workId/read/:installmentId`                        | Reader     |
-| `/studio/works/:workId/installments/:installmentId/preview` | Reader     |
-| `/studio`                                                   | Management |
-| `/studio/works/new`                                         | Management |
-| `/studio/works/:workId`                                     | Management |
-| `/studio/works/:workId/edit`                                | Management |
-| `/studio/works/:workId/installments/:installmentId`         | Management |
-| `/admin/moderation`                                         | Management |
-
-A wildcard fallback handles unknown URLs within the Main Layout.
-
-The fallback provides a recovery link to the home route.
-
-The fallback represents a client-side navigation state and does not independently establish an HTTP 404 response.
-
-The thirteen route patterns represent the eleven planned primary screens, including the additional work editing and creator preview route contexts.
-
-Temporary route representations must not be presented as completed functional screens.
-
-For detailed screen and route responsibilities, see the [Screen Mapping](./SCREEN_MAPPING.md).
-
-#### Accessibility Foundations
-
-The Application Shell establishes:
-
-- Semantic header, navigation, and main content regions.
-- A consistent `main-content` identifier across the shared layouts.
-- Programmatically focusable main content through `tabIndex={-1}`.
-- Skip links that transfer focus to the main content region.
-- Document titles corresponding to the current page.
-- Focus transfer when the pathname changes.
-- Preservation of initial browser focus.
-- Focus preservation when only search parameters change.
-- Semantic identification of the current page through `aria-current`.
-- Separate visual identification of the active Creator Studio section.
-
-The initial focus policy is intended to support page navigation without unnecessarily interrupting interactions associated with URL search state.
-
-Future feature-specific interactions may require additional focus management.
-
-The current accessibility implementation does not establish complete WCAG conformance.
-
-#### Responsive Foundations
-
-The layouts use native CSS and CSS Modules.
-
-The current responsive implementation includes:
-
-- Flexible and wrapping header navigation.
-- Mobile-first Management Layout organization.
-- CSS Grid-based management workspace.
-- Navigation positioned above management content on smaller viewports.
-- Sidebar navigation on larger viewports.
-- Dynamic viewport height units with standard viewport height fallbacks.
-- A compact mobile management navigation region.
-- Flexible content columns.
-
-The Management Layout currently uses a provisional breakpoint of `48rem` and a desktop navigation width of `14rem`.
-
-The currently implemented visual values are provisional.
-
-Shared colors, typography, spacing, radii, themes, and focus styles remain responsibilities of `feature/design-tokens`.
+Detailed route and layout responsibilities remain in
+[Frontend Architecture](./ARCHITECTURE.md) and
+[Screen Mapping](./SCREEN_MAPPING.md).
 
 #### Implementation History
-
-The Application Shell has been developed through seven focused code commits.
 
 | Commit    | Description                                                       |
 | --------- | ----------------------------------------------------------------- |
@@ -1025,393 +518,614 @@ The Application Shell has been developed through seven focused code commits.
 | `bd78876` | `feat: establish initial application routes and navigation`       |
 | `343c68e` | `feat: improve application shell accessibility`                   |
 
-All seven code commits have been pushed to the corresponding remote development branch.
+All seven code increments were committed and pushed.
 
-The latest validated code reference is `343c68e`.
+Documentation was completed as a separate implementation responsibility
+within the same branch.
 
-The documentation update is maintained as a separate implementation responsibility within the same branch.
+#### Recorded Validation
 
-#### Automated Test Baseline
+Local validation date: December 4, 2026.
 
-The Application Shell test suite consists of five test files.
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      5 |
+| Automated tests    |     33 |
+| Failed tests       |      0 |
+| Statement coverage | 95.45% |
+| Branch coverage    | 87.50% |
+| Function coverage  |   100% |
+| Line coverage      | 95.45% |
 
-| Test File                   | Responsibility                          | Tests |
-| --------------------------- | --------------------------------------- | ----: |
-| `App.test.tsx`              | Application composition and rendering.  |     2 |
-| `MainLayout.test.tsx`       | Main layout behavior.                   |     4 |
-| `ReaderLayout.test.tsx`     | Reader layout behavior and reuse.       |     2 |
-| `ManagementLayout.test.tsx` | Management layout behavior.             |     4 |
-| `AppRouter.test.tsx`        | Routing, navigation, and accessibility. |    21 |
-| **Total**                   |                                         |    33 |
+Formatting, linting, TypeScript validation, automated tests, coverage,
+and the production build completed successfully.
 
-All 33 automated tests passed in the local development environment.
+The recorded dependency audit reported zero known vulnerabilities at the
+time of execution.
 
-The routing integration tests use `MemoryRouter`.
+The branch was subsequently integrated through pull request #6.
 
-The current tests verify:
+Detailed remote execution metrics and a complete manual browser validation
+record are not reproduced here.
 
-- Application composition.
-- Shared layout structure.
-- Route matching.
-- Child route rendering.
-- All thirteen planned MVP URL patterns.
-- Unknown route handling.
-- Navigation between layouts.
-- Contextual management navigation.
-- Current page and active section semantics.
-- Route-specific document titles.
-- Programmatic focus transfer.
-- Focus preservation during search parameter changes.
-- Keyboard activation of skip links.
-- Keyboard-based recovery from unknown routes.
+#### Completion Criteria
 
-These tests validate application infrastructure and placeholder behavior rather than completed business functionality.
+- [x] Application composition and routing established.
+- [x] Required shared layouts implemented.
+- [x] All thirteen planned route patterns represented.
+- [x] Navigation and unknown route recovery established.
+- [x] Initial responsive layout foundations implemented.
+- [x] Document title and navigation focus behavior implemented.
+- [x] Keyboard-accessible skip links implemented.
+- [x] Current-page and active-section semantics distinguished.
+- [x] Relevant automated tests implemented and passing.
+- [x] Local integrated validation and coverage completed.
+- [x] Dependency audit reviewed.
+- [x] Implementation and documentation changes committed and pushed.
+- [x] Pull request integration completed.
+- [x] Development branch merged into `main`.
 
-#### Local Validation Baseline
+The Application Shell is complete as an integrated development branch.
 
-The following results were recorded on December 4, 2026, for the Application Shell code represented by commit `343c68e`.
+Its completion does not independently establish complete browser
+compatibility, accessibility conformance, functional screen implementation,
+or M02 completion.
 
-| Metric                          |    Result |
-| ------------------------------- | --------: |
-| Test files passed               |         5 |
-| Automated tests passed          |        33 |
-| Automated tests failed          |         0 |
-| Statement coverage              |    95.45% |
-| Branch coverage                 |    87.50% |
-| Function coverage               |      100% |
-| Line coverage                   |    95.45% |
-| Covered statements              |     21/22 |
-| Covered branches                |       7/8 |
-| Covered functions               |     13/13 |
-| Covered lines                   |     21/22 |
-| Transformed production modules  |       102 |
-| HTML                            |   0.39 kB |
-| HTML (gzip)                     |   0.26 kB |
-| CSS                             |   2.10 kB |
-| CSS (gzip)                      |   0.79 kB |
-| JavaScript                      | 262.12 kB |
-| JavaScript (gzip)               |  82.97 kB |
-| Local production build duration |    399 ms |
+### 4.4. Design Tokens and Theme Foundation
 
-The integrated local validation and coverage-enabled test execution both completed successfully.
+**Branch:** `feature/design-tokens`.
 
-The latest dependency audit performed during Application Shell development reported zero known vulnerabilities.
+**Status:** In progress.
 
-No dependency changes were introduced during the subsequent accessibility implementation.
+**Code implementation:** Completed.
 
-The remaining uncovered statement and line belong to `main.tsx`.
+**Latest validated code reference:** `1898b74`.
 
-One conditional branch remains uncovered in `ManagementLayout.tsx`.
+**Current phase:** Documentation closure.
 
-The existing coverage results are accepted as the current implementation baseline.
+#### Objective
 
-Tests are not introduced solely to achieve particular coverage percentages.
+Establish shared styling infrastructure, semantic visual values, theme
+management, and initial visual accessibility conventions.
 
-The standard Vitest isolation configuration remains unchanged.
+The implementation follows the approved editorial minimalism direction
+without introducing unnecessary architectural complexity or dependencies.
 
-These measurements represent local validation evidence rather than controlled performance benchmarks.
+#### Implementation History
 
-The Application Shell pull request CI baseline has not yet been established.
+| Increment | Commit    | Description                                              |
+| --------: | --------- | -------------------------------------------------------- |
+|         1 | `997b8e6` | `feat: establish shared design tokens`                   |
+|         2 | `8eb64bc` | `feat: establish light and dark themes`                  |
+|         3 | `7e74b9c` | `feat: implement application theme management`           |
+|         4 | `f4a27aa` | `feat: introduce theme preference control`               |
+|         5 | `d19e808` | `refactor: migrate application layouts to design tokens` |
+|         6 | `1898b74` | `feat: refine visual accessibility foundations`          |
 
-Detailed testing and coverage information is maintained in the [Testing Strategy](./TESTING.md).
+All six code increments have been committed and pushed.
 
-#### Validation Boundaries
+The seventh increment consolidates documentation and prepares the branch
+for protected integration.
 
-The current automated validation establishes confidence in the implemented routing, layout, navigation, and selected accessibility-related behaviors.
+Planned documentation commit:
 
-It does not independently establish:
+```text
+docs: document design tokens and theme foundations
+```
 
-- Complete responsive behavior across all devices.
-- Complete assistive technology compatibility.
-- Complete WCAG conformance.
-- Backend integration.
-- Authentication or authorization.
-- Functional reader behavior.
-- Functional creator workflows.
-- Functional administrative moderation.
-- Production readiness.
+The documentation commit identifier will be established after the changes
+have been committed.
 
-Browser-based layout and accessibility verification remain necessary alongside automated component and routing tests.
+#### Increment Responsibilities
+
+| Increment                        | Implemented Responsibility                                                                                                                      |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Shared design tokens         | Shared stylesheet organization, system font stack, typography, spacing, borders, radii, and global style consumption.                           |
+| 2 — Light and dark themes        | Semantic color values, native `color-scheme` behavior, and CSS `light-dark()` resolution.                                                       |
+| 3 — Application theme management | ThemeProvider, shared context, system preference subscriptions, effective theme resolution, preference persistence, and lifecycle cleanup.      |
+| 4 — Theme preference control     | Native ThemeSelector, integration into Main and Management layouts, context tests, and application integration tests.                           |
+| 5 — Layout token migration       | Token-based Main, Management, Reader, and SkipLink styling.                                                                                     |
+| 6 — Visual accessibility         | Shared focus indicators, semantic control boundaries, interactive target sizing, responsive refinements, and initial forced-colors adaptations. |
+| 7 — Documentation closure        | Cross-document consistency, accurate validation records, final review, and integration preparation.                                             |
+
+The first six increments are complete.
+
+The seventh increment remains in progress.
+
+#### Established Visual and Theme Capabilities
+
+The current implementation establishes:
+
+- Shared structural and semantic design tokens.
+- Light and dark color palettes.
+- System, light, and dark theme preferences.
+- Application-wide ThemeProvider.
+- Shared typed ThemeContext and `useTheme()` Hook.
+- Native ThemeSelector.
+- Browser-local preference persistence.
+- Root document theme synchronization.
+- Recoverable browser storage failure handling.
+- System preference subscription cleanup.
+- Token-based shared layout styling.
+- Dedicated dark reader presentation.
+- Shared focus conventions.
+- Interactive target sizing.
+- Initial forced-colors adaptations.
+
+The selected preference is stored under `metopa.theme`.
+
+Selected preference and resolved effective theme remain distinct.
+
+The theme system is independent of authentication and backend state.
+
+Detailed token values, palettes, responsive conventions, and accessibility
+considerations remain in [Design System](./DESIGN_SYSTEM.md).
+
+#### Current Application Composition
+
+```text
+main.tsx
+    └── StrictMode
+        └── App
+            └── ThemeProvider
+                └── BrowserRouter
+                    └── AppRouter
+                        ├── MainLayout
+                        │   └── ThemeSelector
+                        ├── ReaderLayout
+                        └── ManagementLayout
+                            └── ThemeSelector
+```
+
+Application-level composition and providers remain within `src/app`.
+
+Shared theme contracts, controls, and styles remain within `src/shared`.
+
+The shared theme infrastructure does not depend on application-level
+provider implementation.
+
+Feature directories will be introduced when their corresponding
+responsibilities emerge.
+
+Detailed architecture remains in
+[Frontend Architecture](./ARCHITECTURE.md).
+
+#### Reader Presentation
+
+Public reading and creator preview reuse the dedicated Reader Layout.
+
+The layout establishes a local dark color-scheme context independently
+of the selected application preference.
+
+Neither reader context exposes ThemeSelector.
+
+Entering a reader route must not replace the persisted application
+preference.
+
+Both routes still render placeholder content.
+
+Future reader implementation must preserve artwork colors, proportions,
+and backend-defined page ordering.
+
+The theme system must not globally recolor or invert artwork.
+
+#### Consolidated Automated Validation
+
+Validation date: December 7, 2026.
+
+Validated code reference: `1898b74`.
+
+The execution included the documentation revision available at that time.
+
+Executed commands:
+
+```bash
+npm run format
+npm run check
+npm run test:coverage
+git --no-pager diff --check
+git --no-pager diff --stat
+```
+
+| Validation Responsibility | Result |
+| ------------------------- | ------ |
+| Formatting                | Passed |
+| ESLint                    | Passed |
+| TypeScript                | Passed |
+| Automated tests           | Passed |
+| Coverage generation       | Passed |
+| Production build          | Passed |
+| Git diff whitespace check | Passed |
+
+Recorded results:
+
+| Metric                         | Result |
+| ------------------------------ | -----: |
+| Test files passed              |      7 |
+| Automated tests passed         |     55 |
+| Automated tests failed         |      0 |
+| Statement coverage             | 98.36% |
+| Branch coverage                | 95.65% |
+| Function coverage              |   100% |
+| Line coverage                  | 98.33% |
+| Ordinary test duration         | 9.46 s |
+| Coverage execution duration    | 8.91 s |
+| Transformed production modules |    106 |
+| Production build duration      | 419 ms |
+
+The implementation adds 22 automated tests relative to the Application Shell
+baseline.
+
+The current provider, selector, and shared context achieved complete
+coverage across the four reported source coverage metrics.
+
+The uncovered application entry point and Management Layout branch remain
+documented in [Testing Strategy](./TESTING.md).
+
+Detailed bundle measurements remain in
+[Technology Stack](./TECH_STACK.md).
+
+The consolidated execution confirms a fresh coverage measurement after the
+CSS-only implementation increments.
+
+It does not validate documentation modifications introduced afterward.
+
+#### Infrastructure Preservation
+
+The design tokens branch introduces no additional production or development
+dependencies.
+
+It preserves the established:
+
+- Runtime and dependency baseline.
+- React Router configuration.
+- Vite and TypeScript configuration.
+- Formatting and linting infrastructure.
+- Vitest and Testing Library configuration.
+- Coverage configuration.
+- npm validation commands.
+- GitHub Actions workflow.
+- Repository protection requirements.
+
+No backend changes are required.
+
+#### Manual Browser Validation
+
+Applicable manual review includes:
+
+- Light, dark, and system theme behavior.
+- Theme preference restoration and navigation continuity.
+- Native theme control appearance and keyboard behavior.
+- Dedicated public reader and creator preview presentation.
+- Focus indicator visibility.
+- Skip link presentation and activation.
+- Interactive control contrast and target dimensions.
+- Responsive navigation and layout behavior.
+- Browser zoom and content reflow.
+- Forced-colors behavior where supported.
+- Modern CSS feature compatibility.
+- Initial theme presentation.
+- Browser console diagnostics.
+
+Representative viewport widths and detailed browser checklists remain in
+[Testing Strategy](./TESTING.md).
+
+A complete manual browser validation record has not been explicitly
+confirmed.
+
+Unchecked or unavailable validation scenarios must not be reported as
+passed.
+
+The implementation targets applicable WCAG 2.2 Level AA requirements
+without claiming complete conformance.
 
 #### Current Limitations
 
-Most feature-specific pages remain temporary placeholders.
+The current branch does not establish:
 
-The current application does not communicate with the backend.
+- A complete general-purpose shared component library.
+- A complete final brand identity.
+- Complete browser compatibility.
+- Complete WCAG conformance.
+- Account-synchronized theme preferences.
+- Live cross-tab preference synchronization.
+- Guaranteed absence of initial theme presentation differences.
+- Backend integration.
+- Authentication or authorization.
+- Functional public reading or creator preview.
+- Production deployment readiness.
 
-Dynamic route parameters do not trigger resource retrieval.
+The selected CSS and browser capabilities must be evaluated in intended
+browser environments.
 
-Routes intended for authenticated users and administrators do not currently expose private data or protected operations.
+#### Documentation Closure Scope
 
-Authentication and protected navigation remain responsibilities of M03.
+| Document                | Responsibility                                |
+| ----------------------- | --------------------------------------------- |
+| `README.md`             | Current project status and development guide. |
+| `docs/ARCHITECTURE.md`  | Theme composition and dependency boundaries.  |
+| `docs/DESIGN_SYSTEM.md` | Implemented visual foundations.               |
+| `docs/TECH_STACK.md`    | Technology and dependency baseline.           |
+| `docs/TESTING.md`       | Tests, coverage, and validation requirements. |
+| `docs/ROADMAP.md`       | Implementation and integration progress.      |
 
-The definitive visual foundation and reusable UI components remain responsibilities of the remaining M02 development branches.
+The documentation increment must preserve consistency with actual
+implementation behavior.
 
-#### Application Shell Completion Criteria
+It does not introduce additional application functionality.
 
-- [x] React Router dependency installed.
-- [x] Dependency compatibility validated locally.
-- [x] Application composition established.
-- [x] Declarative routing established.
-- [x] Main Layout implemented.
-- [x] Reader Layout implemented.
-- [x] Management Layout implemented.
-- [x] All thirteen planned MVP URL patterns established.
-- [x] Unknown route handling implemented.
-- [x] Shared navigation established.
-- [x] Contextual management navigation established.
-- [x] Component-scoped styling established.
-- [x] Initial responsive layout foundations implemented.
-- [x] Route-specific document titles implemented.
-- [x] Navigation focus management implemented.
-- [x] Focus preservation during search parameter changes implemented.
-- [x] Keyboard-accessible skip links implemented.
-- [x] Current page and active section semantics distinguished.
-- [x] Automated layout tests implemented.
-- [x] Automated routing integration tests implemented.
-- [x] Automated accessibility-related interaction tests implemented.
-- [x] Local integrated code validation completed.
-- [x] Code coverage generated and reviewed.
-- [x] Dependency audit completed.
-- [x] Implementation commits created and pushed.
-- [ ] Affected documentation updates completed.
-- [ ] Final documentation and integrated validation completed.
+#### Design Tokens Completion Criteria
+
+Implemented and validated responsibilities:
+
+- [x] Shared stylesheet and design token infrastructure established.
+- [x] Typography, spacing, borders, and semantic colors implemented.
+- [x] Light and dark themes implemented.
+- [x] Application ThemeProvider and shared context implemented.
+- [x] System and explicit preference handling implemented.
+- [x] Browser-local preference persistence implemented.
+- [x] Recoverable storage failure handling implemented.
+- [x] System subscription and document lifecycle cleanup implemented.
+- [x] Native ThemeSelector implemented.
+- [x] ThemeSelector integrated into Main and Management layouts.
+- [x] Shared layouts and SkipLink migrated to design tokens.
+- [x] Dedicated reader presentation established.
+- [x] Shared focus and interactive target conventions implemented.
+- [x] Initial forced-colors adaptations implemented.
+- [x] Provider, selector, and application integration tests implemented.
+- [x] Existing routing and layout regression coverage preserved.
+- [x] Six code increments committed and pushed.
+- [x] Consolidated local automated validation completed.
+- [x] All 55 automated tests passing.
+- [x] Fresh consolidated coverage generated and reviewed.
+- [x] Production build validated.
+
+Remaining closure responsibilities:
+
+- [ ] Applicable manual browser validation confirmed.
+- [ ] Applicable responsive and accessibility findings reviewed.
+- [ ] Unavailable or unverified scenarios documented.
+- [ ] Documentation refinement completed.
+- [ ] Cross-document consistency reviewed.
+- [ ] Final documentation revision formatted and validated.
+- [ ] Final coverage findings reviewed where applicable.
 - [ ] Final Git diff reviewed.
 - [ ] Documentation changes committed and pushed.
 - [ ] Pull request created and reviewed.
-- [ ] Required `Frontend Validation` status check satisfied.
-- [ ] Applicable protected integration requirements satisfied.
+- [ ] Required Frontend Validation satisfied.
+- [ ] Applicable repository integration requirements satisfied.
 - [ ] Development branch merged into `main`.
-- [ ] Continuous integration execution following integration validated.
+- [ ] Local main branch synchronized.
+- [ ] Post-merge CI execution reviewed.
 
-The Application Shell branch remains in progress until the applicable integration criteria have been satisfied.
+The branch remains in progress until its applicable closure criteria have
+been satisfied.
 
-### 7.5. Design Tokens
-
-**Planned branch:** `feature/design-tokens`.
-
-Introduce shared styling infrastructure.
-
-Expected capabilities:
-
-- Global style foundations.
-- System font stack.
-- Semantic color tokens.
-- Typography tokens.
-- Spacing tokens.
-- Border radius tokens.
-- Shared border conventions.
-- Light theme.
-- Dark theme.
-- System theme preference.
-- Explicit theme selection.
-- Non-sensitive theme preference persistence.
-- Consistent focus indicators.
-
-The visual direction follows editorial minimalism.
-
-The final brand treatment and accessibility-validated color combinations will be established during implementation.
-
-The current Application Shell styles provide the initial migration context.
-
-Implementation should review the provisional layout values and replace them with shared visual foundations where appropriate.
-
-Existing routing, layout behavior, semantic regions, and keyboard navigation should remain operational throughout the transition.
-
-The design tokens implementation should preserve the dedicated reading environment and original artwork presentation requirements.
-
-Theme infrastructure should be introduced only to the extent required by the approved visual foundation.
-
-Detailed visual requirements remain defined in the [Design System](./DESIGN_SYSTEM.md).
-
-### 7.6. Shared UI Components
+### 4.5. Shared UI Components
 
 **Planned branch:** `feature/shared-ui`.
 
-Introduce reusable components when required by the initial application interfaces.
+**Status:** Planned.
 
-Potential components include:
+#### Objective and Dependencies
 
-- Button.
-- Input.
-- Select.
-- LoadingIndicator.
-- EmptyState.
-- ErrorState.
-- Dialog.
-- ConfirmationDialog.
+Introduce the initial reusable interface components required by upcoming
+functional features.
 
-Not every candidate component must be implemented before feature development begins.
+Dependencies:
 
-Shared components should build upon the established design tokens, accessibility conventions, and styling infrastructure.
+- Completed Application Shell integration.
+- Completed Design Tokens integration.
+- Established visual conventions.
+- Established component testing infrastructure.
 
-The component set should remain proportional to actual implementation requirements.
+The branch should begin after successful protected integration of
+`feature/design-tokens`.
 
-Feature-specific behavior should remain outside general-purpose shared interface components.
+#### Candidate Components
 
-### 7.7. Validation
+| Component          | Intended Responsibility                      |
+| ------------------ | -------------------------------------------- |
+| Button             | Shared actionable control.                   |
+| Input              | Accessible form input.                       |
+| Select             | Accessible selection control.                |
+| LoadingIndicator   | Pending operation feedback.                  |
+| EmptyState         | Contextual empty collection information.     |
+| ErrorState         | Contextual operation failure information.    |
+| Dialog             | Accessible contextual interaction container. |
+| ConfirmationDialog | Confirmation of consequential operations.    |
 
-Relevant milestone testing includes:
+The final initial component inventory must be reviewed against actual MVP
+requirements before implementation.
 
-| Validation Responsibility                 | Current Status    |
-| ----------------------------------------- | ----------------- |
-| Application composition                   | Locally validated |
-| Initial route rendering                   | Locally validated |
-| Layout selection and navigation           | Locally validated |
-| Unknown route behavior                    | Locally validated |
-| Route-specific document titles            | Locally validated |
-| Navigation focus management               | Locally validated |
-| Keyboard activation of skip links         | Locally validated |
-| Current page and active section semantics | Locally validated |
-| Initial responsive layout implementation  | Implemented       |
-| Theme selection                           | Planned           |
-| System preference resolution              | Planned           |
-| Theme persistence                         | Planned           |
-| Shared component behavior                 | Planned           |
-| Complete milestone responsive review      | Pending           |
-| Complete milestone accessibility review   | Pending           |
-| Application Shell remote CI validation    | Pending           |
-| Milestone integration                     | Pending           |
+Not every candidate must be implemented immediately.
 
-The remaining M02 branches must preserve existing application behavior and relevant automated test coverage.
+The existence of a candidate does not establish a mandatory implementation
+requirement.
 
-Tests should be introduced alongside new implementation responsibilities.
+Existing ThemeSelector and SkipLink components should remain focused unless
+a concrete shared abstraction requirement emerges.
 
-Responsive and accessibility validation must remain proportional to the capabilities actually implemented.
+#### Implementation Principles
 
-### 7.8. Completion Criteria
+Shared components should:
 
-- [x] Application composition established.
-- [x] Client-side routing operational.
-- [x] Required shared layouts established.
-- [x] Initial navigation operational.
-- [x] Unknown route handling established.
-- [x] Initial accessibility-related navigation behavior established.
-- [ ] Application Shell documentation and integration completed.
-- [ ] Global style foundations established.
-- [ ] Shared design tokens established.
-- [ ] Light and dark themes operational.
-- [ ] System theme preference supported.
-- [ ] Explicit theme selection and persistence operational.
-- [ ] Required initial shared components available.
-- [ ] Relevant automated tests passing for the complete milestone.
-- [ ] Responsive behavior reviewed across the completed milestone.
-- [ ] Applicable accessibility considerations reviewed.
-- [ ] Required CI checks passing for all applicable branches.
-- [ ] Milestone changes merged into `main`.
+- Consume established design tokens.
+- Respect light and dark themes.
+- Prefer native HTML semantics.
+- Preserve accessible names and interaction behavior.
+- Use established focus conventions.
+- Respect interactive target sizing.
+- Support flexible and responsive layouts.
+- Expose explicit typed component contracts.
+- Remain independent of feature-specific business behavior.
+- Include appropriate automated tests.
 
-The Application Shell implementation does not independently establish M02 completion.
+An external UI component framework is not required.
 
-All three M02 development branches must satisfy their applicable implementation, documentation, validation, and integration criteria.
+The branch must not introduce a separate visual system.
 
-### 7.9. Expected Outcome
+#### Completion Criteria
 
-The frontend has a consistent visual and navigation foundation ready for HTTP integration and feature implementation.
+- [ ] Initial component inventory reviewed.
+- [ ] Required initial shared components implemented.
+- [ ] Typed component contracts established.
+- [ ] Shared design tokens consumed.
+- [ ] Theme behavior preserved.
+- [ ] Applicable semantics, keyboard interaction, and focus behavior validated.
+- [ ] Relevant loading, disabled, empty, and error states covered.
+- [ ] Component tests implemented.
+- [ ] Existing regression tests passing.
+- [ ] Applicable responsive and accessibility review completed.
+- [ ] Relevant documentation updated.
+- [ ] Integrated local validation and coverage reviewed.
+- [ ] Final Git diff reviewed.
+- [ ] Implementation and documentation changes committed and pushed.
+- [ ] Required remote validation satisfied.
+- [ ] Protected integration completed.
+- [ ] Main branch CI execution reviewed.
 
-The completed foundation includes:
+The exact implementation increments will be established when the branch
+begins.
 
-- Application composition.
-- Shared layouts.
-- Client-side routing.
-- Responsive navigation.
-- Accessibility-oriented navigation behavior.
-- Shared visual conventions.
-- Theme management.
-- Initial reusable interface components.
+### 4.6. M02 Milestone Completion Criteria
 
-No complete backend-dependent functionality is required by this milestone.
+- [x] Application composition and client-side routing established.
+- [x] Required shared application layouts implemented.
+- [x] Initial navigation and accessibility-oriented behavior established.
+- [x] Application Shell integrated into `main`.
+- [x] Shared visual tokens and semantic themes implemented.
+- [x] Application-wide theme management implemented.
+- [x] Theme preference persistence implemented.
+- [x] Dedicated reader presentation established.
+- [x] Initial visual accessibility foundations implemented.
+- [x] Relevant theme and navigation regression tests established.
+- [ ] Design Tokens documentation and closure validation completed.
+- [ ] Design Tokens protected integration completed.
+- [ ] Required initial shared interface components implemented.
+- [ ] Complete milestone automated regression validation passed.
+- [ ] Applicable responsive and accessibility review completed.
+- [ ] Known browser and accessibility limitations documented.
+- [ ] Relevant documentation updated.
+- [ ] All required milestone branches integrated into `main`.
+- [ ] Resulting continuous integration executions reviewed.
+- [ ] Formal milestone closure conditions satisfied.
 
-## 8. M03 — HTTP and Authentication
+M02 remains in progress.
+
+M03 should begin after formal completion of M02.
+
+### 4.7. Expected Outcome
+
+The frontend will provide a consistent, accessible-oriented visual and
+navigation foundation with reusable interface components, ready for HTTP
+integration and functional feature development.
+
+No complete backend-dependent frontend functionality is required to achieve
+this milestone.
+
+## 5. M03 — HTTP and Authentication
 
 **Status:** Planned.
 
-### 8.1. Objective
+### 5.1. Objective and Dependencies
 
-Establish the communication boundary between frontend and backend and implement the authentication lifecycle.
+Establish the frontend and backend communication boundary and implement
+the authentication lifecycle.
 
-This milestone enables subsequent authenticated functionalities.
-
-### 8.2. Dependencies
+Dependencies:
 
 - M01 — Technical Foundation.
 - M02 — Visual Foundation and Navigation.
 - Verified backend authentication and security contracts.
 
-### 8.3. Development Branches
+### 5.2. Development Branches
 
-| Branch                           | Responsibility                                                       |
-| -------------------------------- | -------------------------------------------------------------------- |
-| `feature/http-client`            | Establish shared HTTP infrastructure and local API connectivity.     |
-| `feature/session-authentication` | Implement session initialization, login, logout, and CSRF lifecycle. |
-| `feature/user-registration`      | Implement account registration.                                      |
-| `feature/protected-navigation`   | Implement authentication-related navigation and protected routes.    |
-| `ci/e2e-foundation`              | Establish the initial Playwright integration environment.            |
+| Branch                           | Responsibility                                     |
+| -------------------------------- | -------------------------------------------------- |
+| `feature/http-client`            | Shared HTTP infrastructure and local connectivity. |
+| `feature/session-authentication` | Session initialization, login, logout, and CSRF.   |
+| `feature/user-registration`      | Account registration.                              |
+| `feature/protected-navigation`   | Session-aware navigation and protected routes.     |
+| `ci/e2e-foundation`              | Initial Playwright integration environment.        |
 
-### 8.4. HTTP Client
+### 5.3. Implementation Responsibilities
 
-Introduce shared Fetch-based communication infrastructure.
+#### HTTP Client
 
-Expected capabilities:
+Introduce shared Fetch-based infrastructure supporting:
 
 - Relative API paths.
 - Vite development proxy.
 - HTTP request construction.
-- JSON request and response handling.
+- JSON requests and responses.
 - Empty response handling.
 - Form-encoded requests.
-- Multipart request support.
-- HTTP status normalization.
+- Multipart requests.
+- HTTP status and error normalization.
 - Network failure handling.
 - Request cancellation.
 - CSRF header integration.
 
-The HTTP client must remain independent of feature-specific business operations.
+The HTTP client must remain independent of feature-specific business
+operations.
 
-### 8.5. Authentication Session
+#### Session Authentication
 
-Implement the existing backend HTTP session model.
+Implement the existing backend HTTP session model, including CSRF
+retrieval, form-encoded login, authenticated identity retrieval, session
+initialization, logout, expired session handling, and session-dependent
+state invalidation.
 
-Expected capabilities:
+Session state must distinguish:
 
-- CSRF retrieval.
-- Form-encoded login.
-- Authenticated identity retrieval.
-- Session initialization.
-- Session state representation.
-- Logout.
-- Expired session handling.
-- Session-dependent state invalidation.
+- Checking.
+- Authenticated.
+- Unauthenticated.
+- Error.
 
-The frontend must distinguish checking, authenticated, unauthenticated, and unexpected error states.
+Unexpected network failures must not automatically become unauthenticated
+states.
 
-### 8.6. Account Registration
+Non-sensitive theme preferences remain independent of authenticated state.
 
-Implement the public registration interface.
+#### Registration
 
-Expected capabilities:
-
-- Required registration fields.
-- Backend-aligned input validation.
-- Registration request submission.
-- Duplicate account feedback.
-- Successful registration feedback.
-- Navigation to authentication.
+Implement required fields, backend-aligned validation, registration
+submission, duplicate account feedback, successful registration feedback,
+and navigation to authentication.
 
 No separate reader or creator role selection is required.
 
-### 8.7. Protected Navigation
+Successful registration must not independently establish an authenticated
+session without backend confirmation.
 
-Introduce:
+#### Protected Navigation
 
-- Authentication-required navigation.
-- Safe internal return destinations.
-- Session-aware application navigation.
-- Access-denied feedback.
-- Administrative access handling where supported by verified identity information.
+Introduce authentication requirements, safe internal return destinations,
+session-aware navigation, access-denied feedback, and administrative
+access handling where supported by verified identity information.
 
-Frontend route protection must not replace backend authorization.
+Frontend route protection does not replace backend authorization.
 
-### 8.8. Backend Contract Verification
+#### End-to-End Foundation
+
+Introduce Playwright with:
+
+- An initial Chromium browser project.
+- An explicit backend revision.
+- Isolated PostgreSQL and backend file storage.
+- Controlled test accounts.
+- Application readiness checks.
+- Initial authentication E2E scenarios.
+- GitHub Actions integration.
+
+Linux-based CI is the preferred initial execution environment.
+
+Compatibility with the existing local development environment must be
+evaluated rather than assumed.
+
+### 5.4. Backend Contract Verification
 
 Before completing authentication, verify:
 
@@ -1423,62 +1137,30 @@ Before completing authentication, verify:
 - Logout behavior.
 - Administrative authorization information.
 
-The documented `/api/auth/me` example does not establish the complete identity response contract.
+The documented `/api/auth/me` example does not establish the complete
+identity response contract.
 
-If additional authorization information is required, evaluate the smallest appropriate backend contract extension.
+If necessary, evaluate the smallest appropriate backend contract extension.
 
-### 8.9. End-to-End Foundation
+Detailed HTTP contracts remain in [API Integration](./API_INTEGRATION.md).
 
-Introduce the initial Playwright infrastructure.
+### 5.5. Requirement Traceability
 
-Expected capabilities:
+| Category     | References                                    |
+| ------------ | --------------------------------------------- |
+| Requirements | RF-001 to RF-006; applicable RF-063 to RF-069 |
+| Screens      | T04, T05, shared authenticated navigation     |
+| Journeys     | J-02                                          |
+| E2E groups   | E2E-03, E2E-04, applicable E2E-15 cases       |
 
-- Reproducible browser test execution.
-- Chromium browser project.
-- Explicit backend revision.
-- Isolated PostgreSQL database.
-- Isolated backend file storage.
-- Controlled test accounts.
-- Application readiness checks.
-- Initial authentication E2E scenarios.
-- GitHub Actions integration.
-
-A compatible local browser testing environment must not be assumed before validation.
-
-Linux-based CI is the preferred initial execution environment.
-
-### 8.10. Requirement Traceability
-
-Primary requirements:
-
-- RF-001 to RF-006.
-- Applicable RF-063 to RF-069.
-
-Primary screens:
-
-- T04 — Login.
-- T05 — Registration.
-- Shared authenticated navigation.
-
-Primary journey:
-
-- J-02 — Authenticate and return to an intended activity.
-
-Initial E2E scenario groups:
-
-- E2E-03 — Account registration.
-- E2E-04 — Authentication lifecycle.
-- Applicable authentication cases from E2E-15.
-
-### 8.11. Completion Criteria
+### 5.6. Completion Criteria
 
 - [ ] Shared HTTP client operational.
 - [ ] Local frontend and backend communication validated.
-- [ ] Authentication contract verified.
+- [ ] Authentication contracts verified.
 - [ ] CSRF lifecycle validated.
 - [ ] Session initialization operational.
-- [ ] Login operational.
-- [ ] Logout operational.
+- [ ] Login and logout operational.
 - [ ] Registration operational.
 - [ ] Expired session handling implemented.
 - [ ] Protected navigation operational.
@@ -1487,23 +1169,26 @@ Initial E2E scenario groups:
 - [ ] Relevant HTTP and authentication tests passing.
 - [ ] Initial E2E scenarios passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 8.12. Expected Outcome
+### 5.7. Expected Outcome
 
-The frontend can communicate reliably with the backend, authenticate users, register accounts, and provide session-aware navigation.
+The frontend can communicate reliably with the backend, register accounts,
+authenticate users, and provide session-aware navigation.
 
-Subsequent protected functionalities can reuse the established integration infrastructure.
+Subsequent protected functionality can reuse the established integration
+infrastructure.
 
-## 9. M04 — Public Discovery
+## 6. M04 — Public Discovery
 
 **Status:** Planned.
 
-### 9.1. Objective
+### 6.1. Objective and Dependencies
 
-Implement the public discovery experience and work details using the existing backend publication API.
+Implement public discovery and work details using the existing backend
+publication API.
 
-### 9.2. Dependencies
+Dependencies:
 
 - M02 — Visual Foundation and Navigation.
 - M03 — HTTP and Authentication foundation.
@@ -1511,61 +1196,42 @@ Implement the public discovery experience and work details using the existing ba
 
 Public discovery must not require authentication at runtime.
 
-### 9.3. Development Branches
+### 6.2. Development Branches
 
-| Branch                          | Responsibility                                                        |
-| ------------------------------- | --------------------------------------------------------------------- |
-| `feature/public-work-discovery` | Implement public work collections and pagination.                     |
-| `feature/public-work-search`    | Implement title search, genre filtering, and URL state.               |
-| `feature/public-work-details`   | Implement public work details and published installment presentation. |
+| Branch                          | Responsibility                            |
+| ------------------------------- | ----------------------------------------- |
+| `feature/public-work-discovery` | Public work collection and pagination.    |
+| `feature/public-work-search`    | Title search, genre filtering, URL state. |
+| `feature/public-work-details`   | Work details and published installments.  |
 
-### 9.4. Public Discovery Collection
+### 6.3. Implementation Responsibilities
 
-Expected capabilities:
+#### Discovery Collection
 
-- Paginated public work retrieval.
-- Responsive work collection.
-- Work summary presentation.
-- Public cover images.
-- Missing cover placeholders.
-- Pagination controls.
-- Loading states.
-- Empty states.
-- Error states.
+Implement paginated work retrieval, responsive work collections, work
+summaries, public cover images, missing cover placeholders, pagination,
+and loading, empty, and error states.
 
 Backend pagination remains authoritative.
 
-### 9.5. Search and Filtering
+#### Search and Filtering
 
-Expected capabilities:
+Support title search, genre filtering, combined criteria, clearing
+criteria, pagination reset, URL-based state, request cancellation, and
+prevention of stale response replacement.
 
-- Search by title.
-- Filter by genre.
-- Combine title search and genre filtering.
-- Clear search criteria.
-- Reset pagination after relevant search changes.
-- Preserve discovery state through URL parameters.
-- Prevent stale request responses from replacing newer search results.
+The frontend must not independently reproduce backend search and filtering
+over incomplete local collections.
 
-The frontend must not independently implement backend search or filtering over partial collections.
+#### Work Details
 
-### 9.6. Public Work Details
+Present work metadata, description, type, genres, cover, reading
+configuration, published installments, and available reader navigation.
 
-Expected capabilities:
+Personal library, progress, and reporting actions will be introduced
+during their corresponding milestones.
 
-- Public work metadata.
-- Work description.
-- Work type.
-- Genres.
-- Cover presentation.
-- Reading direction representation.
-- Presentation mode representation.
-- Published installment collection.
-- Navigation to available reader routes.
-
-Library, reading progress, and reporting actions will be completed during their corresponding milestones.
-
-### 9.7. Backend Operations
+### 6.4. Backend Operations
 
 ```http
 GET /api/works
@@ -1573,91 +1239,80 @@ GET /api/works/{workId}
 GET /api/works/{workId}/cover
 ```
 
-### 9.8. Requirement Traceability
+### 6.5. Requirement Traceability
 
-Primary requirements:
+| Category     | References                                    |
+| ------------ | --------------------------------------------- |
+| Requirements | RF-007 to RF-014; applicable RF-063 to RF-069 |
+| Screens      | T01, T02                                      |
+| Journeys     | Discovery portion of J-01                     |
+| E2E groups   | E2E-01                                        |
 
-- RF-007 to RF-014.
-- Applicable RF-063 to RF-069.
+### 6.6. Completion Criteria
 
-Primary screens:
-
-- T01 — Public Discovery.
-- T02 — Public Work Details.
-
-Primary journey:
-
-- Discovery portion of J-01.
-
-E2E scenario group:
-
-- E2E-01 — Public discovery.
-
-### 9.9. Completion Criteria
-
-- [ ] Public discovery operational.
+- [ ] Public work retrieval operational.
 - [ ] Backend pagination operational.
 - [ ] Title search operational.
 - [ ] Genre filtering operational.
 - [ ] Combined search and filtering operational.
 - [ ] Discovery URL state operational.
 - [ ] Public cover presentation operational.
-- [ ] Public work details operational.
+- [ ] Work details operational.
 - [ ] Published installment collection displayed.
-- [ ] Loading, error, and empty states handled.
-- [ ] Relevant automated tests passing.
-- [ ] Public discovery E2E scenarios passing.
+- [ ] Loading, empty, and error states handled.
+- [ ] Public access works without authentication.
+- [ ] Relevant automated and E2E tests passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 9.10. Expected Outcome
+### 6.7. Expected Outcome
 
-Visitors and authenticated users can discover publicly available works and inspect their published content.
+Visitors and authenticated users can discover publicly available works
+and inspect their published content.
 
 The complete reading experience will be introduced in M05.
 
-## 10. M05 — Reading Experience
+## 7. M05 — Reading Experience
 
 **Status:** Planned.
 
-### 10.1. Objective
+### 7.1. Objective and Dependencies
 
-Implement the public reader with support for the presentation modes and reading directions defined by the backend.
+Implement public reading with the presentation modes and reading directions
+defined by the backend.
 
-### 10.2. Dependencies
+Dependencies:
 
-- M02 — Reader layout foundation.
+- M02 — Reader layout and visual foundation.
 - M03 — Shared HTTP infrastructure.
 - M04 — Public work details and installment navigation.
 - Verified reading configuration and content contracts.
 
-### 10.3. Development Branches
+### 7.2. Development Branches
 
-| Branch                      | Responsibility                                                            |
-| --------------------------- | ------------------------------------------------------------------------- |
-| `feature/reader-foundation` | Establish reader context, installment retrieval, and shared presentation. |
-| `feature/paged-reader`      | Implement paged reading behavior.                                         |
-| `feature/continuous-reader` | Implement continuous reading behavior.                                    |
-| `feature/reader-navigation` | Implement reading controls and adjacent installment navigation.           |
+| Branch                      | Responsibility                               |
+| --------------------------- | -------------------------------------------- |
+| `feature/reader-foundation` | Reader context and content retrieval.        |
+| `feature/paged-reader`      | Paged reading behavior.                      |
+| `feature/continuous-reader` | Continuous reading behavior.                 |
+| `feature/reader-navigation` | Reading controls and installment navigation. |
 
-### 10.4. Reader Foundation
+### 7.3. Implementation Responsibilities
 
-Introduce the reader feature and establish:
+#### Reader Foundation
 
-- Published installment retrieval.
-- Work and installment relationship validation.
-- Ordered page information.
-- Reading configuration retrieval.
-- Public page content access.
-- Shared reader presentation.
-- Reader layout integration.
-- Unavailable content handling.
+Establish published installment retrieval, work and installment
+relationship validation, ordered page information, reading configuration,
+public page content access, shared presentation, Reader Layout integration,
+and unavailable-content handling.
 
-Public reading must not require authentication.
+Public reading must remain accessible without authentication.
 
-### 10.5. Paged Reader
+The existing reader placeholders must be replaced with functional behavior.
 
-Expected capabilities:
+#### Paged Reader
+
+Support:
 
 - Active page presentation.
 - Previous and next page navigation.
@@ -1667,43 +1322,37 @@ Expected capabilities:
 - Image loading and failure states.
 - Accessible reading controls.
 
-The paged reader must not assume a specific reading direction based on work type.
+Reading direction must not be inferred solely from work type.
 
-### 10.6. Continuous Reader
+#### Continuous Reader
 
-Expected capabilities:
+Support ordered page presentation, progressive loading, current position
+detection, preserved artwork proportions, responsive reading, and contextual
+loading and failure handling.
 
-- Continuous ordered page presentation.
-- Progressive content loading.
-- Appropriate current reading position detection.
-- Preservation of artwork proportions.
-- Contextual loading and failure handling.
-- Responsive reading behavior.
+Backend page ordering remains authoritative.
 
-Continuous reading must preserve the backend page sequence.
+#### Reader Navigation
 
-### 10.7. Reader Navigation
+Support previous and next available installments, appropriate end-of-content
+behavior, return navigation to work details, navigation boundaries,
+selective adjacent content preloading, and contextual recovery.
 
-Expected capabilities:
+Installment numbers must not be assumed to be consecutive.
 
-- Previous and next installment navigation.
-- Appropriate end-of-content behavior.
-- Return to public work details.
-- Navigation boundaries.
-- Selective adjacent content preloading.
-- Contextual error recovery.
+#### Reader Reuse
 
-The reader must not assume that installment numbers are consecutive.
+Shared presentation must support future creator preview.
 
-### 10.8. Reader Reuse
+Public and owner-restricted content retrieval remain distinct
+responsibilities.
 
-The reader presentation architecture must support future creator preview reuse.
+Reading progress persistence will be introduced during M06.
 
-Public content retrieval and creator-restricted content retrieval must remain distinct.
+Artwork colors and proportions must remain independent of the selected
+application theme.
 
-Reading progress persistence will be introduced in M06.
-
-### 10.9. Backend Operations
+### 7.4. Backend Operations
 
 ```http
 GET /api/works/{workId}
@@ -1711,117 +1360,103 @@ GET /api/installments/{installmentId}
 GET /api/pages/{pageId}/content
 ```
 
-### 10.10. Requirement Traceability
+### 7.5. Requirement Traceability
 
-Primary requirements:
+| Category     | References                                    |
+| ------------ | --------------------------------------------- |
+| Requirements | RF-015 to RF-022; applicable RF-063 to RF-069 |
+| Screens      | T03                                           |
+| Journeys     | Reading portion of J-01                       |
+| E2E groups   | E2E-02                                        |
 
-- RF-015 to RF-022.
-- Applicable RF-063 to RF-069.
-
-Primary screen:
-
-- T03 — Reader.
-
-Primary journey:
-
-- Reading portion of J-01.
-
-E2E scenario group:
-
-- E2E-02 — Public reading.
-
-### 10.11. Completion Criteria
+### 7.6. Completion Criteria
 
 - [ ] Public reader operational.
 - [ ] Published installment retrieval operational.
-- [ ] Public page image retrieval operational.
-- [ ] Page ordering preserved.
+- [ ] Public page content retrieval operational.
+- [ ] Backend page ordering preserved.
 - [ ] Paged presentation operational.
 - [ ] Continuous presentation operational.
 - [ ] Reading direction respected.
-- [ ] Reading position displayed.
+- [ ] Reading position represented.
 - [ ] Adjacent installment navigation operational.
 - [ ] Artwork colors and proportions preserved.
 - [ ] Relevant reader controls accessible.
 - [ ] Unavailable content handled.
-- [ ] Public reading works without authentication.
-- [ ] Relevant automated tests passing.
-- [ ] Public reading E2E scenarios passing.
+- [ ] Reading works without authentication.
+- [ ] Applicable real browser behavior validated.
+- [ ] Relevant automated and E2E tests passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 10.12. Expected Outcome
+### 7.7. Expected Outcome
 
-Visitors and authenticated users can complete the public discovery and reading journey.
+Visitors and authenticated users can complete the public discovery and
+reading journey.
 
-The frontend provides reusable reader presentation for later personalized reading and creator preview functionalities.
+Shared reader presentation becomes available for subsequent personalized
+reading and creator preview functionality.
 
-## 11. M06 — Personal Library and Reading Progress
+## 8. M06 — Personal Library and Reading Progress
 
 **Status:** Planned.
 
-### 11.1. Objective
+### 8.1. Objective and Dependencies
 
-Introduce authenticated personalized reading capabilities without restricting public reading.
+Introduce authenticated personalized reading capabilities without
+restricting public reading.
 
-### 11.2. Dependencies
+Dependencies:
 
 - M03 — HTTP and Authentication.
 - M04 — Public Discovery.
 - M05 — Reading Experience.
 
-### 11.3. Development Branches
+### 8.2. Development Branches
 
-| Branch                     | Responsibility                                                    |
-| -------------------------- | ----------------------------------------------------------------- |
-| `feature/personal-library` | Implement personal library retrieval and membership management.   |
-| `feature/reading-progress` | Implement authenticated reading position persistence.             |
-| `feature/resume-reading`   | Implement retrieval and resumption of recorded reading positions. |
+| Branch                     | Responsibility                               |
+| -------------------------- | -------------------------------------------- |
+| `feature/personal-library` | Library retrieval and membership management. |
+| `feature/reading-progress` | Reading position persistence.                |
+| `feature/resume-reading`   | Progress retrieval and reading resumption.   |
 
-### 11.4. Personal Library
+### 8.3. Implementation Responsibilities
 
-Expected capabilities:
+#### Personal Library
 
-- Retrieve the authenticated user's library.
-- Display saved works.
-- Determine relevant library membership.
-- Add publicly available works.
-- Remove saved works.
-- Reconcile membership after successful mutations.
-- Handle empty and unavailable collections.
+Implement authenticated library retrieval, saved work presentation,
+membership determination, addition, removal, mutation reconciliation,
+and empty or unavailable collection handling.
 
-The initial presentation must respect the available library response contract.
+The initial presentation must respect the available response contract.
 
 Avoid unnecessary per-entry enrichment requests.
 
-### 11.5. Reading Progress
+#### Reading Progress
 
-Expected capabilities:
+Implement meaningful authenticated position persistence, existing progress
+updates, duplicate write prevention, pending update coordination, failure
+handling, and relevant state invalidation after session changes.
 
-- Persist meaningful authenticated reading positions.
-- Update an existing reading progress record.
-- Avoid duplicate position writes.
-- Coordinate pending updates.
-- Prevent uncontrolled concurrent mutations.
-- Handle unsuccessful progress updates.
-- Invalidate relevant state following session changes.
+Uncontrolled concurrent mutations must not overwrite newer reading
+positions.
 
 Progress persistence must not require library membership.
 
 Progress failures must not unnecessarily interrupt public reading.
 
-### 11.6. Resume Reading
+#### Resume Reading
 
-Expected capabilities:
+Retrieve recorded progress, represent missing progress, identify the
+recorded installment and page, open the reader at an available stored
+position, and handle unavailable recorded content.
 
-- Retrieve recorded progress for a work.
-- Represent the absence of a progress record.
-- Identify the recorded installment.
-- Locate the recorded page.
-- Open the reader at the available stored position.
-- Handle unavailable recorded content appropriately.
+Library membership and reading progress remain independent.
 
-### 11.7. Backend Operations
+Removing a work from the library must not independently remove reading
+progress.
+
+### 8.4. Backend Operations
 
 ```http
 GET /api/library
@@ -1832,172 +1467,138 @@ GET /api/reading/progress/works/{workId}
 PUT /api/reading/progress/pages/{pageId}
 ```
 
-### 11.8. Requirement Traceability
+### 8.5. Requirement Traceability
 
-Primary requirements:
+| Category     | References                                                        |
+| ------------ | ----------------------------------------------------------------- |
+| Requirements | RF-023 to RF-030; applicable RF-005, RF-006, and RF-063 to RF-069 |
+| Screens      | T02, T03, T06                                                     |
+| Journeys     | J-03, J-04                                                        |
+| E2E groups   | E2E-05, E2E-06, E2E-07                                            |
 
-- RF-023 to RF-030.
-- Applicable RF-005 and RF-006.
-- Applicable RF-063 to RF-069.
+### 8.6. Completion Criteria
 
-Primary screens:
-
-- T02 — Public Work Details.
-- T03 — Reader.
-- T06 — Personal Library.
-
-Primary journeys:
-
-- J-03 — Manage a work in the personal library.
-- J-04 — Read and resume reading.
-
-E2E scenario groups:
-
-- E2E-05 — Personal library.
-- E2E-06 — Reading progress persistence.
-- E2E-07 — Reading resumption.
-
-### 11.9. Completion Criteria
-
-- [ ] Personal library operational.
-- [ ] Library addition operational.
-- [ ] Library removal operational.
+- [ ] Personal library retrieval operational.
+- [ ] Library addition and removal operational.
 - [ ] Library membership represented.
 - [ ] Authenticated progress retrieval operational.
 - [ ] Authenticated progress persistence operational.
 - [ ] Progress update coordination implemented.
+- [ ] Duplicate and stale progress mutations handled.
 - [ ] Reading resumption operational.
 - [ ] Missing and unavailable progress handled.
 - [ ] Library and progress remain independent.
 - [ ] Public reading remains accessible.
 - [ ] Session changes handled appropriately.
-- [ ] Relevant automated tests passing.
-- [ ] Library and progress E2E scenarios passing.
+- [ ] Relevant automated and E2E tests passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 11.10. Expected Outcome
+### 8.7. Expected Outcome
 
-Authenticated readers can maintain a personal library, persist their reading position, and resume reading.
+Authenticated readers can maintain a personal library, persist reading
+positions, and resume reading.
 
 The primary reader-facing MVP capabilities are established.
 
-## 12. M07 — Creator Work Management
+## 9. M07 — Creator Work Management
 
 **Status:** Planned.
 
-### 12.1. Objective
+### 9.1. Objective and Dependencies
 
-Introduce Creator Studio and the complete initial work management lifecycle.
+Introduce Creator Studio and the initial work management lifecycle.
 
-### 12.2. Dependencies
+Dependencies:
 
 - M02 — Visual and management layout foundation.
 - M03 — HTTP and Authentication.
 - Verified work metadata and ownership contracts.
 
-M06 precedes this milestone in the preferred implementation sequence but is not a direct technical prerequisite.
+M06 precedes this milestone in the preferred implementation sequence but
+is not a direct technical prerequisite.
 
-### 12.3. Development Branches
+### 9.2. Development Branches
 
-| Branch                          | Responsibility                                     |
-| ------------------------------- | -------------------------------------------------- |
-| `feature/studio-foundation`     | Establish Creator Studio and owned work retrieval. |
-| `feature/work-creation`         | Implement work creation.                           |
-| `feature/work-management`       | Implement owned work details and metadata editing. |
-| `feature/work-cover-management` | Implement cover upload, replacement, and removal.  |
-| `feature/work-deletion`         | Implement eligible work deletion.                  |
+| Branch                          | Responsibility                           |
+| ------------------------------- | ---------------------------------------- |
+| `feature/studio-foundation`     | Studio and owned work collection.        |
+| `feature/work-creation`         | Work creation.                           |
+| `feature/work-management`       | Owned work details and metadata editing. |
+| `feature/work-cover-management` | Cover upload, replacement, and removal.  |
+| `feature/work-deletion`         | Eligible work deletion.                  |
 
-### 12.4. Creator Studio Foundation
+### 9.3. Implementation Responsibilities
 
-Expected capabilities:
+#### Creator Studio
 
-- Authenticated Studio navigation.
-- Owned work collection.
-- Owned work identification.
-- Available publication and visibility information.
-- Empty owned work state.
-- Loading and error feedback.
-- Navigation to work management.
+Establish authenticated Studio navigation, owned work retrieval, work
+identification, available publication and visibility information, empty
+collections, loading and error feedback, and management navigation.
 
 Creator Studio must not require a separate creator account type.
 
-### 12.5. Work Creation
+#### Work Creation
 
-Expected capabilities:
+Implement a backend-aligned metadata form supporting:
 
-- Work metadata form.
-- Title and description.
-- Supported work type.
+- Title.
+- Description.
+- Work type.
 - Reading direction.
 - Presentation mode.
-- Multiple genre selection.
-- Backend-aligned validation.
-- Work creation request.
-- Navigation after confirmed creation.
+- Multiple genres.
 
-Work creation must not independently publish the work.
+Support validation, creation submission, confirmed operation feedback,
+and navigation after successful creation.
 
-### 12.6. Work Management
+Work creation must not independently publish content.
 
-Expected capabilities:
+#### Work Management
 
-- Owned work details.
-- Reusable work editing form.
-- Metadata updates.
-- Relevant resource state.
-- Owned installment collection.
-- Contextual management navigation.
+Implement owned work details, reusable metadata editing, resource state
+presentation, owned installment information, and contextual management
+navigation.
 
-Installment creation and editing functionality will be completed during M08.
+Complete installment creation and editing functionality will be introduced
+during M08.
 
-### 12.7. Cover Management
+#### Cover Management
 
-Expected capabilities:
+Support file selection, preliminary validation, multipart upload,
+replacement, removal, protected cover retrieval, local preview where
+appropriate, operation feedback, and image refresh after mutations.
 
-- Cover file selection.
-- Preliminary file validation.
-- Multipart cover upload.
-- Cover replacement.
-- Cover removal.
-- Protected cover retrieval.
-- Local preview when appropriate.
-- Operation feedback.
-- Image refresh after mutations.
+Local object URLs should be cleaned up where applicable.
 
-### 12.8. Work Deletion
+#### Work Deletion
 
-Expected capabilities:
+Determine deletion eligibility from authoritative resource information,
+request explicit confirmation, submit deletion, handle conflicts, reconcile
+resource state, and return to the owned work collection.
 
-- Determine deletion eligibility from available authoritative resource information.
-- Present an explicit confirmation.
-- Submit the deletion request.
-- Handle backend conflict responses.
-- Refresh affected resource state.
-- Return to the owned work collection.
-
-Works containing installments cannot be deleted under the approved backend business rule.
+Works containing installments cannot be deleted under the approved
+backend business rule.
 
 The frontend must not implement cascading installment or page deletion.
 
-### 12.9. Backend Contract Verification
+### 9.4. Backend Contract Verification
 
 Verify:
 
 - Work creation and update request fields.
 - Required and optional metadata.
-- Supported work types.
-- Supported genres.
-- Reading direction values.
-- Presentation mode values.
+- Supported work types and genres.
+- Reading direction and presentation mode values.
 - Cover file constraints.
 - Owned work response fields.
 - Creator-facing visibility information.
 - Work deletion eligibility and error responses.
 
-If visibility information is not available through the existing owned work contract, evaluate an appropriate backend extension.
+If visibility information is unavailable through the existing owned work
+contract, evaluate an appropriate backend extension.
 
-### 12.10. Backend Operations
+### 9.5. Backend Operations
 
 ```http
 POST /api/works
@@ -2015,159 +1616,127 @@ GET /api/me/works/{workId}/installments
 
 The owned installment listing operation also participates in M08.
 
-### 12.11. Requirement Traceability
+### 9.6. Requirement Traceability
 
-Primary requirements:
+| Category     | References                                                               |
+| ------------ | ------------------------------------------------------------------------ |
+| Requirements | RF-031 to RF-040; applicable RF-042; RF-070; applicable RF-063 to RF-069 |
+| Screens      | T07, T08, T09                                                            |
+| Journeys     | J-06; work management portion of J-09                                    |
+| E2E groups   | E2E-08, E2E-12, applicable E2E-15 cases                                  |
 
-- RF-031 to RF-040.
-- RF-042 where needed for work management.
-- RF-070.
-- Applicable RF-063 to RF-069.
-
-Primary screens:
-
-- T07 — Creator Studio.
-- T08 — Work Form.
-- T09 — Work Management.
-
-Primary journeys:
-
-- J-06 — Create a work.
-- Work management portion of J-09.
-
-E2E scenario groups:
-
-- E2E-08 — Creator work management.
-- E2E-12 — Work deletion.
-- Relevant ownership scenarios from E2E-15.
-
-### 12.12. Completion Criteria
+### 9.7. Completion Criteria
 
 - [ ] Creator Studio operational.
 - [ ] Owned work collection operational.
 - [ ] Work creation operational.
 - [ ] Owned work details operational.
 - [ ] Work metadata editing operational.
-- [ ] Cover upload operational.
-- [ ] Cover replacement operational.
-- [ ] Cover removal operational.
+- [ ] Cover upload, replacement, and removal operational.
 - [ ] Protected cover presentation operational.
 - [ ] Owned installment information available where required.
 - [ ] Eligible work deletion operational.
 - [ ] Work deletion restrictions respected.
 - [ ] Relevant visibility information verified.
 - [ ] Ownership boundaries respected.
-- [ ] Relevant automated tests passing.
-- [ ] Work management E2E scenarios passing.
+- [ ] Relevant automated and E2E tests passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 12.13. Expected Outcome
+### 9.8. Expected Outcome
 
-Authenticated creators can create, inspect, edit, and manage their owned works.
+Authenticated creators can create, inspect, edit, and manage their owned
+works.
 
-The Creator Studio provides the foundation for installment creation and publication.
+Creator Studio provides the foundation for installment creation and
+publication.
 
-## 13. M08 — Creator Publication
+## 10. M08 — Creator Publication
 
 **Status:** Planned.
 
-### 13.1. Objective
+### 10.1. Objective and Dependencies
 
-Implement installment creation, draft management, page uploads, page organization, protected preview, and publication.
+Implement installment creation, draft management, page uploads, page
+organization, protected preview, and publication.
 
-### 13.2. Dependencies
+Dependencies:
 
 - M03 — HTTP and Authentication.
 - M05 — Reading Experience.
 - M07 — Creator Work Management.
 - Verified installment and image upload contracts.
 
-### 13.3. Development Branches
+### 10.2. Development Branches
 
-| Branch                            | Responsibility                                                        |
-| --------------------------------- | --------------------------------------------------------------------- |
-| `feature/installment-management`  | Implement installment creation, metadata editing, and draft deletion. |
-| `feature/page-upload`             | Implement page image uploads and file-level feedback.                 |
-| `feature/page-management`         | Implement page ordering and removal.                                  |
-| `feature/draft-preview`           | Implement protected creator preview.                                  |
-| `feature/installment-publication` | Implement publication and published content restrictions.             |
+| Branch                            | Responsibility                              |
+| --------------------------------- | ------------------------------------------- |
+| `feature/installment-management`  | Creation, metadata editing, draft deletion. |
+| `feature/page-upload`             | Page uploads and file-level feedback.       |
+| `feature/page-management`         | Page ordering and removal.                  |
+| `feature/draft-preview`           | Protected creator preview.                  |
+| `feature/installment-publication` | Publication and content restrictions.       |
 
-### 13.4. Installment Management
+### 10.3. Implementation Responsibilities
 
-Expected capabilities:
+#### Installment Management
 
-- Owned installment collection.
-- Installment creation form.
-- Installment type selection.
-- Installment number.
-- Installment title.
-- Draft detail retrieval.
-- Draft metadata editing.
-- Eligible draft deletion.
-- Publication status representation.
+Implement owned installment retrieval, creation forms, installment type,
+number and title, draft detail retrieval, eligible metadata editing,
+eligible draft deletion, and publication status representation.
 
 The interface must distinguish draft and published installments.
 
-### 13.5. Page Upload
+#### Page Upload
 
-Expected capabilities:
+Support:
 
 - Page image selection.
-- Backend-aligned preliminary file validation.
+- Backend-aligned preliminary validation.
 - Page numbering.
 - Multipart request construction.
 - Sequential upload coordination.
-- File-level upload feedback.
+- File-level operation feedback.
 - Partial failure handling.
-- Appropriate upload retries.
+- Appropriate retries.
 - Authoritative page state reconciliation.
 
-The frontend must not assume that a backend batch upload endpoint exists.
+Successful uploads must be preserved during partial failures.
 
-### 13.6. Page Management
+A backend batch upload endpoint must not be assumed.
 
-Expected capabilities:
+#### Page Management
 
-- Ordered page collection.
-- Protected page content presentation.
-- Accessible page reordering.
-- Complete ordered page identifier submission.
-- Page removal confirmation.
-- Page removal.
-- State refresh after relevant mutations.
+Implement ordered page presentation, protected page content access,
+accessible reordering, complete ordered identifier submission, removal
+confirmation, page removal, and authoritative state refresh.
 
-Page reordering must not depend exclusively on drag-and-drop interactions.
+Reordering must not depend exclusively on drag-and-drop.
 
-### 13.7. Draft Preview
+#### Draft Preview
 
-Expected capabilities:
+Implement owner-restricted work and installment retrieval, protected page
+access, shared reader presentation, correct reading mode and direction,
+clear preview context, and return navigation.
 
-- Owner-restricted work retrieval.
-- Owner-restricted installment retrieval.
-- Protected page content access.
-- Reuse of reader presentation components.
-- Correct reading mode and direction.
-- Clear preview context.
-- Return to installment editing.
+Creator preview must not create or update personal reading progress.
 
-Draft preview must not create or update personal reading progress.
+The existing preview placeholder must be replaced with functional protected
+content retrieval.
 
-### 13.8. Installment Publication
+#### Publication
 
-Expected capabilities:
+Implement eligibility feedback, explicit confirmation, publication
+submission, backend validation handling, confirmed publication state
+refresh, public availability verification, and published content
+modification restrictions.
 
-- Publication eligibility feedback.
-- Explicit publication confirmation.
-- Publication request submission.
-- Backend validation handling.
-- Confirmed publication status refresh.
-- Public availability verification.
-- Published installment modification restrictions.
+Public availability remains subject to work visibility and moderation
+rules.
 
-Publication must respect work-level moderation and visibility rules.
+The backend remains authoritative.
 
-### 13.9. Backend Operations
+### 10.4. Backend Operations
 
 ```http
 POST /api/works/{workId}/installments
@@ -2183,36 +1752,19 @@ PUT /api/installments/{installmentId}/pages/order
 GET /api/me/pages/{pageId}/content
 ```
 
-Previously implemented work and public reading operations also participate in this milestone.
+Previously implemented work and public reading operations also participate
+in this milestone.
 
-### 13.10. Requirement Traceability
+### 10.5. Requirement Traceability
 
-Primary requirements:
+| Category     | References                                               |
+| ------------ | -------------------------------------------------------- |
+| Requirements | RF-041 to RF-052; applicable RF-040 and RF-063 to RF-069 |
+| Screens      | T09, T10, T03 protected preview                          |
+| Journeys     | J-07, J-08; installment portion of J-09                  |
+| E2E groups   | E2E-09, E2E-10, E2E-11, applicable E2E-15 cases          |
 
-- RF-041 to RF-052.
-- RF-040 where applicable.
-- Applicable RF-063 to RF-069.
-
-Primary screens:
-
-- T09 — Work Management.
-- T10 — Installment Editor.
-- T03 — Protected Reader Preview.
-
-Primary journeys:
-
-- J-07 — Create and publish an installment.
-- J-08 — Continue editing a draft installment.
-- Installment management portion of J-09.
-
-E2E scenario groups:
-
-- E2E-09 — Draft and page management.
-- E2E-10 — Creator preview.
-- E2E-11 — Publication.
-- Relevant ownership and unpublished content scenarios from E2E-15.
-
-### 13.11. Completion Criteria
+### 10.6. Completion Criteria
 
 - [ ] Installment creation operational.
 - [ ] Owned installment retrieval operational.
@@ -2221,7 +1773,7 @@ E2E scenario groups:
 - [ ] Page uploads operational.
 - [ ] Multiple file selection supported where appropriate.
 - [ ] Partial upload failures handled.
-- [ ] Page reordering operational.
+- [ ] Page ordering operational.
 - [ ] Accessible reordering controls available.
 - [ ] Page removal operational.
 - [ ] Protected creator preview operational.
@@ -2230,28 +1782,28 @@ E2E scenario groups:
 - [ ] Installment publication operational.
 - [ ] Published content restrictions respected.
 - [ ] Public availability follows backend state.
-- [ ] Relevant automated tests passing.
-- [ ] Creator publication E2E scenarios passing.
+- [ ] Relevant automated and E2E tests passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 13.12. Expected Outcome
+### 10.7. Expected Outcome
 
-Creators can complete the entire initial publication lifecycle.
+Creators can create a work, prepare an installment, upload and organize
+pages, preview the content, and publish it.
 
-A creator can create a work, prepare an installment, upload and organize pages, preview the content, and publish it.
+Eligible published content becomes available through public discovery
+and reading.
 
-Eligible published content becomes available through the public discovery and reading experiences.
-
-## 14. M09 — Reporting and Moderation
+## 11. M09 — Reporting and Moderation
 
 **Status:** Planned.
 
-### 14.1. Objective
+### 11.1. Objective and Dependencies
 
-Implement work-level reporting and the minimum administrative moderation workflow.
+Implement work-level reporting and the minimum administrative moderation
+workflow.
 
-### 14.2. Dependencies
+Dependencies:
 
 - M03 — HTTP and Authentication.
 - M04 — Public Discovery.
@@ -2260,76 +1812,59 @@ Implement work-level reporting and the minimum administrative moderation workflo
 
 M08 precedes this milestone in the preferred implementation sequence.
 
-The publication workflow supports realistic cross-feature moderation validation.
+The publication workflow supports realistic cross-feature moderation
+validation.
 
-### 14.3. Development Branches
+### 11.2. Development Branches
 
-| Branch                          | Responsibility                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `feature/work-reporting`        | Implement authenticated work reporting.                                         |
-| `feature/admin-moderation`      | Implement the administrative report collection and contextual review interface. |
-| `feature/moderation-resolution` | Implement resolution, work restriction, and restoration.                        |
+| Branch                          | Responsibility                           |
+| ------------------------------- | ---------------------------------------- |
+| `feature/work-reporting`        | Authenticated work reporting.            |
+| `feature/admin-moderation`      | Report collection and contextual review. |
+| `feature/moderation-resolution` | Resolution, restriction, restoration.    |
 
-### 14.4. Work Reporting
+### 11.3. Implementation Responsibilities
 
-Expected capabilities:
+#### Work Reporting
 
-- Authenticated reporting action.
-- Contextual report form.
-- Supported report reason selection.
-- Description validation.
-- Report submission.
-- Confirmed submission feedback.
-- Backend rejection handling.
+Implement authenticated reporting, a contextual form, supported reasons,
+description validation, submission, confirmed feedback, and backend
+rejection handling.
 
 Reporting remains restricted to the work level.
 
 Submitting a report does not independently restrict a work.
 
-### 14.5. Administrative Moderation
+#### Administrative Moderation
 
-Expected capabilities:
+Implement administrative access, report retrieval, pagination, status
+filtering, contextual report details, review initiation, report state
+presentation, and access or request failure handling.
 
-- Administrative route access.
-- Report collection retrieval.
-- Report pagination.
-- Report status filtering.
-- Contextual report details.
-- Review initiation.
-- Report state presentation.
-- Relevant access and request failure handling.
-
-T12 report details remain a contextual interface within T11.
+T12 remains a contextual interface within T11.
 
 A dedicated report details endpoint must not be assumed.
 
-### 14.6. Moderation Resolution
+#### Moderation Resolution
 
-Expected capabilities:
+Support resolution without restriction, resolution with restriction,
+confirmation of consequential operations, authoritative report state
+refresh, and invalid transition handling.
 
-- Resolve reports without restricting works.
-- Resolve reports by restricting works.
-- Confirm consequential moderation operations.
-- Refresh authoritative report information.
-- Handle invalid state transitions.
+Supported decisions follow the backend contract.
 
-Supported resolution decisions follow the backend contract.
+#### Work Restoration
 
-### 14.7. Work Restoration
+Identify eligible restricted work contexts, initiate restoration through
+the relevant report, request explicit confirmation, submit the restoration,
+and refresh relevant report and work information.
 
-Expected capabilities:
+Restoration must not overwrite the original resolution decision.
 
-- Identify eligible restricted work contexts.
-- Initiate restoration through the relevant report.
-- Present explicit confirmation.
-- Submit the restoration request.
-- Refresh relevant report and work information.
+A separate administrative work management dashboard remains outside the
+approved MVP scope.
 
-Restoration must not overwrite the original report resolution decision.
-
-A separate administrative work management dashboard is outside the approved MVP scope.
-
-### 14.8. Backend Contract Verification
+### 11.4. Backend Contract Verification
 
 Verify:
 
@@ -2342,9 +1877,10 @@ Verify:
 - Restoration eligibility information.
 - Resulting work visibility behavior.
 
-If report details or restoration eligibility cannot be represented using existing responses, evaluate an appropriate backend contract extension.
+If existing responses cannot represent required report details or
+restoration eligibility, evaluate an appropriate backend extension.
 
-### 14.9. Backend Operations
+### 11.5. Backend Operations
 
 ```http
 POST /api/works/{workId}/reports
@@ -2355,32 +1891,16 @@ POST /api/admin/moderation/reports/{reportId}/resolve
 POST /api/admin/moderation/reports/{reportId}/restore
 ```
 
-### 14.10. Requirement Traceability
+### 11.6. Requirement Traceability
 
-Primary requirements:
+| Category     | References                                    |
+| ------------ | --------------------------------------------- |
+| Requirements | RF-053 to RF-062; applicable RF-063 to RF-069 |
+| Screens      | T02, T11, contextual T12                      |
+| Journeys     | J-05, J-10, J-11                              |
+| E2E groups   | E2E-13, E2E-14, applicable E2E-15 cases       |
 
-- RF-053 to RF-062.
-- Applicable RF-063 to RF-069.
-
-Primary screens:
-
-- T02 — Public Work Details.
-- T11 — Administrative Moderation.
-- T12 — Contextual Report Details.
-
-Primary journeys:
-
-- J-05 — Report a work.
-- J-10 — Review and resolve a report.
-- J-11 — Restore a restricted work.
-
-E2E scenario groups:
-
-- E2E-13 — Work reporting.
-- E2E-14 — Administrative moderation and restoration.
-- Relevant administrative authorization cases from E2E-15.
-
-### 14.11. Completion Criteria
+### 11.7. Completion Criteria
 
 - [ ] Authenticated work reporting operational.
 - [ ] Report input validation implemented.
@@ -2389,241 +1909,173 @@ E2E scenario groups:
 - [ ] Report pagination operational.
 - [ ] Report status filtering operational.
 - [ ] Contextual report details operational.
-- [ ] Report review initiation operational.
+- [ ] Review initiation operational.
 - [ ] Resolution without restriction operational.
 - [ ] Resolution with restriction operational.
 - [ ] Work restoration operational.
 - [ ] Consequential operations require confirmation.
 - [ ] Backend moderation state respected.
 - [ ] Unauthorized administrative access prevented.
-- [ ] Relevant automated tests passing.
-- [ ] Moderation E2E scenarios passing.
+- [ ] Relevant automated and E2E tests passing.
 - [ ] Required CI checks passing.
-- [ ] Milestone changes merged into `main`.
+- [ ] Milestone changes integrated into `main`.
 
-### 14.12. Expected Outcome
+### 11.8. Expected Outcome
 
 Authenticated users can report publicly available works.
 
-Authorized administrators can review reports, apply supported moderation decisions, restrict works, and restore eligible restricted works.
+Authorized administrators can review reports, apply supported moderation
+decisions, restrict works, and restore eligible restricted works.
 
-All primary functional capability groups of the frontend MVP are implemented by the end of M09.
+All primary functional capability groups are implemented by the end
+of M09.
 
-Final cross-feature validation and stabilization remain the responsibility of M10.
+Final integration validation and stabilization remain assigned to M10.
 
-## 15. M10 — MVP Stabilization
+## 12. M10 — MVP Stabilization
 
 **Status:** Planned.
 
-### 15.1. Objective
+### 12.1. Objective and Dependencies
 
-Complete the frontend MVP through cross-feature integration validation, regression testing, accessibility review, responsive validation, performance evaluation, documentation review, and release preparation.
+Complete the frontend MVP through functional regression, cross-feature
+integration validation, accessibility review, responsive validation,
+performance evaluation, documentation review, and release preparation.
 
-### 15.2. Dependencies
+Dependencies:
 
 - Completion of M01 through M09.
 - Verified backend integration baseline.
 - Operational automated validation.
 - Operational end-to-end testing.
 
-### 15.3. Candidate Development Branches
+### 12.2. Candidate Development Branches
 
-The following branches represent proposed stabilization responsibilities.
-
-| Branch                             | Responsibility                                 |
-| ---------------------------------- | ---------------------------------------------- |
-| `test/e2e-regression`              | Complete cross-feature regression coverage.    |
-| `fix/frontend-stabilization`       | Correct functional and integration defects.    |
-| `fix/accessibility-and-responsive` | Address accessibility and responsive findings. |
-| `perf/frontend-optimization`       | Apply justified performance improvements.      |
-| `docs/frontend-mvp`                | Update final implementation documentation.     |
-| `chore/frontend-mvp-release`       | Prepare release metadata when required.        |
+| Branch                             | Responsibility                          |
+| ---------------------------------- | --------------------------------------- |
+| `test/e2e-regression`              | Cross-feature regression coverage.      |
+| `fix/frontend-stabilization`       | Functional and integration corrections. |
+| `fix/accessibility-and-responsive` | Accessibility and responsive findings.  |
+| `perf/frontend-optimization`       | Justified performance improvements.     |
+| `docs/frontend-mvp`                | Final implementation documentation.     |
+| `chore/frontend-mvp-release`       | Release metadata when required.         |
 
 These branches are conditional.
 
-Branches must only be created when actual stabilization work justifies them.
+Create them only when corresponding stabilization work is justified.
 
 Additional focused correction branches may be introduced as required.
 
-### 15.4. Functional Regression
+### 12.3. Functional and Cross-Feature Regression
 
-Review all approved functional requirements.
+Review all approved functional requirements, primary screens, auxiliary
+interfaces, and user journeys.
 
-Confirm:
-
-- Public discovery and reading.
-- Account registration.
-- Authentication and logout.
-- Protected navigation.
-- Personal library.
-- Reading progress.
-- Reading resumption.
-- Creator work management.
-- Cover image management.
-- Draft installment management.
-- Page upload and organization.
-- Protected creator preview.
-- Publication.
-- Eligible work deletion.
-- Work reporting.
-- Administrative moderation.
-- Work restoration.
-
-Incomplete approved requirements must be resolved or explicitly reviewed before declaring the MVP complete.
-
-### 15.5. Cross-Feature Integration
-
-Validate complete workflows across multiple application features.
-
-Representative scenarios include:
+Representative cross-feature scenarios include:
 
 - Register an account, authenticate, and save a work.
 - Discover a work, read it, and resume reading.
 - Create a work, upload its cover, and prepare an installment.
 - Preview an installment and publish it.
-- Access newly published content as an unauthenticated visitor.
-- Report a work and process the corresponding moderation decision.
+- Access newly published content without authentication.
+- Report a work and process the moderation decision.
 - Restrict a work and verify public unavailability.
-- Restore a work and verify resulting public visibility.
+- Restore a work and verify backend-controlled public visibility.
 
-Each automated regression scenario must establish its own controlled prerequisites.
+Each automated scenario must establish its own controlled prerequisites.
 
 Tests must not depend on execution order.
 
-### 15.6. End-to-End Regression
+Incomplete approved requirements must be resolved or explicitly reviewed
+before declaring the MVP complete.
 
-Review all fifteen planned E2E scenario groups:
+### 12.4. End-to-End Regression
 
-- E2E-01 — Public discovery.
-- E2E-02 — Public reading.
-- E2E-03 — Account registration.
-- E2E-04 — Authentication lifecycle.
-- E2E-05 — Personal library.
-- E2E-06 — Reading progress persistence.
-- E2E-07 — Reading resumption.
-- E2E-08 — Creator work management.
-- E2E-09 — Draft and page management.
-- E2E-10 — Creator preview.
-- E2E-11 — Publication.
-- E2E-12 — Work deletion.
-- E2E-13 — Work reporting.
-- E2E-14 — Moderation and restoration.
-- E2E-15 — Access boundaries.
+Review and execute all fifteen required E2E scenario groups.
 
 The actual number of E2E test cases may exceed fifteen.
 
 Required scenarios must be stable and passing.
 
-### 15.7. Accessibility Review
+The authoritative test scenarios remain in
+[Testing Strategy](./TESTING.md).
+
+### 12.5. Accessibility and Responsive Review
+
+Evaluate all implemented primary screens and applicable auxiliary
+interfaces.
 
 Review:
 
-- Semantic structure.
-- Accessible names.
-- Keyboard navigation.
-- Focus order.
-- Focus visibility.
-- Dialog behavior.
-- Form validation.
-- Dynamic operation feedback.
-- Color contrast.
-- Reduced motion behavior.
-- Light and dark themes.
-- Browser zoom.
-- Reader controls.
-- Accessible page reordering.
+- Semantic structure and accessible names.
+- Keyboard navigation and focus management.
+- Dialog interactions.
+- Form validation and dynamic feedback.
+- Color contrast and interactive target dimensions.
+- Light, dark, and system theme behavior.
+- Reduced motion and forced-colors behavior where applicable.
+- Browser zoom and content reflow.
+- Reader controls and accessible page organization.
+- Representative mobile, tablet, and desktop layouts.
+
+Address unintended horizontal overflow, inaccessible controls, and broken
+content layouts.
 
 The application targets WCAG 2.2 Level AA.
 
-Known accessibility limitations must be documented honestly.
+Known limitations must be documented accurately.
 
-Generic page identification does not establish a complete accessible equivalent of artwork.
+Generic page identification does not establish a complete accessible
+equivalent of visual storytelling artwork.
 
-The initial Application Shell accessibility implementation provides a foundation for this review but does not replace complete application-level validation.
+### 12.6. Performance Review
 
-### 15.8. Responsive Review
-
-Validate representative mobile, tablet, and desktop viewport sizes.
-
-Review:
-
-- Navigation.
-- Public discovery.
-- Work details.
-- Authentication forms.
-- Personal library.
-- Paged reader.
-- Continuous reader.
-- Creator Studio.
-- Work forms.
-- Installment editor.
-- Moderation interfaces.
-
-Unintended horizontal overflow, inaccessible controls, and broken content layouts must be addressed.
-
-### 15.9. Performance Review
-
-Review actual application behavior.
-
-Relevant responsibilities include:
+Evaluate actual application behavior, including:
 
 - Production bundle size.
-- Unnecessary network requests.
+- Unnecessary requests.
 - Discovery request coordination.
-- Reader image loading.
+- Reader image loading and selective preloading.
 - Continuous reading memory usage.
-- Adjacent content preloading.
-- Page upload coordination.
+- Sequential upload behavior.
 - Unnecessary component rendering.
 - Route loading behavior.
+- Initial theme presentation where relevant.
 
-Performance improvements must be justified by observed findings.
+Performance improvements must address observed findings.
 
-The milestone does not require optimization branches when no meaningful issue is identified.
+Optimization branches are not mandatory when no meaningful problem is
+identified.
 
-### 15.10. Security Integration Review
+### 12.7. Security and Dependency Review
 
-Verify:
+Verify applicable:
 
-- Authentication boundaries.
-- Session expiration.
-- Logout.
+- Authentication and session boundaries.
+- Session expiration and logout.
 - Private state invalidation.
 - CSRF integration.
 - Administrative authorization.
 - Creator ownership.
 - Draft privacy.
-- Restricted work visibility.
-- Safe user-generated text rendering.
+- Restricted content visibility.
+- Safe rendering of user-generated text.
 - Safe authentication return destinations.
 
 Backend authorization remains authoritative.
 
-A frontend security review does not replace backend security validation.
-
-### 15.11. Dependency Review
-
-Review:
-
-- Runtime compatibility.
-- Installed dependencies.
-- Lockfile consistency.
-- Known dependency vulnerabilities.
-- Unnecessary dependencies.
-- Relevant licensing considerations.
-
-Dependency changes must be validated.
+Review runtime compatibility, dependency inventory, lockfile consistency,
+known vulnerability advisories, unnecessary dependencies, and relevant
+licensing considerations.
 
 An npm audit result does not independently establish application security.
 
-### 15.12. Documentation Review
+### 12.8. Documentation Review
 
-Update documentation to reflect the implemented application.
-
-Review:
+Review all ten frontend documentation files:
 
 - README.
-- Functional requirements.
+- Requirements.
 - User journeys.
 - Screen mapping.
 - Technology stack.
@@ -2633,33 +2085,36 @@ Review:
 - Testing strategy.
 - Roadmap.
 
-Planned behavior must be updated when implementation differs from the initial reference architecture.
+Documentation must reflect the actual implementation.
 
-Significant scope changes require explicit review rather than silent documentation changes.
+Significant scope changes require explicit review rather than silent
+documentation changes.
 
-### 15.13. Release Preparation
+### 12.9. Release Preparation
 
 The planned frontend MVP release reference is:
 
-`frontend-mvp-v0.1.0`
+```text
+frontend-mvp-v0.1.0
+```
 
-Before creating the tag:
+Before establishing the release tag:
 
 - Confirm the final validated frontend commit.
 - Confirm the compatible backend revision.
 - Confirm required CI checks pass.
 - Confirm the working tree is clean.
-- Confirm relevant documentation is current.
-- Confirm known limitations are documented.
+- Confirm documentation is current.
+- Confirm known limitations are recorded.
 - Confirm the approved MVP completion criteria are satisfied.
 
-The frontend tag must not replace or alter the existing backend MVP tag.
+The frontend tag must not replace or alter the original backend MVP tag.
 
-### 15.14. Completion Criteria
+### 12.10. Completion Criteria
 
 - [ ] All approved functional requirements reviewed.
 - [ ] All primary user journeys validated.
-- [ ] All required primary screens operational.
+- [ ] Required primary screens operational.
 - [ ] Required auxiliary interfaces operational.
 - [ ] Cross-feature regression scenarios passing.
 - [ ] Required E2E scenario groups covered.
@@ -2672,61 +2127,58 @@ The frontend tag must not replace or alter the existing backend MVP tag.
 - [ ] Final backend compatibility verified.
 - [ ] Documentation updated.
 - [ ] Required CI checks passing.
-- [ ] Final implementation changes merged into `main`.
+- [ ] Final implementation changes integrated into `main`.
 - [ ] Frontend MVP release reference established.
 - [ ] Frontend MVP tag pushed to the remote repository.
 
-### 15.15. Expected Outcome
+### 12.11. Expected Outcome
 
-The frontend MVP is functionally complete, integrated with a verified backend revision, documented, and validated.
+The frontend MVP is functionally complete, integrated with a verified
+backend revision, documented, and validated.
 
-The resulting frontend release becomes the reference for subsequent application evolution.
+The release establishes a stable reference for subsequent application
+evolution.
 
-MVP completion does not automatically establish public production launch readiness.
+MVP completion does not automatically establish public production launch
+readiness.
 
-## 16. Development Workflow
+## 13. Development, Validation, and Integration Workflow
 
-### 16.1. Branch Lifecycle
+### 13.1. Development Branch Lifecycle
 
-The project uses focused development branches.
+The project uses focused development branches and incremental commits.
 
 The general workflow is:
 
-1. Update the local `main` branch.
+1. Synchronize local `main`.
 2. Create a focused development branch.
 3. Implement the selected responsibility.
-4. Add or update relevant tests.
+4. Add or update corresponding tests.
 5. Execute appropriate local validation.
 6. Review the Git diff.
-7. Commit and push the coherent implementation increment.
-8. Repeat implementation and validation as required within the branch.
+7. Commit and push coherent implementation changes.
+8. Repeat implementation and validation as required.
 9. Update affected documentation.
 10. Execute final integrated local validation.
-11. Review, commit, and push the final changes.
+11. Review, commit, and push final changes.
 12. Create or finalize the pull request.
-13. Review the pull request.
-14. Resolve outstanding pull request review conversations.
-15. Confirm the development branch is up to date with `main`.
-16. Confirm the required `Frontend Validation` status check is satisfied.
-17. Confirm the pull request satisfies the applicable integration requirements.
-18. Merge the pull request using a merge commit.
-19. Update the local `main` branch.
-20. Review the continuous integration execution on `main`.
+13. Review changes and resolve outstanding conversations.
+14. Confirm branch synchronization and required remote validation.
+15. Merge using the configured merge commit strategy.
+16. Synchronize local `main`.
+17. Review the resulting main branch CI execution.
 
 ```mermaid
 flowchart TD
     Main["Updated Main"]
-    Branch["Development Branch"]
+    Branch["Focused Development Branch"]
     Implementation["Implementation and Tests"]
     Validation["Local Validation"]
     Commit["Commit and Push"]
-    Scope{"Branch Scope Complete?"}
+    Complete{"Branch Scope Complete?"}
     Documentation["Documentation and Final Validation"]
     PR["Pull Request"]
-    CI["Frontend Validation"]
-    Review["Review and Integration Requirements"]
-    Gate{"Requirements Satisfied?"}
-    Correction["Resolve Outstanding Requirements"]
+    Gate{"Required Integration Checks Satisfied?"}
     Merge["Merge Commit"]
     MainCI["Main Branch CI"]
 
@@ -2734,46 +2186,39 @@ flowchart TD
     Branch --> Implementation
     Implementation --> Validation
     Validation --> Commit
-    Commit --> Scope
-    Scope -->|No| Implementation
-    Scope -->|Yes| Documentation
+    Commit --> Complete
+    Complete -->|No| Implementation
+    Complete -->|Yes| Documentation
     Documentation --> PR
-    PR --> CI
-    CI --> Review
-    Review --> Gate
-    Gate -->|No| Correction
-    Correction --> Implementation
+    PR --> Gate
+    Gate -->|No| Implementation
     Gate -->|Yes| Merge
     Merge --> MainCI
     MainCI --> Main
 ```
 
-Failed validation must be corrected before integration into the protected branch.
+Failed required validation must be corrected before integration.
 
-Local validation does not replace the required remote status check.
-
-The development branch must satisfy the active repository ruleset before integration.
-
-### 16.2. Branch Naming
-
-Use descriptive branch names.
+### 13.2. Branch Naming
 
 | Prefix      | Responsibility                                              |
 | ----------- | ----------------------------------------------------------- |
 | `feature/`  | New functional capabilities.                                |
 | `fix/`      | Functional or technical corrections.                        |
 | `refactor/` | Internal restructuring without intended behavioral changes. |
-| `test/`     | Testing improvements and regression coverage.               |
+| `test/`     | Testing and regression improvements.                        |
 | `docs/`     | Documentation changes.                                      |
 | `chore/`    | Maintenance and development tooling.                        |
 | `ci/`       | Continuous integration infrastructure.                      |
 | `perf/`     | Justified performance improvements.                         |
 
-Branch names should identify a focused implementation responsibility.
+Branch names should describe focused implementation responsibilities.
 
-### 16.3. Commit Messages
+### 13.3. Commit Strategy
 
 The project follows Conventional Commits.
+
+Commit messages use English.
 
 Examples:
 
@@ -2788,27 +2233,28 @@ refactor: simplify reading progress coordination
 perf: reduce unnecessary reader image requests
 ```
 
-Commit messages use English.
+Daily commits and pushes are encouraged whenever meaningful, coherent
+progress exists.
 
-Commits should describe meaningful, coherent changes.
+A completed implementation responsibility may be committed and pushed
+without waiting for the entire development branch to be complete.
 
-Daily commits and pushes are encouraged whenever development produces meaningful progress, including when implementation continues within the same development branch.
+Artificial commits are not required on days without relevant changes.
 
-A development branch may contain multiple implementation increments.
+Implementation, testing, and documentation may be separated into focused
+commits within the same branch.
 
-A completed responsibility may be committed and pushed without waiting for the entire branch to be complete.
+A milestone may contain multiple independently reviewed pull requests.
 
-The project does not require artificial commits on days without relevant changes.
-
-### 16.4. Pull Requests
+### 13.4. Pull Request Conventions
 
 Pull requests should remain focused and reviewable.
 
-The standard pull request description uses English Markdown.
+Descriptions use English Markdown.
 
 Recommended structure:
 
-```text
+```markdown
 ## Summary
 
 ## Changes
@@ -2818,212 +2264,55 @@ Recommended structure:
 ## Architecture Notes
 ```
 
-Additional sections may be included when appropriate.
+Additional sections may include known limitations, backend integration
+implications, screenshots, out-of-scope responsibilities, and next steps.
 
-Examples include:
+Validation claims must reflect checks actually performed.
 
-- Known limitations.
-- Backend integration implications.
-- Screenshots.
-- Out of scope.
-- Next steps.
+Draft pull requests may be used when early CI feedback is useful.
 
-Validation claims must reflect actual executed checks.
+A successful CI execution does not independently establish readiness
+for integration.
 
-Draft pull requests may be used when early continuous integration feedback is useful.
+### 13.5. Local Validation
 
-A successful CI execution does not independently establish that a draft pull request is ready for integration.
+Focused validation should be used during active implementation.
 
-Pull requests must satisfy the active repository ruleset before merging into `main`.
-
-Validation results must correspond to the latest applicable pull request revision.
-
-When new changes are introduced, relevant local validation should be performed and the required remote validation must be satisfied again.
-
-### 16.5. Incremental Development
-
-The project prioritizes frequent, manageable implementation and integration changes.
-
-A development branch may contain multiple related commits.
-
-A milestone may contain multiple independently reviewed pull requests.
-
-Implementation, testing, and documentation responsibilities may be separated into focused commits within the same development branch.
-
-Branches should not accumulate unrelated functionalities solely to complete an entire milestone in one pull request.
-
-The Application Shell implementation demonstrates this approach through seven focused code commits covering dependency adoption, composition, routing, layouts, navigation, and accessibility foundations.
-
-The selected integration method uses merge commits to preserve meaningful development commit history.
-
-### 16.6. Main Branch Protection
-
-The frontend `main` branch is protected by an active GitHub repository branch ruleset.
-
-The ruleset was configured after Pull Request #4 was merged and continuous integration execution on `main` succeeded.
-
-The first practical protected integration was successfully completed through `docs/technical-foundation-completion`.
-
-#### Established Protection Configuration
-
-| Configuration                                    | Value                 |
-| ------------------------------------------------ | --------------------- |
-| Ruleset name                                     | `Protect main`        |
-| Enforcement status                               | Active                |
-| Target branches                                  | Default branch        |
-| Protected branch                                 | `main`                |
-| Bypass list                                      | None                  |
-| Require pull request integration                 | Enabled               |
-| Required approvals                               | 0                     |
-| Require conversation resolution                  | Enabled               |
-| Allowed merge method                             | Merge                 |
-| Require status checks to pass                    | Enabled               |
-| Required status check                            | `Frontend Validation` |
-| Status check source                              | GitHub Actions        |
-| Require branches to be up to date before merging | Enabled               |
-| Restrict deletions                               | Enabled               |
-| Block force pushes                               | Enabled               |
-
-The initial solo-development workflow does not require approval from an additional reviewer.
-
-The absence of mandatory reviewer approval does not eliminate the responsibility to review changes.
-
-The active protection configuration targets the repository's default branch rather than ordinary development branches.
-
-The `Frontend Validation` check corresponds to the validation job within the `Frontend CI` workflow.
-
-#### Integration Requirements
-
-Before merging a pull request:
-
-- Confirm the applicable implementation responsibilities are complete.
-- Confirm relevant local validation has been completed.
-- Confirm the required `Frontend Validation` check is satisfied.
-- Confirm the development branch is up to date with `main`.
-- Resolve outstanding review conversations.
-- Review the intended change scope.
-- Confirm there are no blocking integration conflicts.
-- Use the configured merge method.
-
-When `main` changes during development, the development branch must be updated before integration.
-
-Any additional validation required by that update must complete successfully.
-
-#### Protection Boundaries
-
-The active ruleset is intended to prevent:
-
-- Direct updates to `main` outside the required pull request workflow.
-- Pull request integration without satisfying the required validation status check.
-- Pull request integration from an outdated development branch.
-- Pull request integration with unresolved review conversations.
-- Force pushes to `main`.
-- Deletion of `main`.
-
-Development branches remain available for ordinary development, testing, documentation, commits, and pushes.
-
-Protection configuration must not be temporarily disabled solely to bypass failed validation.
-
-Changes to repository protection must be intentional and aligned with actual project requirements.
-
-#### Future Protection Evolution
-
-The configuration may evolve as the project gains maintainers or introduces additional reliable validation infrastructure.
-
-Potential future considerations include:
-
-- Required browser-based E2E checks.
-- Additional security-related validation.
-- Mandatory coverage thresholds when justified.
-- Additional reviewer requirements.
-- Code ownership conventions.
-
-The current configuration does not require unimplemented validation infrastructure.
-
-Additional quality gates should be introduced only when they provide meaningful development or security benefits.
-
-Detailed testing and quality gate requirements are maintained in the [Testing Strategy](./TESTING.md).
-
-## 17. Validation Workflow
-
-### 17.1. Local Development
-
-Use focused validation during active implementation.
-
-Examples include:
-
-- Relevant unit tests.
-- Relevant component tests.
-- Relevant routing integration tests.
-- Targeted linting.
-- Manual interface review.
-- Controlled HTTP integration checks.
-
-Validation frequency should remain proportionate to the change.
-
-### 17.2. Functional Pull Request Validation
-
-Before finalizing a functional pull request, execute the integrated validation workflow:
-
-```bash
-npm run check
-```
-
-Generate coverage reports where relevant:
-
-```bash
-npm run test:coverage
-```
-
-Run applicable end-to-end scenarios after the E2E infrastructure becomes available.
-
-Local validation complements the required remote validation.
-
-### 17.3. Documentation-Only Validation
-
-Documentation-only branches and documentation update phases within development branches may consolidate validation after the planned documents have been created and reviewed.
-
-The expected final validation includes:
-
-- Documentation formatting.
-- Cross-document consistency.
-- Internal documentation links.
-- Git diff review.
-- Integrated local validation where appropriate.
-- Satisfaction of the required `Frontend Validation` status check.
-
-Typical consolidated local validation:
+Before finalizing a functional development branch, execute applicable
+integrated validation:
 
 ```bash
 npm run format
 npm run check
+npm run test:coverage
+
+git --no-pager diff --check
+git --no-pager diff --stat
 ```
 
-The full validation workflow does not need to execute after each individual documentation edit.
+Run applicable browser-based E2E scenarios after the corresponding
+infrastructure becomes available.
 
-Documentation-only changes remain subject to the active repository protection rules.
+Documentation-only work may consolidate validation after affected
+documents have been updated.
 
-The absence of application source code changes does not remove the required remote validation.
+The complete validation workflow does not need to execute after every
+individual documentation edit.
 
-### 17.4. Continuous Integration
+Documentation review must also verify internal consistency, links, scope,
+implementation status, and accuracy of validation claims.
 
-The `Frontend CI` workflow is operational.
+Formatting and application tests do not independently verify all
+documentation statements.
 
-It has been successfully validated through Pull Request #4 and subsequent execution on `main`.
+### 13.6. Continuous Integration
 
-The protected integration workflow has also been successfully exercised through the final Technical Foundation documentation pull request.
+The operational frontend workflow is:
 
-The implemented validation job is named:
+- Workflow: `Frontend CI`.
+- Required job: `Frontend Validation`.
 
-`Frontend Validation`
-
-The active `Protect main` repository ruleset requires this status check before integration.
-
-Local validation complements but does not replace remote validation.
-
-The latest applicable pull request revision must satisfy the configured required check.
-
-The workflow currently executes:
+After checkout and Node.js environment setup, the workflow executes:
 
 ```bash
 npm ci
@@ -3034,134 +2323,215 @@ npm run test:coverage
 npm run build
 ```
 
-Coverage generation is required as part of the implemented validation job.
+Coverage-enabled execution replaces ordinary test execution within CI.
 
-A mandatory minimum coverage percentage is not currently enforced.
+No minimum coverage percentage is currently enforced.
 
-E2E validation becomes mandatory when the infrastructure and relevant scenarios are sufficiently stable and the corresponding repository requirements are deliberately configured.
+Browser-based E2E validation may become an additional required status
+check after the infrastructure is operational, reliable, and deliberately
+configured.
 
-Detailed validation requirements are defined in the [Testing Strategy](./TESTING.md).
+Detailed CI configuration remains in
+[Technology Stack](./TECH_STACK.md).
 
-### 17.5. Protected Pull Request Validation
+Detailed validation policy remains in
+[Testing Strategy](./TESTING.md).
 
-The repository protection configuration establishes mandatory integration requirements.
+### 13.7. Protected Integration
 
-The pull request review must confirm:
+The active `Protect main` ruleset requires:
 
-- The required status check is present.
-- The applicable CI validation is successful.
-- Validation corresponds to the latest applicable revision.
-- The development branch is up to date with `main`.
-- Outstanding review conversations are resolved.
-- The selected merge method is permitted.
+- Pull request integration.
+- Successful Frontend Validation.
+- A development branch up to date with `main`.
+- Resolution of outstanding review conversations.
+- Integration using the permitted merge commit strategy.
 
-A successful local check does not independently satisfy the required remote validation.
+Required reviewer approvals are currently set to zero for the initial
+solo-development workflow.
 
-A previously successful CI execution must not be treated as validation of subsequently modified changes.
+Meaningful review remains necessary.
 
-Validation failures must be investigated and corrected before integration.
+The ruleset restricts deletion and force pushes to the protected branch.
 
-### 17.6. Main Branch Validation
+Ordinary development branches remain available for incremental commits
+and pushes.
 
-The continuous integration workflow executes following pushes to `main`.
+The ruleset enforces integration requirements; GitHub Actions executes
+automated validation.
 
-This includes the resulting updates created by pull request integration.
+Local validation does not replace the required remote status check.
 
-Post-merge validation confirms the behavior of the resulting integrated revision.
+Earlier successful CI executions must not be treated as validation of
+subsequently modified revisions.
 
-After merging a pull request:
+Repository protection must not be disabled solely to bypass failed
+validation.
+
+### 13.8. Post-Merge Validation
+
+After integration:
 
 1. Synchronize the local `main` branch.
-2. Confirm the intended changes are integrated.
-3. Review the continuous integration execution.
-4. Investigate any unexpected failure.
+2. Confirm intended changes are integrated.
+3. Review the CI execution triggered on `main`.
+4. Investigate unexpected failures.
+5. Record relevant completion evidence.
 
-The protected pull request workflow must also be used for subsequent corrective changes.
+Corrective changes must follow the established development branch and
+protected pull request workflow.
 
-Direct corrective pushes to `main` are not part of the established integration strategy.
+Direct corrective pushes to `main` are not part of the established
+integration strategy.
 
-### 17.7. Validation Boundaries
+### 13.9. Definition of Done
 
-Different validation activities establish different types of confidence.
+A development branch is complete when its applicable implementation,
+testing, documentation, validation, and protected integration
+responsibilities have been satisfied.
 
-| Validation Context       | Responsibility                                       |
-| ------------------------ | ---------------------------------------------------- |
-| Focused local tests      | Validate individual implementation responsibilities. |
-| Integrated local checks  | Validate the local development revision.             |
-| Pull request CI          | Validate the applicable pull request revision.       |
-| Repository ruleset       | Enforce configured integration requirements.         |
-| Main branch CI           | Validate the resulting integrated revision.          |
-| Functional acceptance    | Verify applicable user-facing requirements.          |
-| Real backend integration | Verify actual frontend and backend compatibility.    |
+A milestone is complete when:
 
-The initial continuous integration workflow does not independently establish complete functional correctness, accessibility conformance, production readiness, or backend compatibility.
+- Required functional or infrastructure responsibilities are delivered.
+- Applicable backend contracts are verified.
+- Relevant user journeys and resource states are supported.
+- Required automated tests are implemented and passing.
+- Applicable responsive and accessibility behavior is evaluated.
+- Known limitations are documented.
+- Architectural boundaries are respected.
+- Relevant documentation is updated.
+- Required local and remote validation passes.
+- Corresponding pull requests are integrated into `main`.
+- Resulting continuous integration executions are reviewed.
 
-The Application Shell tests do not establish functional completion of the pages represented by temporary route components.
+Requirements apply according to the nature and scope of each milestone.
 
-These responsibilities must be validated through the corresponding implementation milestones.
+Documentation and infrastructure changes must not be evaluated against
+unrelated functional acceptance criteria.
 
-## 18. Backend Integration Workflow
+A milestone must not be marked complete solely because its planned
+branches have been merged.
 
-The frontend must preserve the established backend reference and avoid speculative backend changes.
+Detailed acceptance checklists remain in [Testing Strategy](./TESTING.md).
+
+### 13.10. Completion Evidence
+
+Milestone completion should be supported by integrated changes, actual
+validation results, applicable manual observations, verified
+implementation outcomes, and Git or pull request history.
+
+Completion dates must reflect actual satisfaction of applicable criteria.
+
+A documentation revision prepared before final integration may record
+the outstanding integration responsibilities.
+
+The confirmed status and completion date may be recorded during the
+next relevant documentation update.
+
+A separate documentation-only branch is not required solely to update
+the status of its own previously completed integration.
+
+This convention was applied to M01 and remains applicable to subsequent
+milestones.
+
+## 14. Backend Integration Workflow
+
+### 14.1. Integration Principles
+
+The frontend must preserve the established backend reference and avoid
+speculative backend changes.
 
 Potential integration limitations include:
 
 - Incomplete authenticated identity information.
-- Missing creator-facing work visibility information.
+- Missing creator-facing visibility information.
 - Insufficient moderation response details.
 - Missing restoration eligibility information.
 - Limited personal library presentation data.
 
-These are verification requirements, not confirmed backend defects.
+These are verification responsibilities rather than confirmed backend
+defects.
 
-When an integration limitation is identified:
+Frontend implementations must not invent unsupported request fields,
+response fields, endpoint paths, or business capabilities.
+
+### 14.2. Contract Verification
+
+Before implementing a backend-dependent responsibility:
 
 1. Identify the affected frontend requirement.
-2. Inspect the existing backend implementation.
-3. Verify the actual API behavior.
-4. Determine whether the existing contract is sufficient.
-5. Evaluate the smallest appropriate backend change.
-6. Implement the change in the backend repository.
-7. Add or update backend tests.
-8. Update backend API documentation.
-9. Review and merge the backend pull request.
-10. Establish the updated integration reference.
-11. Continue frontend implementation.
+2. Review the documented API contract.
+3. Inspect relevant backend DTOs, controllers, and tests.
+4. Verify actual endpoint behavior.
+5. Determine whether the existing contract is sufficient.
+6. Document relevant integration decisions.
 
-The original backend MVP tag remains preserved as a historical reference.
+Detailed endpoint contracts remain in
+[API Integration](./API_INTEGRATION.md).
+
+### 14.3. Backend Contract Extensions
+
+When a verified limitation requires a backend change:
+
+1. Evaluate the smallest appropriate contract extension.
+2. Implement the change in the backend repository.
+3. Add or update corresponding backend tests.
+4. Update backend API documentation.
+5. Review and merge the backend pull request.
+6. Establish the updated integration reference.
+7. Continue the affected frontend implementation.
 
 Frontend features must not depend on unimplemented backend changes.
 
-The Application Shell implementation does not require modification of the established backend integration baseline.
+The original backend MVP tag remains preserved.
 
-## 19. Requirement Coverage by Milestone
+The Application Shell and Design Tokens implementations require no
+modification of the established backend reference.
 
-The following matrix identifies the primary implementation responsibility for each requirement group.
+### 14.4. Backend Validation Boundary
 
-| Requirements     | Capability                             | Primary Milestone |
-| ---------------- | -------------------------------------- | ----------------- |
-| RF-001 to RF-006 | Authentication and account access      | M03               |
-| RF-007 to RF-014 | Public discovery                       | M04               |
-| RF-015 to RF-022 | Reading experience                     | M05               |
-| RF-023 to RF-026 | Personal library                       | M06               |
-| RF-027 to RF-030 | Reading progress                       | M06               |
-| RF-031 to RF-040 | Creator work management                | M07               |
-| RF-041 to RF-052 | Installment and publication management | M08               |
-| RF-053 to RF-062 | Reporting and moderation               | M09               |
-| RF-063 to RF-069 | Cross-cutting interface requirements   | M02 to M09        |
-| RF-070           | Eligible work deletion                 | M07               |
+Mocked HTTP tests verify request construction and response interpretation.
 
-M01 establishes the technical infrastructure required by all functional milestones.
+They do not independently establish compatibility with the actual backend.
 
-M02 establishes shared structural, visual, navigation, and accessibility foundations.
+Real backend integration and applicable browser-based workflows must be
+validated during their corresponding functional milestones.
+
+Backend authentication, authorization, resource ownership, publication
+state, and moderation state remain authoritative.
+
+## 15. Requirement, Screen, Feature, and E2E Traceability
+
+### 15.1. Requirement Coverage by Milestone
+
+| Requirements     | Capability                              | Primary Milestone |
+| ---------------- | --------------------------------------- | ----------------- |
+| RF-001 to RF-006 | Authentication and account access.      | M03               |
+| RF-007 to RF-014 | Public discovery.                       | M04               |
+| RF-015 to RF-022 | Reading experience.                     | M05               |
+| RF-023 to RF-026 | Personal library.                       | M06               |
+| RF-027 to RF-030 | Reading progress.                       | M06               |
+| RF-031 to RF-040 | Creator work management.                | M07               |
+| RF-041 to RF-052 | Installment and publication management. | M08               |
+| RF-053 to RF-062 | Reporting and moderation.               | M09               |
+| RF-063 to RF-069 | Cross-cutting interface requirements.   | M02 to M09        |
+| RF-070           | Eligible work deletion.                 | M07               |
+
+M01 establishes the technical foundation required by all functional
+milestones.
+
+M02 establishes shared structural, visual, navigation, and accessibility
+foundations.
+
+Cross-cutting requirements must be implemented incrementally rather than
+postponed until M10.
+
+The Application Shell and Design Tokens implementations do not independently
+establish complete satisfaction of RF-063 to RF-069.
 
 M10 validates the complete approved requirement set.
 
-Cross-cutting requirements must be implemented incrementally rather than postponed until stabilization.
-
-The current Application Shell implementation does not establish functional completion of the requirements assigned to M03 through M09.
-
-## 20. Screen Coverage by Milestone
+### 15.2. Screen Coverage by Milestone
 
 | Screen                          | Primary Implementation Milestone |
 | ------------------------------- | -------------------------------- |
@@ -3181,44 +2551,37 @@ Additional responsibilities:
 
 - T02 receives library and reading resumption actions in M06.
 - T02 receives work reporting in M09.
-- T03 receives progress persistence in M06.
+- T03 receives reading progress persistence in M06.
 - T03 is reused for protected creator preview in M08.
 - T09 receives complete installment management navigation in M08.
 - T12 remains a contextual interface within T11.
 - T13 remains outside the MVP scope.
 
-Shared layouts are established in M02.
+Shared layouts and all thirteen route patterns were established during
+M02.
 
-Initial route definitions for all eleven primary screens have been introduced through the Application Shell implementation.
+Route representations and visual foundations do not establish completed
+functional screens.
 
-These route definitions establish navigation infrastructure rather than completed functional screens.
+The functional implementation milestones remain unchanged.
 
-The primary functional implementation milestone of each screen remains unchanged.
+### 15.3. Feature Introduction Sequence
 
-Final screen integration and validation are completed in M10.
+| Feature      | Initial Functional Milestone | Subsequent Evolution                      |
+| ------------ | ---------------------------- | ----------------------------------------- |
+| `auth`       | M03                          | Cross-feature session handling.           |
+| `discovery`  | M04                          | Library, progress, and reporting actions. |
+| `reader`     | M05                          | Progress persistence and creator preview. |
+| `library`    | M06                          | Cross-feature membership composition.     |
+| `studio`     | M07                          | Installment and page management.          |
+| `moderation` | M09                          | Final cross-feature validation.           |
 
-## 21. Feature Introduction Sequence
+Shared infrastructure is introduced when corresponding responsibilities
+emerge.
 
-The six primary features are introduced incrementally.
+Planned feature directories do not need to exist before implementation.
 
-| Feature      | Initial Functional Milestone | Subsequent Evolution                         |
-| ------------ | ---------------------------- | -------------------------------------------- |
-| `auth`       | M03                          | Cross-feature session handling               |
-| `discovery`  | M04                          | Library, progress, and reporting composition |
-| `reader`     | M05                          | Reading progress and creator preview         |
-| `library`    | M06                          | Cross-feature library membership             |
-| `studio`     | M07                          | Installment and page management              |
-| `moderation` | M09                          | Final cross-feature validation               |
-
-Shared infrastructure is introduced when corresponding responsibilities emerge.
-
-The existence of a feature in the architecture document does not require its directory to be created before implementation.
-
-The Application Shell currently maintains its composition, layouts, and temporary route components under `src/app`.
-
-The planned feature directories will be introduced as their functional responsibilities become necessary.
-
-## 22. End-to-End Scenario Coverage
+### 15.4. E2E Scenario Coverage
 
 | Scenario Group                        | Planned Implementation |
 | ------------------------------------- | ---------------------- |
@@ -3240,245 +2603,59 @@ The planned feature directories will be introduced as their functional responsib
 
 All fifteen browser-based E2E scenario groups remain planned.
 
-The Application Shell component and routing integration tests do not replace the corresponding browser-based E2E scenarios.
+Access boundary scenarios should be introduced alongside the protected
+capabilities they validate.
 
-M10 reviews and executes the complete required regression coverage.
+M10 reviews the complete required regression coverage.
 
-Access boundary scenarios should be introduced alongside the protected capabilities they validate.
+The existing application, routing, provider, layout, and selector tests
+do not replace browser-based E2E tests.
 
-## 23. Definition of Done
+Detailed E2E acceptance scenarios remain in
+[Testing Strategy](./TESTING.md).
 
-A development branch is considered complete when its applicable requirements are implemented, validated, documented, and integrated through the established repository workflow.
+## 16. Risks and Constraints
 
-A milestone is considered complete when:
+### 16.1. Local Development Compatibility
 
-- Required functional or infrastructure responsibilities are delivered.
-- Applicable backend contracts are verified.
-- Required tests are implemented and passing.
-- Relevant responsive behavior is validated.
-- Applicable accessibility requirements are reviewed.
-- Loading, success, error, and empty states are handled where relevant.
-- Architectural boundaries are respected.
-- Relevant documentation is updated.
-- Required local validation passes.
-- Required CI checks pass.
-- Corresponding pull requests are merged into `main`.
-- Resulting continuous integration executions are reviewed.
+The current local development environment uses macOS Monterey on Intel
+architecture.
 
-These requirements apply according to the nature and scope of the milestone.
-
-A milestone must not be marked as completed solely because its planned branches have been merged.
-
-### 23.1. Protected Integration Completion
-
-The established repository ruleset requires pull request integration into `main`.
-
-Applicable integration completion criteria include:
-
-- The intended development responsibility is complete.
-- The change scope has been reviewed.
-- Relevant local validation has been completed.
-- The development branch is up to date with `main`.
-- The required `Frontend Validation` status check is satisfied.
-- Required validation applies to the latest applicable pull request revision.
-- Outstanding review conversations are resolved.
-- Applicable repository protection requirements are satisfied.
-- The pull request is merged using the configured merge method.
-- The resulting continuous integration execution on `main` is reviewed.
-
-The initial solo-development configuration does not require mandatory approval from an additional reviewer.
-
-Meaningful review remains an expected development responsibility.
-
-### 23.2. Documentation and Infrastructure Completion
-
-Documentation-only and technical infrastructure changes should be evaluated against their actual implementation responsibilities.
-
-Applicable completion criteria include:
-
-- The intended documentation or infrastructure responsibility is complete.
-- Relevant configuration is accurate and consistent.
-- Documentation reflects implemented and verified behavior.
-- Planned behavior remains distinguishable from implemented capabilities.
-- Relevant local validation is completed.
-- No unintended changes are introduced.
-- Required remote validation is satisfied.
-- The protected pull request integration workflow is completed.
-- Known limitations are documented.
-
-Functional acceptance requirements should not be artificially applied to changes that do not implement the corresponding functionality.
-
-### 23.3. Milestone Completion Evidence
-
-Milestone completion should be supported by:
-
-- Integrated development changes.
-- Relevant automated validation results.
-- Applicable manual validation findings.
-- Verified implementation outcomes.
-- Satisfied milestone-specific completion criteria.
-- Relevant pull request and Git history.
-
-Milestone-specific requirements remain defined in their corresponding roadmap sections.
-
-The completion date must reflect the actual satisfaction of the applicable criteria.
-
-A documentation status recorded before final integration may be updated during the next relevant documentation change after completion evidence becomes available.
-
-A separate documentation-only branch is not required solely to update the status of its own previously completed integration.
-
-This convention was applied to M01 completion and remains applicable to subsequent development branches and milestones.
-
-Detailed acceptance requirements are defined in the [Testing Strategy](./TESTING.md).
-
-## 24. Progress Tracking
-
-### 24.1. Milestone Status
-
-The roadmap uses the following implementation statuses.
-
-| Status      | Meaning                                             |
-| ----------- | --------------------------------------------------- |
-| Planned     | Implementation has not started.                     |
-| In progress | Relevant implementation work is underway.           |
-| Blocked     | A dependency or unresolved issue prevents progress. |
-| Completed   | Applicable completion criteria are satisfied.       |
-
-A merged branch does not automatically establish milestone completion.
-
-A development branch whose code has been implemented but whose documentation or integration remains pending must remain in progress.
-
-### 24.2. Branch Progress
-
-Branch progress may be tracked using:
-
-- Git branches.
-- Commits.
-- Pull requests.
-- Completed validation.
-- Documented implementation outcomes.
-
-Planned branch counts provide a simple organizational reference.
-
-They do not represent equal units of implementation effort.
-
-Additional branches may be introduced when justified by implementation or milestone closure requirements.
-
-An additional documentation branch does not independently expand the approved functional MVP scope.
-
-The initial M01 through M09 development plan contains 35 planned branches.
-
-The additional Technical Foundation documentation closure branch increases the current planned development branch inventory for M01 through M09 to 36.
-
-The candidate M10 stabilization branches remain conditional and are not included in that fixed planning reference.
-
-At the current documentation snapshot:
-
-- Five development branches have been completed and merged.
-- One development branch is in progress.
-- Thirty planned development branches remain unstarted within M01 through M09.
-
-These counts describe organizational progress rather than functional completion percentages.
-
-### 24.3. Functional Progress
-
-Functional progress should be evaluated against approved requirements and completed user journeys.
-
-Infrastructure completion must remain distinguishable from functional feature completion.
-
-Completing M01 establishes the development foundation but does not imply that one tenth of all functional requirements is implemented.
-
-Similarly, establishing all thirteen route patterns does not establish completion of the eleven primary functional screens.
-
-### 24.4. Quality Progress
-
-Quality progress may be evaluated through:
-
-- Passing automated tests.
-- Meaningful regression coverage.
-- Code coverage findings.
-- Stable continuous integration.
-- Verified backend integration.
-- Accessibility findings.
-- Responsive validation.
-- Known defect resolution.
-- Reliable protected pull request integration.
-
-No individual metric establishes complete application quality.
-
-The establishment of repository protection provides development integration safeguards but does not independently establish application correctness or security.
-
-Coverage improvements must be evaluated in relation to meaningful tested behavior.
-
-Coverage percentages may increase or decrease as implementation introduces additional executable statements and conditional paths.
-
-### 24.5. Roadmap Updates
-
-Update this document when:
-
-- A milestone is completed.
-- A significant implementation responsibility is delivered.
-- A significant dependency changes.
-- A backend contract change affects implementation.
-- A planned branch requires substantial restructuring.
-- An approved requirement changes.
-- A release reference is established.
-
-The roadmap does not require an update for every individual commit.
-
-Detailed day-to-day implementation history remains available through Git and pull requests.
-
-Milestone status updates should reflect confirmed implementation and validation results.
-
-When final milestone completion depends on integration of a documentation pull request, the document may describe the outstanding completion conditions before that integration.
-
-After the conditions are satisfied, the confirmed status and completion date may be recorded during the next relevant documentation update.
-
-Status tracking should support implementation rather than create repetitive administrative development branches.
-
-Detailed technology, architecture, and testing information should remain in their corresponding reference documents whenever possible.
-
-## 25. Risks and Constraints
-
-### 25.1. Local Development Compatibility
-
-The current development baseline uses macOS Monterey on Intel architecture.
-
-Potential constraints include:
-
-- Future Node.js runtime support.
-- Native dependency compatibility.
-- Browser binary compatibility.
-- Available memory.
-- Available storage.
+Potential constraints include future runtime support, native dependency
+compatibility, browser binaries, available memory, storage, and support
+for modern CSS capabilities.
 
 Mitigation:
 
-- Preserve a documented runtime baseline.
+- Preserve the documented runtime baseline.
 - Validate dependencies before adoption.
 - Prefer reproducible installations.
-- Use Linux CI for browser-based testing.
-- Evaluate environment migration when necessary.
+- Use Linux CI for initial browser-based testing.
+- Verify actual browser capability support.
+- Evaluate environment migration when justified.
 
-React Router compatibility has been validated locally with the established Application Shell development environment.
+Successful application builds do not establish compatibility with every
+browser.
 
-Future dependency upgrades must continue to respect the available runtime and operating system constraints.
-
-### 25.2. Backend Contract Gaps
+### 16.2. Backend Contract Gaps
 
 Backend documentation examples may not describe complete response schemas.
 
 Mitigation:
 
-- Inspect relevant DTOs and controllers.
+- Inspect actual DTOs and controllers.
 - Review backend integration tests.
-- Validate controlled HTTP requests.
-- Avoid inventing unsupported fields.
-- Introduce backend changes only when justified.
+- Verify controlled HTTP requests.
+- Avoid unsupported fields and operations.
+- Introduce backend extensions only when justified.
 
-### 25.3. Reader Complexity
+Potential limitations must not be represented as confirmed defects before
+verification.
 
-Different presentation modes and reading directions introduce interaction and testing complexity.
+### 16.3. Reader Complexity
+
+Multiple presentation modes and reading directions introduce interaction
+and testing complexity.
 
 Mitigation:
 
@@ -3486,13 +2663,16 @@ Mitigation:
 - Keep navigation logic independently testable.
 - Introduce paged and continuous modes incrementally.
 - Preserve backend page ordering.
-- Validate behavior in real browsers.
+- Preserve artwork colors and proportions.
+- Validate scrolling and interaction behavior in real browsers.
 
-The established Reader Layout provides a structural foundation but does not resolve the remaining reader implementation complexity.
+The current Reader Layout establishes visual and structural foundations
+rather than complete reader functionality.
 
-### 25.4. Image Management
+### 16.4. Image Management
 
-Artwork uploads and reading may introduce memory, storage, and network constraints.
+Artwork reading and uploads may introduce memory, storage, and network
+constraints.
 
 Mitigation:
 
@@ -3501,103 +2681,122 @@ Mitigation:
 - Coordinate sequential uploads initially.
 - Preserve successful uploads after partial failures.
 - Introduce progressive loading.
-- Evaluate actual performance.
+- Evaluate actual application performance.
 
-### 25.5. Session and Authorization
+### 16.5. Session and Authorization
 
-Frontend navigation must remain consistent with backend session and authorization state.
+Frontend navigation must remain consistent with backend authentication,
+authorization, and ownership state.
 
 Mitigation:
 
-- Centralize shared session behavior.
+- Centralize shared session responsibilities.
 - Verify CSRF lifecycle.
-- Separate authentication and authorization failures.
-- Invalidate private state after session changes.
-- Preserve public reading access.
+- Distinguish authentication and authorization failures.
+- Invalidate private state following session changes.
+- Preserve public content access.
+- Keep presentation preferences independent of identity.
 
-The current private and administrative route representations are placeholders.
+Protected and administrative route placeholders must not expose backend
+resources before corresponding security integration is implemented.
 
-They must not expose protected resources or operations before the corresponding authorization responsibilities are implemented.
+### 16.6. Scope Expansion
 
-### 25.6. Scope Expansion
-
-Introducing unapproved functionality may increase implementation and maintenance cost.
+Unapproved functionality may increase implementation and maintenance cost.
 
 Mitigation:
 
-- Use the approved requirements as the scope reference.
-- Review new requirements explicitly.
-- Avoid speculative architectural infrastructure.
-- Defer capabilities that are not necessary for the MVP.
+- Use approved requirements as the scope reference.
+- Review proposed additions explicitly.
+- Avoid speculative infrastructure.
+- Introduce shared components when concrete requirements justify them.
+- Defer capabilities unnecessary for the MVP.
 
-### 25.7. Solo Development
+### 16.7. Solo Development
 
 The project is initially maintained by one developer.
 
 Mitigation:
 
-- Use focused branches.
-- Maintain frequent pull requests.
-- Commit and push coherent implementation increments regularly.
+- Keep development branches focused.
+- Use frequent, reviewable pull requests.
+- Commit and push coherent changes regularly.
 - Preserve automated validation.
 - Avoid unnecessary concurrent implementation.
 - Document significant decisions.
-- Keep development tools and infrastructure manageable.
+- Keep infrastructure manageable.
 
-The initial repository protection configuration supports solo development without requiring approval from an additional reviewer.
+The repository protection configuration supports solo development while
+preserving mandatory validation and pull request integration.
 
-The active ruleset preserves mandatory automated validation and pull request integration.
+### 16.8. Accessibility Limitations
 
-Meaningful review remains necessary even when an additional reviewer is not required.
-
-### 25.8. Accessibility Limitations
-
-The frontend must support accessible interface interaction while recognizing limitations associated with visual storytelling content.
+Visual storytelling introduces content-level accessibility challenges.
 
 Mitigation:
 
-- Use semantic interface elements.
-- Evaluate contrast and keyboard navigation.
+- Prefer semantic interface elements.
+- Evaluate keyboard navigation and focus.
 - Provide appropriate accessible names.
-- Review focus behavior.
-- Review artwork alternatives.
-- Document unresolved content-level accessibility gaps.
+- Evaluate contrast and interactive target dimensions.
+- Review theme and responsive behavior.
+- Evaluate appropriate artwork alternatives.
+- Document unresolved content accessibility limitations.
 
-The Application Shell introduces initial semantic navigation, document title management, skip links, and focus management.
+Existing visual and navigation accessibility foundations do not establish
+complete WCAG conformance.
 
-These capabilities reduce some structural accessibility risks but do not establish complete accessibility conformance.
+### 16.9. Continuous Integration Reliability
 
-The design tokens, shared UI components, functional features, and stabilization milestones must continue to address accessibility requirements.
-
-### 25.9. Continuous Integration Reliability
-
-Continuous integration provides a mandatory quality gate for the protected main branch.
-
-Potential constraints include:
-
-- Dependency registry availability.
-- GitHub-hosted runner availability.
-- Runtime compatibility.
-- External GitHub Actions changes.
-- Unexpected workflow configuration failures.
+Potential constraints include dependency registry availability,
+GitHub-hosted runner availability, runtime compatibility, external action
+changes, and workflow configuration failures.
 
 Mitigation:
 
-- Preserve the committed dependency lockfile.
-- Use the established runtime version reference.
+- Preserve the committed lockfile.
+- Use explicit runtime references.
 - Review dependency and workflow changes.
-- Investigate failed validation using execution logs.
-- Avoid unnecessary CI infrastructure complexity.
-- Preserve meaningful and deterministic tests.
-- Introduce additional required checks only after their infrastructure is sufficiently reliable.
+- Investigate failures through execution logs.
+- Preserve deterministic test behavior.
+- Avoid unnecessary infrastructure complexity.
+- Introduce additional required checks only when sufficiently reliable.
 
-Temporary infrastructure failures should be distinguished from deterministic application or configuration failures.
+Transient infrastructure failures must remain distinguishable from
+deterministic application failures.
 
-Repository protection must not be disabled solely to bypass unresolved validation failures.
+Required validation must not be bypassed solely to permit integration.
 
-## 26. MVP Scope Boundaries
+### 16.10. Theme and Browser Compatibility
 
-The initial roadmap does not include implementation milestones for:
+The current implementation relies on modern native CSS and browser APIs.
+
+Potential limitations include:
+
+- CSS `light-dark()` support.
+- Native control appearance differences.
+- Browser storage restrictions.
+- System preference detection availability.
+- Initial theme presentation differences.
+- Forced-colors environment availability.
+
+Mitigation:
+
+- Validate behavior in intended browsers.
+- Preserve fallback behavior.
+- Handle recoverable browser capability failures.
+- Keep theme state independent of business state.
+- Document unavailable or unverified environments.
+- Introduce additional compatibility infrastructure only when justified.
+
+The application does not currently maintain a comprehensive legacy
+browser styling implementation.
+
+## 17. MVP Boundaries, Release Strategy, and Roadmap Maintenance
+
+### 17.1. Out-of-Scope Capabilities
+
+The initial MVP roadmap excludes:
 
 - Comments and reviews.
 - Likes and reactions.
@@ -3624,17 +2823,21 @@ These capabilities may be evaluated through future planning.
 
 Password recovery must be reconsidered before a public production launch.
 
-The absence of a functionality from the roadmap does not establish a permanent product exclusion.
+The absence of a capability from the current roadmap does not establish
+a permanent product exclusion.
 
-The completed Technical Foundation and current Application Shell implementation do not modify these scope boundaries.
+The completed infrastructure and visual foundations do not modify these
+scope boundaries.
 
-## 27. Production Deployment Boundary
+### 17.2. Production Deployment Boundary
 
-The frontend MVP roadmap focuses on functional implementation and technical validation.
+The frontend MVP roadmap focuses on functional implementation and
+technical validation.
 
-Public production deployment is not part of the initial implementation milestones.
+Public production deployment is not included in the initial implementation
+milestones.
 
-Before a public production launch, evaluate additional requirements, including:
+Before public launch, evaluate:
 
 - Hosting environment.
 - HTTPS configuration.
@@ -3648,55 +2851,51 @@ Before a public production launch, evaluate additional requirements, including:
 - Moderation operations.
 - Privacy and applicable legal requirements.
 - Remaining accessibility limitations.
-- Production performance validation.
+- Supported browser compatibility.
+- Production performance.
 
-The selected SPA hosting environment must also support direct navigation to valid client-side routes.
+The selected SPA hosting environment must support direct navigation to
+valid client-side routes.
 
-These considerations require separate launch-readiness review.
+These responsibilities require separate launch-readiness review.
 
-MVP completion must not be represented as automatic production readiness.
+The established continuous integration workflow validates the frontend
+but does not deploy it.
 
-The established continuous integration workflow validates the frontend application but does not deploy it.
+Repository protection does not establish production operational readiness.
 
-Repository protection does not independently establish production operational readiness.
-
-## 28. Versioning and Release Strategy
-
-### 28.1. Independent Versioning
+### 17.3. Independent Versioning
 
 Frontend and backend releases maintain independent version references.
 
-The frontend version does not need to match the backend version.
+Their version numbers do not need to match.
 
-Compatibility must be documented through explicit backend integration references.
+Compatibility must be documented through explicit integration references.
 
-### 28.2. Backend MVP Reference
+Existing backend release:
 
-Existing backend tag:
+```text
+backend-mvp-v0.1.0
+```
 
-`backend-mvp-v0.1.0`
+Backend reference commit:
 
-Reference commit:
+```text
+4bfc47e
+```
 
-`4bfc47e`
+Planned frontend release:
 
-This tag remains preserved.
+```text
+frontend-mvp-v0.1.0
+```
 
-### 28.3. Frontend MVP Reference
+The Application Shell and Design Tokens code references do not constitute
+frontend releases.
 
-Planned frontend tag:
+The exact frontend release commit and date will be established after M10.
 
-`frontend-mvp-v0.1.0`
-
-The tag will identify the validated frontend MVP commit.
-
-It must not be created before the corresponding release criteria are satisfied.
-
-The exact release commit and release date will be established after M10.
-
-The current Application Shell implementation reference does not constitute a frontend release.
-
-### 28.4. Release Documentation
+### 17.4. Release Documentation
 
 The frontend MVP release documentation should identify:
 
@@ -3710,9 +2909,11 @@ The frontend MVP release documentation should identify:
 - Deployment status.
 - Future evolution considerations.
 
-### 28.5. Planned Tag Creation
+### 17.5. Planned Release Tag Creation
 
-After the final validated implementation has been merged into `main`, the release tag may be created using an annotated Git tag.
+After the final validated implementation has been integrated into
+`main`, the frontend release may be identified through an annotated
+Git tag.
 
 Illustrative release commands:
 
@@ -3726,272 +2927,109 @@ git push origin frontend-mvp-v0.1.0
 
 These commands are reserved for the actual frontend MVP release.
 
-The target commit must be verified before creating the tag.
+The target commit, clean working tree, compatible backend revision, and
+required validation must be verified before creating the tag.
 
 An existing release tag must not be silently moved or replaced.
 
-## 29. Milestone Status Register
+### 17.6. Frontend MVP Completion
 
-The current roadmap status reflects the project following:
+The frontend MVP is complete when the approved requirements, user
+journeys, implementation responsibilities, integration contracts,
+and applicable quality criteria have been satisfied.
 
-- Completion of all five Technical Foundation development branches.
-- Successful integration of Pull Request #4.
-- Successful continuous integration execution on `main`.
-- Activation of the `Protect main` repository ruleset.
-- Configuration of the required `Frontend Validation` status check.
-- Successful protected integration of the final Technical Foundation documentation branch.
-- Formal completion of M01.
-- Initiation of M02.
-- Completion of the planned Application Shell code implementation.
-- Successful local validation of 33 automated tests.
-- Code coverage review.
-- Dependency audit review.
-- Remote synchronization of the seven Application Shell code commits.
+The expected release includes:
 
-This status register represents the Application Shell documentation preparation phase.
-
-The current development branch has not yet been integrated into `main`.
-
-### 29.1. Milestone Status
-
-| Milestone                                   | Status      | Completion Date  |
-| ------------------------------------------- | ----------- | ---------------- |
-| M01 — Technical Foundation                  | Completed   | December 3, 2026 |
-| M02 — Visual Foundation and Navigation      | In progress | Not established  |
-| M03 — HTTP and Authentication               | Planned     | Not established  |
-| M04 — Public Discovery                      | Planned     | Not established  |
-| M05 — Reading Experience                    | Planned     | Not established  |
-| M06 — Personal Library and Reading Progress | Planned     | Not established  |
-| M07 — Creator Work Management               | Planned     | Not established  |
-| M08 — Creator Publication                   | Planned     | Not established  |
-| M09 — Reporting and Moderation              | Planned     | Not established  |
-| M10 — MVP Stabilization                     | Planned     | Not established  |
-
-Completion dates must not be assigned before the corresponding milestone requirements have been satisfied.
-
-### 29.2. Completed Development Branches
-
-The following five M01 development branches have been completed and merged into `main`.
-
-| Branch                                 | Status    |
-| -------------------------------------- | --------- |
-| `chore/frontend-bootstrap`             | Completed |
-| `chore/frontend-tooling`               | Completed |
-| `docs/frontend-planning`               | Completed |
-| `ci/frontend-validation`               | Completed |
-| `docs/technical-foundation-completion` | Completed |
-
-The continuous integration branch was completed through [Pull Request #4](https://github.com/WardAndre/metopa-frontend/pull/4).
-
-The final documentation branch established practical validation of the protected pull request integration workflow.
-
-All Technical Foundation development responsibilities have been completed.
-
-### 29.3. Current Development Branch
-
-Current development branch:
-
-`feature/application-shell`
-
-Milestone:
-
-**M02 — Visual Foundation and Navigation**
-
-Latest validated code reference:
-
-`343c68e`
-
-Latest validated code commit:
-
-```text
-feat: improve application shell accessibility
-```
-
-Current implementation status:
-
-| Responsibility                   | Status      |
-| -------------------------------- | ----------- |
-| React Router dependency          | Completed   |
-| Application composition          | Implemented |
-| Declarative routing              | Implemented |
-| Main Layout                      | Implemented |
-| Reader Layout                    | Implemented |
-| Management Layout                | Implemented |
-| Initial MVP route definitions    | Implemented |
-| Unknown route handling           | Implemented |
-| Shared navigation                | Implemented |
-| Contextual management navigation | Implemented |
-| Accessibility foundations        | Implemented |
-| Initial responsive foundations   | Implemented |
-| Local automated validation       | Passed      |
-| Code coverage review             | Completed   |
-| Dependency audit                 | Completed   |
-| Code commits and remote push     | Completed   |
-| Documentation updates            | In progress |
-| Final integrated validation      | Pending     |
-| Pull request integration         | Pending     |
-
-The completed code implementation remains part of the development branch until the protected integration workflow is completed.
-
-### 29.4. Established Technical Foundation Infrastructure
-
-| Responsibility                      | Status      |
-| ----------------------------------- | ----------- |
-| Application bootstrap               | Completed   |
-| Development runtime                 | Established |
-| Dependency management               | Established |
-| Development tooling                 | Established |
-| Automated testing infrastructure    | Operational |
-| Code coverage reporting             | Operational |
-| Integrated local validation         | Operational |
-| Technical planning documentation    | Established |
-| Continuous integration workflow     | Operational |
-| Pull request CI validation          | Validated   |
-| Main branch CI validation           | Validated   |
-| Main branch protection              | Active      |
-| Required status check               | Configured  |
-| Branch synchronization requirement  | Configured  |
-| Conversation resolution requirement | Configured  |
-| Merge commit integration            | Configured  |
-| Protected pull request integration  | Validated   |
-
-The repository ruleset requires the `Frontend Validation` status check.
-
-The first practical integration under the active ruleset has been successfully completed.
-
-The established infrastructure remains operational during M02 development.
-
-### 29.5. Remaining Current Development Responsibilities
-
-Complete the remaining `feature/application-shell` responsibilities:
-
-- Finish the affected documentation updates.
-- Preserve consistency between README and detailed reference documents.
-- Perform consolidated formatting and validation.
-- Review the final documentation diff.
-- Confirm the intended code and documentation scope.
-- Commit and push the documentation changes.
-- Create and review the Application Shell pull request.
-- Confirm successful required remote validation.
-- Satisfy the applicable repository integration requirements.
-- Merge the development branch.
-- Synchronize the local `main` branch.
-- Confirm successful continuous integration execution on `main`.
-
-No additional backend-dependent functionality is required to complete the Application Shell branch.
-
-Playwright, real backend integration, authentication, and feature-specific implementation remain assigned to subsequent development milestones.
-
-### 29.6. Milestone Closure Conditions
-
-M01 has satisfied all applicable closure conditions.
-
-No additional M01 documentation closure branch is required.
-
-The current M02 milestone will be considered complete when:
-
-- Application Shell implementation and integration are complete.
-- Design tokens and theme foundations are implemented and integrated.
-- Required initial shared interface components are implemented and integrated.
-- Relevant automated validation passes.
-- Applicable responsive and accessibility reviews are completed.
-- Relevant documentation reflects the implemented foundation.
-- All applicable protected integration requirements are satisfied.
-- Resulting continuous integration executions on `main` succeed.
-
-The completion of a single M02 development branch does not establish completion of the milestone.
-
-The confirmed completion date and final milestone status will be recorded when the applicable conditions have been satisfied.
-
-### 29.7. Next Planned Development Branch
-
-Following successful integration of `feature/application-shell`, development will proceed with:
-
-`feature/design-tokens`
-
-Milestone:
-
-**M02 — Visual Foundation and Navigation**
-
-Current M02 development sequence:
-
-| Branch                      | Responsibility                                           | Status      |
-| --------------------------- | -------------------------------------------------------- | ----------- |
-| `feature/application-shell` | Establish application composition, routing, and layouts. | In progress |
-| `feature/design-tokens`     | Establish shared styles, design tokens, and themes.      | Planned     |
-| `feature/shared-ui`         | Introduce initial reusable interface components.         | Planned     |
-
-The next branch will establish shared visual foundations and migrate provisional styling values where appropriate.
-
-Existing routing, layout behavior, navigation semantics, and relevant accessibility foundations must remain operational.
-
-The established Technical Foundation tooling and repository protection will support all subsequent implementation branches.
-
-The status register will evolve alongside the project.
-
-## 30. Frontend MVP Completion
-
-The frontend MVP is considered complete when the approved requirements, user journeys, implementation responsibilities, integration contracts, and quality criteria have been satisfied.
-
-The expected release provides:
-
-- Public content discovery.
-- Public work details.
+- Public discovery and work details.
 - Public reading.
-- Account registration and authentication.
+- Registration and authentication.
 - Personal library.
 - Reading progress and resumption.
 - Creator Studio.
-- Work management.
-- Cover management.
+- Work and cover management.
 - Installment management.
-- Page uploads and organization.
+- Page upload and organization.
 - Protected creator preview.
 - Publication.
 - Eligible work deletion.
 - Work reporting.
 - Administrative moderation.
 - Work restoration.
-- Responsive interface foundations.
-- Accessibility-oriented interface behavior.
-- Automated testing.
-- Continuous integration.
+- Responsive and accessibility-oriented interface behavior.
+- Shared visual and theme infrastructure.
+- Automated testing and continuous integration.
 - Protected development integration.
 - Versioned technical documentation.
 
-The frontend MVP must remain aligned with the compatible backend API.
+The frontend must remain aligned with the verified compatible backend API.
 
 Known limitations must be documented.
 
-The completion of infrastructure milestones and initial navigation implementation does not independently establish MVP completion.
+Infrastructure completion alone does not establish functional MVP
+completion.
 
-The frontend release establishes a stable reference for subsequent development rather than the end of product evolution.
+### 17.7. Current Next Steps
 
-## 31. Roadmap Evolution
+Complete `feature/design-tokens` by:
 
-The roadmap may evolve in response to:
+1. Finishing the affected documentation refinement.
+2. Reviewing cross-document consistency.
+3. Confirming applicable manual browser validation findings.
+4. Documenting unavailable or unverified scenarios.
+5. Validating the final documentation revision.
+6. Reviewing consolidated coverage and the final Git diff.
+7. Committing and pushing the documentation changes.
+8. Creating and reviewing the pull request.
+9. Confirming required Frontend Validation.
+10. Satisfying protected integration requirements.
+11. Merging the development branch into `main`.
+12. Synchronizing local main and reviewing post-merge CI.
 
-- Verified integration findings.
-- Implementation complexity.
-- Accessibility requirements.
-- Usability findings.
-- Technical limitations.
-- Dependency compatibility.
-- Security considerations.
-- Approved requirement changes.
+The next planned development branch is:
+
+```text
+feature/shared-ui
+```
+
+It belongs to M02 — Visual Foundation and Navigation.
+
+Before implementation, review the initial shared component inventory
+against actual upcoming functional requirements.
+
+After completing and integrating Shared UI, review the applicable M02
+closure criteria.
+
+M03 should begin after formal completion of M02.
+
+### 17.8. Roadmap Maintenance
+
+Update the roadmap when:
+
+- A milestone is completed.
+- A significant implementation responsibility is delivered.
+- An integration finding changes planned implementation.
+- A significant dependency or compatibility constraint changes.
+- A planned branch requires substantial restructuring.
+- An approved requirement changes.
+- A release reference is established.
+
+The roadmap does not require an update for every individual commit.
+
+Detailed day-to-day implementation history remains available through Git
+and pull requests.
 
 Significant roadmap changes should document their rationale and impact.
 
-The established continuous integration and repository protection infrastructure should evolve according to actual implementation and validation requirements.
+Detailed architecture, technology, visual specifications, and testing
+information should remain in their corresponding reference documents.
 
-Additional quality gates must be introduced deliberately and should correspond to operational, meaningful, and sufficiently reliable validation infrastructure.
+Status tracking should support implementation rather than create
+repetitive administrative work.
 
-Documentation should remain consistent with implemented capabilities and confirmed project milestones.
+No fixed delivery dates are established by this roadmap.
 
-Administrative documentation changes should remain proportionate to their purpose.
+The project prioritizes reliable incremental implementation over
+arbitrary deadlines.
 
-No fixed delivery dates are established by the initial roadmap.
-
-The project prioritizes reliable, incremental implementation over arbitrary deadlines.
-
-The roadmap exists to support focused development, maintain architectural consistency, and deliver a complete Metopa frontend MVP.
+The roadmap exists to maintain focused development, architectural
+consistency, and delivery of the complete approved Metopa frontend MVP.
