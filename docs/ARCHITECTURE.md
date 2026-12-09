@@ -99,46 +99,58 @@ M01 — Technical Foundation was completed on December 3, 2026.
 Development is currently progressing through M02 — Visual Foundation and
 Navigation.
 
-| Branch                      | Status                             |
-| --------------------------- | ---------------------------------- |
-| `feature/application-shell` | Completed and integrated           |
-| `feature/design-tokens`     | Code complete; integration pending |
-| `feature/shared-ui`         | Planned                            |
+| Branch                      | Status                                        |
+| --------------------------- | --------------------------------------------- |
+| `feature/application-shell` | Completed and integrated — PR #6              |
+| `feature/design-tokens`     | Completed and integrated — PR #7              |
+| `feature/shared-ui`         | Implementation validated; integration pending |
 
 The Application Shell was integrated through pull request #6, with merge
 commit `3fa7fa5`.
 
-The latest validated design tokens code reference is `1898b74`.
+The Design Tokens branch was integrated through pull request #7 on
+December 8, 2026, with merge commit `f8ee835`.
+
+Both pull request validation and post-merge continuous integration
+completed successfully.
+
+The latest validated Shared UI code reference is `8095882`.
 
 The current implementation establishes:
 
 - Application composition and declarative routing.
 - Main, Reader, and Management layouts.
 - Navigation and structural accessibility foundations.
-- Shared design tokens and semantic theme styles.
+- Thirty-three shared design tokens and semantic theme styles.
 - Application-level theme management.
 - Shared theme context and native preference selection.
 - Browser-local preference persistence.
 - Dedicated dark reader presentation.
 - Responsive and visual accessibility foundations.
+- Six reusable shared UI components.
+- Native form controls with accessible field feedback.
+- Reusable loading, error, and empty interface states.
 - Automated layout, routing, provider, and component tests.
 
-Consolidated automated validation was successfully executed on December 7,
-2026, against the existing code implementation and the documentation revision
-available at that time.
+Consolidated local automated validation was successfully executed on
+December 8, 2026, following manual browser review and removal of the
+temporary Shared UI development preview.
 
-Consolidated automated validation was successfully repeated on December 8,
-2026, following documentation refinement.
+The Shared UI implementation introduces no changes to application
+composition, routing, architectural dependency boundaries, or the
+established technology stack.
 
-Local browser inspection has been partially confirmed. Complete manual
-browser validation and protected integration remain pending.
+Documentation closure, protected pull request integration, and post-merge
+validation remain pending for Shared UI.
 
-Detailed validation evidence is maintained in the
+Detailed validation evidence and limitations are maintained in the
 [Testing Strategy](./TESTING.md).
 
-Functional features, general-purpose shared UI components, HTTP communication,
-authentication, route protection, and browser-based end-to-end testing remain
-planned.
+Functional features, HTTP communication, authentication, route protection,
+and browser-based end-to-end testing remain planned.
+
+The initial shared UI components are implemented but are not yet consumed
+by functional application screens.
 
 The current application represents an architectural foundation rather than
 a completed functional frontend MVP.
@@ -175,6 +187,9 @@ operations.
 Shared theme consumers depend on the theme context contract rather than the
 application-level provider implementation.
 
+General-purpose shared UI components consume visual tokens through CSS
+rather than directly depending on application-level theme state.
+
 ### 3.3. High Cohesion and Low Coupling
 
 Components, API operations, types, hooks, styles, and tests belonging to the
@@ -187,6 +202,12 @@ responsibilities.
 
 Component-specific CSS Modules and tests should remain colocated with their
 corresponding components.
+
+Closely related components may share a CSS Module when their visual
+responsibilities are genuinely common.
+
+Shared presentation does not necessarily require a shared React component,
+hook, or generic behavioral abstraction.
 
 ### 3.4. Backend Authority
 
@@ -209,6 +230,9 @@ clarity and testability.
 Application routing, shared contracts, and feature-specific operations should
 be testable without unnecessary application composition.
 
+General-purpose shared UI components should be testable independently of
+application routing, providers, backend communication, and feature state.
+
 ### 3.6. Accessibility
 
 Accessibility is a cross-cutting architectural responsibility.
@@ -216,6 +240,12 @@ Accessibility is a cross-cutting architectural responsibility.
 Application composition and shared components should support semantic HTML,
 keyboard navigation, accessible names, appropriate focus management,
 understandable feedback, and responsive interfaces.
+
+Native controls should be preferred when they satisfy the applicable
+interaction requirements.
+
+Shared components provide reusable accessibility foundations, while their
+consumers remain responsible for contextual interaction behavior.
 
 The established accessibility foundations do not constitute complete WCAG
 conformance.
@@ -254,10 +284,13 @@ flowchart TD
 The backend communication relationship will be established through shared
 HTTP infrastructure.
 
+General-purpose shared UI components remain independent of this transport
+relationship.
+
 ### 4.2. Current Source Structure
 
-The following source organization represents the design tokens implementation
-associated with commit `1898b74`.
+The following source organization represents the Shared UI implementation
+associated with commit `8095882`.
 
 ```text
 src/
@@ -287,11 +320,34 @@ src/
 │   │   ├── global.css
 │   │   ├── themes.css
 │   │   └── tokens.css
-│   └── theme/
-│       ├── themeContext.ts
-│       ├── ThemeSelector.module.css
-│       ├── ThemeSelector.test.tsx
-│       └── ThemeSelector.tsx
+│   ├── theme/
+│   │   ├── themeContext.ts
+│   │   ├── ThemeSelector.module.css
+│   │   ├── ThemeSelector.test.tsx
+│   │   └── ThemeSelector.tsx
+│   └── ui/
+│       ├── Button/
+│       │   ├── Button.module.css
+│       │   ├── Button.test.tsx
+│       │   └── Button.tsx
+│       ├── Input/
+│       │   ├── Input.test.tsx
+│       │   └── Input.tsx
+│       ├── Select/
+│       │   ├── Select.test.tsx
+│       │   └── Select.tsx
+│       ├── LoadingIndicator/
+│       │   ├── LoadingIndicator.module.css
+│       │   ├── LoadingIndicator.test.tsx
+│       │   └── LoadingIndicator.tsx
+│       ├── ErrorState/
+│       │   ├── ErrorState.test.tsx
+│       │   └── ErrorState.tsx
+│       ├── EmptyState/
+│       │   ├── EmptyState.test.tsx
+│       │   └── EmptyState.tsx
+│       ├── FormControl.module.css
+│       └── InterfaceState.module.css
 ├── test/
 │   └── setup.ts
 ├── index.css
@@ -300,8 +356,21 @@ src/
 
 The application currently implements the `app` and `shared` architectural areas.
 
+The Shared UI implementation introduces sixteen files:
+
+- Six component implementation files.
+- Six component test files.
+- Four CSS Modules.
+
+Input and Select reuse `FormControl.module.css`.
+
+ErrorState and EmptyState reuse `InterfaceState.module.css`.
+
 The `features` area has not yet been introduced because functional feature
 responsibilities remain planned.
+
+The temporary Shared UI development preview is not part of the permanent
+source structure.
 
 ### 4.3. Target Source Organization
 
@@ -378,6 +447,11 @@ and types through an `index.ts` public entry point.
 Public entry points must not automatically re-export every internal
 implementation. Internal feature imports should not unnecessarily pass
 through their own public entry points.
+
+Shared components may compose other shared components when the dependency
+has a clear responsibility and does not introduce circular relationships.
+
+For example, ErrorState and EmptyState compose the shared Button component.
 
 Circular dependencies must be avoided.
 
@@ -467,6 +541,9 @@ The two management contexts reuse the same layout component.
 The application composition root should not contain feature-specific business
 behavior.
 
+The Shared UI implementation does not require an additional provider or
+changes to the existing composition root.
+
 ### 5.3. Routing
 
 Routing is maintained in `src/app/router/AppRouter.tsx`.
@@ -485,6 +562,9 @@ Reader and Management layout groups remain independent of the Main Layout.
 
 All thirteen planned MVP URL patterns are established, together with a
 wildcard fallback.
+
+The Shared UI implementation introduces no permanent routes or modifications
+to existing URL patterns.
 
 The complete route inventory is maintained in the
 [Screen Mapping](./SCREEN_MAPPING.md).
@@ -633,6 +713,8 @@ during authentication implementation.
 
 The ThemeProvider must remain independent of authentication session state.
 
+General-purpose shared UI components do not require their own provider.
+
 ### 5.8. Navigation Accessibility
 
 Each layout owns one primary semantic content region.
@@ -734,6 +816,9 @@ Introduce internal subdivisions, shared hooks, and public entry points
 according to actual implementation needs.
 
 Tests and component-specific styles remain colocated.
+
+Features should consume existing shared UI components when their contracts
+satisfy the applicable presentation requirements.
 
 ### 6.2. Authentication
 
@@ -852,7 +937,7 @@ of application composition and feature implementations.
 | `shared/styles`  | Design tokens and global styling       | Implemented |
 | `shared/theme`   | Theme contracts and preference control | Implemented |
 | `shared/types`   | Genuinely shared types                 | Planned     |
-| `shared/ui`      | General-purpose UI components          | Planned     |
+| `shared/ui`      | General-purpose UI components          | Implemented |
 | `shared/utils`   | Feature-independent utilities          | Planned     |
 
 The absence of planned directories from the current source tree does not
@@ -876,14 +961,103 @@ The corresponding architectural contracts are defined in Sections 10 and 11.
 Shared UI components represent reusable interface behavior rather than
 specific business functionality.
 
-Potential components include buttons, inputs, selects, dialogs, loading
-indicators, empty states, error states, confirmation dialogs, and pagination
-controls.
+The initial Shared UI inventory is implemented in `src/shared/ui`.
 
-The initial inventory should follow actual implementation requirements.
+| Component        | Responsibility                                              |
+| ---------------- | ----------------------------------------------------------- |
+| Button           | Native actions and interaction states.                      |
+| Input            | Native input controls and accessible field feedback.        |
+| Select           | Native selection controls and accessible field feedback.    |
+| LoadingIndicator | Accessible loading feedback.                                |
+| ErrorState       | Operational failure feedback and optional recovery actions. |
+| EmptyState       | Empty content feedback and optional contextual actions.     |
 
-Shared UI components must receive relevant data and behavior through explicit
-properties rather than directly retrieving feature-specific backend data.
+Each component has a dedicated directory containing its implementation
+and automated tests.
+
+Shared UI components use TypeScript, CSS Modules, native HTML semantics,
+and the established design tokens.
+
+#### Component Composition
+
+ErrorState and EmptyState compose the existing Button component instead
+of duplicating native button presentation and interaction behavior.
+
+```mermaid
+flowchart TD
+    ErrorState["ErrorState"] --> Button["Button"]
+    EmptyState["EmptyState"] --> Button
+    Button --> NativeButton["Native HTML button"]
+```
+
+Button remains independent of the components that consume it.
+
+This relationship establishes a unidirectional dependency within the
+shared UI area.
+
+Component composition must not introduce dependencies on application
+composition or feature-specific implementations.
+
+#### Shared Presentation
+
+Input and Select share their visual conventions through
+`FormControl.module.css`.
+
+ErrorState and EmptyState share their visual conventions through
+`InterfaceState.module.css`.
+
+Button and LoadingIndicator maintain their own CSS Modules.
+
+```mermaid
+flowchart TD
+    Input["Input"] --> FormStyles["FormControl.module.css"]
+    Select["Select"] --> FormStyles
+
+    ErrorState["ErrorState"] --> StateStyles["InterfaceState.module.css"]
+    EmptyState["EmptyState"] --> StateStyles
+
+    Button["Button"] --> ButtonStyles["Button.module.css"]
+    LoadingIndicator["LoadingIndicator"] --> LoadingStyles["LoadingIndicator.module.css"]
+
+    FormStyles --> Tokens["Shared Design Tokens"]
+    StateStyles --> Tokens
+    ButtonStyles --> Tokens
+    LoadingStyles --> Tokens
+```
+
+Shared styling does not require a generic FormField or InterfaceState
+React abstraction.
+
+The existing small amount of duplicated component structure remains
+acceptable while each component retains a clear responsibility.
+
+Additional behavioral abstractions should be introduced only when actual
+reuse requirements justify them.
+
+#### Component Boundaries
+
+Shared UI components must:
+
+- Receive relevant data and behavior through explicit properties.
+- Preserve native HTML semantics.
+- Remain independent of application composition and feature modules.
+- Remain independent of routing and navigation orchestration.
+- Avoid direct backend resource retrieval.
+- Avoid authentication and authorization responsibilities.
+- Avoid feature-specific validation rules.
+- Consume established semantic and structural design tokens.
+- Provide reusable accessibility foundations.
+- Maintain focused automated tests.
+
+Theme resolution remains a CSS responsibility.
+
+General-purpose shared UI components do not directly depend on
+ThemeProvider or the shared theme context to determine visual colors.
+
+Form state, validation, asynchronous orchestration, navigation, and
+operation recovery remain responsibilities of consuming components.
+
+#### Existing Specialized Components
 
 The existing SkipLink remains within `app/layouts` because it depends on the
 application layout contract.
@@ -891,8 +1065,25 @@ application layout contract.
 The existing ThemeSelector remains within `shared/theme` because it represents
 a theme-specific responsibility.
 
-Neither component requires the immediate creation of a general-purpose
-shared UI abstraction.
+Neither component requires immediate migration to the new general-purpose
+shared UI components.
+
+Their existing behavior, ownership, and automated tests remain unchanged.
+
+#### Incremental Component Evolution
+
+Additional components may include dialogs, confirmation interfaces,
+textarea controls, checkboxes, pagination controls, and other reusable
+interface elements.
+
+Their implementation should follow concrete functional requirements.
+
+The initial Shared UI implementation does not establish a complete
+general-purpose component library.
+
+Detailed component contracts, visual variants, styling conventions,
+and accessibility behavior are maintained in the
+[Design System](./DESIGN_SYSTEM.md).
 
 ### 7.4. Shared Hooks, Types, and Utilities
 
@@ -908,6 +1099,12 @@ features.
 The `useTheme()` hook remains colocated with the theme context contract.
 
 Navigation focus management remains within AppRouter.
+
+Component-specific property contracts remain colocated with their
+corresponding components.
+
+The current form control implementation does not require a generic
+form control hook or separately maintained shared field contract.
 
 General-purpose shared directories must not become collections of unrelated
 application code.
@@ -936,6 +1133,15 @@ Shared styles do not depend on React components or feature-specific
 implementation details.
 
 Component styles remain colocated through CSS Modules.
+
+Closely related shared UI components may consume a common CSS Module
+within their owning infrastructure area.
+
+Component-specific and shared component CSS Modules must not duplicate
+application-wide token definitions or create competing theme systems.
+
+The initial Shared UI implementation preserves the existing inventory
+of thirty-three design tokens.
 
 Detailed token values and visual conventions are maintained in the
 [Design System](./DESIGN_SYSTEM.md).
@@ -995,6 +1201,8 @@ flowchart TD
     Layouts --> Styles["shared/styles"]
     Selector --> Context
     Selector --> Styles
+
+    UI["shared/ui"] --> Styles
 ```
 
 The provider and consumers depend on the shared contract rather than each
@@ -1002,6 +1210,13 @@ other.
 
 The runtime requirement for a provided context does not create a reverse
 source-code dependency.
+
+The general-purpose shared UI components do not require the theme context.
+They inherit the applicable color-scheme context and consume semantic CSS
+custom properties.
+
+This distinction preserves component independence while maintaining
+consistent theme-aware presentation.
 
 ## 8. Component and Form Architecture
 
@@ -1031,6 +1246,9 @@ operations, and hooks.
 They should remain within their feature unless an intentional external
 capability is required.
 
+Feature components may compose general-purpose controls and interface
+states from `shared/ui`.
+
 ### 8.3. Presentation and Orchestration
 
 Separate presentation from asynchronous orchestration when complexity,
@@ -1048,6 +1266,14 @@ every component.
 ThemeSelector is an established example of a focused presentation component
 that delegates lifecycle and persistence to a provider through a shared
 state contract.
+
+LoadingIndicator, ErrorState, and EmptyState are additional examples of
+presentation components that receive contextual information without owning
+the asynchronous operations they represent.
+
+An ErrorState recovery callback does not establish a retry policy.
+The consumer remains responsible for determining whether and how an
+operation may be repeated.
 
 ### 8.4. Component Interfaces and Reuse
 
@@ -1068,6 +1294,30 @@ Similar appearance alone does not necessarily justify a shared abstraction.
 
 Avoid universal components that attempt to anticipate every future use case.
 
+The initial Shared UI implementation uses native React HTML property
+contracts where appropriate.
+
+Button, Input, and Select preserve relevant native properties and
+reference support rather than manually redefining the complete native
+element interface.
+
+Additional component properties represent focused presentation
+responsibilities, such as:
+
+- Button variants and loading feedback.
+- Field labels, descriptions, and errors.
+- Loading messages.
+- Interface state titles and messages.
+- Optional contextual actions.
+
+Component property contracts should evolve according to consumer needs.
+
+Optional interface state actions group their label and callback into a
+single property, preserving a coherent action contract.
+
+The initial shared components do not require universal configuration
+objects, a component registry, or an external UI runtime.
+
 ### 8.5. Forms
 
 Forms should use native HTML semantics and React state where appropriate.
@@ -1084,8 +1334,51 @@ authoritative.
 Field-level backend errors should be associated with relevant form controls
 when possible.
 
+The shared Input and Select components provide:
+
+- Native form control behavior.
+- Explicitly associated visible labels.
+- Explicit or automatically generated identifiers.
+- Optional descriptive text.
+- Optional field-level error messages.
+- Accessible description associations.
+- Required and disabled states.
+- Controlled and uncontrolled value support.
+
+These components do not determine whether a value satisfies application
+business rules.
+
+Field errors are provided through their explicit component contracts.
+
+Consumers remain responsible for:
+
+- Selecting appropriate native input types.
+- Supplying meaningful field names.
+- Providing suitable autocomplete values.
+- Managing controlled values when required.
+- Coordinating client-side and backend validation.
+- Mapping backend errors to the appropriate controls.
+- Managing submission state.
+- Coordinating dynamic error announcements and focus.
+
+Password, account registration, and authentication forms must provide
+autocomplete values appropriate to their respective field purposes.
+
+Native control wrappers must not infer business-specific autocomplete
+behavior from labels or field names.
+
 Create and edit contexts may share form presentation while preserving
 operation-specific behavior.
+
+The shared Button component defaults to the native `button` type.
+
+Form submission must be requested explicitly through `type="submit"` when
+appropriate.
+
+The Button loading and disabled states provide interaction prevention
+at the control level.
+
+They do not replace operation-level duplicate submission protection.
 
 Forms must prevent uncontrolled duplicate submissions, preserve valid user
 input after recoverable failures, and report success only after confirmed
@@ -1104,6 +1397,9 @@ It is suitable for form inputs, selected items, dialog visibility, temporary
 interactions, loading states, and contextual presentation preferences.
 
 State should remain as close as possible to its owning responsibility.
+
+The initial shared UI components do not introduce an independent
+application state store.
 
 ### 9.2. Shared State
 
@@ -1154,6 +1450,9 @@ used by AppRouter.
 
 Refs should not replace state when a value affects rendered output.
 
+Shared form controls preserve native references for consumer-controlled
+focus and other justified DOM interactions.
+
 ### 9.5. Backend and Asynchronous State
 
 The backend remains authoritative for persisted business information.
@@ -1168,6 +1467,12 @@ and error states.
 
 Empty collections and unavailable resources must retain their distinct
 meanings.
+
+The established shared interface state components provide reusable
+presentation for loading, operational failure, and empty content.
+
+They do not own the underlying resource state, request lifecycle,
+or state transition logic.
 
 Prevent uncontrolled duplicate mutations and stale responses replacing
 newer state.
@@ -1254,6 +1559,9 @@ flowchart TD
 
     Resolved --> Document["Document data-theme"]
     Document --> CSS["Semantic Theme Colors"]
+
+    CSS --> Layouts["Application Layouts"]
+    CSS --> UI["Shared UI Components"]
 ```
 
 The document attribute represents the effective theme, not necessarily the
@@ -1268,6 +1576,9 @@ layout-specific theme stores.
 
 Theme state remains non-sensitive presentation state and is independent of
 authentication.
+
+Shared UI components adapt to the applicable CSS color-scheme context
+without introducing additional theme state.
 
 ### 9.7. External State Management
 
@@ -1286,6 +1597,9 @@ application complexity justifies them.
 
 HTTP integration will be introduced during M03 and subsequent feature
 implementation.
+
+The initial Shared UI components remain independent of HTTP transport
+and request orchestration.
 
 ### 10.1. Communication Flow
 
@@ -1325,6 +1639,9 @@ Its responsibilities include:
 
 The client must remain independent of feature-specific business decisions
 and application route configuration.
+
+It must not directly render interface components or determine the
+presentation of operational errors.
 
 ### 10.3. Feature API Operations
 
@@ -1371,6 +1688,12 @@ Shared infrastructure provides a consistent representation of transport
 and HTTP failures.
 
 Features remain responsible for contextual presentation and recovery.
+
+The shared ErrorState component may present a contextual message and
+recovery action supplied by the consuming feature.
+
+It does not interpret HTTP status codes, classify transport failures,
+or automatically retry operations.
 
 Internal backend exception information must not be directly exposed to users.
 
@@ -1534,6 +1857,15 @@ text.
 
 Unsafe HTML rendering requires a justified requirement and appropriate
 sanitization.
+
+The current shared UI components render labels, descriptions, messages,
+and contextual feedback through ordinary React rendering.
+
+Consumers must not expose sensitive backend diagnostics through shared
+component properties.
+
+Disabled controls and loading states improve interaction safety but do
+not establish authorization or backend operation protection.
 
 The `metopa.theme` storage entry contains only a validated non-sensitive
 presentation preference. It does not establish identity, authentication,
@@ -1713,6 +2045,11 @@ theme, root document attribute, or persisted preference.
 This responsibility belongs to CSS presentation rather than a separate
 reader theme provider.
 
+Shared UI components are designed to consume the inherited color-scheme
+context when used within reader interfaces.
+
+Functional reader integration of these components remains planned.
+
 The Reader Layout uses minimum viewport height rather than fixed height,
 allowing content to grow vertically.
 
@@ -1863,6 +2200,9 @@ Global styles remain limited to application-wide visual foundations.
 Component-specific styles remain colocated with their corresponding
 components.
 
+Closely related components may reuse a common CSS Module within their
+owning architectural area.
+
 The architecture does not require a separate styling runtime, token
 compilation process, or external UI framework.
 
@@ -1872,8 +2212,14 @@ consumed through shared CSS Custom Properties.
 Components should consume stable semantic color names rather than duplicate
 complete light and dark stylesheets.
 
+The Shared UI implementation follows this strategy without introducing
+additional global design tokens.
+
 Component-specific dimensions may remain local when they do not represent
 shared design responsibilities.
+
+For example, the LoadingIndicator animation duration and circular geometry
+remain local presentation decisions rather than global design tokens.
 
 The exact design token inventory, typography, spacing, palettes, and visual
 conventions belong to the [Design System](./DESIGN_SYSTEM.md).
@@ -1911,6 +2257,10 @@ explicit preference remains possible.
 The implementation does not guarantee the absence of an initial theme
 flash under every loading condition.
 
+Shared UI presentation consumes the resolved CSS color-scheme context
+without independently synchronizing document attributes or persisted theme
+preferences.
+
 ### 15.3. Responsive Architecture
 
 Responsive behavior should use native CSS where practical.
@@ -1922,6 +2272,17 @@ content wrapping.
 The Management Layout uses a mobile-first workspace structure.
 
 The Reader Layout supports vertically growing content.
+
+The Shared UI components use flexible sizing, logical CSS properties,
+and existing interactive target conventions.
+
+Form controls use the available container width.
+
+Buttons and feedback components are designed to respect their available
+inline space and support text wrapping.
+
+Consumers remain responsible for the surrounding layout, spacing, content
+hierarchy, and responsive composition.
 
 Avoid JavaScript-based viewport state when native CSS can correctly handle
 presentation behavior.
@@ -1936,9 +2297,32 @@ Shared styling establishes common visual accessibility foundations,
 including focus indicators, semantic control borders, interactive target
 sizing, and initial forced-colors adaptations.
 
-Feature-specific components remain responsible for accessible form feedback,
-dialog focus behavior, reader controls, page organization, meaningful
-artwork alternatives, and asynchronous content announcements.
+The initial shared UI components provide reusable foundations for:
+
+- Native button and form control semantics.
+- Visible and programmatically associated field labels.
+- Accessible field descriptions.
+- Explicit error identification.
+- Required and disabled control states.
+- Loading feedback.
+- Operational error announcements.
+- Empty content announcements.
+- Native keyboard interaction.
+- Reduced-motion loading presentation.
+
+Feature-specific components remain responsible for contextual form feedback,
+heading hierarchy, dialog focus behavior, reader controls, page organization,
+meaningful artwork alternatives, and asynchronous content announcements.
+
+Consumers must preserve the accessible names and relationships established
+by the shared controls.
+
+The ErrorState and EmptyState components currently render level-two
+headings. Their consumers must use them within an appropriate document
+heading hierarchy.
+
+Live-region markup alone does not guarantee announcements in every
+browser and assistive technology environment.
 
 The established global focus convention uses a low-specificity
 `:focus-visible` selector for common interactive elements.
@@ -1947,6 +2331,9 @@ The SkipLink retains its own focused presentation because it must become
 visible whenever it receives focus.
 
 The implementation preserves browser-managed forced-colors adjustments.
+
+The LoadingIndicator enables animation only when the corresponding
+reduced-motion media query permits it.
 
 The project targets WCAG 2.2 Level AA without claiming established complete
 conformance.
@@ -1962,8 +2349,52 @@ validation.
 
 ### 15.5. Interface States
 
-Reusable UI components may represent loading, empty collections, request
-failures, unavailable content, confirmation, and access-related feedback.
+The initial reusable interface state components are implemented.
+
+| Component        | Responsibility                                      |
+| ---------------- | --------------------------------------------------- |
+| LoadingIndicator | Textual loading feedback and a decorative spinner.  |
+| ErrorState       | Operational failure feedback and optional recovery. |
+| EmptyState       | Legitimate absence of content and optional action.  |
+
+These components represent presentation states rather than operation
+state machines.
+
+A typical future feature interaction may follow this conceptual flow:
+
+```mermaid
+flowchart TD
+    Operation["Feature Operation"]
+    Loading["LoadingIndicator"]
+    Result{"Operation Result"}
+    Error["ErrorState"]
+    Empty["EmptyState"]
+    Content["Feature Content"]
+
+    Operation --> Loading
+    Loading --> Result
+
+    Result -->|Failure| Error
+    Result -->|Empty result| Empty
+    Result -->|Available content| Content
+```
+
+The consuming feature determines the actual state transitions.
+
+LoadingIndicator uses `role="status"` to identify its status message region.
+
+ErrorState uses `role="alert"` for its contextual error message.
+
+EmptyState uses `role="status"` for its contextual empty content message.
+
+ErrorState and EmptyState render their optional actions outside the live
+message regions.
+
+The components preserve distinct meanings for loading, failure, and
+legitimate absence of content.
+
+An empty collection must not automatically be treated as an operational
+failure.
 
 Shared presentation must remain independent of feature-specific business
 behavior.
@@ -1974,6 +2405,17 @@ Examples include retrying discovery requests, preserving form input,
 identifying failed uploads, continuing public reading after progress
 persistence failures, and handling denied administrative access.
 
+Recovery actions are supplied explicitly by consumers.
+
+The shared components do not implement automatic retry policies,
+backend error classification, navigation, or state persistence.
+
+Confirmation and specialized unavailable-content or access-related
+interfaces remain subject to functional implementation requirements.
+
+Detailed interface state contracts are maintained in the
+[Design System](./DESIGN_SYSTEM.md).
+
 ### 15.6. Unexpected Errors and Diagnostics
 
 React error boundaries may be introduced when justified by application
@@ -1983,6 +2425,9 @@ The current application does not contain a dedicated application-wide error
 boundary.
 
 Rendering error boundaries do not replace asynchronous request handling.
+
+The shared ErrorState component is a presentation component rather than
+a React rendering error boundary.
 
 The unknown route fallback does not replace resource-specific or rendering
 error handling.
@@ -2027,6 +2472,11 @@ behavior is appropriately exercised through integration tests.
 The SkipLink and theme context contracts are examples of responsibilities
 covered through existing integration and provider tests.
 
+Each of the six shared UI components has a dedicated colocated test file.
+
+The shared component implementation does not require additional test
+providers or a specialized testing framework.
+
 ### 16.2. Unit and Component Testing
 
 Pure logic should remain independently testable when practical.
@@ -2037,6 +2487,26 @@ normalization.
 
 Component tests prioritize observable behavior, semantic rendering,
 accessible controls, user interaction, and contextual state.
+
+The established Shared UI component tests cover relevant responsibilities
+including:
+
+- Native button behavior and form submission safety.
+- Loading and disabled interaction states.
+- Keyboard activation.
+- Accessible form control labels and identifiers.
+- Native control references.
+- Accessible descriptions and error feedback.
+- Controlled and uncontrolled values.
+- Loading and interface state messages.
+- Optional action composition.
+- Preservation of live message regions during updates.
+
+Tests exercise the actual shared components rather than replacing their
+ordinary native control behavior with mocks.
+
+ErrorState and EmptyState tests exercise their composition with the actual
+Button component.
 
 Avoid unnecessary coupling to internal React implementation details.
 
@@ -2084,6 +2554,9 @@ preference values and change callbacks.
 Shared component tests must not import application-level provider
 implementations.
 
+General-purpose shared UI component tests do not require ThemeProvider
+because their visual theme resolution remains a CSS responsibility.
+
 Application integration tests exercise the real provider, selector, router,
 and layouts together.
 
@@ -2106,24 +2579,65 @@ End-to-end scenarios will exercise the actual frontend and backend.
 
 ### 16.6. Validation Boundaries
 
-The design tokens implementation contains seven automated test files and
-55 passing tests in the consolidated local validation recorded on
-December 7, 2026.
+The consolidated Shared UI validation recorded on December 8, 2026,
+against code reference `8095882`, passed 94 automated tests across
+13 test files.
 
-The current test isolation configuration remains unchanged.
+The implementation contributes 39 shared UI component tests.
+
+All 55 previously established tests remain passing.
+
+The existing test configuration, shared setup, coverage exclusions, and
+test isolation strategy remain unchanged.
 
 The jsdom-based test suite establishes selected structural, interaction,
-routing, and theme state behavior.
+routing, theme state, and shared component behavior.
 
 It does not independently establish actual CSS rendering, visual contrast,
 responsive geometry, forced-colors presentation, complete browser
 compatibility, assistive technology behavior, or WCAG conformance.
 
+#### Local Browser Review
+
+The six shared UI components were inspected using a temporary independent
+Vite development preview.
+
+The developer confirmed successful manual review and component presentation
+in Light, Dark, and System theme modes.
+
+The preview consumed the actual component implementations and existing
+shared styles without modifying application composition or introducing
+permanent application routes.
+
+All 21 queried CSS custom properties were available.
+
+The preview's theme selection directly changed the document theme attribute.
+It did not independently revalidate the ThemeProvider persistence lifecycle.
+
+Individual manual scenario results were not recorded separately.
+
+Both temporary preview files were removed without being committed.
+
+Subsequent consolidated automated validation completed successfully.
+
+No permanent application changes were required as a result of the
+manual inspection.
+
+#### Validation Scope
+
+The shared UI components are not yet consumed by functional application
+screens.
+
+Their integration with actual resource retrieval, authentication,
+feature-specific validation, and asynchronous operation behavior remains
+subject to subsequent functional implementation and testing.
+
 Manual browser validation and future browser-based automated testing
 complement the current suite.
 
-Coverage measurements and historical validation evidence are maintained in
-the Testing Strategy rather than duplicated in this document.
+Coverage measurements, execution history, browser observations, and
+remaining validation limitations are maintained in the Testing Strategy
+rather than duplicated throughout this document.
 
 ## 17. Performance and Code Conventions
 
@@ -2157,6 +2671,23 @@ System preference subscriptions are cleaned up appropriately.
 The current implementation does not introduce speculative context
 memoization or a dedicated external theme store.
 
+The shared UI components use ordinary React rendering, native HTML
+controls, and CSS Modules.
+
+No additional state management, styling, animation, or component library
+runtime has been introduced.
+
+The production build reports unchanged asset sizes and filenames relative
+to the Design Tokens baseline.
+
+The six shared UI components are not yet consumed by the production
+application tree.
+
+The unchanged production bundle therefore does not establish that their
+future functional integration will have no runtime or bundle cost.
+
+Their effective impact should be evaluated when consumers are introduced.
+
 Potential future optimizations include selective memoization, lazy loading,
 request deduplication, caching, and virtualization.
 
@@ -2176,16 +2707,24 @@ Brazilian Portuguese is used for user-facing interface content.
 Complete internationalization infrastructure remains outside the initial
 MVP scope.
 
-| Element             | Convention                  | Example                    |
-| ------------------- | --------------------------- | -------------------------- |
-| React component     | PascalCase                  | `ThemeProvider`            |
-| React hook          | camelCase with `use` prefix | `useTheme`                 |
-| Function            | Descriptive camelCase       | `readThemePreference`      |
-| Type or interface   | PascalCase                  | `ThemePreference`          |
-| Directory           | Consistent lowercase naming | `shared/theme`             |
-| CSS Custom Property | Descriptive kebab-case      | `--color-text-primary`     |
-| CSS Module          | Component name and suffix   | `ThemeSelector.module.css` |
-| Component test      | Component name and suffix   | `ThemeSelector.test.tsx`   |
+| Element                 | Convention                        | Example                  |
+| ----------------------- | --------------------------------- | ------------------------ |
+| React component         | PascalCase                        | `ThemeProvider`          |
+| React hook              | camelCase with `use` prefix       | `useTheme`               |
+| Function                | Descriptive camelCase             | `readThemePreference`    |
+| Type or interface       | PascalCase                        | `ThemePreference`        |
+| Architectural directory | Lowercase naming                  | `shared/theme`           |
+| Component directory     | PascalCase matching the component | `shared/ui/Button`       |
+| CSS Custom Property     | Descriptive kebab-case            | `--color-text-primary`   |
+| Component CSS Module    | Component name and suffix         | `Button.module.css`      |
+| Shared CSS Module       | Shared responsibility and suffix  | `FormControl.module.css` |
+| Component test          | Component name and suffix         | `Button.test.tsx`        |
+
+Architectural directories represent application areas, infrastructure
+responsibilities, or functional features.
+
+Dedicated component directories may use PascalCase to match the
+corresponding React component.
 
 Names should communicate actual responsibilities.
 
@@ -2201,15 +2740,47 @@ establishes a meaningful need.
 
 Path aliases must not conceal invalid architectural dependencies.
 
-Component files, styles, and tests should remain colocated.
+Component files, component-specific styles, and tests should remain
+colocated.
 
-Example:
+For example:
 
 ```text
-ThemeSelector.tsx
-ThemeSelector.module.css
-ThemeSelector.test.tsx
+Button/
+├── Button.tsx
+├── Button.module.css
+└── Button.test.tsx
 ```
+
+Closely related components may share a CSS Module within their common
+owning directory.
+
+For example:
+
+```text
+shared/ui/
+├── Input/
+│   ├── Input.tsx
+│   └── Input.test.tsx
+├── Select/
+│   ├── Select.tsx
+│   └── Select.test.tsx
+└── FormControl.module.css
+```
+
+This arrangement avoids duplicating visual conventions without requiring
+an unnecessary shared behavioral abstraction.
+
+Shared components may use direct relative imports to compose other
+shared components.
+
+For example, ErrorState imports Button through its component directory.
+
+A universal `shared/ui` barrel file is not required by the current
+implementation.
+
+Public entry points may be introduced when they provide a meaningful
+consumer-facing boundary.
 
 A higher-level integration test may cover a component when that test
 appropriately exercises its observable behavior.
@@ -2235,7 +2806,10 @@ its current implementation status.
 | Theme management     | Application provider and shared context       | Established |
 | Theme subscription   | Native media query and `useSyncExternalStore` | Established |
 | Theme persistence    | Non-sensitive local storage                   | Established |
-| Shared UI            | Incremental application-owned components      | Planned     |
+| Shared UI            | Incremental application-owned components      | Established |
+| Form controls        | Native controls with typed properties         | Established |
+| Interface states     | Reusable loading, error, and empty states     | Established |
+| Component reuse      | Focused composition and shared CSS Modules    | Established |
 | HTTP communication   | Native Fetch API                              | Planned     |
 | Authentication       | Existing backend session model                | Planned     |
 | Route protection     | Application-level access handling             | Planned     |
@@ -2246,10 +2820,17 @@ its current implementation status.
 | Boundary enforcement | Import conventions and review                 | Established |
 
 An established decision does not imply completion of every associated
-functional capability.
+functional capability or protected integration responsibility.
 
 The established Reader Layout, for example, does not imply that functional
 reading behavior has been implemented.
+
+Similarly, the established shared UI components do not imply that
+authentication forms, public discovery, or other functional interfaces
+are operational.
+
+The initial Shared UI architecture is implemented and locally validated.
+Its protected integration remains pending.
 
 ### 18.2. Deferred Decisions
 
@@ -2259,7 +2840,9 @@ The current foundation does not require final implementation decisions for:
 - Detailed shared HTTP client implementation.
 - Runtime API response validation.
 - Feature-level request coordination.
-- General-purpose dialog and form infrastructure.
+- General-purpose dialog and confirmation infrastructure.
+- Additional form control abstractions.
+- Additional shared UI variants and components.
 - Reader scroll restoration.
 - Route-level lazy loading.
 - Advanced client-side caching.
@@ -2287,6 +2870,12 @@ Avoid the following patterns:
 - Business rules that contradict backend validation.
 - Unnecessary abstractions or empty architecture directories.
 - Universal components with excessive unrelated options.
+- General-purpose UI components that directly retrieve backend resources.
+- Shared presentation components that determine operation retry policies.
+- Replacing native controls without a concrete interaction requirement.
+- Duplicating form validation rules inside general-purpose controls.
+- Treating disabled buttons as operation-level concurrency protection.
+- Treating legitimate empty content as an operational error.
 - Automatic replay of failed or ambiguous mutations.
 - Feature-specific data retrieval within shared layouts.
 - Treating route matching as confirmation of resource availability.
@@ -2298,9 +2887,11 @@ Avoid the following patterns:
 - Confusing active management sections with current-page semantics.
 - Theme-specific artwork recoloring or inversion.
 - Duplicated semantic color values and independent layout theme stores.
+- Unnecessary direct theme context dependencies in general-purpose UI.
 - Treating theme preference storage as authenticated account state.
 - Removing focus indicators without an appropriate replacement.
 - Indiscriminate overflow suppression to conceal responsive problems.
+- Introducing automatic announcements without contextual justification.
 - Artificial tests introduced solely to increase coverage.
 - Treating automated coverage as proof of visual correctness.
 - Dependencies introduced without demonstrated implementation need.
@@ -2315,18 +2906,41 @@ integration environment.
 The Application Shell established composition, routing, layouts, and
 navigation accessibility.
 
-The design tokens implementation establishes shared visual infrastructure,
-theme lifecycle management, and reusable theme contracts without changing
-the approved functional scope or introducing additional dependencies.
+The integrated Design Tokens implementation establishes shared visual
+infrastructure, theme lifecycle management, and reusable theme contracts.
 
-The next development branch is `feature/shared-ui`, following successful
-integration of `feature/design-tokens`.
+The Shared UI implementation establishes six reusable application-owned
+components with native controls, accessible field feedback, loading
+presentation, and contextual interface states.
 
-Shared UI must consume established visual tokens and preserve theme,
-accessibility, and dependency boundaries.
+Both implementations preserve the established architectural boundaries,
+technology stack, and approved functional scope.
 
-Subsequent milestones will introduce HTTP communication, session
-management, protected navigation, and functional features.
+No additional dependencies were introduced.
+
+The current development branch is `feature/shared-ui`, the final planned
+implementation branch of M02 — Visual Foundation and Navigation.
+
+Its component implementation and local validation are complete.
+
+Documentation closure, protected pull request integration, and post-merge
+validation remain pending.
+
+Following successful completion of M02, development will proceed with
+M03 — HTTP and Authentication.
+
+The next planned development branch is:
+
+`feature/http-client`
+
+This branch will establish shared HTTP communication using the native
+Fetch API and verified backend API contracts.
+
+The HTTP infrastructure must preserve separation between transport behavior,
+feature operations, interface presentation, and authentication state.
+
+Subsequent branches will introduce session management, protected navigation,
+and functional features.
 
 Detailed branch history, milestone status, implementation dependencies, and
 completion criteria are maintained in the
@@ -2354,6 +2968,9 @@ decisions, and known limitations.
 
 Historical implementation and validation details should remain in their
 corresponding reference documents.
+
+Documentation updates should remain proportional to actual architectural
+changes and avoid unnecessary duplication between reference documents.
 
 The architecture must remain proportional to actual application complexity.
 

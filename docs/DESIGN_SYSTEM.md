@@ -30,16 +30,22 @@ Related documentation:
 Frontend development is progressing through M02 — Visual Foundation and
 Navigation.
 
-| Development Branch          | Status                             |
-| --------------------------- | ---------------------------------- |
-| `feature/application-shell` | Completed and integrated           |
-| `feature/design-tokens`     | Code complete; integration pending |
-| `feature/shared-ui`         | Planned                            |
+| Development Branch          | Status                                        |
+| --------------------------- | --------------------------------------------- |
+| `feature/application-shell` | Completed and integrated — PR #6              |
+| `feature/design-tokens`     | Completed and integrated — PR #7              |
+| `feature/shared-ui`         | Implementation validated; integration pending |
 
 The Application Shell was integrated into `main` through pull request #6,
 with merge commit `3fa7fa5`.
 
-The latest validated design tokens code reference is `1898b74`.
+The Design Tokens branch was integrated into `main` through pull request #7
+on December 8, 2026, with merge commit `f8ee835`.
+
+Pull request validation and post-merge continuous integration completed
+successfully.
+
+The latest validated Shared UI code reference is `8095882`.
 
 The current visual foundation establishes:
 
@@ -56,23 +62,38 @@ The current visual foundation establishes:
 - Interactive target sizing conventions.
 - Initial forced-colors adaptations.
 - Structural navigation accessibility.
+- Six reusable shared UI components.
+- Primary and secondary button variants.
+- Native form controls with accessible field feedback.
+- Reusable loading, error, and empty interface states.
+- CSS-based loading animation with reduced-motion support.
 
-Consolidated automated validation was successfully executed on December 7,
-2026, against the existing code implementation and the documentation revision
-available at that time.
+Consolidated local automated validation was successfully executed on
+December 8, 2026, following manual browser review and removal of the
+temporary Shared UI development preview.
 
-All 55 automated tests across seven test files passed.
+All 94 automated tests across 13 test files passed.
 
-Consolidated automated validation was successfully repeated on December 8,
-2026, following documentation refinement.
+The developer confirmed successful manual browser review, including
+component presentation in Light, Dark, and System theme modes.
 
-Local browser inspection has been partially confirmed. Complete manual
-browser validation and protected integration remain pending.
+All 21 queried CSS custom properties were available.
 
-Detailed validation evidence is maintained in the
+The Shared UI implementation preserves the existing design token inventory,
+technology stack, application layouts, and routing structure.
+
+No additional production or development dependencies were introduced.
+
+Documentation closure, protected pull request integration, and post-merge
+validation remain pending for Shared UI.
+
+Detailed validation evidence and limitations are maintained in the
 [Testing Strategy](./TESTING.md).
 
-General-purpose shared UI components and functional feature interfaces remain
+The initial shared UI components are implemented but are not yet consumed
+by functional application screens.
+
+Functional feature interfaces and additional shared components remain
 planned.
 
 ### 1.2. Status Conventions
@@ -176,6 +197,12 @@ Lucide remains a possible candidate rather than a mandatory dependency.
 
 No dedicated icon library has been introduced.
 
+The initial shared UI components communicate their responsibilities
+through native controls, typography, and explicit textual feedback.
+
+The LoadingIndicator uses a decorative CSS spinner rather than an
+external icon or animation library.
+
 ### 2.4. Motion and Transitions
 
 Motion should remain restrained and should only be introduced when it improves
@@ -189,8 +216,31 @@ Non-essential motion must respect reduced motion preferences.
 Animations must not unnecessarily delay interactions, obscure important
 information, reduce focus visibility, or alter published artwork.
 
+The initial LoadingIndicator introduces a focused CSS animation.
+
+| Property            | Implemented Convention                    |
+| ------------------- | ----------------------------------------- |
+| Animation           | Circular spinner rotation.                |
+| Rotation duration   | 800 milliseconds.                         |
+| Timing function     | Linear.                                   |
+| Iteration           | Infinite while the indicator is rendered. |
+| Animation condition | `prefers-reduced-motion: no-preference`.  |
+| Reduced motion      | Static indicator with textual feedback.   |
+
+The default spinner presentation is static.
+
+Animation is enabled only when the user's motion preference permits it.
+
+The loading message remains available regardless of animation behavior.
+
+The animation duration remains a component-specific value rather than a
+global motion token.
+
 The current implementation does not introduce decorative animation
-infrastructure or animated theme transitions.
+infrastructure, an animation library, or animated theme transitions.
+
+Additional motion conventions remain subject to actual interface
+requirements.
 
 ## 3. Color System
 
@@ -238,6 +288,9 @@ require changing unrelated text or accent colors.
 The decorative `--color-border` token must not be used as the sole necessary
 visual boundary of a control when its contrast is insufficient.
 
+The initial shared UI components consume the established semantic colors
+without introducing additional palette values.
+
 The current palettes remain subject to refinement when actual component
 states or accessibility findings justify changes.
 
@@ -281,6 +334,12 @@ These calculations evaluate specific color pairs.
 They do not independently establish actual browser rendering, focus geometry,
 complete component-state contrast, or WCAG conformance.
 
+The initial Shared UI implementation reuses the existing semantic colors.
+
+The unchanged palette calculations do not replace evaluation of actual
+component states, including primary actions, disabled controls, loading
+presentation, and focus indicators.
+
 Future components must evaluate their actual foreground and background
 combinations, including additional interactive states.
 
@@ -297,10 +356,28 @@ Additional semantic colors remain planned.
 | Destructive   | Actions that remove or restrict resources.   |
 
 Exact values will be introduced when corresponding interface requirements
-emerge.
+justify them.
+
+The initial form controls identify errors through explicit textual feedback
+using the prefix `Erro:` and the established primary text color.
+
+ErrorState identifies operational failures through contextual titles,
+messages, and appropriate semantic markup.
+
+EmptyState identifies legitimate absence of content through contextual
+titles and messages.
+
+LoadingIndicator uses the established accent color for the decorative
+spinner and the secondary text color for its message.
+
+No dedicated error, success, warning, information, or destructive color
+token has been introduced.
 
 Messages and status indicators must communicate their meaning through text
 or other accessible information in addition to color.
+
+The absence of dedicated operation colors does not prevent implementation
+of accessible operation feedback.
 
 ### 3.5. Forced-Colors Adaptations
 
@@ -318,12 +395,36 @@ The theme stylesheet establishes:
 The focused skip link uses `Canvas` and `CanvasText` in forced-colors
 environments.
 
+The shared form control stylesheet establishes:
+
+```css
+@media (forced-colors: active) {
+  .control {
+    border-color: ButtonText;
+  }
+
+  .control:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+```
+
+The LoadingIndicator uses `CanvasText` for the spinner border while
+preserving the transparent border segment.
+
+The shared interface state stylesheet uses `CanvasText` for the
+container border.
+
 Native browser color adjustments remain enabled.
 
 The application must respect user-selected accessibility color settings
 rather than force the ordinary Metopa palette.
 
 Actual forced-colors presentation requires browser-level validation.
+
+The presence of forced-colors declarations does not independently establish
+compatibility with every supported operating system and browser environment.
 
 ## 4. Typography
 
@@ -402,17 +503,33 @@ long text.
 
 Current typography consumers include:
 
-| Responsibility                 | Token                    |
-| ------------------------------ | ------------------------ |
-| Base font family               | `--font-family-base`     |
-| Base font weight               | `--font-weight-regular`  |
-| Base line height               | `--line-height-base`     |
-| Platform identification size   | `--font-size-lg`         |
-| Platform identification weight | `--font-weight-bold`     |
-| Current-page navigation        | `--font-weight-semibold` |
-| Active Studio section          | `--font-weight-semibold` |
-| Management navigation heading  | `--font-weight-semibold` |
-| Theme selector typography      | `--font-size-sm`         |
+| Responsibility                   | Token                    |
+| -------------------------------- | ------------------------ |
+| Base font family                 | `--font-family-base`     |
+| Base font weight                 | `--font-weight-regular`  |
+| Base line height                 | `--line-height-base`     |
+| Platform identification size     | `--font-size-lg`         |
+| Platform identification weight   | `--font-weight-bold`     |
+| Current-page navigation          | `--font-weight-semibold` |
+| Active Studio section            | `--font-weight-semibold` |
+| Management navigation heading    | `--font-weight-semibold` |
+| Theme selector typography        | `--font-size-sm`         |
+| Shared form control labels       | `--font-size-sm`         |
+| Shared form control label weight | `--font-weight-medium`   |
+| Field descriptions               | `--font-size-sm`         |
+| Field error messages             | `--font-size-sm`         |
+| Field error emphasis             | `--font-weight-semibold` |
+| Loading indicator message        | `--font-size-sm`         |
+| Interface state titles           | `--font-size-lg`         |
+| Interface state title weight     | `--font-weight-semibold` |
+| Interface state messages         | `--font-size-sm`         |
+
+Input and Select preserve inherited typography through `font: inherit`.
+
+ErrorState and EmptyState use semantic level-two headings.
+
+Their consumers remain responsible for integrating these headings into
+an appropriate document hierarchy.
 
 Temporary route-level pages retain semantic primary headings and applicable
 browser defaults.
@@ -446,22 +563,34 @@ shared layout requirements.
 
 ### 5.2. Current Spacing Conventions
 
-| Responsibility                       | Token       |
-| ------------------------------------ | ----------- |
-| Main content padding                 | `--space-4` |
-| Header padding and item gap          | `--space-4` |
-| Main navigation gap                  | `--space-4` |
-| Management navigation padding        | `--space-4` |
-| Management navigation item gap       | `--space-3` |
-| Reader content padding               | `--space-4` |
-| Skip link top and left offsets       | `--space-2` |
-| Focused skip link vertical padding   | `--space-3` |
-| Focused skip link horizontal padding | `--space-4` |
-| Theme selector label gap             | `--space-2` |
-| Theme selector vertical padding      | `--space-2` |
-| Theme selector horizontal padding    | `--space-3` |
+| Responsibility                         | Token       |
+| -------------------------------------- | ----------- |
+| Main content padding                   | `--space-4` |
+| Header padding and item gap            | `--space-4` |
+| Main navigation gap                    | `--space-4` |
+| Management navigation padding          | `--space-4` |
+| Management navigation item gap         | `--space-3` |
+| Reader content padding                 | `--space-4` |
+| Skip link top and left offsets         | `--space-2` |
+| Focused skip link vertical padding     | `--space-3` |
+| Focused skip link horizontal padding   | `--space-4` |
+| Theme selector label gap               | `--space-2` |
+| Theme selector vertical padding        | `--space-2` |
+| Theme selector horizontal padding      | `--space-3` |
+| Shared form field item gap             | `--space-1` |
+| Shared form control vertical padding   | `--space-2` |
+| Shared form control horizontal padding | `--space-3` |
+| Loading indicator item gap             | `--space-2` |
+| Loading spinner dimensions             | `--space-4` |
+| Interface state container padding      | `--space-4` |
+| Interface state item gap               | `--space-3` |
 
 Component-specific structural dimensions may remain local.
+
+Shared components own their internal spacing.
+
+Consumers remain responsible for spacing between separate components,
+form fields, screen sections, and feature-specific content.
 
 ### 5.3. Borders and Radii
 
@@ -485,11 +614,19 @@ Essential control boundaries use:
 border: var(--border-width-default) solid var(--color-control-border);
 ```
 
-The ThemeSelector currently consumes `--radius-sm`.
+The ThemeSelector, shared form controls, Button, and interface state
+containers consume the small radius convention.
 
-The medium radius remains available for forthcoming shared components.
+The interface state container border provides decorative separation
+rather than an essential interactive boundary.
+
+The medium radius remains available for forthcoming component and
+feature requirements.
 
 Fully rounded elements should only be used when justified by their purpose.
+
+The LoadingIndicator uses `border-radius: 50%` to establish its circular
+spinner geometry.
 
 Artwork must not be unnecessarily cropped or altered through decorative
 styling.
@@ -499,15 +636,23 @@ styling.
 The application distinguishes primary backgrounds from component surfaces
 through semantic colors.
 
-| Element               | Color Token          |
-| --------------------- | -------------------- |
-| Application body      | `--color-background` |
-| Main Layout header    | `--color-surface`    |
-| Management header     | `--color-surface`    |
-| Management navigation | `--color-surface`    |
-| ThemeSelector control | `--color-surface`    |
-| Focused skip link     | `--color-surface`    |
-| Reader background     | `--color-background` |
+| Element                   | Color Token          |
+| ------------------------- | -------------------- |
+| Application body          | `--color-background` |
+| Main Layout header        | `--color-surface`    |
+| Management header         | `--color-surface`    |
+| Management navigation     | `--color-surface`    |
+| ThemeSelector control     | `--color-surface`    |
+| Focused skip link         | `--color-surface`    |
+| Reader background         | `--color-background` |
+| Secondary Button          | `--color-surface`    |
+| Enabled Input and Select  | `--color-surface`    |
+| Disabled Input and Select | `--color-background` |
+| ErrorState container      | `--color-surface`    |
+| EmptyState container      | `--color-surface`    |
+
+The primary Button uses the semantic accent color to establish action
+emphasis.
 
 The Reader resolves its background within a dedicated dark color-scheme
 context.
@@ -525,6 +670,9 @@ Subtle shadows may be introduced for floating panels, dialogs, or other
 interfaces requiring meaningful visual elevation.
 
 No shared shadow or elevation tokens have been introduced.
+
+The initial shared UI components do not require additional elevation
+conventions.
 
 ## 6. Design Tokens and CSS Organization
 
@@ -551,6 +699,12 @@ The theme stylesheet defines eight semantic color tokens.
 Theme-specific values and forced-colors overrides do not introduce additional
 token names.
 
+The initial Shared UI implementation preserves the complete existing
+token inventory.
+
+No additional structural, semantic, motion, or component-specific global
+tokens were introduced.
+
 The token tables and definitions in this document describe the implemented
 visual foundation.
 
@@ -567,8 +721,13 @@ The focus indicator color is provided by `--color-focus`.
 
 These values establish the shared focus presentation convention.
 
-They do not independently establish compliance with every applicable focus
-accessibility criterion.
+Button, Input, and Select consume the global interactive focus convention.
+
+Their component styles do not require a separate theme-dependent focus
+system.
+
+These values do not independently establish compliance with every applicable
+focus accessibility criterion.
 
 ### 6.3. Interactive Target Tokens
 
@@ -578,6 +737,12 @@ accessibility criterion.
 | `--control-min-height` | `2.75rem` | Preferred control height. |
 
 The preferred control height corresponds to 44px at a 16px root font size.
+
+Button, Input, and Select use the established minimum control height
+convention.
+
+Individual component sizing may differ according to its native control
+behavior and responsive responsibilities.
 
 Actual rendered dimensions and applicable accessibility exceptions must be
 considered during validation.
@@ -615,6 +780,11 @@ It imports the shared styles in the following order:
 ```
 
 The entry point is imported by `src/main.tsx`.
+
+Shared UI CSS Modules consume these globally available custom properties.
+
+They do not establish independent global palettes or duplicate the
+structural token declarations.
 
 The implementation does not require an external CSS framework, runtime
 CSS-in-JS library, or separate design token build process.
@@ -667,17 +837,58 @@ These declarations do not introduce additive padding on the same element.
 Component-specific styles may override global defaults when required by
 their presentation responsibilities.
 
+Shared controls preserve the established global focus-visible behavior.
+
 ### 6.6. Component Styles
 
 Component-specific styles remain colocated through CSS Modules.
 
-Illustrative organization:
+The implemented Button organization is:
 
 ```text
-Button.tsx
-Button.module.css
-Button.test.tsx
+Button/
+├── Button.tsx
+├── Button.module.css
+└── Button.test.tsx
 ```
+
+Closely related components may share a CSS Module when their visual
+responsibilities are genuinely common.
+
+The shared form control organization is:
+
+```text
+shared/ui/
+├── Input/
+│   ├── Input.tsx
+│   └── Input.test.tsx
+├── Select/
+│   ├── Select.tsx
+│   └── Select.test.tsx
+└── FormControl.module.css
+```
+
+The initial Shared UI implementation contains four CSS Modules.
+
+| Stylesheet                    | Consumers                  |
+| ----------------------------- | -------------------------- |
+| `Button.module.css`           | Button.                    |
+| `FormControl.module.css`      | Input and Select.          |
+| `LoadingIndicator.module.css` | LoadingIndicator.          |
+| `InterfaceState.module.css`   | ErrorState and EmptyState. |
+
+Button and LoadingIndicator maintain their own component-specific
+stylesheets.
+
+Input and Select reuse their form control presentation.
+
+ErrorState and EmptyState reuse their interface state presentation.
+
+Shared CSS Modules should represent common visual responsibilities without
+requiring unrelated components to share behavior.
+
+The initial implementation does not require a generic FormField or
+InterfaceState React abstraction.
 
 Vite provides the existing CSS Modules integration.
 
@@ -707,6 +918,9 @@ The following values intentionally remain local:
 | `z-index: 10`           | Skip link stacking position.          |
 | `clip-path: inset(50%)` | Visually concealed skip link.         |
 | `1px` hidden dimensions | Technical skip link concealment.      |
+| `50%` border radius     | Loading spinner circular geometry.    |
+| `800ms`                 | Loading spinner rotation duration.    |
+| `360deg`                | Complete spinner rotation.            |
 
 Additional tokens should represent meaningful reusable design decisions
 rather than speculative abstractions.
@@ -780,6 +994,15 @@ separate light and dark stylesheets.
 
 This approach also supports dedicated local color schemes, including the
 Reader Layout.
+
+The six shared UI components consume the applicable CSS color-scheme
+context.
+
+They do not directly access ThemeProvider, `useTheme()`, browser storage,
+or document theme attributes.
+
+This preserves component independence while providing consistent
+theme-aware presentation.
 
 Detailed provider lifecycle, state contracts, subscriptions, and dependency
 boundaries are maintained in the
@@ -889,6 +1112,12 @@ its outline declarations.
 ThemeSelector is a focused theme-specific component rather than a
 general-purpose Select component.
 
+The introduction of the shared Select component does not modify the
+existing ThemeSelector implementation or its ownership.
+
+Migration should only occur if a concrete reuse benefit is established
+without compromising the compact header presentation.
+
 ### 7.6. Browser Compatibility
 
 The current visual foundation targets modern browsers supporting:
@@ -897,10 +1126,12 @@ The current visual foundation targets modern browsers supporting:
 - CSS `color-scheme`.
 - CSS `light-dark()`.
 - `prefers-color-scheme`.
+- `prefers-reduced-motion`.
 - Media query change events.
 - Browser storage.
 - `:focus-visible`.
 - Logical CSS sizing properties.
+- Native CSS animations.
 
 Support for native theme color resolution can be evaluated through:
 
@@ -911,6 +1142,12 @@ CSS.supports('color', 'light-dark(#ffffff, #18181b)')
 The expected result in a compatible browser is `true`.
 
 A parallel legacy theme implementation has not been introduced.
+
+The initial Shared UI implementation preserves native control behavior.
+
+The precise presentation of native input controls, select controls,
+disabled states, and accessibility color adaptations may vary between
+browser and operating system environments.
 
 Complete cross-browser compatibility remains a separate validation
 responsibility.
@@ -948,6 +1185,14 @@ Management interfaces should adapt forms, lists, and actions to available
 space.
 
 The reader should prioritize artwork size and proportions.
+
+Shared controls should adapt to the width of their containing interface
+rather than establish fixed feature-level content dimensions.
+
+Input and Select use the available inline space.
+
+ErrorState, EmptyState, and LoadingIndicator constrain their presentation
+to the available inline space.
 
 Feature-specific maximum content widths remain deferred until the
 corresponding interfaces are implemented.
@@ -1133,6 +1378,11 @@ growing content.
 A skip link is not currently required because no repeated navigation block
 precedes the reader's main content.
 
+Shared UI components are designed to consume the inherited local
+color-scheme context when introduced into functional reader interfaces.
+
+Their actual reader integration remains planned.
+
 Styles are maintained in:
 
 ```text
@@ -1166,6 +1416,29 @@ to the available space.
 The application supports long text wrapping and does not introduce global
 horizontal overflow suppression to conceal layout problems.
 
+The shared form controls use flexible inline sizing:
+
+```css
+inline-size: 100%;
+min-inline-size: 0;
+min-block-size: var(--control-min-height);
+```
+
+Their field containers also use `min-inline-size: 0` to support
+composition within flexible layouts.
+
+LoadingIndicator uses a flexible inline presentation, preserves its
+spinner dimensions, and supports long message wrapping.
+
+ErrorState and EmptyState use a vertical flexible arrangement with
+contextual actions positioned below their messages.
+
+Their shared container constrains maximum inline size and permits long
+content wrapping.
+
+Consumers remain responsible for surrounding layout dimensions, component
+grouping, and responsive spacing.
+
 ### 8.8. Responsive Validation References
 
 Representative browser validation widths are:
@@ -1185,8 +1458,22 @@ Applicable validation should evaluate navigation wrapping, control sizing,
 horizontal overflow, management navigation positioning, text readability,
 focus visibility, zoom, and reflow.
 
+Shared component evaluation should also consider:
+
+- Long button labels.
+- Long field labels and descriptions.
+- Field error messages.
+- Native selection controls.
+- Long loading messages.
+- Interface state titles and contextual messages.
+- Optional action placement.
+
 Evaluation should include both ordinary themes and the relevant public and
 preview reader contexts.
+
+The recorded local Shared UI browser review does not independently
+establish correct presentation at every reference width or within every
+future feature composition.
 
 ## 9. Shared Components and Interactive Controls
 
@@ -1209,37 +1496,69 @@ Shared components should:
 Component reuse should follow actual requirements rather than speculative
 future use cases.
 
-### 9.2. Candidate Components
+Native HTML controls should be preserved when they satisfy applicable
+interaction requirements.
 
-The following general-purpose components remain candidates for implementation.
+Visual consistency does not require replacing native browser behavior.
 
-| Component          | Responsibility                              |
-| ------------------ | ------------------------------------------- |
-| Button             | User actions.                               |
-| Input              | Text and other input controls.              |
-| Textarea           | Multiline text input.                       |
-| Select             | Selection from available options.           |
-| Checkbox           | Independent or multiple selections.         |
-| Dialog             | Contextual modal interactions.              |
-| ConfirmationDialog | Confirmation of consequential operations.   |
-| LoadingIndicator   | Operation or retrieval feedback.            |
-| EmptyState         | Empty collection presentation.              |
-| ErrorState         | Recoverable or contextual failure feedback. |
-| Pagination         | Navigation between result pages.            |
-| Badge              | Concise status information.                 |
+The initial implementation establishes six general-purpose shared UI
+components.
+
+Their source code is maintained in:
+
+```text
+src/shared/ui/
+```
+
+Each component has a dedicated implementation and automated test file.
+
+Component-specific and shared CSS Modules establish visual presentation.
+
+The components receive contextual data and behavior through explicit
+properties rather than retrieving backend resources directly.
+
+### 9.2. Shared Component Inventory
+
+The initial implemented and remaining candidate components are:
+
+| Component          | Responsibility                              | Status      |
+| ------------------ | ------------------------------------------- | ----------- |
+| Button             | User actions.                               | Implemented |
+| Input              | Text and other input controls.              | Implemented |
+| Textarea           | Multiline text input.                       | Planned     |
+| Select             | Selection from available options.           | Implemented |
+| Checkbox           | Independent or multiple selections.         | Planned     |
+| Dialog             | Contextual modal interactions.              | Planned     |
+| ConfirmationDialog | Confirmation of consequential operations.   | Planned     |
+| LoadingIndicator   | Operation or retrieval feedback.            | Implemented |
+| EmptyState         | Empty collection presentation.              | Implemented |
+| ErrorState         | Recoverable or contextual failure feedback. | Implemented |
+| Pagination         | Navigation between result pages.            | Planned     |
+| Badge              | Concise status information.                 | Planned     |
+
+The six implemented components constitute the initial Shared UI scope
+of M02.
+
+The remaining candidates should be introduced incrementally when
+functional requirements justify their implementation.
 
 The complete inventory is not required before functional feature
 implementation begins.
 
-The initial shared UI implementation should prioritize components required
-by upcoming MVP functionality.
-
 ### 9.3. Existing Reusable Components
 
-| Component     | Location            | Responsibility                 |
-| ------------- | ------------------- | ------------------------------ |
-| SkipLink      | `src/app/layouts/`  | Direct access to main content. |
-| ThemeSelector | `src/shared/theme/` | Theme preference selection.    |
+The current reusable component organization includes:
+
+| Component        | Location                          |
+| ---------------- | --------------------------------- |
+| SkipLink         | `src/app/layouts/`                |
+| ThemeSelector    | `src/shared/theme/`               |
+| Button           | `src/shared/ui/Button/`           |
+| Input            | `src/shared/ui/Input/`            |
+| Select           | `src/shared/ui/Select/`           |
+| LoadingIndicator | `src/shared/ui/LoadingIndicator/` |
+| ErrorState       | `src/shared/ui/ErrorState/`       |
+| EmptyState       | `src/shared/ui/EmptyState/`       |
 
 SkipLink remains layout-specific.
 
@@ -1248,24 +1567,752 @@ ThemeSelector remains theme-specific.
 Neither component requires immediate conversion into a general-purpose
 shared UI abstraction.
 
-The `src/shared/ui` directory has not yet been established.
+#### Button
+
+Button preserves native HTML button behavior.
+
+Its implementation and styles are maintained in:
+
+```text
+src/shared/ui/Button/
+├── Button.tsx
+├── Button.module.css
+└── Button.test.tsx
+```
+
+Its principal property contract includes:
+
+| Property    | Responsibility                                |
+| ----------- | --------------------------------------------- |
+| `children`  | Action content.                               |
+| `variant`   | `primary` or `secondary` visual presentation. |
+| `isLoading` | Loading feedback and interaction prevention.  |
+| `disabled`  | Native disabled state.                        |
+| `type`      | Native button type.                           |
+| `className` | Additional consumer-provided styling.         |
+
+The component preserves additional native button properties through
+its existing typed property contract.
+
+The default variant is `primary`.
+
+The default native button type is `button`.
+
+Form submission requires an explicit `type="submit"`.
+
+This convention prevents ordinary shared actions from unintentionally
+submitting surrounding forms.
+
+Illustrative usage:
+
+```tsx
+<Button onClick={handleAction}>Continuar</Button>
+```
+
+```tsx
+<Button variant="secondary" onClick={handleCancel}>
+  Cancelar
+</Button>
+```
+
+```tsx
+<Button type="submit" isLoading={isSubmitting}>
+  Entrar
+</Button>
+```
+
+The examples describe component usage rather than implemented functional
+form behavior.
+
+##### Visual Variants
+
+| Variant     | Presentation Responsibility                        |
+| ----------- | -------------------------------------------------- |
+| `primary`   | Accent-based emphasis for the main action.         |
+| `secondary` | Surface-based presentation for supporting actions. |
+
+The primary variant uses the existing semantic accent color.
+
+The secondary variant uses the semantic surface and interactive
+control boundary conventions.
+
+Both variants consume the existing spacing, typography, radius,
+interactive target, and focus foundations.
+
+No dedicated destructive or subtle variant has been introduced.
+
+##### Disabled and Loading Behavior
+
+The native disabled attribute prevents ordinary interaction.
+
+The loading state also disables the button and applies `aria-busy`.
+
+While loading, the component preserves its action content and appends
+the visible loading feedback:
+
+```text
+(Carregando…)
+```
+
+For example:
+
+```text
+Entrar (Carregando…)
+```
+
+Loading feedback communicates the current operation without requiring
+a spinner inside the Button.
+
+The component does not initiate, monitor, retry, or complete asynchronous
+operations.
+
+The consumer supplies the loading state according to the actual
+operation lifecycle.
+
+Interaction prevention at the component level does not replace
+operation-level duplicate submission protection.
+
+#### Input
+
+Input wraps the native HTML `input` element.
+
+Its implementation and tests are maintained in:
+
+```text
+src/shared/ui/Input/
+├── Input.tsx
+└── Input.test.tsx
+```
+
+Its presentation is maintained in:
+
+```text
+src/shared/ui/FormControl.module.css
+```
+
+The component extends the relevant native React input property contract,
+excluding child content and direct HTML insertion.
+
+Its principal additional properties are:
+
+| Property      | Requirement | Responsibility                  |
+| ------------- | ----------- | ------------------------------- |
+| `label`       | Required    | Persistent visible field label. |
+| `description` | Optional    | Contextual field guidance.      |
+| `error`       | Optional    | Contextual validation feedback. |
+
+The default input type is `text`.
+
+The component supports relevant native properties, including:
+
+- `id`.
+- `name`.
+- `type`.
+- `value`.
+- `defaultValue`.
+- `required`.
+- `disabled`.
+- `placeholder`.
+- `autoComplete`.
+- `onChange`.
+- `className`.
+- Native references.
+- Applicable ARIA properties.
+
+The component supports controlled and uncontrolled usage.
+
+An explicit identifier is preserved when provided.
+
+Otherwise, the component generates an identifier using React `useId()`.
+
+The visible label is associated with the native control through
+`htmlFor` and the corresponding identifier.
+
+Illustrative usage:
+
+```tsx
+<Input label="Nome de usuário" name="username" autoComplete="username" required />
+```
+
+```tsx
+<Input label="Senha" name="password" type="password" autoComplete="current-password" required />
+```
+
+Input provides reusable control presentation and accessible field
+feedback.
+
+It does not independently determine valid credentials, account
+availability, or feature-specific business constraints.
+
+The initial visual scope focuses on textual, numeric, and similar
+input controls.
+
+Checkboxes, radio controls, file selection, and other specialized
+interactions may require dedicated presentation.
+
+#### Select
+
+Select wraps the native HTML `select` element.
+
+Its implementation and tests are maintained in:
+
+```text
+src/shared/ui/Select/
+├── Select.tsx
+└── Select.test.tsx
+```
+
+Its presentation is maintained in:
+
+```text
+src/shared/ui/FormControl.module.css
+```
+
+The component extends the native React select property contract.
+
+Its principal additional properties are:
+
+| Property      | Requirement | Responsibility                  |
+| ------------- | ----------- | ------------------------------- |
+| `label`       | Required    | Persistent visible field label. |
+| `children`    | Required    | Native option content.          |
+| `description` | Optional    | Contextual field guidance.      |
+| `error`       | Optional    | Contextual validation feedback. |
+
+Options are provided through native `option` and `optgroup` elements.
+
+The component does not require a separate options data structure.
+
+Illustrative usage:
+
+```tsx
+<Select label="Categoria" name="category" defaultValue="">
+  <option value="">Todas</option>
+  <option value="a">Categoria A</option>
+  <option value="b">Categoria B</option>
+</Select>
+```
+
+The option values above are illustrative rather than backend-supported
+enumeration definitions.
+
+The component preserves controlled and uncontrolled selection,
+native references, explicit identifiers, automatically generated
+identifiers, required states, disabled states, and relevant native
+properties.
+
+The native dropdown presentation is preserved.
+
+The implementation does not remove native select appearance to recreate
+the dropdown arrow or selection behavior.
+
+Custom searchable dropdowns, autocomplete selection interfaces, and
+other specialized selection mechanisms remain outside the initial
+component scope.
+
+#### Shared Form Control Presentation
+
+Input and Select consume the same field presentation conventions.
+
+The implemented `FormControl.module.css` contains:
+
+```css
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.control {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-default) solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.control::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.control:disabled {
+  background-color: var(--color-background);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (forced-colors: active) {
+  .control {
+    border-color: ButtonText;
+  }
+
+  .control:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+```
+
+The shared stylesheet establishes consistent field spacing, labels,
+control boundaries, descriptions, and error presentation.
+
+Placeholder opacity is explicitly set to preserve the selected
+secondary text color without additional opacity reduction.
+
+The controls consume the existing global focus-visible convention.
+
+##### Required Fields
+
+Required fields display the textual indicator:
+
+```text
+(obrigatório)
+```
+
+The indicator is visually associated with the field label.
+
+The native `required` attribute remains the programmatic representation
+of the required state.
+
+The additional visual indicator is excluded from the accessible name
+using `aria-hidden="true"`.
+
+This avoids unnecessarily duplicating the required-state information.
+
+##### Descriptions and Errors
+
+Descriptions and errors receive identifiers derived from the control
+identifier.
+
+For example, a control with the identifier `email` may use:
+
+```text
+email-description
+email-error
+```
+
+The generated associations are provided through `aria-describedby`.
+
+Existing consumer-provided description references are preserved.
+
+When an error message is supplied, the control receives
+`aria-invalid="true"`.
+
+When no error message is supplied, an explicitly provided
+`aria-invalid` value is preserved.
+
+Error messages use the visible prefix:
+
+```text
+Erro:
+```
+
+Illustrative usage:
+
+```tsx
+<Input
+  id="email"
+  label="E-mail"
+  name="email"
+  type="email"
+  autoComplete="email"
+  description="Informe um endereço de e-mail válido."
+  error="E-mail já cadastrado."
+  required
+/>
+```
+
+The component associates the description and error with the native
+control without introducing a separate visual error palette.
+
+The shared field error presentation does not automatically establish
+a live alert region.
+
+Dynamic validation announcements and focus handling remain
+responsibilities of the consuming forms.
+
+#### LoadingIndicator
+
+LoadingIndicator provides reusable visual and textual loading feedback.
+
+Its implementation and styles are maintained in:
+
+```text
+src/shared/ui/LoadingIndicator/
+├── LoadingIndicator.tsx
+├── LoadingIndicator.module.css
+└── LoadingIndicator.test.tsx
+```
+
+The component accepts one optional property.
+
+| Property  | Default       | Responsibility              |
+| --------- | ------------- | --------------------------- |
+| `message` | `Carregando…` | Contextual loading message. |
+
+Its implemented component is:
+
+```tsx
+import styles from './LoadingIndicator.module.css'
+
+type LoadingIndicatorProps = {
+  message?: string
+}
+
+export default function LoadingIndicator({ message = 'Carregando…' }: LoadingIndicatorProps) {
+  return (
+    <div className={styles.indicator} role="status">
+      <span className={styles.spinner} aria-hidden="true" />
+      <span>{message}</span>
+    </div>
+  )
+}
+```
+
+The containing element provides `role="status"`.
+
+This role establishes polite live-region semantics.
+
+The decorative spinner is excluded from the accessibility tree
+using `aria-hidden="true"`.
+
+The textual message remains the primary information about the
+loading state.
+
+The implemented stylesheet contains:
+
+```css
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-inline-size: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.spinner {
+  flex: none;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border: var(--border-width-default) solid var(--color-accent);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 800ms linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (forced-colors: active) {
+  .spinner {
+    border-color: CanvasText;
+    border-inline-end-color: transparent;
+  }
+}
+```
+
+The spinner dimensions correspond to 16px under the usual 16px root
+font size.
+
+The animation completes one rotation every 800 milliseconds.
+
+The base presentation remains static.
+
+The consumer determines when LoadingIndicator should be rendered.
+
+Illustrative usage:
+
+```tsx
+<LoadingIndicator />
+```
+
+```tsx
+<LoadingIndicator message="Carregando obras…" />
+```
+
+```tsx
+<LoadingIndicator message="Verificando sessão…" />
+```
+
+The component does not implement:
+
+- Request lifecycle management.
+- Global loading state.
+- Full-screen overlays.
+- Interaction blocking outside its own presentation.
+- Progress calculations.
+- Skeleton interfaces.
+- Automatic HTTP communication.
+
+Additional loading variants remain subject to concrete requirements.
+
+#### ErrorState
+
+ErrorState provides contextual presentation of operational failures.
+
+Its implementation and tests are maintained in:
+
+```text
+src/shared/ui/ErrorState/
+├── ErrorState.tsx
+└── ErrorState.test.tsx
+```
+
+Its principal property contract is:
+
+```tsx
+type ErrorStateProps = {
+  title?: string
+  message: string
+  action?: {
+    label: string
+    onClick: () => void
+  }
+}
+```
+
+The default title is:
+
+```text
+Não foi possível concluir a operação
+```
+
+The message is required.
+
+Consumers may provide a more contextual title.
+
+An optional recovery action requires both a label and a callback.
+
+The component renders:
+
+- A shared interface state container.
+- A semantic level-two heading.
+- A contextual message with `role="alert"`.
+- An optional primary Button.
+
+The optional action remains outside the alert region.
+
+Illustrative usage:
+
+```tsx
+<ErrorState
+  title="Não foi possível carregar as obras"
+  message="Verifique sua conexão e tente novamente."
+  action={{
+    label: 'Tentar novamente',
+    onClick: handleRetry,
+  }}
+/>
+```
+
+The component composes the existing Button.
+
+It does not implement automatic retries or determine whether
+an operation is safe to repeat.
+
+Consumers remain responsible for interpreting failures, selecting
+appropriate messages, and coordinating recovery.
+
+Internal backend exceptions and sensitive diagnostic information
+must not be displayed directly through component properties.
+
+#### EmptyState
+
+EmptyState provides contextual presentation of legitimate absence
+of content.
+
+Its implementation and tests are maintained in:
+
+```text
+src/shared/ui/EmptyState/
+├── EmptyState.tsx
+└── EmptyState.test.tsx
+```
+
+Its principal property contract is:
+
+```tsx
+type EmptyStateProps = {
+  title?: string
+  message: string
+  action?: {
+    label: string
+    onClick: () => void
+  }
+}
+```
+
+The default title is:
+
+```text
+Nenhum conteúdo encontrado
+```
+
+The message is required.
+
+Consumers may provide a more contextual title.
+
+An optional contextual action requires both a label and a callback.
+
+The component renders:
+
+- A shared interface state container.
+- A semantic level-two heading.
+- A contextual message with `role="status"`.
+- An optional secondary Button.
+
+The optional action remains outside the status region.
+
+Illustrative usage:
+
+```tsx
+<EmptyState
+  title="Nenhuma obra encontrada"
+  message="Experimente alterar os filtros da sua busca."
+  action={{
+    label: 'Limpar filtros',
+    onClick: handleClearFilters,
+  }}
+/>
+```
+
+An empty collection is not inherently an operational failure.
+
+The component must not imply that backend communication failed
+when an operation successfully returned no content.
+
+Consumers remain responsible for determining the actual resource
+state and available contextual actions.
+
+#### Shared Interface State Presentation
+
+ErrorState and EmptyState consume:
+
+```text
+src/shared/ui/InterfaceState.module.css
+```
+
+The implemented stylesheet contains:
+
+```css
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--space-4);
+  border: var(--border-width-default) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.message {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+@media (forced-colors: active) {
+  .state {
+    border-color: CanvasText;
+  }
+}
+```
+
+Both components share the same structural presentation.
+
+Their meanings remain distinct through contextual text, message
+semantics, and optional action hierarchy.
+
+| Responsibility        | ErrorState          | EmptyState                    |
+| --------------------- | ------------------- | ----------------------------- |
+| Nature                | Operational failure | Legitimate absence of content |
+| Heading level         | `h2`                | `h2`                          |
+| Custom title          | Supported           | Supported                     |
+| Message               | Required            | Required                      |
+| Optional action       | Supported           | Supported                     |
+| Message role          | `alert`             | `status`                      |
+| Announcement priority | Assertive           | Polite                        |
+| Button variant        | Primary             | Secondary                     |
+
+The current level-two heading convention requires appropriate
+placement within the consuming page's semantic heading hierarchy.
+
+The shared Button preserves its default non-submit behavior when
+used by either interface state component.
+
+These components do not establish a generic operation state
+machine or global notification system.
 
 ### 9.4. Action Hierarchy
 
 Actions should reflect their relative importance within the current
 interaction context.
 
-Initial action categories include:
+| Category    | Intended Responsibility                        | Current Status |
+| ----------- | ---------------------------------------------- | -------------- |
+| Primary     | Most important contextual action.              | Implemented    |
+| Secondary   | Supporting action.                             | Implemented    |
+| Subtle      | Lower-emphasis or text-based interaction.      | Planned        |
+| Destructive | Consequential resource removal or restriction. | Planned        |
 
-| Category    | Intended Responsibility                        |
-| ----------- | ---------------------------------------------- |
-| Primary     | Most important contextual action.              |
-| Secondary   | Supporting action.                             |
-| Subtle      | Lower-emphasis or text-based interaction.      |
-| Destructive | Consequential resource removal or restriction. |
+The primary and secondary categories are available through the shared
+Button component.
 
-Exact component variants and visual treatments remain deferred until
-implementation.
+The primary variant uses semantic accent emphasis.
+
+The secondary variant provides a more restrained supporting action.
+
+ErrorState uses a primary recovery action by default.
+
+EmptyState uses a secondary contextual action.
+
+These initial choices should be reviewed against actual interface
+requirements during functional integration.
 
 The most important next action should remain identifiable.
 
@@ -1273,6 +2320,12 @@ Navigation links should use appropriate anchor semantics.
 
 Controls executing actions rather than navigating should use appropriate
 button semantics.
+
+Button styling must not be used as a reason to replace meaningful
+navigation links with imperative navigation callbacks.
+
+Additional visual variants should only be introduced when actual
+interaction requirements justify them.
 
 ### 9.5. Interactive States
 
@@ -1288,10 +2341,31 @@ Interactive components should account for relevant states:
 Hover feedback must not be the only mechanism identifying interactive
 behavior.
 
-Disabled and loading states should prevent uncontrolled duplicate
-submissions when applicable.
+The initial shared components establish the following responsibilities:
 
-Exact component-specific treatments will be defined during implementation.
+| Component        | Implemented Behavior                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Button           | Native activation, primary and secondary variants, disabled state, loading feedback, and shared focus styling.     |
+| Input            | Native input interaction, required state, disabled state, descriptions, error feedback, and shared focus styling.  |
+| Select           | Native selection behavior, required state, disabled state, descriptions, error feedback, and shared focus styling. |
+| LoadingIndicator | Textual loading feedback with optional CSS animation according to user motion preference.                          |
+| ErrorState       | Contextual error feedback and optional recovery action.                                                            |
+| EmptyState       | Contextual empty content feedback and optional supporting action.                                                  |
+
+Button loading and disabled states prevent ordinary control interaction.
+
+Input and Select preserve their native disabled behavior.
+
+Operation-level duplicate submission protection remains a responsibility
+of consumers.
+
+LoadingIndicator does not independently disable surrounding controls.
+
+ErrorState and EmptyState do not independently determine operation
+eligibility.
+
+Additional hover, active, and specialized state treatments should be
+introduced when required by functional interfaces.
 
 ### 9.6. Destructive Actions
 
@@ -1304,12 +2378,22 @@ Consequential operations require appropriate confirmation.
 
 Color alone must not communicate the destructive nature of an action.
 
+The current Button implementation does not provide a dedicated destructive
+variant.
+
+A generic primary or secondary Button does not independently establish
+appropriate confirmation behavior.
+
+Destructive action variants, operation colors, and confirmation
+components will be introduced when the relevant functional workflows
+require them.
+
 ### 9.7. Interactive Target Sizing
 
 Shared interactive target conventions use `--target-size-min` and
 `--control-min-height`.
 
-Current consumers include:
+Current consumers of the interactive sizing conventions include:
 
 - Main Layout brand link.
 - Main Layout navigation links.
@@ -1317,11 +2401,24 @@ Current consumers include:
 - Management navigation links.
 - Focused skip link.
 - ThemeSelector control.
+- Shared Button.
+- Shared Input.
+- Shared Select.
 
-The ThemeSelector uses the preferred minimum control height.
+The ThemeSelector, Button, Input, and Select use the preferred minimum
+control height.
+
+Input and Select use flexible inline sizing to accommodate the available
+form width.
 
 The Management Layout textual brand is not interactive and does not
 receive interactive target sizing.
+
+LoadingIndicator and interface state messages are not interactive
+controls.
+
+Optional ErrorState and EmptyState actions inherit their interactive
+sizing from Button.
 
 Rendered dimensions and spacing must be evaluated in applicable browser
 contexts.
@@ -1330,8 +2427,13 @@ contexts.
 
 Functional forms remain planned.
 
-The current ThemeSelector establishes an initial native control pattern
-using the shared visual foundation.
+The ThemeSelector establishes a specialized native control pattern using
+the shared visual foundation.
+
+Input and Select establish the initial general-purpose field presentation.
+
+Button establishes reusable form actions, including explicit native
+submission behavior and loading feedback.
 
 ### 10.1. Form Structure
 
@@ -1347,12 +2449,26 @@ Forms should provide:
 
 Placeholder text must not replace persistent accessible labels.
 
+The existing Input and Select components provide reusable labels,
+descriptions, error messages, and native control behavior.
+
+Forms should consume these components when their contracts satisfy
+the corresponding requirements.
+
 Forms should prioritize a clear reading and interaction order.
 
 Single-column layouts are preferred when they improve usability.
 
 Multiple-column layouts may be introduced on larger viewports when they
 preserve understandable field relationships.
+
+A shared field component owns the spacing between its label, control,
+description, and error message.
+
+The consuming form owns spacing between fields and form-level sections.
+
+The current design system does not require a universal form layout
+component, form generator, or external form management library.
 
 ### 10.2. Validation Feedback
 
@@ -1362,9 +2478,43 @@ possible.
 
 Feedback must remain understandable without color alone.
 
+The initial shared form controls establish:
+
+- Explicit visible field labels.
+- Programmatic label associations.
+- Native required and disabled states.
+- Optional descriptions.
+- Optional textual error messages.
+- `aria-describedby` associations.
+- `aria-invalid` when an error is supplied.
+- Preservation of consumer-provided ARIA description references.
+
+The visible error message uses the prefix `Erro:`.
+
+Field descriptions use the semantic secondary text color.
+
+Field errors use the semantic primary text color and semibold emphasis.
+
+No dedicated operation color is required to communicate the current
+field error presentation.
+
+Input and Select do not independently execute client-side validation
+rules or interpret backend validation responses.
+
+Consumers determine the applicable validation constraints and messages.
+
 Frontend validation must follow backend-supported constraints.
 
 Backend validation remains authoritative.
+
+Form-level operational failures may use ErrorState when contextual
+recovery is appropriate.
+
+Field-level errors should remain associated with their relevant controls
+rather than being represented exclusively through a general error panel.
+
+Dynamic validation announcements, submission focus management, and
+error summaries remain consumer responsibilities.
 
 ### 10.3. File Upload Interfaces
 
@@ -1384,6 +2534,59 @@ is unavailable.
 
 Successful uploads should remain distinguishable from failed uploads in
 multi-file operations.
+
+LoadingIndicator, ErrorState, and Button may support relevant upload
+presentation.
+
+Specialized file selection, upload progress, image preview, and page
+organization interfaces remain planned.
+
+### 10.4. Native Control Properties and Autocomplete
+
+Consumers should provide native control properties appropriate to
+the purpose of each field.
+
+Relevant properties include:
+
+- Field names.
+- Input types.
+- Required attributes.
+- Autocomplete values.
+- Controlled or uncontrolled values.
+- Native validation constraints where appropriate.
+- Relevant accessibility attributes.
+
+The shared Input component preserves the native `autoComplete` property.
+
+It does not infer autocomplete behavior from labels, field names, or
+feature-specific requirements.
+
+Authentication and registration forms should provide appropriate values,
+such as:
+
+| Field Purpose             | Autocomplete Value |
+| ------------------------- | ------------------ |
+| Username                  | `username`         |
+| Email address             | `email`            |
+| Existing account password | `current-password` |
+| New account password      | `new-password`     |
+
+These values describe relevant consumer-side conventions rather than
+implemented authentication or registration forms.
+
+The temporary Shared UI development preview produced an
+autocomplete-related Chrome DevTools issue.
+
+The issue was associated with the temporary preview rather than a missing
+capability in the shared Input component.
+
+The preview was removed without being committed.
+
+Appropriate autocomplete configuration remains a responsibility of
+future consuming forms.
+
+Detailed validation evidence is maintained in the
+[Testing Strategy](./TESTING.md).
 
 ## 11. Content Discovery and Work Details
 
@@ -1432,6 +2635,22 @@ The interface should provide appropriate labels, understandable active
 search criteria, selected filter state, clear actions for removing criteria,
 paginated navigation, and loading or empty-result feedback.
 
+The initial shared Input and Select components are available for relevant
+search and filtering controls.
+
+Button may provide explicit search and filter-related actions where
+appropriate.
+
+LoadingIndicator, ErrorState, and EmptyState are available for contextual
+discovery feedback.
+
+The consuming discovery feature remains responsible for URL state,
+debouncing if required, backend requests, cancellation, pagination,
+and operation state.
+
+An empty search result must remain distinguishable from a failed search
+request.
+
 Advanced filtering beyond the approved MVP requirements is not required.
 
 ### 11.4. Work Details
@@ -1474,6 +2693,9 @@ Both use the Main Layout.
 
 Work collections, cover artwork, metadata, functional search, genre
 filters, pagination, and backend retrieval have not yet been implemented.
+
+The availability of shared controls and feedback components does not
+establish functional discovery behavior.
 
 ## 12. Reading Experience
 
@@ -1542,6 +2764,12 @@ mode and reading context.
 
 Unavailable actions should not be presented as active controls.
 
+The initial Button component may support relevant reader actions.
+
+Reader-specific interaction conventions, keyboard shortcuts, navigation
+controls, and presentation variants remain subject to functional
+implementation requirements.
+
 ### 12.5. Reader Feedback
 
 The reader should communicate content loading, page loading failures,
@@ -1549,6 +2777,18 @@ unavailable installments, end-of-content conditions, and relevant retry
 actions.
 
 Reading progress failures should not unnecessarily interrupt public reading.
+
+The existing shared interface state components may support relevant
+reader feedback.
+
+Their semantic colors are designed to resolve within the dedicated local
+dark color-scheme context.
+
+Reader feedback should remain proportionate and must not unnecessarily
+obscure available artwork.
+
+Specialized page loading indicators and reader recovery interfaces may
+be introduced when necessary.
 
 ### 12.6. Creator Preview
 
@@ -1594,6 +2834,12 @@ visibility states.
 
 Creation and editing interfaces should reuse appropriate form
 presentation.
+
+The initial shared Input, Select, and Button components provide reusable
+foundations for these interfaces.
+
+Additional form controls should be introduced when required by actual
+work metadata and creator operations.
 
 Cover management and installment actions should remain clearly associated
 with the selected work.
@@ -1647,6 +2893,9 @@ Consequential moderation actions require appropriate confirmation.
 
 Report and work states must not rely exclusively on colored indicators.
 
+Additional status and confirmation components should be introduced
+according to verified moderation requirements.
+
 ### 13.4. Current Management Foundation
 
 Creator Studio and administrative moderation use the established Management
@@ -1655,6 +2904,9 @@ Layout with their corresponding presentation contexts.
 The visual foundation provides contextual navigation, return navigation,
 theme selection, responsive workspace organization, semantic content
 regions, and keyboard-accessible skip navigation.
+
+The initial shared UI components provide reusable controls and contextual
+feedback for subsequent management interfaces.
 
 Work management, installment editing, and moderation routes currently
 render temporary placeholders.
@@ -1673,13 +2925,13 @@ authentication, authorization, or resource ownership.
 Common interface states should remain visually consistent throughout the
 application.
 
-| State        | Presentation Responsibility                         |
-| ------------ | --------------------------------------------------- |
-| Loading      | Communicate that an operation is in progress.       |
-| Empty        | Explain absent content and relevant next actions.   |
-| Error        | Explain failure and provide recovery when possible. |
-| Success      | Confirm successfully completed operations.          |
-| Confirmation | Explain the requested action and its consequences.  |
+| State        | Presentation Responsibility                         | Current Implementation |
+| ------------ | --------------------------------------------------- | ---------------------- |
+| Loading      | Communicate that an operation is in progress.       | LoadingIndicator       |
+| Empty        | Explain absent content and relevant next actions.   | EmptyState             |
+| Error        | Explain failure and provide recovery when possible. | ErrorState             |
+| Success      | Confirm successfully completed operations.          | Planned                |
+| Confirmation | Explain the requested action and its consequences.  | Planned                |
 
 Loading feedback should remain proportionate to the operation.
 
@@ -1693,6 +2945,41 @@ Error feedback should remain clear, contextual, accessible, and actionable.
 Internal exceptions and stack traces must not be displayed to users.
 
 Success feedback must only follow confirmed operation completion.
+
+The initial shared interface state components receive contextual
+messages from their consumers.
+
+The components do not determine the underlying operation state.
+
+A typical future operation may use the following presentation sequence:
+
+```mermaid
+flowchart TD
+    Operation["Feature operation"] --> Loading["LoadingIndicator"]
+    Loading --> Result{"Operation result"}
+
+    Result -->|Failure| Error["ErrorState"]
+    Result -->|Empty result| Empty["EmptyState"]
+    Result -->|Available content| Content["Feature content"]
+```
+
+This diagram represents illustrative presentation behavior rather than
+an implemented shared state machine.
+
+The consuming feature determines the actual transitions.
+
+A loading operation may preserve previously available content when
+appropriate.
+
+An empty collection may be the successful result of a backend request.
+
+Error recovery requires contextual decisions about the affected
+operation.
+
+Optional recovery and contextual actions are supplied explicitly by
+consumers.
+
+The established component contracts are documented in Section 9.3.
 
 A global notification system is not required before actual interaction
 requirements justify it.
@@ -1710,6 +2997,12 @@ Confirmation interfaces should:
 Modal dialogs must provide appropriate keyboard interaction, focus
 containment, and focus restoration.
 
+The initial Shared UI implementation does not include a general-purpose
+Dialog or ConfirmationDialog component.
+
+These components remain planned for functional workflows requiring
+contextual modal interaction or consequential operation confirmation.
+
 ### 14.3. Unknown Route State
 
 The current client-side unknown route representation provides:
@@ -1726,13 +3019,17 @@ The fallback uses the Main Layout, including ThemeSelector.
 It provides recovery navigation and participates in the shared document
 title and navigation focus behavior.
 
-It is not a general-purpose ErrorState component.
+It is not implemented using the general-purpose ErrorState component.
 
 Missing backend resources, restricted content, unpublished content, HTTP
 failures, authentication failures, authorization failures, and rendering
 errors remain distinct responsibilities.
 
-General-purpose shared state components have not yet been implemented.
+ErrorState and EmptyState are available for relevant future feature-level
+presentation.
+
+They do not replace the existing unknown route fallback or establish
+resource-specific failure interpretation.
 
 ### 14.4. Interface Language
 
@@ -1783,6 +3080,34 @@ MVP scope.
 The retained `Creator Studio` terminology represents the established product
 area name.
 
+The initial shared components establish the following reusable interface
+text:
+
+| Responsibility           | Implemented Text                     |
+| ------------------------ | ------------------------------------ |
+| Button loading feedback  | (Carregando…)                        |
+| LoadingIndicator default | Carregando…                          |
+| Required field indicator | (obrigatório)                        |
+| Field error prefix       | Erro:                                |
+| ErrorState default title | Não foi possível concluir a operação |
+| EmptyState default title | Nenhum conteúdo encontrado           |
+
+LoadingIndicator messages and interface state titles may be customized
+through their component property contracts.
+
+Field labels, descriptions, errors, recovery actions, and contextual
+messages are supplied by consumers.
+
+Examples of contextual action labels include:
+
+- Tentar novamente.
+- Limpar filtros.
+- Continuar.
+- Cancelar.
+
+These labels are illustrative and do not establish implemented functional
+operations.
+
 Temporary descriptions should evolve as functional pages become available.
 
 Interface messages must describe actual resource states and available actions.
@@ -1806,7 +3131,7 @@ Reference: [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/
 Prefer native HTML elements for their intended responsibilities.
 
 Relevant elements include `header`, `nav`, `main`, `section`, `article`,
-`button`, `form`, `label`, and `select`.
+`button`, `form`, `label`, `input`, and `select`.
 
 Visual styling must preserve semantic meaning and usability.
 
@@ -1820,6 +3145,28 @@ navigation contexts exist.
 
 Icon-only controls require appropriate accessible naming.
 
+The initial shared Button, Input, and Select preserve native HTML
+semantics rather than recreating their behavior through generic elements
+and custom ARIA roles.
+
+Input and Select establish explicit label associations.
+
+Their optional descriptive and error content is associated through
+`aria-describedby`.
+
+The visible required-field indicator supplements the native required
+state without becoming part of the accessible field name.
+
+ErrorState and EmptyState use semantic level-two headings.
+
+Their consumers remain responsible for maintaining an appropriate
+heading hierarchy.
+
+The decorative LoadingIndicator spinner is excluded from the
+accessibility tree.
+
+Its textual message remains available to assistive technologies.
+
 ### 15.2. Keyboard Interaction
 
 Essential functionality must support keyboard interaction.
@@ -1832,6 +3179,23 @@ Essential actions must not require pointer interaction.
 
 Hover tooltips must not be the only means of understanding important
 controls.
+
+The shared Button preserves native keyboard activation.
+
+Input and Select preserve native keyboard interaction.
+
+Disabled controls retain their native disabled behavior.
+
+Loading disables the Button through the native disabled attribute.
+
+Consumers should account for focus behavior when interactive controls
+become disabled or are removed during asynchronous operations.
+
+The current shared components do not introduce custom global keyboard
+event handling.
+
+Specialized keyboard interactions remain contextual responsibilities
+of the relevant functional features.
 
 ### 15.3. Color Contrast
 
@@ -1853,7 +3217,20 @@ as essential interactive boundaries.
 
 The implemented palette contrast calculations are documented in Section 3.3.
 
+The shared form controls use the semantic interactive control border
+rather than relying exclusively on decorative separation.
+
+Error messages remain identifiable through explicit wording and semantic
+invalid-state information.
+
+Loading, error, and empty content feedback remain understandable through
+text rather than color alone.
+
 Future component states must evaluate their own actual color combinations.
+
+Complete contrast validation should consider rendered foreground and
+background combinations, applicable control-state exceptions, focus
+indicators, and actual surrounding surfaces.
 
 ### 15.4. Main Content and Navigation Focus
 
@@ -1888,6 +3265,15 @@ only update search parameters.
 Dialog focus, form validation focus, asynchronous content changes, reader
 position restoration, and specialized scroll restoration require contextual
 implementation.
+
+Input and Select preserve native references for consumer-controlled
+focus when appropriate.
+
+ErrorState, EmptyState, and LoadingIndicator do not automatically
+transfer focus to their message containers.
+
+Focus management following failed operations, completed operations, and
+conditional content replacement remains a consumer responsibility.
 
 ### 15.5. Skip Link
 
@@ -1977,7 +3363,11 @@ in Section 6.5.
 The `:where()` selector keeps specificity low, allowing component-specific
 refinement when necessary.
 
-ThemeSelector consumes the shared focus convention.
+ThemeSelector, Button, Input, and Select consume the shared focus
+convention.
+
+Optional ErrorState and EmptyState actions inherit the Button focus
+presentation.
 
 The programmatically focusable main content element remains outside the
 custom interactive selector, preserving its native focus behavior.
@@ -1989,6 +3379,9 @@ content and restore focus to an appropriate location when closed.
 
 Focus indicators must not be removed without providing an appropriate
 replacement.
+
+Consumers should avoid layout arrangements that unnecessarily clip
+or obscure the shared focus outline.
 
 ### 15.8. Interactive Targets, Zoom, and Reflow
 
@@ -2010,12 +3403,18 @@ Browser validation should evaluate:
 - Applicable reflow at a width equivalent to 320 CSS pixels.
 - Focus visibility near viewport boundaries.
 - Continued access to navigation and controls.
+- Long field descriptions and error messages.
+- Long action labels and contextual interface state messages.
 
 A 400% zoom level from a 1280 CSS pixel viewport provides one relevant
 reflow evaluation scenario.
 
 Responsive declarations and minimum sizing tokens do not independently
 establish compliance with these criteria.
+
+The availability of reusable controls does not remove the need to
+evaluate their actual dimensions and presentation within consuming
+interfaces.
 
 ### 15.9. Forced-Colors Accessibility
 
@@ -2024,6 +3423,17 @@ documented in Section 3.5.
 
 The focused skip link and essential interactive boundaries should remain
 identifiable when system accessibility colors are active.
+
+The initial Shared UI implementation preserves the existing semantic
+control and focus color conventions.
+
+Shared form controls provide explicit forced-colors boundary and
+disabled-state adaptations.
+
+LoadingIndicator uses a system text color for the decorative spinner.
+
+The shared interface state container preserves its boundary using
+a system text color.
 
 The application preserves automatic browser color adjustments.
 
@@ -2037,6 +3447,46 @@ technologies when appropriate.
 
 Relevant examples include validation messages, upload status, operation
 failures, successful submissions, and important resource state changes.
+
+The initial shared components establish:
+
+| Component or State | Semantic Convention                    |
+| ------------------ | -------------------------------------- |
+| Button loading     | `aria-busy` and native disabled state. |
+| Field description  | `aria-describedby`.                    |
+| Field error        | `aria-describedby` and `aria-invalid`. |
+| LoadingIndicator   | `role="status"`.                       |
+| ErrorState message | `role="alert"`.                        |
+| EmptyState message | `role="status"`.                       |
+
+The status role provides implicit polite live-region semantics.
+
+The alert role provides implicit assertive live-region semantics.
+
+Both roles have implicit atomic presentation semantics.
+
+The optional interactive actions of ErrorState and EmptyState remain
+outside their respective live message regions.
+
+Updating messages within an existing component preserves the
+corresponding status or alert element.
+
+Automated tests verify this DOM behavior.
+
+Live-region markup does not guarantee that every browser and assistive
+technology combination will announce every update.
+
+In particular, mounting a region that already contains a message may
+produce different announcement behavior depending on the role and
+assistive technology environment.
+
+Consumers should coordinate dynamic feedback according to the actual
+operation and page context.
+
+Field-level errors do not automatically receive `role="alert"`.
+
+Forms remain responsible for coordinating appropriate error announcements
+and focus behavior.
 
 Live announcements should avoid unnecessary repetition.
 
@@ -2069,6 +3519,31 @@ Animations must not be required to understand important information.
 The current theme and navigation implementation does not depend on custom
 animation.
 
+The LoadingIndicator uses progressive CSS animation enhancement.
+
+Its base spinner presentation is static.
+
+Animation is enabled through:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 800ms linear infinite;
+  }
+}
+```
+
+When reduced motion is requested, this animation rule does not apply.
+
+The static indicator and textual message remain available.
+
+The loading state must remain understandable independently of movement.
+
+No JavaScript-based motion preference state or dedicated animation
+provider is required.
+
+Additional motion should preserve the same accessibility principles.
+
 ### 15.13. Accessibility Validation Boundaries
 
 Accessibility validation should combine semantic markup review, keyboard
@@ -2077,18 +3552,34 @@ browser evaluation, manual accessibility review, and assistive technology
 evaluation where applicable.
 
 The existing automated suite verifies selected structural, navigation,
-focus, and theme interaction behavior.
+focus, theme, and shared component interaction behavior.
+
+Shared UI tests cover relevant accessible names, native control states,
+description associations, error semantics, keyboard activation,
+and live-region DOM behavior.
 
 Automated DOM-based testing does not independently establish:
 
 - Complete keyboard interaction in real browsers.
 - Actual visual focus indicator quality.
 - Screen reader compatibility.
+- Actual live-region announcement behavior.
 - Complete component-state contrast.
 - Actual responsive geometry and reflow.
 - Complete artwork accessibility.
 - Forced-colors compatibility.
 - WCAG 2.2 Level AA conformance.
+
+Local manual browser review of the six shared UI components was
+confirmed.
+
+Successful presentation in Light, Dark, and System theme modes was
+explicitly confirmed.
+
+Individual manual scenario results were not recorded separately.
+
+The validation therefore must not be interpreted as independent
+confirmation of every accessibility scenario described in this document.
 
 Manual browser validation must reflect scenarios actually performed and
 explicitly recorded.
@@ -2100,51 +3591,89 @@ Detailed procedures and validation evidence are maintained in the
 
 ### 16.1. Current Implementation Status
 
-| Responsibility                      | Status                   |
-| ----------------------------------- | ------------------------ |
-| Editorial visual direction          | Selected                 |
-| Initial platform identification     | Implemented; provisional |
-| Definitive wordmark and symbol      | Not finalized            |
-| Structural and semantic tokens      | Implemented              |
-| Light and dark palettes             | Implemented              |
-| Shared typography and spacing       | Implemented              |
-| Border and radius conventions       | Implemented              |
-| Global styles and CSS Modules       | Implemented              |
-| Three shared application layouts    | Implemented              |
-| Responsive layout foundations       | Implemented              |
-| Application theme management        | Implemented              |
-| Theme preference persistence        | Implemented              |
-| Native theme selection              | Implemented              |
-| Dedicated dark reader presentation  | Implemented              |
-| Structural navigation accessibility | Implemented              |
-| Shared focus styling                | Implemented              |
-| Interactive target sizing           | Implemented              |
-| Initial forced-colors adaptations   | Implemented              |
-| General-purpose shared components   | Planned                  |
-| Semantic operation colors           | Planned                  |
-| Functional feature interfaces       | Planned                  |
-| Complete accessibility conformance  | Not established          |
+| Responsibility                        | Status                       |
+| ------------------------------------- | ---------------------------- |
+| Editorial visual direction            | Selected                     |
+| Initial platform identification       | Implemented; provisional     |
+| Definitive wordmark and symbol        | Not finalized                |
+| Structural and semantic tokens        | Implemented                  |
+| Light and dark palettes               | Implemented                  |
+| Shared typography and spacing         | Implemented                  |
+| Border and radius conventions         | Implemented                  |
+| Global styles and CSS Modules         | Implemented                  |
+| Three shared application layouts      | Implemented                  |
+| Responsive layout foundations         | Implemented                  |
+| Application theme management          | Implemented                  |
+| Theme preference persistence          | Implemented                  |
+| Native theme selection                | Implemented                  |
+| Dedicated dark reader presentation    | Implemented                  |
+| Structural navigation accessibility   | Implemented                  |
+| Shared focus styling                  | Implemented                  |
+| Interactive target sizing             | Implemented                  |
+| Initial forced-colors adaptations     | Implemented                  |
+| General-purpose shared components     | Implemented — six components |
+| Primary and secondary Button variants | Implemented                  |
+| Shared form control presentation      | Implemented                  |
+| Accessible field feedback             | Implemented                  |
+| Loading, error, and empty states      | Implemented                  |
+| Reduced-motion loading presentation   | Implemented                  |
+| Additional component variants         | Planned                      |
+| Semantic operation colors             | Planned                      |
+| Functional feature interfaces         | Planned                      |
+| Complete accessibility conformance    | Not established              |
 
-The implemented foundation contains 33 design tokens, two visual themes,
-and three theme preferences.
+The implemented foundation contains:
+
+- Thirty-three design tokens.
+- Two visual themes.
+- Three theme preferences.
+- Three shared application layouts.
+- Six general-purpose shared UI components.
+- Four CSS Modules within the shared UI area.
 
 No additional production or development dependencies were introduced
-during the design tokens implementation.
+during the Design Tokens or Shared UI implementations.
+
+The initial shared UI components are implemented and locally validated.
+
+Protected integration of the Shared UI branch remains pending.
 
 ### 16.2. Automated Validation
 
-The consolidated local validation recorded on December 7, 2026, completed
-successfully.
+The consolidated local Shared UI validation recorded on December 8, 2026,
+against code reference `8095882`, completed successfully.
+
+The validation followed removal of the temporary Shared UI development
+preview.
 
 The validation included formatting, static analysis, TypeScript validation,
 automated tests, production build generation, and a consolidated V8
 coverage report.
 
-All 55 automated tests across seven test files passed.
+All 94 automated tests across 13 test files passed.
+
+The initial Shared UI implementation contributes 39 automated component
+tests.
+
+| Component        | Automated Tests |
+| ---------------- | --------------: |
+| Button           |               9 |
+| Input            |               8 |
+| Select           |               8 |
+| LoadingIndicator |               4 |
+| ErrorState       |               5 |
+| EmptyState       |               5 |
+| **Total**        |          **39** |
+
+All 55 previously established automated tests remain passing.
+
+All six shared UI components achieved 100% coverage across the four
+reported V8 metrics.
 
 The automated suite covers application composition, routing, navigation,
 theme resolution, preference persistence, browser storage failure handling,
-native theme selection, and selected accessibility-related interactions.
+native theme selection, shared control behavior, accessible field feedback,
+interface state messages, and selected accessibility-related interactions.
 
 Detailed coverage measurements, test scenarios, and historical validation
 baselines are maintained in the [Testing Strategy](./TESTING.md).
@@ -2154,9 +3683,55 @@ in the [Technology Stack](./TECH_STACK.md).
 
 These results do not establish complete visual or browser-level validation.
 
-### 16.3. Remaining Manual Visual Validation
+### 16.3. Manual Visual Validation
 
-Applicable browser validation should evaluate:
+The initial shared UI components underwent local manual browser review
+using a temporary independent Vite development preview.
+
+The preview rendered the actual six components and consumed the
+existing shared design tokens and global styles.
+
+The developer confirmed successful manual review and correct component
+presentation in Light, Dark, and System theme modes.
+
+All 21 queried CSS custom properties were available without missing
+values.
+
+The queried token availability check did not represent an exhaustive
+inspection of every declared token or every rendered component property.
+
+Chrome DevTools reported an autocomplete-related issue associated with
+the temporary preview.
+
+The shared Input component already supports the relevant native
+autocomplete property.
+
+The temporary preview files were removed without being committed:
+
+- `shared-ui-preview.html`.
+- `src/shared-ui-preview.tsx`.
+
+No permanent routes, dependencies, or component documentation
+infrastructure were introduced.
+
+The working tree was confirmed clean after removal.
+
+Subsequent consolidated automated validation completed successfully.
+
+No permanent application changes were required following the manual
+inspection.
+
+The temporary preview directly controlled the document theme attribute.
+
+The preview therefore evaluated component presentation under the
+applicable CSS color schemes rather than independently revalidating
+the ThemeProvider persistence lifecycle.
+
+Individual manual scenario results were not recorded separately.
+
+#### Continuing Visual Validation Responsibilities
+
+Applicable browser validation should continue to evaluate:
 
 - Light and dark theme rendering.
 - System preference changes.
@@ -2172,31 +3747,64 @@ Applicable browser validation should evaluate:
 - Browser zoom and reflow.
 - Forced-colors presentation where available.
 - Initial theme presentation.
+- Shared Button variants and interaction states.
+- Shared form labels, descriptions, and errors.
+- Loading animation and reduced-motion presentation.
+- Contextual interface state actions.
+- Long content wrapping.
 - Unexpected browser console errors.
 
-Complete manual validation results have not yet been established through
-explicit recorded evidence for this documentation snapshot.
+The preceding list defines ongoing validation responsibilities rather
+than an individually completed validation record.
 
 Unavailable environments and unverified scenarios must be documented as
 limitations rather than reported as successful checks.
 
-Documentation refinement and protected pull request integration also
-remain pending.
+The local Shared UI review does not establish complete cross-browser
+compatibility, assistive technology compatibility, or formal
+accessibility conformance.
+
+Actual component composition within functional application screens
+requires subsequent validation.
+
+Historical Design Tokens validation findings remain distinct from the
+current Shared UI browser review.
+
+Detailed validation records are maintained in the
+[Testing Strategy](./TESTING.md).
 
 ### 16.4. Next Implementation Stage
 
-Following successful integration of `feature/design-tokens`, development
-will proceed with:
+The initial Shared UI implementation is complete and locally validated.
+
+Documentation closure, protected pull request integration, and post-merge
+validation remain pending.
+
+Following successful integration of `feature/shared-ui` and completion
+of M02 — Visual Foundation and Navigation, development will proceed
+with M03 — HTTP and Authentication.
+
+The next planned branch is:
 
 ```text
-feature/shared-ui
+feature/http-client
 ```
 
-The next branch should introduce general-purpose reusable interface
-components according to actual MVP requirements.
+The shared HTTP client does not require additional visual components
+solely to establish transport behavior.
 
-Initial candidates include buttons, form controls, loading indicators,
-empty states, error states, and confirmation interfaces.
+Subsequent authentication and registration branches will introduce
+functional interfaces using the established shared UI foundation.
+
+These interfaces should reuse relevant components, including:
+
+- Button.
+- Input.
+- LoadingIndicator.
+- ErrorState.
+
+Select and EmptyState remain available for appropriate functional
+contexts.
 
 The implementation should preserve:
 
@@ -2209,8 +3817,8 @@ The implementation should preserve:
 - Established architectural boundaries.
 - Relevant automated regression coverage.
 
-Additional visual tokens should only be introduced when justified by
-actual shared component requirements.
+Additional visual tokens and component variants should only be introduced
+when justified by actual shared component requirements.
 
 The complete candidate component inventory is not required before
 functional feature development begins.
@@ -2225,8 +3833,10 @@ The following decisions remain deferred:
 - Definitive wordmark styling.
 - Final brand symbol.
 - Additional semantic operation color values.
-- Complete shared component inventory.
-- Final component variants.
+- Additional shared component implementations.
+- Additional component variants.
+- Specialized form controls.
+- General-purpose dialog and confirmation presentation.
 - Icon library adoption.
 - Shared elevation or shadow conventions.
 - Additional motion conventions.
@@ -2234,6 +3844,15 @@ The following decisions remain deferred:
 - Automated visual regression infrastructure.
 - Additional browser compatibility fallbacks.
 - Separate pre-render theme initialization.
+
+The primary and secondary Button variants are established.
+
+Additional variants remain subject to actual interface requirements.
+
+The initial form controls do not require a generic FormField abstraction.
+
+The initial interface states do not require a generic InterfaceState
+component or global operation state mechanism.
 
 Deferring these decisions does not remove approved functional or
 accessibility requirements.
@@ -2246,6 +3865,7 @@ The initial MVP does not require:
 - A CSS utility framework.
 - A runtime CSS-in-JS library.
 - A dedicated animation framework.
+- An external form management library.
 - A paid font service.
 - A separate design token build system.
 - A standalone component documentation platform.
@@ -2253,6 +3873,10 @@ The initial MVP does not require:
 
 Tools such as Storybook may be reconsidered when component complexity or
 documentation requirements justify them.
+
+The initial Shared UI implementation uses the existing React,
+TypeScript, CSS Modules, native browser capabilities, and automated
+testing infrastructure.
 
 The design system establishes visual and interaction conventions.
 
@@ -2262,6 +3886,14 @@ or business data persistence.
 
 Shared visual components must remain independent of feature-specific
 backend operations.
+
+Component loading states do not establish backend operation state.
+
+Component error messages do not establish HTTP error interpretation.
+
+Component disabled states do not establish security or authorization.
+
+Consumers remain responsible for contextual operation behavior.
 
 ### 16.7. Incremental Evolution
 
@@ -2274,6 +3906,16 @@ existing application interfaces.
 
 New component variants and tokens should not be introduced without an
 identifiable implementation responsibility.
+
+The initial Shared UI implementation demonstrates that reusable native
+controls and interface states can be introduced using the established
+design tokens without expanding the dependency inventory.
+
+Future interfaces should consume these components when their contracts
+satisfy the applicable requirements.
+
+Component abstractions should evolve when repeated implementation
+requirements establish a meaningful reuse benefit.
 
 Documentation must remain synchronized with implemented visual values,
 approved design decisions, established conventions, and verified validation

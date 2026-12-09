@@ -34,6 +34,7 @@ The testing strategy aims to:
 - Verify reading, publication, and moderation workflows.
 - Support accessible and responsive interface development.
 - Maintain reliable application navigation and presentation state.
+- Establish predictable reusable component behavior.
 - Support reproducible builds and independent frontend evolution.
 
 ### 1.2. Testing Principles
@@ -61,30 +62,65 @@ M01 — Technical Foundation was completed on December 3, 2026.
 
 Development is progressing through M02 — Visual Foundation and Navigation.
 
-| Branch                      | Status                             |
-| --------------------------- | ---------------------------------- |
-| `feature/application-shell` | Completed and integrated           |
-| `feature/design-tokens`     | Code complete; integration pending |
-| `feature/shared-ui`         | Planned                            |
+| Branch                      | Status                                        |
+| --------------------------- | --------------------------------------------- |
+| `feature/application-shell` | Completed and integrated — PR #6              |
+| `feature/design-tokens`     | Completed and integrated — PR #7              |
+| `feature/shared-ui`         | Implementation validated; integration pending |
 
 The Application Shell was integrated through pull request #6, with merge
 commit `3fa7fa5`.
 
-The latest validated design tokens code reference is `1898b74`.
+The Design Tokens branch was integrated through pull request #7 on
+December 8, 2026.
 
-The current testing foundation covers application composition, shared
-layouts, routing, navigation, structural accessibility, theme state,
-browser persistence, provider lifecycle, and native theme selection.
+Its final branch commit is `e07d273`, and its merge commit is `f8ee835`.
 
-Consolidated automated validation was successfully executed on December 7,
-2026, against the existing code implementation and the documentation
-revision available at that time.
+Required pull request validation and post-merge continuous integration
+completed successfully.
 
-All 55 tests across seven test files passed.
+The latest validated Shared UI code reference is `8095882`.
 
-Documentation refinement, applicable manual browser validation confirmation,
-final documentation revision validation, and protected integration remain
-pending.
+The current automated testing foundation covers:
+
+- Application composition.
+- Shared layouts.
+- Client-side routing.
+- General and contextual navigation.
+- Structural accessibility.
+- Navigation focus management.
+- Theme preference resolution.
+- Browser preference persistence.
+- Provider lifecycle and cleanup.
+- Native theme selection.
+- Shared Button interactions.
+- Native Input and Select behavior.
+- Accessible field descriptions and errors.
+- Loading feedback.
+- Operational error presentation.
+- Empty content presentation.
+
+The initial Shared UI implementation contributes 39 automated tests
+across six additional component test files.
+
+Consolidated local automated validation was successfully executed on
+December 8, 2026, following manual browser review and removal of the
+temporary Shared UI development preview.
+
+All 94 automated tests across 13 test files passed.
+
+All 55 previously established automated tests remain passing.
+
+All six initial shared UI components achieved 100% coverage across
+the four reported V8 coverage metrics.
+
+The developer confirmed successful local manual browser review,
+including component presentation in Light, Dark, and System theme modes.
+
+All 21 queried CSS custom properties were available.
+
+Documentation closure, final documentation review, protected pull request
+integration, and post-merge validation remain pending for Shared UI.
 
 HTTP integration, authentication, functional feature tests, and browser-based
 end-to-end testing remain planned.
@@ -146,6 +182,17 @@ contract.
 Application composition tests verify that established providers, routing,
 layouts, and shared components work together.
 
+Shared UI component tests verify their observable behavior through
+explicit properties, native HTML semantics, accessible queries, and
+simulated user interactions.
+
+The shared components do not require application-level providers or
+backend services to execute their focused tests.
+
+ErrorState and EmptyState tests exercise their composition with the
+actual shared Button rather than substituting an artificial action
+component.
+
 These tests remain independent of backend services.
 
 ### 2.4. HTTP Integration Testing
@@ -176,6 +223,9 @@ Its implementation remains planned for M03 — HTTP and Authentication.
 E2E tests should complement rather than indiscriminately duplicate unit
 and component tests.
 
+Temporary manual development previews do not establish automated
+end-to-end testing infrastructure.
+
 ### 2.6. Established Testing Tools
 
 | Technology                 | Recorded Version | Responsibility                  |
@@ -197,8 +247,12 @@ React Testing Library provides renderHook for focused provider testing.
 Vitest provides spies, mocks, browser global stubs, and lifecycle
 utilities.
 
-No additional testing dependency was introduced by the design tokens
-implementation.
+Testing Library user-event supports the existing native control
+interaction tests, including button activation, typing, keyboard
+interaction, and option selection.
+
+The Design Tokens and Shared UI implementations introduce no additional
+testing dependencies.
 
 The authoritative technology baseline is maintained in
 [Technology Stack](./TECH_STACK.md).
@@ -217,6 +271,10 @@ justify their adoption.
 
 Mandatory paid testing services, competing test runners, multiple E2E
 frameworks, and dedicated test management platforms are not required.
+
+The initial Shared UI implementation does not require Storybook,
+a separate component testing framework, or permanent component preview
+infrastructure.
 
 ## 3. Test Organization and Configuration
 
@@ -240,11 +298,29 @@ src/
 │   │   └── AppRouter.test.tsx
 │   └── App.test.tsx
 ├── shared/
-│   └── theme/
-│       └── ThemeSelector.test.tsx
+│   ├── theme/
+│   │   └── ThemeSelector.test.tsx
+│   └── ui/
+│       ├── Button/
+│       │   └── Button.test.tsx
+│       ├── Input/
+│       │   └── Input.test.tsx
+│       ├── Select/
+│       │   └── Select.test.tsx
+│       ├── LoadingIndicator/
+│       │   └── LoadingIndicator.test.tsx
+│       ├── ErrorState/
+│       │   └── ErrorState.test.tsx
+│       └── EmptyState/
+│           └── EmptyState.test.tsx
 └── test/
     └── setup.ts
 ```
+
+The current inventory contains thirteen automated test files.
+
+Each of the six general-purpose shared UI components has a colocated
+automated test file.
 
 SkipLink is exercised through routing integration tests.
 
@@ -272,6 +348,9 @@ src/features/discovery/
     └── DiscoveryPage.test.tsx
 ```
 
+The example represents future feature organization rather than currently
+implemented discovery files.
+
 ### 3.2. Test Naming
 
 Preferred file naming conventions:
@@ -283,13 +362,23 @@ The configured test discovery also supports `*.spec.ts` and `*.spec.tsx`.
 
 Test descriptions use English and describe expected behavior.
 
-Examples:
+Established examples include:
 
 ```text
 renders the Metopa heading
 preserves focus when only the search parameters change
 follows system preference changes
 allows theme selection when browser storage cannot be written
+renders an accessible button
+does not submit a form by default
+supports explicit form submission
+supports uncontrolled selection interactions
+renders an accessible status with the default message
+```
+
+Future functional examples include:
+
+```text
 displays an empty state when no works are available
 prevents duplicate publication submissions
 ```
@@ -326,8 +415,14 @@ Vitest global test functions are disabled.
 
 Tests explicitly import the functions required by their implementation.
 
-The configuration has been preserved throughout Application Shell and
-design tokens development.
+The configuration has been preserved throughout Application Shell,
+Design Tokens, and Shared UI development.
+
+The shared UI test files are discovered through the existing test
+inclusion pattern.
+
+No additional test project, browser runner, worker configuration,
+coverage exclusion, or test-specific Vite plugin was required.
 
 ### 3.4. Shared Test Setup
 
@@ -354,6 +449,13 @@ where practical.
 
 A centralized rendering abstraction has not been introduced.
 
+The initial Shared UI tests reuse the existing setup without modification.
+
+The availability of jest-dom does not imply that every conceivable
+DOM assertion is provided as a registered matcher.
+
+Tests should use supported assertions or relevant native DOM properties.
+
 ### 3.5. Test Environment
 
 jsdom provides DOM functionality without launching a real browser.
@@ -363,6 +465,16 @@ state, and simulated user interactions.
 
 It does not establish actual browser layout, visual CSS correctness,
 complete browser history behavior, or real backend integration.
+
+In particular, the Shared UI tests do not independently validate:
+
+- Actual component dimensions.
+- Real browser color resolution.
+- Native control appearance.
+- CSS animation presentation.
+- Reduced-motion rendering.
+- Actual assistive technology announcements.
+- Complete keyboard behavior across browser environments.
 
 Vitest has reported informational diagnostics regarding jsdom environment
 initialization costs.
@@ -376,6 +488,8 @@ should only be evaluated when reproducible performance limitations
 justify the change.
 
 Reliable test isolation remains a priority.
+
+Detailed execution observations are maintained in Section 12.7.
 
 ## 4. Testing Conventions, Isolation, and Mocking
 
@@ -414,6 +528,16 @@ const header = screen.getByRole('banner')
 expect(within(header).getByRole('combobox', { name: 'Tema' })).toBeInTheDocument()
 ```
 
+Native shared controls should be identified through their accessible
+roles and names whenever appropriate.
+
+An accessible name may differ from a visually perceived string because
+the accessible name computation follows its own rules.
+
+Tests should evaluate the relevant accessible naming contract rather
+than assume that whitespace between separate rendered elements is
+always preserved identically.
+
 ### 4.2. Assertion Strategy
 
 Assertions should verify observable outcomes or explicit public contracts.
@@ -430,6 +554,10 @@ Relevant examples include:
 - Keyboard focus reaches the expected element.
 - The effective document theme is updated.
 - A preference is persisted.
+- A form control receives its expected value.
+- A selected option is represented by native selection state.
+- A field description is associated with its control.
+- An optional interface action invokes its supplied callback.
 
 Focused component tests may verify delegated callback behavior.
 
@@ -438,6 +566,34 @@ state.
 
 CSS class and document attribute assertions do not independently establish
 visual correctness.
+
+Native element state may be verified through supported DOM assertions
+or appropriately typed DOM properties.
+
+For example:
+
+```tsx
+expect(select).toHaveValue('a')
+```
+
+An option's native selection state can also be inspected through its
+`selected` property or an appropriate supported assertion.
+
+Illustrative assertion:
+
+```tsx
+const option = screen.getByRole<HTMLOptionElement>('option', {
+  name: 'Categoria A',
+})
+
+expect(option.selected).toBe(true)
+```
+
+These examples describe supported assertion approaches rather than
+a requirement to use identical syntax in every component test.
+
+Unsupported matchers must not be introduced under the assumption that
+they are available through jest-dom.
 
 ### 4.3. Routing Test Context
 
@@ -642,6 +798,12 @@ Illustrative route identifiers such as `example-work` and
 
 They do not identify actual backend resources.
 
+The initial shared UI component labels, descriptions, error messages,
+option values, and callbacks are local test data.
+
+They do not establish actual backend validation responses or supported
+domain enumerations.
+
 Future API fixtures must follow verified endpoint and response contracts.
 
 Initial HTTP integration tests may mock Fetch through Vitest.
@@ -652,28 +814,138 @@ responsibility under test.
 Request interception libraries may be introduced if actual testing
 complexity justifies them.
 
+### 4.12. Shared UI Component Testing
+
+General-purpose shared UI components should be tested independently of
+application composition when their contracts do not require application
+context.
+
+Button, Input, Select, LoadingIndicator, ErrorState, and EmptyState do
+not require ThemeProvider, BrowserRouter, or a running backend for
+their focused automated tests.
+
+Shared visual values are resolved through CSS rather than through
+direct component consumption of theme context.
+
+The component tests should therefore not introduce an artificial theme
+provider solely to simulate ordinary component rendering.
+
+Relevant testing techniques include:
+
+- Semantic role and accessible name queries.
+- Associated label queries.
+- Native control property assertions.
+- User interaction simulation.
+- Explicit form submission tests.
+- Disabled interaction prevention.
+- Callback spies.
+- Native identifier and reference assertions.
+- Accessible description and invalid-state assertions.
+- Controlled and uncontrolled control behavior.
+- Message and live-region DOM assertions.
+
+ErrorState and EmptyState reuse the actual shared Button.
+
+Their tests should evaluate contextual presentation and delegated actions
+rather than duplicate every assertion already maintained by the Button
+suite.
+
+Consumer tests remain responsible for the feature-specific consequences
+of these interactions.
+
+For example, a Button test may establish that an action callback is
+invoked, while an authentication test must establish that the resulting
+login operation follows the verified backend contract.
+
+### 4.13. Native Control and Dynamic Feedback Assertions
+
+Accessible names, descriptions, native properties, and contextual
+message roles should remain distinct testing responsibilities.
+
+For form controls, relevant assertions include:
+
+```tsx
+expect(input).toBeRequired()
+expect(input).toBeDisabled()
+expect(input).toHaveAccessibleDescription('Informe um e-mail válido.')
+expect(input).toHaveAttribute('aria-invalid', 'true')
+```
+
+The exact expected description must reflect the corresponding
+component properties and rendered associations.
+
+A field error should not be considered accessible solely because its
+text exists somewhere in the document.
+
+The relevant association with the affected control must also be
+verified.
+
+LoadingIndicator provides status semantics.
+
+ErrorState provides alert semantics for its message.
+
+EmptyState provides status semantics for its message.
+
+Illustrative queries:
+
+```tsx
+screen.getByRole('status')
+screen.getByRole('alert')
+```
+
+Tests can establish that a message region exists, contains the expected
+content, and remains appropriately represented when its properties
+change.
+
+They cannot independently establish actual screen reader announcement
+timing or compatibility.
+
+Where a decorative element is excluded from the accessibility tree,
+tests may verify its explicit accessibility contract.
+
+Decorative CSS animation behavior remains a browser validation
+responsibility.
+
 ## 5. Established Automated Test Scenarios
 
 ### 5.1. Current Test Inventory
 
-| Test File                   | Application Shell | Design Tokens |  Change |
-| --------------------------- | ----------------: | ------------: | ------: |
-| `App.test.tsx`              |                 2 |             3 |      +1 |
-| `MainLayout.test.tsx`       |                 4 |             4 |       0 |
-| `ReaderLayout.test.tsx`     |                 2 |             2 |       0 |
-| `ManagementLayout.test.tsx` |                 4 |             4 |       0 |
-| `AppRouter.test.tsx`        |                21 |            21 |       0 |
-| `ThemeProvider.test.tsx`    |                 0 |            16 |     +16 |
-| `ThemeSelector.test.tsx`    |                 0 |             5 |      +5 |
-| **Total**                   |            **33** |        **55** | **+22** |
+| Test File                   | Application Shell | Design Tokens | Shared UI |
+| --------------------------- | ----------------: | ------------: | --------: |
+| `App.test.tsx`              |                 2 |             3 |         3 |
+| `MainLayout.test.tsx`       |                 4 |             4 |         4 |
+| `ReaderLayout.test.tsx`     |                 2 |             2 |         2 |
+| `ManagementLayout.test.tsx` |                 4 |             4 |         4 |
+| `AppRouter.test.tsx`        |                21 |            21 |        21 |
+| `ThemeProvider.test.tsx`    |                 0 |            16 |        16 |
+| `ThemeSelector.test.tsx`    |                 0 |             5 |         5 |
+| `Button.test.tsx`           |                 0 |             0 |         9 |
+| `Input.test.tsx`            |                 0 |             0 |         8 |
+| `Select.test.tsx`           |                 0 |             0 |         8 |
+| `LoadingIndicator.test.tsx` |                 0 |             0 |         4 |
+| `ErrorState.test.tsx`       |                 0 |             0 |         5 |
+| `EmptyState.test.tsx`       |                 0 |             0 |         5 |
+| **Total**                   |            **33** |        **55** |    **94** |
 
-The design tokens implementation adds 22 tests and extends relevant
+The Design Tokens implementation adds 22 tests and extends relevant
 assertions in existing layout and routing tests.
+
+The Shared UI implementation adds 39 tests across six additional
+component test files.
+
+| Implementation Baseline | Test Files | Passing Tests | Additional Tests |
+| ----------------------- | ---------: | ------------: | ---------------: |
+| Technical Foundation    |          1 |             2 |                2 |
+| Application Shell       |          5 |            33 |               31 |
+| Design Tokens           |          7 |            55 |               22 |
+| Shared UI               |         13 |            94 |               39 |
 
 An unchanged test count does not imply that the corresponding test file
 remains unchanged.
 
-All seven test files passed in the consolidated local validation.
+All thirteen test files passed in the latest consolidated local validation.
+
+All 55 previously established tests remain passing.
 
 ### 5.2. Application Composition
 
@@ -695,6 +967,9 @@ The additional integration scenario verifies:
 
 The scenario exercises the actual application composition, including
 ThemeProvider and BrowserRouter.
+
+The initial Shared UI implementation does not alter the application
+composition or introduce additional production routes.
 
 ### 5.3. Shared Layout Tests
 
@@ -763,6 +1038,9 @@ Representative unknown route scenarios:
 
 Route tests verify structural presentation rather than completed feature
 behavior or backend resource availability.
+
+The temporary Shared UI development preview does not constitute an
+additional application route or MVP screen.
 
 ### 5.6. Navigation and Accessibility Scenarios
 
@@ -877,11 +1155,394 @@ Routing and layout tests verify the appropriate placement of the selector.
 
 Both public reading and creator preview omit the selector.
 
-### 5.10. Current Automated Validation Boundaries
+The introduction of the general-purpose Select component does not
+replace or modify the established ThemeSelector tests.
+
+### 5.10. Shared UI Component Test Scenarios
+
+The initial Shared UI implementation establishes six focused component
+test suites.
+
+| Component        | Tests | Latest Result |
+| ---------------- | ----: | ------------- |
+| Button           |     9 | Passed        |
+| Input            |     8 | Passed        |
+| Select           |     8 | Passed        |
+| LoadingIndicator |     4 | Passed        |
+| ErrorState       |     5 | Passed        |
+| EmptyState       |     5 | Passed        |
+| **Total**        |    39 | Passed        |
+
+All six suites passed in the consolidated December 8, 2026, validation.
+
+Detailed component property contracts and visual conventions are
+maintained in [Design System](./DESIGN_SYSTEM.md).
+
+#### Button Test Scenarios
+
+Test file:
+
+```text
+src/shared/ui/Button/Button.test.tsx
+```
+
+The Button suite contains nine tests.
+
+The recorded test descriptions are:
+
+1. `renders an accessible button`
+2. `uses button as the default type`
+3. `handles click interactions`
+4. `prevents interactions when disabled`
+5. `displays loading feedback and prevents interactions while loading`
+6. `does not submit a form by default`
+7. `supports explicit form submission`
+8. `supports keyboard activation`
+9. `supports additional native button properties`
+
+The corresponding responsibilities are:
+
+| Scenario                 | Expected Behavior                                |
+| ------------------------ | ------------------------------------------------ |
+| Accessible rendering     | Expose a native button with an accessible name.  |
+| Default button type      | Use `type="button"` when no type is supplied.    |
+| Click interaction        | Invoke the supplied action callback.             |
+| Disabled state           | Prevent ordinary activation.                     |
+| Loading state            | Display loading feedback and prevent activation. |
+| Default form behavior    | Avoid unintended form submission.                |
+| Explicit form submission | Submit when configured with `type="submit"`.     |
+| Keyboard activation      | Preserve native keyboard interaction.            |
+| Additional native props  | Preserve supported native button properties.     |
+
+The loading scenario also concerns the native disabled state and
+the `aria-busy` accessibility contract.
+
+The component preserves its action content while appending loading
+feedback.
+
+The initial focused execution identified a mismatch between the expected
+accessible name and the name computed in the test environment.
+
+The expected name was:
+
+```text
+Entrar (Carregando…)
+```
+
+The computed accessible name was:
+
+```text
+Entrar(Carregando…)
+```
+
+The visible DOM contained the action content and a separate loading
+message span.
+
+The test expectation was adjusted to account for the observed accessible
+name computation while preserving the intended loading feedback and
+interaction assertions.
+
+The subsequent focused execution passed all nine tests.
+
+The recorded failure does not establish that visible loading feedback
+was absent or that native disabled behavior failed.
+
+The Button suite verifies component-level interaction behavior.
+
+Actual operation lifecycle management, backend mutation safety, and
+duplicate submission prevention remain consumer responsibilities.
+
+#### Input Test Scenarios
+
+Test file:
+
+```text
+src/shared/ui/Input/Input.test.tsx
+```
+
+The Input suite contains eight tests.
+
+The established component testing responsibilities include:
+
+- Accessible text input rendering.
+- Associated visible labels.
+- Automatically generated and explicit identifiers.
+- Relevant native references.
+- Description and error associations.
+- Native required and disabled behavior.
+- Additional native input properties.
+- Controlled and uncontrolled input behavior.
+
+The recorded execution explicitly confirms the accessible text input
+rendering scenario and the complete eight-test suite.
+
+The responsibilities listed above summarize the component validation
+scope rather than reproduce an independently captured list of all eight
+exact test descriptions.
+
+Input uses the native HTML `input` element.
+
+Its field descriptions and errors must remain associated with the
+corresponding control.
+
+A supplied error establishes the applicable invalid-state representation.
+
+Consumer-provided native field properties remain part of the public
+component contract.
+
+The component does not determine feature-specific validation rules.
+
+Tests of authentication, registration, work metadata, and other
+functional forms must independently verify their actual validation
+and operation behavior.
+
+#### Select Test Scenarios
+
+Test file:
+
+```text
+src/shared/ui/Select/Select.test.tsx
+```
+
+The Select suite contains eight tests.
+
+The recorded test descriptions are:
+
+1. `renders an accessible selection control with options`
+2. `generates unique identifiers for different selects`
+3. `supports explicit identifiers and native refs`
+4. `associates descriptions and errors with the select`
+5. `supports required and disabled states`
+6. `supports additional native select properties`
+7. `supports uncontrolled selection interactions`
+8. `supports controlled selection values`
+
+The corresponding responsibilities are:
+
+| Scenario                | Expected Behavior                                    |
+| ----------------------- | ---------------------------------------------------- |
+| Accessible rendering    | Expose the native control and available options.     |
+| Generated identifiers   | Distinguish separate rendered controls.              |
+| Explicit identifiers    | Preserve supplied identifiers and native references. |
+| Description and errors  | Associate contextual feedback with the control.      |
+| Required and disabled   | Preserve native control state.                       |
+| Additional native props | Preserve supported native select properties.         |
+| Uncontrolled selection  | Update native selection and invoke change behavior.  |
+| Controlled selection    | Reflect the supplied controlled value.               |
+
+The component accepts native option content.
+
+Its focused tests do not establish the correctness of future backend
+enumeration values or domain-specific selection requirements.
+
+The initial focused execution of the Input and Select suites identified
+one Select assertion failure:
+
+```text
+Invalid Chai property: toBeSelected
+```
+
+The failure occurred after the uncontrolled selection interaction.
+
+The preceding assertions verified the selected value and invocation
+of the change callback.
+
+The unavailable `toBeSelected` matcher was replaced with a supported
+selection-state assertion.
+
+No additional assertion library was required.
+
+The subsequent focused execution passed all sixteen tests across
+the Input and Select suites.
+
+The recorded failure concerned the assertion mechanism rather than
+a demonstrated failure of native selection behavior.
+
+#### LoadingIndicator Test Scenarios
+
+Test file:
+
+```text
+src/shared/ui/LoadingIndicator/LoadingIndicator.test.tsx
+```
+
+The LoadingIndicator suite contains four tests.
+
+The recorded test descriptions are:
+
+1. `renders an accessible status with the default message`
+2. `supports a custom loading message`
+3. `updates the message while preserving the status region`
+4. `hides the decorative spinner from assistive technologies`
+
+The corresponding responsibilities are:
+
+| Scenario           | Expected Behavior                                  |
+| ------------------ | -------------------------------------------------- |
+| Default status     | Expose the default loading message through status. |
+| Custom message     | Display contextual loading information.            |
+| Message updates    | Preserve the status region while updating content. |
+| Decorative spinner | Exclude the spinner from the accessibility tree.   |
+
+The default loading message is:
+
+```text
+Carregando…
+```
+
+The component provides `role="status"` for its message region.
+
+The decorative spinner uses `aria-hidden="true"`.
+
+Preserving the status element during message updates supports
+appropriate live-region behavior.
+
+The automated tests do not independently verify actual announcements
+in screen reader environments.
+
+The CSS spinner animation and its reduced-motion adaptation are
+outside the current DOM-based component testing scope.
+
+#### ErrorState Test Scenarios
+
+Test file:
+
+```text
+src/shared/ui/ErrorState/ErrorState.test.tsx
+```
+
+The ErrorState suite contains five tests.
+
+The recorded execution explicitly confirms the scenario:
+
+```text
+renders the default title and an accessible error message
+```
+
+All five tests passed.
+
+The established component testing responsibilities include:
+
+- Default contextual error presentation.
+- Consumer-provided error titles and messages.
+- Appropriate alert semantics.
+- Optional recovery action presentation.
+- Delegation of recovery behavior to the supplied callback.
+- Relevant message region behavior.
+
+These responsibilities describe the component testing scope rather
+than a verbatim inventory of the five individual test descriptions.
+
+The default title is:
+
+```text
+Não foi possível concluir a operação
+```
+
+ErrorState requires a contextual message.
+
+It may receive an optional action containing a label and callback.
+
+The message uses `role="alert"`.
+
+The optional action composes the shared Button with primary
+presentation.
+
+Interactive recovery actions remain outside the alert message region.
+
+The component tests verify presentation and applicable interaction
+contracts.
+
+They do not verify HTTP error classification, actual request retry
+behavior, mutation safety, or successful operation recovery.
+
+These remain responsibilities of the consuming feature.
+
+#### EmptyState Test Scenarios
+
+Test file:
+
+```text
+src/shared/ui/EmptyState/EmptyState.test.tsx
+```
+
+The EmptyState suite contains five tests.
+
+The recorded execution explicitly confirms the scenario:
+
+```text
+renders the default title and an accessible status message
+```
+
+All five tests passed.
+
+The established component testing responsibilities include:
+
+- Default empty content presentation.
+- Consumer-provided titles and messages.
+- Appropriate status semantics.
+- Optional contextual action presentation.
+- Delegation of contextual behavior to the supplied callback.
+- Relevant message region behavior.
+
+These responsibilities describe the component testing scope rather
+than a verbatim inventory of the five individual test descriptions.
+
+The default title is:
+
+```text
+Nenhum conteúdo encontrado
+```
+
+EmptyState requires a contextual message.
+
+It may receive an optional action containing a label and callback.
+
+The message uses `role="status"`.
+
+The optional action composes the shared Button with secondary
+presentation.
+
+Interactive actions remain outside the status message region.
+
+An empty content result must remain distinguishable from an
+operational error.
+
+The component tests do not independently establish that a backend
+request succeeded or returned an empty collection.
+
+The consuming feature determines the actual resource state.
+
+#### Shared UI Test Boundaries
+
+The six component suites establish focused presentation and interaction
+coverage.
+
+They do not require additional application providers, backend services,
+database connectivity, or browser binaries.
+
+Component tests should not be expanded to duplicate unrelated
+functional feature behavior.
+
+Consumers must verify their actual responsibilities, including:
+
+- Field validation rules.
+- Submission orchestration.
+- Session and authentication behavior.
+- HTTP request lifecycle.
+- Error interpretation.
+- Recovery action consequences.
+- Duplicate operation prevention.
+- Resource state reconciliation.
+- Feature-level focus management.
+- Actual responsive component composition.
+
+### 5.11. Current Automated Validation Boundaries
 
 The current suite establishes confidence in application composition,
-routing, shared layouts, navigation, structural accessibility, and theme
-management.
+routing, shared layouts, navigation, structural accessibility, theme
+management, native controls, accessible field feedback, loading
+presentation, and contextual interface states.
 
 It does not establish:
 
@@ -890,14 +1551,24 @@ It does not establish:
 - Native control appearance across browsers.
 - Focus indicator geometry or visibility.
 - Actual interactive target dimensions.
+- Complete component-state contrast.
+- Actual CSS animation presentation.
+- Reduced-motion behavior in every supported environment.
 - Forced-colors rendering.
 - Complete screen reader compatibility.
+- Actual live-region announcement behavior.
 - Authentication or authorization correctness.
 - Backend resource retrieval.
 - Complete functional user journeys.
 - Production deployment readiness.
 
-The current 55 tests are not browser-based E2E tests.
+The current 94 tests are not browser-based E2E tests.
+
+The six initial shared UI components are not yet consumed by functional
+production screens.
+
+Their isolated test results do not replace validation of their future
+feature-level composition.
 
 ## 6. Code Coverage Strategy and Baselines
 
@@ -925,6 +1596,15 @@ The established exclusions are:
 CSS files remain outside the current V8 measurement scope.
 
 High TypeScript coverage does not establish visual correctness.
+
+The shared UI component implementation files participate in the
+existing coverage configuration.
+
+No additional inclusion or exclusion rule was introduced.
+
+Coverage can therefore include shared component source files even
+when those components have not yet been imported into the production
+application tree.
 
 ### 6.2. Coverage Reports
 
@@ -973,6 +1653,13 @@ test execution, not a particular percentage.
 Thresholds may be introduced later when they provide meaningful regression
 safeguards.
 
+The current high coverage baseline does not establish a mandatory
+requirement that every future implementation achieve identical
+percentages.
+
+Coverage targets must remain subordinate to meaningful behavioral
+validation.
+
 ### 6.4. Historical Coverage Evolution
 
 | Implementation Stage       | Statements | Branches | Functions |  Lines |
@@ -983,6 +1670,11 @@ safeguards.
 | Theme Management           |     96.55% |   91.30% |      100% | 96.49% |
 | Theme Preference Control   |     98.36% |   95.65% |      100% | 98.33% |
 | Consolidated Design Tokens |     98.36% |   95.65% |      100% | 98.33% |
+| Shared Button              |     98.41% |   96.96% |      100% | 98.38% |
+| Shared Form Controls       |     98.70% |   98.52% |      100% | 98.68% |
+| Shared LoadingIndicator    |     98.71% |   98.55% |      100% | 98.70% |
+| Shared Interface States    |     98.75% |   98.66% |      100% | 98.73% |
+| Consolidated Shared UI     |     98.75% |   98.66% |      100% | 98.73% |
 
 Historical code references:
 
@@ -993,11 +1685,17 @@ Historical code references:
 | Theme Management           | `7e74b9c` |
 | Theme Preference Control   | `f4a27aa` |
 | Consolidated Design Tokens | `1898b74` |
+| Shared Button              | `6dbbc8c` |
+| Shared Form Controls       | `e6f86b5` |
+| Shared LoadingIndicator    | `658d573` |
+| Shared Interface States    | `8095882` |
+| Consolidated Shared UI     | `8095882` |
 
 The Technical Foundation coverage results were reproduced in the first
 successful Linux CI execution.
 
-The Application Shell coverage report was recorded locally on December 4, 2026.
+The Application Shell coverage report was recorded locally on
+December 4, 2026.
 
 Its absolute totals were:
 
@@ -1014,19 +1712,41 @@ while leaving the invalid-context-access path uncovered.
 The Theme Preference Control increment introduced a meaningful test for
 that context contract.
 
-The consolidated December 7 execution confirms that the aggregate
-coverage percentages remain unchanged after the CSS-only increments.
+The consolidated December 7 and December 8 Design Tokens executions
+confirmed that the aggregate coverage percentages remained unchanged
+after the CSS-only increments.
+
+The Shared UI implementation introduces six fully covered component
+implementation files.
+
+Relative to the Design Tokens baseline:
+
+| Metric     | Design Tokens | Shared UI |                  Change |
+| ---------- | ------------: | --------: | ----------------------: |
+| Statements |        98.36% |    98.75% | +0.39 percentage points |
+| Branches   |        95.65% |    98.66% | +3.01 percentage points |
+| Functions  |          100% |      100% |               Unchanged |
+| Lines      |        98.33% |    98.73% | +0.40 percentage points |
+
+The differences are based on the rounded percentages reported by V8.
+
+The increase in aggregate coverage reflects the addition of covered
+component source code.
+
+It does not establish that the previously uncovered entry point or
+Management Layout conditional path has been covered.
 
 Coverage percentages must be interpreted together with the executable
 source code and tested behavior at each implementation stage.
 
 ### 6.5. Latest Consolidated Coverage
 
-Validation date: December 7, 2026.
+Validation date: December 8, 2026.
 
-Code reference: `1898b74`.
+Code reference: `8095882`.
 
-The execution included the documentation revision available at that time.
+The execution followed removal of the temporary Shared UI development
+preview.
 
 | File                   | Statements |   Branches | Functions |      Lines |
 | ---------------------- | ---------: | ---------: | --------: | ---------: |
@@ -1040,10 +1760,26 @@ The execution included the documentation revision available at that time.
 | `AppRouter.tsx`        |       100% |       100% |      100% |       100% |
 | `ThemeSelector.tsx`    |       100% |       100% |      100% |       100% |
 | `themeContext.ts`      |       100% |       100% |      100% |       100% |
-| **Overall**            | **98.36%** | **95.65%** |  **100%** | **98.33%** |
+| `Button.tsx`           |       100% |       100% |      100% |       100% |
+| `Input.tsx`            |       100% |       100% |      100% |       100% |
+| `Select.tsx`           |       100% |       100% |      100% |       100% |
+| `LoadingIndicator.tsx` |       100% |       100% |      100% |       100% |
+| `ErrorState.tsx`       |       100% |       100% |      100% |       100% |
+| `EmptyState.tsx`       |       100% |       100% |      100% |       100% |
+| **Overall**            | **98.75%** | **98.66%** |  **100%** | **98.73%** |
 
 Files without applicable branches or functions may report complete
 coverage for those metrics.
+
+The report includes sixteen implementation files.
+
+The six newly introduced component implementation files achieved
+complete coverage across the four reported metrics.
+
+The existing coverage configuration does not include their CSS Modules.
+
+The coverage result therefore does not establish complete component
+style or browser behavior validation.
 
 ### 6.6. Remaining Coverage Findings
 
@@ -1095,6 +1831,21 @@ to increase coverage.
 The remaining branch should be reconsidered when management navigation
 evolves.
 
+#### Shared UI Findings
+
+The latest V8 report identifies no uncovered executable statements,
+branches, functions, or lines in the six initial shared component
+implementation files.
+
+No component coverage exclusion was introduced.
+
+This result does not establish that every possible component property
+combination, dynamic state, browser behavior, or consumer interaction
+has been evaluated.
+
+Additional tests should follow meaningful implementation requirements
+and discovered regressions.
+
 ### 6.7. Coverage Interpretation
 
 The current coverage results do not demonstrate a need for artificial
@@ -1104,19 +1855,37 @@ Actual browser behavior, CSS rendering, functional acceptance, backend
 security, and complete accessibility conformance remain separate validation
 responsibilities.
 
+The shared UI component coverage does not establish their production
+bundle impact.
+
+The components are not yet consumed by the production application tree.
+
+Their component tests execute the source implementations independently
+of production bundling.
+
+Coverage and production asset measurements therefore represent
+different technical responsibilities.
+
 ## 7. Planned Functional Test Strategy
 
 The following scenarios define incremental testing responsibilities for
 future frontend milestones.
 
-They are planned scenarios rather than implemented or passing tests.
+They are planned scenarios rather than implemented or passing tests,
+except where an existing implemented foundation is explicitly identified.
 
 Exact request and response assertions must follow verified backend
 contracts.
 
-### 7.1. Shared UI — M02
+### 7.1. Shared UI Evolution
 
-Reusable component tests should cover applicable:
+The initial M02 Shared UI implementation is complete and locally
+validated.
+
+Its established automated component scenarios are maintained in
+Section 5.10.
+
+Future reusable component tests should cover applicable:
 
 - Native HTML semantics and accessible names.
 - Supported properties and component states.
@@ -1128,12 +1897,25 @@ Reusable component tests should cover applicable:
 - Dialog keyboard interaction.
 - Focus handling and restoration.
 - Relevant shared theme behavior.
+- Specialized form controls.
+- Consumer-specific component composition.
 
-The initial component inventory should remain proportional to actual
+The initial component inventory remains proportional to actual
 MVP requirements.
+
+Additional components such as Textarea, Checkbox, Dialog,
+ConfirmationDialog, Pagination, and Badge should receive appropriate
+automated coverage when their implementation becomes necessary.
+
+The complete candidate inventory is not a prerequisite for beginning
+M03.
 
 Every shared component does not need exhaustive retesting within every
 feature.
+
+Feature-level tests must verify the contextual interactions and
+operation consequences that are not established by isolated
+component tests.
 
 ### 7.2. HTTP Client — M03
 
@@ -1154,6 +1936,21 @@ HTTP 403 responses must not trigger unconditional mutation retries.
 Mutations must not be automatically replayed without appropriate
 justification.
 
+The shared HTTP client must remain independently testable without
+rendering shared UI components.
+
+Transport failures should be represented through appropriate typed
+contracts.
+
+LoadingIndicator, ErrorState, and EmptyState belong to the presentation
+responsibilities of consuming features rather than the transport layer.
+
+The initial implementation should use the existing Vitest infrastructure
+and controlled Fetch responses when sufficient.
+
+Actual local frontend and backend connectivity must be validated
+separately from mocked transport tests.
+
 ### 7.3. Authentication and Session — M03
 
 #### Registration
@@ -1165,12 +1962,28 @@ invalid account information, and backend or network failures.
 Successful registration must not establish an authenticated session unless
 confirmed by the backend.
 
+The existing Input and Button components provide reusable field
+presentation and action behavior.
+
+Registration tests must establish the actual validation rules,
+request construction, feedback, and resulting navigation.
+
 #### Login
 
 Verify username and password fields, form-encoded credentials, required
 CSRF information, successful authentication, authenticated identity
 retrieval, invalid credentials, unexpected failures, and duplicate
 submission prevention.
+
+Tests should also evaluate appropriate native field properties,
+including field names, input types, autocomplete values, and
+required-state behavior.
+
+The shared Button loading state must follow the actual submission
+lifecycle.
+
+A disabled loading button does not independently establish complete
+duplicate request prevention.
 
 #### Session Initialization
 
@@ -1188,6 +2001,12 @@ Protected content must not render prematurely during initialization.
 
 Public discovery and reading should remain accessible where authentication
 is unnecessary.
+
+LoadingIndicator and ErrorState may represent applicable session
+initialization feedback.
+
+The session implementation remains responsible for the actual state
+transitions.
 
 #### Logout and Session Expiration
 
@@ -1235,6 +2054,15 @@ authentication.
 
 Incomplete local collections must not replace backend search and filtering.
 
+The initial shared Input, Select, Button, LoadingIndicator, ErrorState,
+and EmptyState components may support applicable discovery interactions.
+
+A successfully retrieved empty collection must remain distinguishable
+from a failed request.
+
+Feature-level tests must establish the correct conditions under which
+each presentation state appears.
+
 ### 7.5. Reading Experience — M05
 
 | Responsibility    | Required Test Scenarios                                                                                                                 |
@@ -1251,6 +2079,9 @@ behavior.
 
 Artwork presentation must preserve original proportions, ordering, and
 colors.
+
+Shared UI feedback and action components introduced into the reader
+must be evaluated within its dedicated local dark color-scheme context.
 
 ### 7.6. Personal Library — M06
 
@@ -1316,6 +2147,9 @@ reuse form components.
 Local object URLs should be cleaned up where applicable.
 
 The frontend must not attempt cascading installment or page deletion.
+
+Additional specialized controls and confirmation components should
+receive focused tests when introduced.
 
 ### 7.9. Creator Publication — M08
 
@@ -1399,6 +2233,13 @@ Hidden controls are not a security boundary.
 | Confirmation            | Consequential actions require explicit intent. |
 | Cancellation            | Cancelled actions do not execute mutations.    |
 
+The initial shared components provide reusable presentation
+foundations for loading, validation error, request error, and
+empty content states.
+
+Their availability does not establish the corresponding functional
+operation state.
+
 The current client-side unknown route fallback remains distinct from
 missing backend resources, unpublished content, restricted content,
 HTTP failures, authorization failures, and rendering errors.
@@ -1428,6 +2269,13 @@ Accessibility evaluation should combine:
 
 The current test suite does not constitute a complete accessibility audit
 or establish WCAG conformance.
+
+The initial shared UI implementation introduces additional accessibility
+responsibilities through native form controls, loading messages, error
+feedback, and empty content presentation.
+
+Semantic markup and successful DOM assertions support but do not
+replace actual browser and assistive technology evaluation.
 
 ### 8.2. Contrast and Interactive Targets
 
@@ -1460,6 +2308,15 @@ conformance.
 
 Calculated contrast and declared CSS dimensions do not independently
 establish actual rendered appearance.
+
+Button, Input, and Select consume the existing interactive sizing
+and focus conventions.
+
+Shared form controls use the semantic interactive control border
+rather than relying exclusively on decorative separation.
+
+Actual contrast and interactive target evaluation must consider
+the rendered component state and surrounding surface.
 
 ### 8.3. Browser Validation Environment
 
@@ -1498,6 +2355,39 @@ npm run preview
 Vite preview is a local validation facility rather than the final
 production hosting architecture.
 
+#### Temporary Component Previews
+
+When newly implemented shared components are not yet consumed by
+functional application pages, an independent temporary development
+preview may support browser inspection.
+
+The preview should:
+
+- Render the actual shared component implementations.
+- Consume the existing shared design tokens and global styles.
+- Remain independent of permanent application routing.
+- Avoid additional dependencies.
+- Support relevant interaction and presentation states.
+- Be removed when its validation responsibility is complete.
+
+Temporary development previews should not be committed unless their
+permanent maintenance has been explicitly justified.
+
+The Shared UI implementation used:
+
+```text
+shared-ui-preview.html
+src/shared-ui-preview.tsx
+```
+
+Both files were removed following manual validation.
+
+The temporary Shared UI development preview is distinct from the
+`npm run preview` command used to inspect production build output.
+
+Its use does not establish an additional permanent application route,
+production entry point, or automated browser testing framework.
+
 ### 8.4. Responsive Validation Matrix
 
 Representative viewport widths:
@@ -1514,8 +2404,19 @@ These widths are validation references rather than mandatory breakpoints.
 
 Evaluate applicable combinations of viewport, theme, and layout.
 
-The current review includes Main Layout, Studio, moderation, public
-reader, and creator preview.
+The shared layout review should include Main Layout, Studio, moderation,
+public reader, and creator preview.
+
+Shared component review should additionally consider:
+
+- Native input and select widths.
+- Long field labels.
+- Long descriptions and error messages.
+- Long action labels.
+- Loading message wrapping.
+- Interface state container width.
+- Optional action placement.
+- Focus visibility within constrained layouts.
 
 Future functional interfaces must receive corresponding responsive
 validation when implemented.
@@ -1578,6 +2479,10 @@ explicit preference remains possible.
 Additional initialization infrastructure should only be introduced when
 observed behavior justifies it.
 
+A temporary component preview that directly changes the root document
+theme attribute does not independently verify the complete ThemeProvider
+lifecycle, persistence, or system preference subscription behavior.
+
 ### 8.7. Reader Theme Checklist
 
 - [ ] Public reader remains dark under the light application preference.
@@ -1592,6 +2497,9 @@ The current reader uses placeholder content.
 
 Actual artwork presentation, image loading, page proportions, scrolling,
 and reading comfort require later functional validation.
+
+The initial shared UI components should be evaluated within the
+dedicated reader context when their functional integration begins.
 
 ### 8.8. Keyboard and Visual Accessibility Checklist
 
@@ -1641,6 +2549,12 @@ A complete cross-browser compatibility matrix has not been established.
 A successful Vite build does not automatically establish support for
 modern CSS capabilities in older browsers.
 
+The shared UI components additionally depend on applicable native
+HTML control behavior, logical CSS dimensions, CSS animations,
+reduced-motion preferences, and forced-colors adaptations.
+
+Actual browser evaluation remains necessary.
+
 ### 8.10. Recording Manual Validation
 
 Manual validation records should identify:
@@ -1654,24 +2568,39 @@ Manual validation records should identify:
 - Observed result.
 - Known limitations or required corrections.
 
-Example record template:
+Use a compact record when validating individual scenarios.
 
-| Revision | Browser / OS | Viewport | Theme   | Scenario | Result  | Notes   |
-| -------- | ------------ | -------- | ------- | -------- | ------- | ------- |
-| Pending  | Pending      | Pending  | Pending | Pending  | Pending | Pending |
+Illustrative template:
+
+```text
+Revision:
+Date:
+Browser and OS:
+Viewport:
+Theme:
+Scenario:
+Result:
+Notes:
+```
 
 Appropriate results include passed, failed, not executed, and not
 applicable.
 
+When a scenario outcome was not recorded individually, its status
+should remain unconfirmed rather than be inferred from a broader
+validation result.
+
 Unavailable testing environments must be recorded as limitations rather
 than successful checks.
 
-The preceding checklists define validation responsibilities.
+The checklists in this section define validation responsibilities.
 
 They are not completed validation records.
 
-The current complete manual browser validation record has not been
-explicitly confirmed.
+Historical Design Tokens observations are maintained in Section 12.8.
+
+The confirmed Shared UI browser review is maintained in Section 8.13
+and summarized in the current validation history.
 
 ### 8.11. Artwork Accessibility
 
@@ -1685,6 +2614,255 @@ This limitation must remain explicit during accessibility evaluation.
 
 Additional automated accessibility tools may be introduced when justified,
 but cannot replace applicable human review.
+
+### 8.12. Shared UI Browser Validation Checklist
+
+The following reusable checklist defines appropriate validation
+responsibilities for the initial shared UI components and their
+subsequent evolution.
+
+The individual items are not an assertion that every scenario was
+separately executed and recorded during the initial Shared UI review.
+
+#### Button
+
+- [ ] Primary variant remains readable and identifiable.
+- [ ] Secondary variant remains readable and identifiable.
+- [ ] Both variants remain usable in the light theme.
+- [ ] Both variants remain usable in the dark theme.
+- [ ] Loading feedback remains visible and understandable.
+- [ ] Disabled presentation remains distinguishable.
+- [ ] Keyboard focus remains visible.
+- [ ] Native keyboard activation behaves appropriately.
+- [ ] Long action labels remain readable.
+- [ ] Applicable target dimensions remain adequate.
+
+#### Input
+
+- [ ] The visible label remains associated with the input.
+- [ ] Native input text remains readable in both themes.
+- [ ] Placeholder text remains distinguishable.
+- [ ] Required-field information remains understandable.
+- [ ] Disabled presentation remains identifiable.
+- [ ] Descriptions remain readable.
+- [ ] Errors remain identifiable without relying on color.
+- [ ] Focus indicators remain visible.
+- [ ] Long contextual messages wrap appropriately.
+- [ ] Control sizing adapts to the available container width.
+
+#### Select
+
+- [ ] The visible label remains associated with the select.
+- [ ] The selected value remains readable.
+- [ ] Native selection behavior remains available.
+- [ ] Available options remain understandable.
+- [ ] Native keyboard behavior remains usable.
+- [ ] Required and disabled presentation remains identifiable.
+- [ ] Descriptions and errors remain readable.
+- [ ] Focus indicators remain visible.
+- [ ] Control sizing adapts to the available container width.
+
+#### LoadingIndicator
+
+- [ ] The default message remains readable.
+- [ ] Custom messages remain readable.
+- [ ] The spinner remains identifiable in both themes.
+- [ ] Animation remains proportionate to the loading state.
+- [ ] Reduced-motion preferences disable non-essential rotation.
+- [ ] The static indicator remains understandable.
+- [ ] Long messages wrap without obscuring the spinner.
+- [ ] Forced-colors presentation remains identifiable where supported.
+
+#### ErrorState
+
+- [ ] The contextual title and message remain readable.
+- [ ] The presentation clearly communicates operational failure.
+- [ ] Optional recovery actions remain identifiable.
+- [ ] Optional actions preserve visible keyboard focus.
+- [ ] Long contextual messages wrap appropriately.
+- [ ] The container adapts to available inline space.
+
+#### EmptyState
+
+- [ ] The contextual title and message remain readable.
+- [ ] The presentation communicates legitimate absence of content.
+- [ ] Optional contextual actions remain identifiable.
+- [ ] Optional actions preserve visible keyboard focus.
+- [ ] Long contextual messages wrap appropriately.
+- [ ] The container adapts to available inline space.
+
+#### Cross-Component Validation
+
+- [ ] All components consume the applicable shared color scheme.
+- [ ] Light, Dark, and System theme modes remain visually consistent.
+- [ ] Shared design token values are available.
+- [ ] Essential control boundaries remain identifiable.
+- [ ] Text and actions remain usable at representative viewport widths.
+- [ ] Applicable zoom and reflow behavior remains correct.
+- [ ] Reduced-motion behavior remains appropriate.
+- [ ] Forced-colors adaptations remain appropriate where supported.
+- [ ] No unexpected application errors appear in the browser console.
+- [ ] Native autocomplete properties are appropriate for consuming fields.
+- [ ] Relevant dynamic feedback is evaluated with assistive technology
+      where practical.
+
+These checks should be applied according to actual component changes,
+consumer requirements, and available browser environments.
+
+Functional screen integration must repeat the relevant checks in the
+actual consuming layout.
+
+### 8.13. Recorded Shared UI Manual Browser Review
+
+The initial Shared UI browser review was performed on December 8, 2026.
+
+Validated code reference:
+
+```text
+8095882
+```
+
+The review used a temporary independent Vite development preview.
+
+The preview rendered the actual implementations of:
+
+- Button.
+- Input.
+- Select.
+- LoadingIndicator.
+- ErrorState.
+- EmptyState.
+
+It consumed the existing shared visual foundation and did not require
+backend connectivity.
+
+#### Confirmed Presentation Results
+
+The developer confirmed successful manual browser review.
+
+Component presentation was explicitly confirmed in:
+
+| Theme Mode | Recorded Result |
+| ---------- | --------------- |
+| Light      | Confirmed       |
+| Dark       | Confirmed       |
+| System     | Confirmed       |
+
+The review provides direct browser presentation evidence for the
+initial shared component implementation.
+
+It remains separate from the automated DOM-based test results.
+
+The temporary preview directly controlled the root document theme
+attribute.
+
+It therefore evaluated the applicable CSS color-scheme presentation
+rather than independently revalidating the complete application
+ThemeProvider lifecycle.
+
+#### CSS Custom Property Availability
+
+All 21 queried CSS custom properties were available.
+
+| Measurement        | Result |
+| ------------------ | -----: |
+| Queried properties |     21 |
+| Available values   |     21 |
+| Missing values     |      0 |
+
+The check supports the conclusion that the evaluated shared visual
+values were available to the temporary component preview.
+
+The result does not represent an exhaustive validation of all
+33 declared design tokens.
+
+It also does not independently establish every rendered property
+value, component-state contrast ratio, or responsive dimension.
+
+#### Browser Diagnostic
+
+Chrome DevTools reported an autocomplete-related issue associated
+with the temporary development preview.
+
+The issue did not establish an unsupported native property in the
+shared Input component.
+
+Input already supports the native `autoComplete` property.
+
+Appropriate autocomplete configuration remains a responsibility
+of the consuming forms.
+
+Examples of relevant autocomplete values include:
+
+| Field Purpose             | Autocomplete Value |
+| ------------------------- | ------------------ |
+| Username                  | `username`         |
+| Email address             | `email`            |
+| Existing account password | `current-password` |
+| New account password      | `new-password`     |
+
+These examples establish future consumer conventions rather than
+implemented authentication forms.
+
+The developer identified the reported issue as belonging to the
+temporary Shared UI preview.
+
+No permanent shared component correction was required as a result
+of the recorded browser inspection.
+
+#### Temporary Preview Cleanup
+
+The following temporary files were removed without being committed:
+
+```text
+shared-ui-preview.html
+src/shared-ui-preview.tsx
+```
+
+No permanent application route, component documentation application,
+additional dependency, or new build configuration was introduced.
+
+The working tree was confirmed clean after preview removal.
+
+The latest development branch commit remained:
+
+```text
+8095882 feat: introduce shared interface states
+```
+
+The branch remained synchronized with its remote counterpart.
+
+Subsequent consolidated automated validation completed successfully.
+
+All 94 tests across 13 test files passed.
+
+#### Manual Validation Limitations
+
+Individual manual scenario outcomes were not recorded separately.
+
+Exact browser version and individual viewport or zoom measurements
+are not reproduced in this validation record.
+
+The confirmed local manual review must not be interpreted as
+independent confirmation of every scenario listed in Sections 8.5
+through 8.12.
+
+In particular, this record does not establish complete:
+
+- Cross-browser compatibility.
+- Responsive validation across every reference width.
+- Screen reader compatibility.
+- Actual live-region announcement behavior.
+- Forced-colors compatibility.
+- Reduced-motion validation across supported environments.
+- Complete component-state contrast.
+- Formal WCAG 2.2 Level AA conformance.
+- ThemeProvider persistence and subscription behavior through
+  the temporary preview.
+- Functional shared component integration within application pages.
+
+These limitations remain relevant to subsequent functional
+development and final MVP stabilization.
 
 ## 9. End-to-End Testing Strategy
 
@@ -1713,6 +2891,9 @@ environment must be evaluated when the Playwright version and browser
 binaries are selected.
 
 Playwright is not currently installed.
+
+The temporary Shared UI development preview does not establish an
+automated end-to-end testing environment.
 
 ### 9.2. Backend Integration Environment
 
@@ -1757,7 +2938,7 @@ The E2E environment must not depend on production data, personal
 development accounts, existing library entries, existing reading progress,
 or manually prepared moderation reports.
 
-Controlled test accounts should represent:
+Controlled test contexts and accounts should represent:
 
 - An anonymous visitor.
 - A regular authenticated user.
@@ -1871,6 +3052,9 @@ individual test cases.
 | E2E-15 | Authentication, ownership, and authorization boundaries | All applicable journeys |
 
 All fifteen groups remain planned.
+
+The existing 94 automated tests do not represent implementation
+of these browser-based scenario groups.
 
 ### 9.8. E2E Acceptance Scenarios
 
@@ -2013,10 +3197,17 @@ Representative browser-level regression coverage may include:
 - System preference handling.
 - Theme continuity between layouts.
 - Dedicated reader presentation.
+- Shared control interactions within functional forms.
+- Loading state presentation during actual asynchronous operations.
+- Contextual error and empty content presentation.
+- Applicable native form behavior.
 
 These responsibilities complement the existing automated suite.
 
 They do not introduce an additional primary E2E journey group.
+
+Browser-based tests should not duplicate every isolated component
+assertion without a concrete regression or integration benefit.
 
 ### 9.10. E2E Continuous Integration
 
@@ -2050,7 +3241,8 @@ The current ruleset does not require browser-based E2E validation.
 | `npm run build`         | Validate types and generate production assets. |
 | `npm run check`         | Execute integrated local validation.           |
 
-No additional npm scripts were introduced during design tokens development.
+No additional npm scripts were introduced during Design Tokens or
+Shared UI development.
 
 ### 10.2. Integrated Local Validation
 
@@ -2084,11 +3276,17 @@ Coverage should be reviewed at appropriate development and pull request
 boundaries rather than repeated unnecessarily after every individual
 change.
 
+Each of the four Shared UI code increments was validated before its
+corresponding commit and push.
+
+Final consolidated code validation was repeated after removal of
+the temporary development preview.
+
 ### 10.3. Focused Validation
 
 Focused test execution provides faster feedback during development.
 
-Examples:
+Existing application and theme examples:
 
 ```bash
 npm run test:run -- src/app/router/AppRouter.test.tsx
@@ -2096,11 +3294,53 @@ npm run test:run -- src/app/providers/ThemeProvider.test.tsx
 npm run test:run -- src/shared/theme/ThemeSelector.test.tsx
 ```
 
+Shared Button:
+
+```bash
+npm run test:run -- src/shared/ui/Button/Button.test.tsx
+```
+
+Shared form controls:
+
+```bash
+npm run test:run -- \
+  src/shared/ui/Input/Input.test.tsx \
+  src/shared/ui/Select/Select.test.tsx
+```
+
+Shared LoadingIndicator:
+
+```bash
+npm run test:run -- \
+  src/shared/ui/LoadingIndicator/LoadingIndicator.test.tsx
+```
+
+Shared interface states:
+
+```bash
+npm run test:run -- \
+  src/shared/ui/ErrorState/ErrorState.test.tsx \
+  src/shared/ui/EmptyState/EmptyState.test.tsx
+```
+
 A successful focused execution does not establish that the entire suite
 passes.
 
 Complete integrated validation should be executed before finalizing
 corresponding functional changes.
+
+When a focused test fails, identify whether the failure concerns:
+
+- An actual component behavior.
+- An incorrect test expectation.
+- An unsupported assertion.
+- An invalid test fixture.
+- An environmental limitation.
+- An actual configuration problem.
+
+Corrections must preserve meaningful behavioral assertions.
+
+Do not weaken a test solely to conceal incorrect application behavior.
 
 ### 10.4. Documentation Validation
 
@@ -2121,12 +3361,32 @@ git --no-pager diff --stat
 Individual documentation revisions may use focused Prettier and Git diff
 checks.
 
+For example:
+
+```bash
+npx prettier --write docs/TESTING.md
+
+git --no-pager diff --check
+git --no-pager diff --stat -- docs/TESTING.md
+```
+
+When consolidated code validation has already passed and subsequent
+changes are exclusively documentation, final local verification may
+focus on documentation formatting, internal consistency, and Git
+diff review.
+
+The complete automated validation workflow must still execute
+against the final submitted pull request revision.
+
 Final documentation review must consider formatting, internal
 consistency, relevant links, actual implementation status, validation
 claims, approved scope, and unintended changes.
 
 Prettier and automated application tests do not independently verify
 every documentation statement or external link.
+
+Documentation work must not introduce unintended source, dependency,
+configuration, or workflow modifications.
 
 ### 10.5. Continuous Integration
 
@@ -2170,6 +3430,17 @@ The current workflow does not require backend services, PostgreSQL,
 backend storage, Playwright, browser binaries, or external testing
 services.
 
+The Shared UI component tests follow the established test discovery
+and coverage conventions.
+
+No additional CI job, test reporting action, browser binary,
+or workflow configuration was required.
+
+Design Tokens pull request validation and post-merge continuous
+integration completed successfully.
+
+Shared UI required remote validation remains pending.
+
 ### 10.6. CI Failure Handling
 
 When validation fails:
@@ -2211,6 +3482,11 @@ Successful local validation does not independently satisfy the required
 remote status check.
 
 Pre-merge and post-merge validation remain distinct responsibilities.
+
+A temporary browser preview is a manual validation facility.
+
+It does not establish production deployment, automated E2E execution,
+or complete visual regression coverage.
 
 ## 11. Quality Gates, Security, and Definition of Done
 
@@ -2286,6 +3562,18 @@ backend retrieval, or protected mutations.
 The Management Layout section property establishes presentation context
 rather than authorization.
 
+The shared UI components establish presentation and interaction contracts.
+
+Their disabled states, loading states, hidden actions, and contextual
+messages do not establish backend authorization, ownership, concurrency
+protection, or mutation safety.
+
+Sensitive backend diagnostic information must not be exposed through
+component error message properties.
+
+Future consumers must translate failures into appropriate user-facing
+feedback.
+
 ### 11.4. Dependency and Presentation State Security
 
 Dependency-related validation may include:
@@ -2303,8 +3591,14 @@ Advisory information may change independently of the dependency tree.
 The recorded Application Shell audit reported zero known vulnerabilities
 at the time of execution.
 
-The design tokens implementation introduces no additional production or
-development dependency.
+The Design Tokens and Shared UI implementations introduce no additional
+production or development dependencies.
+
+The established direct dependency inventory contains:
+
+- Three production dependencies.
+- Twenty-one development dependencies.
+- Twenty-four total direct dependencies.
 
 No new audit result is established by the latest consolidated validation.
 
@@ -2323,6 +3617,9 @@ resources.
 Browser storage and document attributes remain client-controlled.
 
 Theme state is not trusted authentication or authorization information.
+
+The initial shared UI components introduce no additional persistence
+mechanism.
 
 ### 11.5. Definition of Done
 
@@ -2361,6 +3658,8 @@ scope of the change.
 - [ ] Architectural boundaries are respected.
 - [ ] No unnecessary dependencies are introduced.
 - [ ] Relevant documentation is updated.
+- [ ] Known validation limitations are recorded.
+- [ ] Temporary validation files are removed where applicable.
 
 #### Protected Integration
 
@@ -2518,14 +3817,15 @@ No destructive branch operations were required.
 
 ### 12.4. Application Shell Baseline
 
-| Reference        | Value                       |
-| ---------------- | --------------------------- |
-| Branch           | `feature/application-shell` |
-| Code reference   | `343c68e`                   |
-| Local validation | December 4, 2026            |
-| Pull request     | #6                          |
-| Merge commit     | `3fa7fa5`                   |
-| Status           | Integrated into `main`      |
+| Reference           | Value                       |
+| ------------------- | --------------------------- |
+| Branch              | `feature/application-shell` |
+| Code reference      | `343c68e`                   |
+| Final branch commit | `d5b3923`                   |
+| Local validation    | December 4, 2026            |
+| Pull request        | #6                          |
+| Merge commit        | `3fa7fa5`                   |
+| Status              | Integrated into `main`      |
 
 Recorded local execution:
 
@@ -2565,9 +3865,14 @@ manual validation observations.
 | Theme preference control     |          7 |           55 |
 | Layout token migration       |          7 |           55 |
 | Visual accessibility         |          7 |           55 |
-| Consolidated validation      |          7 |           55 |
+| Consolidated Design Tokens   |          7 |           55 |
+| Shared Button                |          8 |           64 |
+| Shared Form Controls         |         10 |           80 |
+| Shared LoadingIndicator      |         11 |           84 |
+| Shared Interface States      |         13 |           94 |
+| Consolidated Shared UI       |         13 |           94 |
 
-The design tokens implementation introduces:
+The Design Tokens implementation introduces:
 
 - Fifteen initial ThemeProvider tests.
 - One additional invalid-context-access test.
@@ -2576,50 +3881,159 @@ The design tokens implementation introduces:
 
 Existing routing and layout assertions have also been extended.
 
-No additional testing framework, execution configuration, or coverage
-exclusion was introduced.
+The Shared UI implementation introduces:
+
+| Component        | New Test Files | New Tests |
+| ---------------- | -------------: | --------: |
+| Button           |              1 |         9 |
+| Input            |              1 |         8 |
+| Select           |              1 |         8 |
+| LoadingIndicator |              1 |         4 |
+| ErrorState       |              1 |         5 |
+| EmptyState       |              1 |         5 |
+| **Total**        |          **6** |    **39** |
+
+The Shared UI implementation preserves all 55 previously established
+automated tests.
+
+Neither implementation introduces an additional testing framework,
+execution configuration, or coverage exclusion.
 
 ### 12.6. Recorded Test Execution Durations
 
-| Implementation Stage       | Ordinary Tests | Coverage |
-| -------------------------- | -------------: | -------: |
-| Application Shell          |         6.99 s |   6.92 s |
-| Theme preference control   |         9.32 s |        — |
-| Layout token migration     |        10.31 s |        — |
-| Consolidated Design Tokens |         9.46 s |   8.91 s |
+#### Application Shell and Design Tokens
+
+| Implementation Stage                    | Ordinary Tests | Coverage |
+| --------------------------------------- | -------------: | -------: |
+| Application Shell                       |         6.99 s |   6.92 s |
+| Theme preference control                |         9.32 s |        — |
+| Layout token migration                  |        10.31 s |        — |
+| Consolidated Design Tokens — December 7 |         9.46 s |   8.91 s |
+| Consolidated Design Tokens — December 8 |        10.24 s |   8.73 s |
 
 A dash indicates that an execution duration is not reproduced in this
 table.
 
+#### Shared UI Focused Executions
+
+| Component Scope           | Test Files | Passing Tests | Duration |
+| ------------------------- | ---------: | ------------: | -------: |
+| Button                    |          1 |             9 |   4.39 s |
+| Input and Select          |          2 |            16 |   2.20 s |
+| LoadingIndicator          |          1 |             4 |   1.45 s |
+| ErrorState and EmptyState |          2 |            10 |   4.31 s |
+
+The Button and Input/Select measurements correspond to their successful
+focused executions following assertion corrections.
+
+#### Shared UI Consolidated Executions
+
+| Implementation Stage       | Ordinary Tests | Coverage |
+| -------------------------- | -------------: | -------: |
+| Shared Button              |         9.85 s |   9.58 s |
+| Shared Form Controls       |        10.85 s |  12.01 s |
+| Shared LoadingIndicator    |        11.22 s |  12.55 s |
+| Shared Interface States    |        13.80 s |  17.04 s |
+| Final Shared UI validation |        24.82 s |  23.71 s |
+
+The final Shared UI execution followed removal of the temporary
+development preview.
+
+The number of tests and coverage percentages remained unchanged
+relative to the Shared Interface States increment.
+
 These measurements are individual execution observations rather than
 controlled performance benchmarks.
 
+Execution duration can vary according to local environment conditions,
+worker scheduling, resource availability, and test initialization cost.
+
+The recorded results do not independently establish a reproducible
+performance regression.
+
 ### 12.7. Test Environment Diagnostics
 
-| Diagnostic                        | Application Shell Tests | Application Shell Coverage | Consolidated Tests | Consolidated Coverage |
-| --------------------------------- | ----------------------: | -------------------------: | -----------------: | --------------------: |
-| Elapsed duration                  |                  6.99 s |                     6.92 s |             9.46 s |                8.91 s |
-| jsdom environment creations       |                       5 |                          5 |                  7 |                     7 |
-| Aggregate environment duration    |                 10.11 s |                     8.83 s |            14.06 s |               10.85 s |
-| Environment share of tracked time |                     57% |                        55% |                60% |                   53% |
+Vitest reports elapsed execution duration, jsdom environment creations,
+aggregate environment initialization duration, and environment share
+of tracked time.
+
+#### Historical Application Shell Diagnostics
+
+| Diagnostic                        | Ordinary Tests | Coverage |
+| --------------------------------- | -------------: | -------: |
+| Elapsed duration                  |         6.99 s |   6.92 s |
+| jsdom environment creations       |              5 |        5 |
+| Aggregate environment duration    |        10.11 s |   8.83 s |
+| Environment share of tracked time |            57% |      55% |
+
+#### Design Tokens Diagnostics
+
+| Execution             | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| --------------------- | ------: | -----------: | -----------------------------: | ------------: |
+| December 7 — Tests    |  9.46 s |            7 |                        14.06 s |           60% |
+| December 7 — Coverage |  8.91 s |            7 |                        10.85 s |           53% |
+| December 8 — Tests    | 10.24 s |            7 |                        15.22 s |           62% |
+| December 8 — Coverage |  8.73 s |            7 |                        10.91 s |           54% |
+
+#### Shared UI Ordinary Test Diagnostics
+
+| Implementation Stage       | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| -------------------------- | ------: | -----------: | -----------------------------: | ------------: |
+| Shared Button              |  9.85 s |            8 |                        15.02 s |           59% |
+| Shared Form Controls       | 10.85 s |           10 |                        16.13 s |           59% |
+| Shared LoadingIndicator    | 11.22 s |           11 |                        17.20 s |           60% |
+| Shared Interface States    | 13.80 s |           13 |                        20.88 s |           60% |
+| Final Shared UI validation | 24.82 s |           13 |                        39.10 s |           61% |
+
+#### Shared UI Coverage Diagnostics
+
+| Implementation Stage       | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| -------------------------- | ------: | -----------: | -----------------------------: | ------------: |
+| Shared Button              |  9.58 s |            8 |                        12.54 s |           54% |
+| Shared Form Controls       | 12.01 s |           10 |                        16.07 s |           56% |
+| Shared LoadingIndicator    | 12.55 s |           11 |                        17.37 s |           56% |
+| Shared Interface States    | 17.04 s |           13 |                        24.12 s |           57% |
+| Final Shared UI validation | 23.71 s |           13 |                        33.32 s |           58% |
 
 Aggregate environment durations may exceed elapsed execution duration
 because work can occur across multiple workers.
 
+The tracked environment share is a diagnostic measurement rather
+than a direct percentage of the total wall-clock duration.
+
+The increase in test file inventory also increases the number of
+recorded jsdom environment initializations.
+
 These diagnostics did not represent failed tests.
+
+All test files passed during the corresponding successful consolidated
+executions.
+
+Vitest suggests alternative worker pools or shared environments
+when environment initialization becomes a significant execution cost.
 
 No test isolation or worker configuration change is currently required
 by the recorded results.
 
-### 12.8. Latest Consolidated Design Tokens Validation
+Any future optimization should address a reproducible limitation
+while preserving meaningful test isolation.
 
-| Reference       | Value                   |
-| --------------- | ----------------------- |
-| Branch          | `feature/design-tokens` |
-| Code reference  | `1898b74`               |
-| Validation date | December 7, 2026        |
+### 12.8. Consolidated Design Tokens Validation
 
-All six planned code increments have been completed and pushed.
+| Reference           | Value                   |
+| ------------------- | ----------------------- |
+| Branch              | `feature/design-tokens` |
+| Code reference      | `1898b74`               |
+| Final branch commit | `e07d273`               |
+| Pull request        | #7                      |
+| Merge commit        | `f8ee835`               |
+| Integration date    | December 8, 2026        |
+| Status              | Integrated into `main`  |
+
+All six code increments and the documentation increment have been
+completed, pushed, and integrated.
+
+#### December 7, 2026 — Consolidated Validation
 
 The consolidated validation included the code implementation and the
 documentation revision available at the time of execution.
@@ -2677,14 +4091,14 @@ This execution confirms a fresh consolidated coverage measurement.
 It does not establish successful validation of documentation changes
 introduced afterward.
 
-#### Final Documentation and Browser Validation — December 8, 2026
+#### December 8, 2026 — Final Documentation and Browser Validation
 
 A subsequent consolidated local validation was successfully executed on
 December 8, 2026, following the simplification of the six affected
 documentation files and the reconciliation of the direct dependency
 inventory.
 
-The validated code reference remains `1898b74`.
+The validated code reference remained `1898b74`.
 
 Executed commands:
 
@@ -2692,6 +4106,7 @@ Executed commands:
 npm run format
 npm run check
 npm run test:coverage
+
 git --no-pager diff --check
 git --no-pager diff --stat
 git status --short --branch
@@ -2722,13 +4137,15 @@ git status --short --branch
 | Production build duration   |  410 ms |
 
 The coverage percentages, reported production asset sizes, and artifact
-filenames remain unchanged relative to the previous validation.
+filenames remained unchanged relative to the previous validation.
 
-The dependency inventory was confirmed against `package.json`:
+The recorded dependency inventory was confirmed against `package.json`:
 
 - Three direct production dependencies.
 - Twenty-one direct development dependencies.
 - Twenty-four total direct dependencies.
+
+The direct dependency verification was recorded on December 7, 2026.
 
 No dependency changes were introduced.
 
@@ -2755,64 +4172,657 @@ these observations.
 The production preview does not constitute a deployed production environment.
 
 Complete manual responsive, keyboard, theme, forced-colors, and
-accessibility validation has not been independently confirmed.
+accessibility validation was not independently confirmed.
 
 Unverified scenarios remain distinct from successfully executed checks.
 
 These observations do not establish complete browser compatibility or
 WCAG 2.2 Level AA conformance.
 
-##### Documentation Closure
+The later Shared UI manual review does not retroactively establish
+successful execution of every individual Design Tokens browser scenario.
 
-The final documentation revision preserves the existing application
+##### Documentation Closure and Integration
+
+The final documentation revision preserved the existing application
 implementation, dependency declarations, testing configuration, and
 continuous integration workflow.
 
-The additional validation evidence recorded in this section requires a
-final documentation formatting and Git diff check.
+Final documentation formatting and Git diff verification completed.
 
-Protected pull request integration and post-merge continuous integration
-remain pending.
+The documentation changes were committed as:
+
+```text
+e07d273 docs: document design tokens and theme foundations
+```
+
+The branch was integrated through:
+
+[Pull Request #7](https://github.com/WardAndre/metopa-frontend/pull/7).
+
+Required remote validation and protected integration completed successfully.
+
+The resulting merge commit is:
+
+```text
+f8ee835
+```
+
+Local main synchronization and post-merge continuous integration were
+confirmed.
+
+Detailed remote execution durations and individual remote coverage
+measurements are not reproduced in this document.
 
 ### 12.9. Design Tokens Completion Status
 
-| Responsibility                          | Status                                                                  |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| Six code increments                     | Completed and pushed                                                    |
-| Shared visual foundation                | Implemented                                                             |
-| Theme provider and selector tests       | Implemented                                                             |
-| Existing layout and routing regression  | Preserved                                                               |
-| Consolidated automated validation       | Passed locally                                                          |
-| Consolidated coverage measurement       | Confirmed                                                               |
-| Dependency additions                    | None                                                                    |
-| Testing configuration changes           | None                                                                    |
-| CI workflow changes                     | None                                                                    |
-| Complete manual browser review          | Partially confirmed                                                     |
-| Documentation refinement                | Completed                                                               |
-| Final documentation revision validation | Automated checks passed; final evidence update pending formatting check |
-| Final Git diff review                   | Pending                                                                 |
-| Documentation commit and push           | Pending                                                                 |
-| Pull request creation and review        | Pending                                                                 |
-| Required remote validation              | Pending                                                                 |
-| Protected integration                   | Pending                                                                 |
-| Post-merge CI review                    | Pending                                                                 |
+| Responsibility                         | Status                   |
+| -------------------------------------- | ------------------------ |
+| Six code increments                    | Completed and integrated |
+| Shared visual foundation               | Implemented              |
+| Theme provider and selector tests      | Implemented              |
+| Existing layout and routing regression | Preserved                |
+| Consolidated automated validation      | Passed locally           |
+| Consolidated coverage measurement      | Confirmed                |
+| Dependency additions                   | None                     |
+| Testing configuration changes          | None                     |
+| CI workflow changes                    | None                     |
+| Complete manual browser review         | Partially confirmed      |
+| Documentation refinement               | Completed                |
+| Final documentation validation         | Completed                |
+| Documentation commit and push          | Completed                |
+| Required remote validation             | Passed                   |
+| Protected integration                  | Completed — PR #7        |
+| Local main synchronization             | Confirmed                |
+| Post-merge CI review                   | Passed                   |
+
+The successful protected integration establishes completion of the
+Design Tokens development branch.
+
+Complete individual manual browser scenario evidence and formal
+accessibility conformance remain unestablished.
+
+No additional HTTP integration, authentication implementation, backend
+services, or Playwright infrastructure was required to complete this
+branch.
+
+### 12.10. Shared UI Implementation Validation
+
+| Reference       | Value                 |
+| --------------- | --------------------- |
+| Branch          | `feature/shared-ui`   |
+| Code reference  | `8095882`             |
+| Validation date | December 8, 2026      |
+| Current phase   | Documentation closure |
+| Status          | Locally validated     |
+
+The Shared UI implementation contains four completed code increments.
+
+| Increment | Commit    | Description                                |
+| --------: | --------- | ------------------------------------------ |
+|         1 | `6dbbc8c` | `feat: introduce shared button component`  |
+|         2 | `e6f86b5` | `feat: introduce shared form controls`     |
+|         3 | `658d573` | `feat: introduce shared loading indicator` |
+|         4 | `8095882` | `feat: introduce shared interface states`  |
+
+All four code increments have been committed and pushed.
+
+The implementation introduces six reusable components, six test files,
+and four CSS Modules.
+
+It preserves the established application composition, shared layouts,
+routing configuration, design tokens, technology baseline, testing
+infrastructure, and continuous integration workflow.
+
+#### Increment 1 — Shared Button
+
+Code reference:
+
+```text
+6dbbc8c
+```
+
+Initial focused validation identified one failing assertion in the
+loading feedback test.
+
+Initial focused result:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files         |      1 |
+| Passing tests      |      8 |
+| Failed tests       |      1 |
+| Execution duration | 4.91 s |
+
+The failure concerned the accessible name query.
+
+The test expected a space between the ordinary action content and
+the loading feedback.
+
+The test environment computed the accessible name without that
+intermediate space.
+
+The test expectation was corrected while preserving the relevant
+loading and interaction requirements.
+
+Successful focused validation:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      1 |
+| Tests passed       |      9 |
+| Tests failed       |      0 |
+| Execution duration | 4.39 s |
+
+Consolidated validation:
+
+| Metric                         | Result |
+| ------------------------------ | -----: |
+| Test files passed              |      8 |
+| Automated tests passed         |     64 |
+| Automated tests failed         |      0 |
+| Ordinary test duration         | 9.85 s |
+| Coverage execution duration    | 9.58 s |
+| Statement coverage             | 98.41% |
+| Branch coverage                | 96.96% |
+| Function coverage              |   100% |
+| Line coverage                  | 98.38% |
+| Transformed production modules |    106 |
+| Production build duration      | 421 ms |
+
+Button achieved 100% coverage across all four reported V8 metrics.
+
+Formatting, linting, TypeScript validation, automated tests,
+coverage generation, and production build generation passed.
+
+#### Increment 2 — Shared Form Controls
+
+Code reference:
+
+```text
+e6f86b5
+```
+
+The increment introduced Input, Select, and their shared form control
+stylesheet.
+
+Initial focused validation identified one unsupported matcher in
+the Select suite.
+
+Initial focused result:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      1 |
+| Test files failed  |      1 |
+| Tests passed       |     15 |
+| Tests failed       |      1 |
+| Execution duration | 2.25 s |
+
+The failure was:
+
+```text
+Invalid Chai property: toBeSelected
+```
+
+The matcher was unavailable in the established assertion environment.
+
+The test was corrected to use a supported selection-state assertion.
+
+No additional testing dependency or configuration change was required.
+
+Successful focused validation:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      2 |
+| Tests passed       |     16 |
+| Tests failed       |      0 |
+| Execution duration | 2.20 s |
+
+Consolidated validation:
+
+| Metric                         |  Result |
+| ------------------------------ | ------: |
+| Test files passed              |      10 |
+| Automated tests passed         |      80 |
+| Automated tests failed         |       0 |
+| Ordinary test duration         | 10.85 s |
+| Coverage execution duration    | 12.01 s |
+| Statement coverage             |  98.70% |
+| Branch coverage                |  98.52% |
+| Function coverage              |    100% |
+| Line coverage                  |  98.68% |
+| Transformed production modules |     106 |
+| Production build duration      |  383 ms |
+
+Input and Select achieved 100% coverage across all four reported
+V8 metrics.
+
+The previously established Button and application tests remained
+passing.
+
+Formatting, linting, TypeScript validation, automated tests,
+coverage generation, and production build generation passed.
+
+#### Increment 3 — Shared LoadingIndicator
+
+Code reference:
+
+```text
+658d573
+```
+
+The increment introduced the shared loading message component,
+decorative CSS spinner, reduced-motion adaptation, and four tests.
+
+Focused validation:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      1 |
+| Tests passed       |      4 |
+| Tests failed       |      0 |
+| Execution duration | 1.45 s |
+
+Consolidated validation:
+
+| Metric                         |  Result |
+| ------------------------------ | ------: |
+| Test files passed              |      11 |
+| Automated tests passed         |      84 |
+| Automated tests failed         |       0 |
+| Ordinary test duration         | 11.22 s |
+| Coverage execution duration    | 12.55 s |
+| Statement coverage             |  98.71% |
+| Branch coverage                |  98.55% |
+| Function coverage              |    100% |
+| Line coverage                  |  98.70% |
+| Transformed production modules |     106 |
+| Production build duration      |  429 ms |
+
+LoadingIndicator achieved 100% coverage across all four reported
+V8 metrics.
+
+Formatting, linting, TypeScript validation, automated tests,
+coverage generation, and production build generation passed.
+
+Actual CSS spinner animation remains distinct from the automated
+DOM-based testing responsibilities.
+
+#### Increment 4 — Shared Interface States
+
+Code reference:
+
+```text
+8095882
+```
+
+The increment introduced ErrorState, EmptyState, their shared
+presentation stylesheet, and ten additional tests.
+
+Focused validation:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      2 |
+| Tests passed       |     10 |
+| Tests failed       |      0 |
+| Execution duration | 4.31 s |
+
+Consolidated validation:
+
+| Metric                         |  Result |
+| ------------------------------ | ------: |
+| Test files passed              |      13 |
+| Automated tests passed         |      94 |
+| Automated tests failed         |       0 |
+| Ordinary test duration         | 13.80 s |
+| Coverage execution duration    | 17.04 s |
+| Statement coverage             |  98.75% |
+| Branch coverage                |  98.66% |
+| Function coverage              |    100% |
+| Line coverage                  |  98.73% |
+| Transformed production modules |     106 |
+| Production build duration      |  494 ms |
+
+ErrorState and EmptyState achieved 100% coverage across all four
+reported V8 metrics.
+
+All previously established tests remained passing.
+
+Formatting, linting, TypeScript validation, automated tests,
+coverage generation, and production build generation passed.
+
+#### Shared UI Implementation Summary
+
+| Increment               | New Tests | Total Tests | Test Files |
+| ----------------------- | --------: | ----------: | ---------: |
+| Design Tokens baseline  |         — |          55 |          7 |
+| Shared Button           |         9 |          64 |          8 |
+| Shared Form Controls    |        16 |          80 |         10 |
+| Shared LoadingIndicator |         4 |          84 |         11 |
+| Shared Interface States |        10 |          94 |         13 |
+
+The Shared UI implementation contributes 39 additional tests.
+
+All four code increments passed their applicable consolidated
+automated validation before commit and push.
+
+The initial focused assertion failures were resolved.
+
+No unresolved automated test failure remains in the recorded
+Shared UI code baseline.
+
+### 12.11. Final Consolidated Shared UI Validation
+
+Validation date: December 8, 2026.
+
+Validated code reference:
+
+```text
+8095882
+```
+
+The final consolidated execution was performed following the
+confirmed manual browser review and removal of the temporary
+Shared UI development preview.
+
+The clean development branch state was:
+
+```text
+## feature/shared-ui...origin/feature/shared-ui
+```
+
+The recorded commit history was:
+
+```text
+8095882 feat: introduce shared interface states
+658d573 feat: introduce shared loading indicator
+e6f86b5 feat: introduce shared form controls
+6dbbc8c feat: introduce shared button component
+f8ee835 Merge pull request #7 from WardAndre/feature/design-tokens
+```
+
+Executed commands:
+
+```bash
+git status --short --branch
+git --no-pager diff --check
+git --no-pager log --oneline -5
+
+npm run check
+npm run test:coverage
+```
+
+#### Validation Results
+
+| Validation Responsibility     | Result    |
+| ----------------------------- | --------- |
+| Formatting                    | Passed    |
+| ESLint                        | Passed    |
+| TypeScript                    | Passed    |
+| Automated tests               | Passed    |
+| Coverage generation           | Passed    |
+| Production build              | Passed    |
+| Git diff whitespace check     | Passed    |
+| Working tree                  | Clean     |
+| Remote branch synchronization | Confirmed |
+
+The clean working tree result applies to the validated code reference
+before the subsequent documentation updates.
+
+#### Automated Test Results
+
+| Metric                      |  Result |
+| --------------------------- | ------: |
+| Test files passed           |      13 |
+| Test files failed           |       0 |
+| Automated tests passed      |      94 |
+| Automated tests failed      |       0 |
+| Pass rate                   |    100% |
+| New Shared UI tests         |      39 |
+| Preserved previous tests    |      55 |
+| Ordinary test duration      | 24.82 s |
+| Coverage execution duration | 23.71 s |
+
+All thirteen test files passed during both ordinary and
+coverage-enabled execution.
+
+#### Consolidated Coverage
+
+| Metric     | Result |
+| ---------- | -----: |
+| Statements | 98.75% |
+| Branches   | 98.66% |
+| Functions  |   100% |
+| Lines      | 98.73% |
+
+All six initial shared UI components achieved complete coverage
+across the four reported V8 metrics.
+
+The remaining application entry point and Management Layout coverage
+findings remained unchanged.
+
+Detailed source-level coverage is maintained in Section 6.5.
+
+#### Production Build
+
+The production build completed successfully using Vite 8.4.0.
+
+| Metric              |    Result |
+| ------------------- | --------: |
+| Transformed modules |       106 |
+| HTML                |   0.39 kB |
+| HTML (gzip)         |   0.26 kB |
+| CSS                 |   5.82 kB |
+| CSS (gzip)          |   1.48 kB |
+| JavaScript          | 263.75 kB |
+| JavaScript (gzip)   |  83.47 kB |
+| Build duration      |    626 ms |
+
+Recorded artifacts:
+
+```text
+dist/index.html
+dist/assets/index-C8SN_HGi.css
+dist/assets/index-DSUWApYd.js
+```
+
+The reported production asset sizes and filenames remain unchanged
+relative to the Design Tokens baseline.
+
+The six initial shared UI components are not yet consumed by the
+production application tree.
+
+Their source implementations and tests are covered by the existing
+TypeScript and automated testing infrastructure.
+
+The unchanged production bundle does not establish that their
+future functional integration will have no runtime or bundle cost.
+
+The corresponding production impact should be evaluated when the
+components are imported into functional application screens.
+
+Detailed build evolution remains in
+[Technology Stack](./TECH_STACK.md).
+
+#### Manual Browser Review
+
+The developer confirmed successful local manual browser review.
+
+Component presentation was explicitly confirmed in Light, Dark,
+and System theme modes.
+
+All 21 queried CSS custom properties were available.
+
+The temporary preview produced an autocomplete-related browser
+issue associated with the preview itself.
+
+The shared Input component supports the relevant native
+`autoComplete` property.
+
+The temporary preview files were removed without being committed.
+
+The final consolidated automated execution passed after their removal.
+
+Detailed manual observations, validation scope, and limitations are
+maintained in Section 8.13.
+
+#### Infrastructure Preservation
+
+The Shared UI implementation introduces:
+
+- No additional production dependencies.
+- No additional development dependencies.
+- No dependency version updates.
+- No dependency removals.
+- No runtime migration.
+- No package manifest changes.
+- No lockfile changes.
+- No additional npm scripts.
+- No Vite configuration changes.
+- No Vitest configuration changes.
+- No coverage configuration changes.
+- No coverage exclusions.
+- No test isolation changes.
+- No ESLint configuration changes.
+- No CI workflow changes.
+- No repository protection changes.
+
+The established direct dependency inventory remains at 24 packages.
+
+The established design token inventory remains at 33 tokens.
+
+No new dependency audit result was recorded.
+
+#### Validation Limitations
+
+The final consolidated execution establishes successful local
+automated validation of code reference `8095882`.
+
+It does not independently establish successful validation of
+documentation changes introduced afterward.
+
+The recorded local manual review does not establish every
+individual accessibility, responsive, reduced-motion, forced-colors,
+or cross-browser validation scenario.
+
+The current implementation does not establish functional shared
+component integration with backend-dependent application screens.
+
+Required remote validation, protected integration, and post-merge
+continuous integration remain pending.
+
+### 12.12. Shared UI Completion Status
+
+| Responsibility                           | Status                   |
+| ---------------------------------------- | ------------------------ |
+| Four code increments                     | Completed and pushed     |
+| Shared Button                            | Implemented              |
+| Shared Input and Select                  | Implemented              |
+| Shared LoadingIndicator                  | Implemented              |
+| Shared ErrorState and EmptyState         | Implemented              |
+| Six component test files                 | Implemented              |
+| Thirty-nine new component tests          | Passed                   |
+| Existing fifty-five tests                | Preserved and passing    |
+| Consolidated automated validation        | Passed locally           |
+| Consolidated coverage measurement        | Confirmed                |
+| Six component coverage results           | 100% in all four metrics |
+| Local manual browser review              | Confirmed                |
+| Light, Dark, and System presentation     | Confirmed                |
+| Queried CSS custom property availability | Confirmed — 21 of 21     |
+| Temporary preview issue                  | Identified               |
+| Temporary preview removal                | Completed                |
+| Validation after preview removal         | Passed                   |
+| Dependency additions                     | None                     |
+| Testing configuration changes            | None                     |
+| CI workflow changes                      | None                     |
+| Documentation closure                    | In progress              |
+| Final documentation validation           | Pending                  |
+| Final Git diff review                    | Pending                  |
+| Documentation commit and push            | Pending                  |
+| Pull request creation and review         | Pending                  |
+| Required remote validation               | Pending                  |
+| Protected integration                    | Pending                  |
+| Post-merge CI review                     | Pending                  |
+
+The planned final documentation increment is:
+
+```text
+docs: document shared UI foundations
+```
 
 The remaining branch closure responsibilities are:
 
-1. Complete documentation refinement and resolve identified inconsistencies.
-2. Confirm applicable manual browser validation and record limitations.
-3. Validate the final documentation revision.
-4. Review consolidated coverage findings and the final Git diff.
-5. Commit and push the documentation changes.
-6. Create and review the pull request.
-7. Confirm required remote validation.
-8. Satisfy protected integration requirements.
-9. Merge into `main`.
-10. Synchronize local main and review post-merge CI.
+1. Complete the six affected documentation updates.
+2. Review cross-document consistency.
+3. Preserve confirmed validation evidence and known limitations.
+4. Validate the final documentation formatting.
+5. Review the final Git diff.
+6. Confirm preservation of source, dependency, and configuration
+   boundaries during the documentation increment.
+7. Commit and push the documentation changes.
+8. Create and review the pull request.
+9. Confirm required remote validation.
+10. Satisfy protected integration requirements.
+11. Merge into `main`.
+12. Synchronize local main and review post-merge CI.
 
 No additional HTTP integration, authentication implementation, backend
-services, or Playwright infrastructure is required to complete this
-branch.
+services, browser automation infrastructure, or shared component
+implementation is required solely to complete the current branch.
+
+The confirmed Shared UI integration references may be recorded during
+the next relevant documentation update.
+
+### 12.13. M02 Validation Closure
+
+M02 — Visual Foundation and Navigation contains three planned
+implementation branches.
+
+| Branch                      | Validation and Integration Status      |
+| --------------------------- | -------------------------------------- |
+| `feature/application-shell` | Completed and integrated               |
+| `feature/design-tokens`     | Completed and integrated               |
+| `feature/shared-ui`         | Locally validated; integration pending |
+
+All planned M02 code implementation responsibilities have been delivered.
+
+The existing automated baseline contains:
+
+- Thirteen test files.
+- Ninety-four passing tests.
+- Zero recorded failing tests in the latest consolidated execution.
+- Thirty-nine shared UI component tests.
+- Complete V8 coverage of the six initial shared UI components.
+
+The established visual, navigation, theme, and component testing
+foundations are operational.
+
+Local Shared UI manual browser review has been confirmed.
+
+The temporary component preview has been removed.
+
+Known browser and accessibility validation limitations remain
+documented.
+
+M02 remains in progress until the applicable Shared UI documentation,
+protected integration, and post-merge validation responsibilities
+have been satisfied.
+
+The milestone does not establish complete functional application
+behavior, backend integration, or formal accessibility conformance.
+
+No additional standalone M02 documentation closure branch is
+currently planned.
+
+Following successful protected integration and review of the resulting
+main branch CI execution, the applicable milestone completion criteria
+should be reviewed.
+
+Formal M02 completion may then be recorded during the next relevant
+documentation update.
 
 ## 13. Regression Strategy and Testing Evolution
 
@@ -2839,6 +4849,13 @@ pass.
 Temporary placeholder content should not be preserved solely to avoid
 updating tests.
 
+The initial Shared UI assertion corrections demonstrate the importance
+of distinguishing an actual component defect from an incorrect
+expectation or unsupported assertion mechanism.
+
+A test failure should be investigated according to the observed
+behavior and relevant public contract.
+
 ### 13.2. Existing Regression Responsibilities
 
 Subsequent development should preserve:
@@ -2859,12 +4876,31 @@ Subsequent development should preserve:
 - Accessible native theme selection.
 - Theme continuity between layouts.
 - Dedicated reader presentation.
+- Native Button semantics and default non-submit behavior.
+- Explicit Button form submission.
+- Disabled and loading interaction prevention.
+- Native Input and Select behavior.
+- Accessible label and identifier associations.
+- Relevant native control properties and references.
+- Accessible field descriptions and invalid-state representation.
+- Controlled and uncontrolled control behavior.
+- LoadingIndicator message semantics.
+- Decorative spinner accessibility behavior.
+- ErrorState alert presentation.
+- EmptyState status presentation.
+- Optional contextual component actions.
 
 Shared token and CSS changes require relevant automated regression checks
 and applicable browser validation.
 
 A CSS-only change can introduce a visual regression while preserving all
 existing TypeScript and React test results.
+
+The shared component tests should remain focused on their established
+public contracts.
+
+Functional feature tests should verify the additional behavior
+introduced by their consumers.
 
 ### 13.3. Test-Driven Development
 
@@ -2881,6 +4917,10 @@ change.
 
 Meaningful tests should still be introduced alongside implementation
 rather than postponed until the entire MVP is complete.
+
+The existing incremental development workflow permits focused
+implementation and test commits whenever a coherent responsibility
+has been completed and validated.
 
 ### 13.4. Performance Validation
 
@@ -2901,6 +4941,21 @@ Relevant responsibilities include:
 
 Build duration and bundle size are not complete measures of end-user
 performance.
+
+The historical Shared UI build measurements remain unchanged in
+reported asset sizes because the new components are not yet consumed
+by the production application tree.
+
+Future functional integration must evaluate their actual production
+impact.
+
+The consolidated local test execution durations varied across
+Shared UI increments and subsequent validation.
+
+The reported jsdom initialization diagnostics remain informational.
+
+An isolated slower execution does not establish a reproducible
+performance regression.
 
 The project does not currently define mandatory performance budgets,
 require reduced test isolation, or introduce dedicated performance
@@ -2926,18 +4981,54 @@ meaningful validation.
 
 M01 is complete.
 
-M02 remains in progress.
+M02 implementation and local validation are complete.
 
-Following protected integration of `feature/design-tokens`, development
-will proceed with:
+Shared UI documentation closure, protected integration, and post-merge
+validation remain pending.
+
+Following successful integration of `feature/shared-ui` and formal
+completion of M02, development will proceed with:
 
 ```text
-feature/shared-ui
+feature/http-client
 ```
 
-The next branch should establish appropriate tests for reusable interface
-components while preserving existing theme, layout, accessibility, and
-navigation behavior.
+The next branch belongs to M03 — HTTP and Authentication.
+
+Its initial testing responsibilities include:
+
+- Shared HTTP request construction.
+- Relative API path handling.
+- JSON request and response behavior.
+- Empty response handling.
+- Form-encoded request handling.
+- Multipart request handling.
+- HTTP error normalization.
+- Network failure handling.
+- Request cancellation.
+- Applicable CSRF-related request configuration.
+- Preservation of transport and presentation boundaries.
+- Actual local frontend and backend connectivity.
+
+The existing Vitest infrastructure should be reused whenever sufficient.
+
+Mocked HTTP tests must remain distinguishable from actual backend
+integration validation.
+
+The HTTP client should not require rendering shared UI components
+or application-level providers.
+
+Subsequent authentication and registration branches will introduce
+functional interfaces that consume the established shared UI foundation.
+
+Their tests must verify actual validation rules, session behavior,
+submission orchestration, contextual feedback, and backend responses.
+
+The initial Playwright infrastructure remains planned for
+`ci/e2e-foundation`.
+
+Detailed M03 implementation responsibilities remain in
+[Frontend Roadmap](./ROADMAP.md).
 
 ### 13.6. Testing Infrastructure Boundaries
 
@@ -2952,8 +5043,13 @@ The current MVP does not require:
 - Comprehensive automated visual snapshot coverage.
 - A mandatory external coverage platform.
 - Persistent coverage artifacts.
+- A permanent standalone component documentation application.
 - A mandatory E2E status check before the infrastructure is established.
 - An automated replacement for manual accessibility evaluation.
+
+The initial Shared UI implementation demonstrates that the established
+testing infrastructure supports reusable native controls and contextual
+interface states without additional dependencies or configuration changes.
 
 Additional quality gates should only become mandatory when corresponding
 infrastructure is operational, reliable, and justified by actual
@@ -2970,13 +5066,32 @@ Validation records must distinguish:
 
 - Implemented testing infrastructure.
 - Implemented test scenarios.
-- Successful local execution.
+- Successful focused local execution.
+- Successful consolidated local execution.
 - Coverage measurements.
 - Manual browser observations.
 - Successful remote execution.
 - Protected integration.
 - Post-merge validation.
 - Functional acceptance.
+
+Individual execution times must remain associated with their actual
+implementation reference and execution context.
+
+Historical coverage measurements must remain distinguishable from
+current results.
+
+A new successful local execution must not retroactively establish
+unrecorded browser validation or remote execution results.
+
+Manual checklists define validation responsibilities rather than
+automatically completed scenarios.
+
+Temporary validation infrastructure must remain distinguishable
+from permanent application capabilities.
+
+Documentation should preserve significant implementation evidence
+without creating unnecessary repetitive administrative work.
 
 The objective is not to maximize test quantity, coverage percentages,
 or validation tools.
