@@ -1,6 +1,8 @@
 import { HttpError, HttpResponseError, HttpTransportError } from './httpError'
 
-type HttpRequestOptions = Omit<RequestInit, 'credentials' | 'redirect'>
+type HttpRequestOptions = Omit<RequestInit, 'credentials' | 'redirect'> & {
+  json?: unknown
+}
 
 const DEFAULT_ACCEPT = 'application/json, application/problem+json'
 
@@ -12,8 +14,16 @@ function isCancellation(error: unknown, signal?: AbortSignal | null): boolean {
 }
 
 function isJsonResponse(response: Response): boolean {
-  const contentType = response.headers.get('Content-Type') ?? ''
-  const mediaType = contentType.split(';')[0]?.trim().toLowerCase() ?? ''
+  const contentType = response.headers.get('Content-Type')
+
+  if (contentType === null) {
+    return false
+  }
+
+  const separator = contentType.indexOf(';')
+  const mediaType = (separator === -1 ? contentType : contentType.slice(0, separator))
+    .trim()
+    .toLowerCase()
 
   return mediaType === 'application/json' || mediaType.endsWith('+json')
 }
@@ -32,22 +42,41 @@ export async function httpRequest(
     throw new TypeError('HTTP requests must remain within the /api/ path')
   }
 
-  const headers = new Headers(options.headers)
+  const { json, ...requestOptions } = options
+  const headers = new Headers(requestOptions.headers)
 
   if (!headers.has('Accept')) {
     headers.set('Accept', DEFAULT_ACCEPT)
   }
 
+  if ('json' in options) {
+    if (requestOptions.body !== undefined) {
+      throw new TypeError('HTTP requests cannot specify both body and json')
+    }
+
+    const serialized = JSON.stringify(json)
+
+    if (serialized === undefined) {
+      throw new TypeError('HTTP request JSON data could not be serialized')
+    }
+
+    requestOptions.body = serialized
+
+    if (!headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json')
+    }
+  }
+
   try {
     return await fetch(`${url.pathname}${url.search}`, {
-      ...options,
-      method: options.method ?? 'GET',
+      ...requestOptions,
+      method: requestOptions.method ?? 'GET',
       headers,
       credentials: 'same-origin',
       redirect: 'error',
     })
   } catch (error) {
-    if (isCancellation(error, options.signal)) {
+    if (isCancellation(error, requestOptions.signal)) {
       throw error
     }
 
