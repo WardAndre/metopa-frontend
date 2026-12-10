@@ -1,6 +1,22 @@
+import { HttpError, HttpResponseError, HttpTransportError } from './httpError'
+
 type HttpRequestOptions = Omit<RequestInit, 'credentials' | 'redirect'>
 
 const DEFAULT_ACCEPT = 'application/json, application/problem+json'
+
+function isCancellation(error: unknown, signal?: AbortSignal | null): boolean {
+  return (
+    signal?.aborted === true ||
+    ((error instanceof Error || error instanceof DOMException) && error.name === 'AbortError')
+  )
+}
+
+function isJsonResponse(response: Response): boolean {
+  const contentType = response.headers.get('Content-Type') ?? ''
+  const mediaType = contentType.split(';')[0]?.trim().toLowerCase() ?? ''
+
+  return mediaType === 'application/json' || mediaType.endsWith('+json')
+}
 
 export async function httpRequest(
   path: string,
@@ -22,11 +38,93 @@ export async function httpRequest(
     headers.set('Accept', DEFAULT_ACCEPT)
   }
 
-  return fetch(`${url.pathname}${url.search}`, {
-    ...options,
-    method: options.method ?? 'GET',
-    headers,
-    credentials: 'same-origin',
-    redirect: 'error',
-  })
+  try {
+    return await fetch(`${url.pathname}${url.search}`, {
+      ...options,
+      method: options.method ?? 'GET',
+      headers,
+      credentials: 'same-origin',
+      redirect: 'error',
+    })
+  } catch (error) {
+    if (isCancellation(error, options.signal)) {
+      throw error
+    }
+
+    throw new HttpTransportError(error)
+  }
+}
+
+async function readResponseBody(response: Response, signal?: AbortSignal | null): Promise<string> {
+  try {
+    return await response.text()
+  } catch (error) {
+    if (isCancellation(error, signal)) {
+      throw error
+    }
+
+    if (!response.ok) {
+      throw new HttpError(response.status, undefined, { cause: error })
+    }
+
+    throw new HttpResponseError(response.status, 'HTTP response body could not be read', {
+      cause: error,
+    })
+  }
+}
+
+function createHttpError(response: Response, body: string): HttpError {
+  if (!isJsonResponse(response) || body.length === 0) {
+    return new HttpError(response.status)
+  }
+
+  try {
+    const payload: unknown = JSON.parse(body)
+
+    return new HttpError(response.status, payload)
+  } catch {
+    return new HttpError(response.status)
+  }
+}
+
+async function readSuccessfulResponse(
+  path: string,
+  options: HttpRequestOptions,
+): Promise<{ response: Response; body: string }> {
+  const response = await httpRequest(path, options)
+  const body = await readResponseBody(response, options.signal)
+
+  if (!response.ok) {
+    throw createHttpError(response, body)
+  }
+
+  return { response, body }
+}
+
+export async function httpJson<T>(path: string, options: HttpRequestOptions = {}): Promise<T> {
+  const { response, body } = await readSuccessfulResponse(path, options)
+
+  if (body.length === 0) {
+    throw new HttpResponseError(response.status, 'Expected a JSON response but received no content')
+  }
+
+  if (!isJsonResponse(response)) {
+    throw new HttpResponseError(response.status, 'Expected a JSON response')
+  }
+
+  try {
+    return JSON.parse(body) as T
+  } catch (error) {
+    throw new HttpResponseError(response.status, 'Invalid JSON response', {
+      cause: error,
+    })
+  }
+}
+
+export async function httpVoid(path: string, options: HttpRequestOptions = {}): Promise<void> {
+  const { response, body } = await readSuccessfulResponse(path, options)
+
+  if (body.length > 0) {
+    throw new HttpResponseError(response.status, 'Expected an empty HTTP response')
+  }
 }
