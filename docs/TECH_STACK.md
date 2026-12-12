@@ -26,6 +26,10 @@ This document is the primary reference for technology versions, dependency
 decisions, development tooling, compatibility considerations, and production
 bundle measurements.
 
+Detailed architectural responsibilities, HTTP contracts, test scenarios,
+validation evidence, and implementation planning remain in their corresponding
+documents.
+
 Related documentation:
 
 - [Frontend MVP Requirements](./REQUIREMENTS.md).
@@ -41,33 +45,37 @@ Related documentation:
 
 M01 — Technical Foundation was completed on December 3, 2026.
 
-Development is currently progressing through M02 — Visual Foundation and
-Navigation.
+M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
-| Development Branch          | Status                                        |
-| --------------------------- | --------------------------------------------- |
-| `feature/application-shell` | Completed and integrated — PR #6              |
-| `feature/design-tokens`     | Completed and integrated — PR #7              |
-| `feature/shared-ui`         | Implementation validated; integration pending |
+Development is currently progressing through M03 — HTTP and Authentication.
 
-The Application Shell was integrated through pull request #6, with merge
-commit `3fa7fa5`.
+| Development Branch          | Status                                          |
+| --------------------------- | ----------------------------------------------- |
+| `feature/application-shell` | Completed and integrated — PR #6                |
+| `feature/design-tokens`     | Completed and integrated — PR #7                |
+| `feature/shared-ui`         | Completed and integrated — PR #8                |
+| `feature/http-client`       | Implementation validated; documentation closure |
 
-The Design Tokens branch was integrated through pull request #7 on
-December 8, 2026.
+The integrated M02 references are:
 
-Its final branch commit is `e07d273`, and its merge commit is `f8ee835`.
+| Implementation    | Pull Request | Merge Commit |
+| ----------------- | ------------ | ------------ |
+| Application Shell | #6           | `3fa7fa5`    |
+| Design Tokens     | #7           | `f8ee835`    |
+| Shared UI         | #8           | `a76394f`    |
+
+The Design Tokens branch was integrated on December 8, 2026.
+
+The Shared UI branch was integrated on December 9, 2026.
 
 Required pull request validation and post-merge continuous integration
-completed successfully.
+completed successfully for the integrated branches.
 
-The latest validated Shared UI code reference is `8095882`.
+The latest validated HTTP client code reference is:
 
-The Design Tokens and Shared UI implementations extend the established
-frontend capabilities through React, TypeScript, native HTML, native CSS,
-React Context, React Hooks, and browser APIs.
-
-Neither implementation introduces additional npm dependencies.
+```text
+dd04184 feat: support HTTP request formats and cancellation
+```
 
 The current technology foundation includes:
 
@@ -84,32 +92,53 @@ The current technology foundation includes:
 - Six general-purpose shared UI components.
 - Native form controls with accessible field feedback.
 - CSS-based loading animation with reduced-motion support.
-- Automated component, provider, layout, and routing tests.
+- Native Fetch-based HTTP communication.
+- Shared HTTP request and response infrastructure.
+- Structured HTTP error representations.
+- Native JSON, form-encoded, and multipart request support.
+- Native request cancellation.
+- Dynamic CSRF header support.
+- Vite development API proxy.
+- Initial real backend connectivity.
+- Automated component, provider, layout, routing, and HTTP tests.
 - Independent frontend continuous integration.
 
-Consolidated local automated validation was successfully executed on
-December 8, 2026, following manual browser review and removal of the
-temporary Shared UI development preview.
+The Design Tokens, Shared UI, and HTTP Client implementations introduce
+no additional production or development dependencies.
 
-All 94 automated tests across 13 test files passed.
+The HTTP Client implementation changes the existing Vite configuration
+to establish the development API proxy.
 
-The developer confirmed successful local manual browser review,
-including component presentation in Light, Dark, and System theme modes.
+The existing Vitest configuration, coverage configuration, package
+manifest, lockfile, npm scripts, application composition, route definitions,
+and continuous integration workflow remain unchanged.
 
-The existing runtime, dependency inventory, configuration files,
-application composition, routing, and CI infrastructure remain unchanged.
+Initial real backend integration was performed on December 10–11, 2026,
+against the completed backend MVP.
 
-Documentation closure, protected pull request integration, and post-merge
-validation remain pending for Shared UI.
+Consolidated local automated validation completed successfully on
+December 11, 2026.
+
+The current suite contains 146 passing automated tests across 16 test
+files, including 52 tests dedicated to the shared HTTP infrastructure.
+
+The initial HTTP integration also identified a backend security response
+inconsistency involving HTTP 403 and HTTP 401.
+
+The correction remains a separate backend responsibility.
 
 Detailed validation evidence and limitations are maintained in the
 [Testing Strategy](./TESTING.md).
 
-HTTP communication, authentication, protected navigation, functional
-feature interfaces, and browser-based end-to-end testing remain planned.
+Permanent frontend session management, authentication forms, protected
+navigation, functional feature interfaces, and browser-based end-to-end
+testing remain planned.
 
-The initial shared UI components are implemented but are not yet consumed
-by functional application screens.
+The initial shared UI components and shared HTTP client are implemented
+but are not yet consumed by permanent functional application screens.
+
+Documentation closure, protected pull request integration, and post-merge
+validation remain pending for the HTTP Client branch.
 
 ## 2. System Context and Rendering Strategy
 
@@ -129,9 +158,15 @@ Their integration boundary is the REST API.
 
 A monorepo, Git submodules, and shared build orchestration are not required.
 
+The implemented Vite development proxy does not alter this repository
+organization.
+
+It provides local HTTP connectivity rather than introducing a shared
+application runtime or additional backend service.
+
 ### 2.2. Backend Reference
 
-The frontend MVP targets the completed backend MVP.
+The frontend MVP initially targets the completed backend MVP.
 
 | Reference  | Value                |
 | ---------- | -------------------- |
@@ -161,7 +196,30 @@ authorization, persistence, publication, moderation, and storage management.
 The frontend must not access PostgreSQL or backend file storage directly.
 
 The Application Shell, Design Tokens, and Shared UI implementations
-require no changes to the established backend reference.
+required no changes to the established backend reference.
+
+The initial shared HTTP infrastructure and real connectivity validation
+were successfully exercised against backend commit `4bfc47e`.
+
+No backend source code, dependency, or versioned configuration changes
+were required during that integration.
+
+A regular development account was created using the existing backend API.
+
+This represents a local database change rather than a technology,
+dependency, or source code change.
+
+The original backend MVP tag remains preserved.
+
+The initial integration identified a backend security response inconsistency
+that requires an independent corrective implementation.
+
+The proposed correction is documented in
+[API Integration](./API_INTEGRATION.md).
+
+Any updated backend integration reference must only be established after
+the corresponding backend change has been implemented, reviewed, and
+validated.
 
 ### 2.3. Client-Side Rendering
 
@@ -182,8 +240,11 @@ React Router provides declarative client-side navigation.
 The current application establishes all thirteen planned MVP URL patterns
 and a wildcard fallback, while feature-specific pages remain placeholders.
 
-The Shared UI implementation introduces no permanent routes or changes
-to the rendering architecture.
+The Shared UI and HTTP Client implementations introduce no permanent
+routes or changes to the rendering architecture.
+
+The HTTP client is independent of React rendering and does not require
+an additional application provider.
 
 Server-Side Rendering (SSR) is not included in the initial MVP.
 
@@ -224,6 +285,7 @@ A future hosting environment must support:
 - Client-side routing fallback.
 - Backend API connectivity.
 - Correct session and cookie handling.
+- Preservation of backend HTTP response semantics.
 
 The SPA fallback must not intercept backend API routes or incorrectly
 replace backend error responses with frontend HTML.
@@ -231,8 +293,13 @@ replace backend error responses with frontend HTML.
 The client-side unknown route representation does not independently produce
 an HTTP 404 status from the hosting server.
 
-The production hosting provider, reverse proxy configuration, and deployment
-infrastructure remain undefined.
+The Vite development API proxy is not the production integration mechanism.
+
+Production hosting must supply the appropriate routing and same-origin
+integration independently of the development server.
+
+The production hosting provider, reverse proxy configuration, deployment
+infrastructure, and production session cookie policies remain undefined.
 
 The current implementation requires no dedicated frontend application
 server, backend-for-frontend service, frontend database, external
@@ -247,11 +314,11 @@ the latest versions available upstream.
 React Router was the only additional direct production dependency introduced
 during Application Shell development.
 
-The Design Tokens and Shared UI implementations preserve the established
-dependency and development tooling baseline.
+The Design Tokens, Shared UI, and HTTP Client implementations preserve the
+established dependency and development tooling baseline.
 
 No runtime migration, package version update, or additional dependency
-was required for either implementation.
+was required for these implementations.
 
 ### 3.1. Runtime and Application Technologies
 
@@ -268,6 +335,9 @@ was required for either implementation.
 
 The Vite React Plugin is provided by `@vitejs/plugin-react`.
 
+The shared HTTP client uses native platform APIs rather than an additional
+application runtime or installed HTTP library.
+
 ### 3.2. Type Definitions
 
 | Package            | Recorded Version |
@@ -283,7 +353,11 @@ A separate React Router type definition package is not required.
 The shared UI components reuse the established React and native HTML
 property type definitions.
 
-No additional component-specific type definition package is required.
+The shared HTTP infrastructure uses native web platform types, including
+`RequestInit`, `Response`, `Headers`, and `AbortSignal`.
+
+No additional HTTP-specific or component-specific type definition package
+is required.
 
 ### 3.3. Code Quality Tools
 
@@ -297,6 +371,9 @@ No additional component-specific type definition package is required.
 | `eslint-config-prettier`      | 10.1.9           |
 | `prettier`                    | 3.10.1           |
 | `globals`                     | 17.14.0          |
+
+The HTTP Client implementation preserves the existing code quality
+configuration.
 
 ### 3.4. Automated Testing Tools
 
@@ -315,8 +392,12 @@ not currently installed.
 
 Its version will be selected and validated during implementation.
 
-The initial Shared UI implementation uses the existing automated testing
-packages without introducing additional testing dependencies.
+The initial Shared UI and HTTP Client implementations use the existing
+automated testing packages without introducing additional testing
+dependencies.
+
+Vitest provides the mocking and assertion capabilities required by the
+shared HTTP tests.
 
 ### 3.5. Production Dependency Declarations
 
@@ -343,7 +424,10 @@ No separate `react-router-dom` dependency is required.
 The initial shared UI components are application-owned React components
 rather than an externally installed component library.
 
-They do not introduce additional direct production dependencies.
+The shared HTTP client is application-owned TypeScript infrastructure
+using the native Fetch API.
+
+Neither implementation introduces additional direct production dependencies.
 
 ### 3.6. Direct Dependency Inventory
 
@@ -375,8 +459,8 @@ The authoritative sources are:
 - `package-lock.json` for the resolved dependency tree.
 - `npm ls --depth=0` for the installed top-level dependency inventory.
 
-The Design Tokens and Shared UI implementations introduce no dependency
-additions, removals, or version updates.
+The Design Tokens, Shared UI, and HTTP Client implementations introduce
+no dependency additions, removals, or version updates.
 
 The recorded direct dependency inventory therefore remains applicable
 to the current implementation.
@@ -387,24 +471,38 @@ incorrect and has been reconciled with the actual package manifest.
 The direct dependency count does not represent the total number of
 transitive packages in the resolved dependency tree.
 
-### 3.7. Planned Technologies
+The latest consolidated HTTP Client validation did not introduce a new
+dependency inventory or vulnerability audit result.
 
-| Technology or Capability | Intended Responsibility           |
-| ------------------------ | --------------------------------- |
-| Fetch API                | Backend HTTP communication.       |
-| FormData                 | Multipart file uploads.           |
-| AbortController          | Appropriate request cancellation. |
-| Vite development proxy   | Local backend API integration.    |
-| Browser session handling | Existing backend authentication.  |
-| Playwright               | Browser-based end-to-end testing. |
+### 3.7. Implemented and Planned Platform Capabilities
 
-These capabilities will be introduced during M03 and subsequent functional
-milestones.
+| Technology or Capability | Responsibility                    | Status                         |
+| ------------------------ | --------------------------------- | ------------------------------ |
+| Fetch API                | Backend HTTP communication.       | Implemented and validated      |
+| Headers                  | HTTP header construction.         | Implemented and validated      |
+| URL                      | Relative API path normalization.  | Implemented and validated      |
+| URLSearchParams          | Form-encoded requests.            | Implemented and validated      |
+| JSON serialization       | Structured request bodies.        | Implemented and validated      |
+| FormData                 | Multipart request bodies.         | Automated preservation tested  |
+| AbortController          | Request cancellation.             | Validated in tests and browser |
+| Vite development proxy   | Local backend API integration.    | Implemented and validated      |
+| Browser session cookies  | Existing backend authentication.  | Manually validated             |
+| Shared session state     | Frontend authentication state.    | Planned                        |
+| CSRF lifecycle           | Token retrieval and coordination. | Planned                        |
+| Playwright               | Browser-based E2E testing.        | Planned; not installed         |
 
-Fetch, FormData, AbortController, and browser session handling are native
-platform capabilities rather than additional npm dependencies.
+Fetch, Headers, URL, URLSearchParams, FormData, AbortController, and
+browser session handling are native platform capabilities rather than
+additional npm dependencies.
 
-The next planned development branch is `feature/http-client`.
+The implementation of native multipart request support does not establish
+successful real file uploads.
+
+Similarly, validation of backend session cookies does not establish
+permanent frontend authentication or session orchestration.
+
+The remaining M03 development branches will introduce permanent session
+management, registration, protected navigation, and initial E2E infrastructure.
 
 ## 4. Application Technology Decisions
 
@@ -456,6 +554,14 @@ external state store, or specialized React abstraction.
 General-purpose shared UI components resolve their visual theme through
 CSS rather than directly consuming the application theme context.
 
+The shared HTTP client does not depend on React, React Hooks, React Context,
+application providers, or rendering lifecycle behavior.
+
+Future session and feature orchestration may use React Hooks and Context
+when appropriate.
+
+No global HTTP provider is required.
+
 Detailed component composition, provider lifecycle, and dependency
 boundaries are maintained in the
 [Frontend Architecture](./ARCHITECTURE.md).
@@ -463,7 +569,8 @@ boundaries are maintained in the
 ### 4.2. TypeScript
 
 TypeScript provides static typing for component properties, state, supported
-domain values, and future backend request and response contracts.
+domain values, HTTP request options, error representations, and future
+feature-specific backend request and response contracts.
 
 Strict TypeScript validation should remain enabled.
 
@@ -485,6 +592,8 @@ type ResolvedTheme = 'light' | 'dark'
 Persisted preferences are validated before use.
 
 No external schema-validation library is required for this limited contract.
+
+#### Shared UI Type Contracts
 
 The initial Shared UI implementation uses explicit component property
 contracts.
@@ -508,11 +617,48 @@ and accessibility attributes.
 Interface state actions group their label and callback into a coherent
 typed property.
 
-No additional type generation, component metadata system, external
-schema-validation dependency, or form management library is required.
-
 Detailed component property contracts remain in the
 [Design System](./DESIGN_SYSTEM.md).
+
+#### Shared HTTP Type Contracts
+
+The shared HTTP implementation extends the native Fetch request
+configuration with an explicit JSON convenience property.
+
+```ts
+type HttpRequestOptions = Omit<RequestInit, 'credentials' | 'redirect'> & {
+  json?: unknown
+}
+```
+
+The shared client controls credential and redirect behavior.
+
+Other supported native request options remain available to consumers.
+
+The shared implementation exposes three response contracts:
+
+| Function        | Return Type         |
+| --------------- | ------------------- |
+| `httpRequest()` | `Promise<Response>` |
+| `httpJson<T>()` | `Promise<T>`        |
+| `httpVoid()`    | `Promise<void>`     |
+
+The generic JSON response contract provides compile-time type information.
+
+It does not independently verify that parsed JSON conforms to the supplied
+TypeScript type.
+
+The shared error module performs limited runtime validation of recognized
+Problem Details fields.
+
+It does not provide general-purpose runtime schema validation.
+
+Feature-specific domain models and additional runtime validation may
+be introduced when corresponding requirements justify them.
+
+No additional type generation, component metadata system, external
+schema-validation dependency, or form management library is currently
+required.
 
 TypeScript validation is available through:
 
@@ -532,14 +678,15 @@ Vite provides:
 - Module transformation.
 - CSS and CSS Modules processing.
 - Static asset processing.
+- Development API proxy.
 - Production build generation.
 
 React integration is provided by `@vitejs/plugin-react`.
 
 The existing Vite configuration also contains the Vitest configuration.
 
-Application Shell, Design Tokens, and Shared UI development required no
-additional Vite plugin or separate CSS processing infrastructure.
+Application Shell, Design Tokens, Shared UI, and HTTP Client development
+required no additional Vite plugin or separate CSS processing infrastructure.
 
 The shared UI components use the established CSS Modules integration.
 
@@ -577,13 +724,91 @@ documentation infrastructure or an additional production entry point.
 Storybook or comparable infrastructure may be considered when actual
 component documentation requirements justify it.
 
-#### Future Backend Integration
+#### Development API Proxy
 
-A development API proxy will be introduced when backend integration begins.
+The Vite development API proxy was introduced during the first increment
+of `feature/http-client`.
 
-The proxy configuration must follow verified backend integration requirements.
+Implementation reference:
 
-The development proxy is not a production security boundary.
+```text
+1c317cf chore: configure development API proxy
+```
+
+The implemented configuration in `vite.config.ts` is:
+
+```ts
+server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8080',
+      changeOrigin: true,
+    },
+  },
+},
+```
+
+The configuration forwards relative `/api/` requests to the backend
+without rewriting the API prefix.
+
+The existing React plugin and Vitest test configuration remain unchanged.
+
+The proxy requires no additional dependency.
+
+The browser communicates with the frontend development origin while
+Vite forwards applicable requests to the backend.
+
+This arrangement was validated using:
+
+- Direct backend requests.
+- Proxied HTTP requests.
+- Native browser Fetch.
+- JSON request and response handling.
+- Form-encoded authentication.
+- Browser-managed session cookies.
+- Dynamic CSRF headers.
+- Backend error responses.
+
+No additional backend CORS configuration was required for the validated
+local same-origin arrangement.
+
+The development proxy is not an authentication or authorization boundary.
+
+Backend authorization remains authoritative.
+
+When the backend was intentionally stopped, the tested Vite proxy returned
+an HTTP 502 response with a plain-text content type.
+
+The shared HTTP client preserved this actual HTTP response status.
+
+After backend restart, successful communication resumed without restarting
+the frontend development server.
+
+The observed failure behavior is specific to the validated local
+configuration and must not be assumed for every proxy environment.
+
+#### Real HTTP Development Validation
+
+The actual shared HTTP module was imported through the Vite development
+server using Chrome DevTools.
+
+```js
+const { httpRequest, httpJson, httpVoid } = await import('/src/shared/api/httpClient.ts')
+```
+
+This approach allowed real browser integration without introducing:
+
+- Temporary React diagnostic components.
+- Additional application routes.
+- Permanent diagnostic pages.
+- Additional build entry points.
+- Additional dependencies.
+
+The imported module was used to exercise the actual HTTP implementation
+rather than a separate diagnostic client.
+
+This manual validation does not establish permanent functional feature
+integration or automated browser-based end-to-end testing.
 
 ### 4.4. React Router
 
@@ -622,11 +847,14 @@ Its initial installation completed without forced dependency resolution.
 The installation reported three additional packages and zero known
 vulnerabilities at the time of execution.
 
-The Design Tokens and Shared UI implementations preserve the established
-React Router dependency and routing configuration.
+The Design Tokens, Shared UI, and HTTP Client implementations preserve
+the established React Router dependency and routing configuration.
 
 The general-purpose shared UI components remain independent of router
 context and navigation orchestration.
+
+The shared HTTP client does not depend on router context or perform
+automatic navigation following HTTP errors.
 
 The current routes do not implement authentication guards, authorization,
 or protected backend resource retrieval.
@@ -660,6 +888,22 @@ presentation states without managing the underlying operations.
 
 The components do not require an independent shared form store,
 global asynchronous state mechanism, or operation state machine.
+
+The shared HTTP client establishes reusable transport behavior without
+maintaining application resource state.
+
+It does not introduce:
+
+- A global loading state.
+- A global response cache.
+- Automatic session invalidation.
+- Automatic authentication redirects.
+- Request deduplication.
+- Automatic mutation retries.
+- Global CSRF token persistence.
+
+Session state and feature-specific asynchronous state remain separate
+responsibilities.
 
 Redux, Zustand, and TanStack Query are not required by the initial
 implementation.
@@ -714,11 +958,19 @@ a generic InterfaceState React abstraction.
 
 No additional structural, semantic, or global motion tokens were required.
 
+The HTTP Client implementation introduces no stylesheets, design tokens,
+visual components, or changes to the established styling architecture.
+
 Exact token definitions, visual palettes, contrast calculations, layout
 dimensions, and component design conventions are maintained in the
 [Design System](./DESIGN_SYSTEM.md).
 
 ### 5.2. Native Platform Capabilities
+
+The application uses native browser capabilities for visual presentation,
+interaction, theme management, HTTP communication, and cancellation.
+
+#### Presentation and Interaction
 
 | Capability                  | Current Responsibility                     |
 | --------------------------- | ------------------------------------------ |
@@ -748,6 +1000,25 @@ dimensions, and component design conventions are maintained in the
 | Native HTML form behavior   | Submission and control state semantics.    |
 | ARIA status and alert roles | Accessible contextual feedback.            |
 
+#### HTTP Communication
+
+| Capability           | Current Responsibility                     |
+| -------------------- | ------------------------------------------ |
+| `fetch()`            | Native HTTP request execution.             |
+| `RequestInit`        | Standard request configuration.            |
+| `Response`           | Native response representation.            |
+| `Headers`            | Request and response header handling.      |
+| `URL`                | API path normalization and validation.     |
+| `URLSearchParams`    | Form-encoded request bodies.               |
+| `JSON.stringify()`   | JSON request serialization.                |
+| `JSON.parse()`       | JSON response interpretation.              |
+| `FormData`           | Native multipart request body support.     |
+| `AbortController`    | Request cancellation initiation.           |
+| `AbortSignal`        | Request cancellation coordination.         |
+| `Error`              | Shared error representations and causes.   |
+| `DOMException`       | Applicable browser cancellation detection. |
+| Browser cookie store | Browser-managed backend session cookies.   |
+
 These capabilities do not introduce additional npm dependencies.
 
 Native implementations must still be evaluated for compatibility,
@@ -757,8 +1028,12 @@ The use of native HTML controls preserves browser-managed interaction
 behavior without independently recreating standard keyboard and
 selection mechanisms.
 
-The existence of native semantics does not independently establish
-complete accessibility conformance.
+The use of native Fetch provides standardized request capabilities
+without requiring a separate HTTP runtime library.
+
+The existence of native platform support does not independently establish
+complete application behavior, browser compatibility, security, or
+accessibility conformance.
 
 ### 5.3. Theme Technology
 
@@ -801,6 +1076,8 @@ local storage, or system preference subscriptions.
 
 The Shared UI implementation does not introduce additional theme state,
 theme-specific component stylesheets, or independent theme persistence.
+
+The shared HTTP infrastructure remains independent of theme state.
 
 No external theme management library, custom selection widget, separate
 theme persistence service, or additional backend endpoint is required.
@@ -865,6 +1142,9 @@ custom input engine, or custom selection widget.
 The consumer remains responsible for validation rules, autocomplete
 configuration, operation state, and submission orchestration.
 
+Future authentication forms may use the existing shared controls and
+HTTP infrastructure together without coupling their implementations.
+
 #### Loading and Motion
 
 LoadingIndicator uses a decorative CSS spinner and textual feedback.
@@ -904,6 +1184,13 @@ The optional contextual actions are supplied by consumers.
 The components do not implement automatic retry policies, HTTP error
 classification, resource state management, or a global notification system.
 
+The shared HTTP error classes establish technical failure representations.
+
+Consuming features must translate those representations into appropriate
+user-facing messages and contextual recovery actions.
+
+The shared UI components do not directly depend on the HTTP error module.
+
 #### Component Technology Boundaries
 
 The initial Shared UI implementation does not require:
@@ -932,10 +1219,10 @@ Detailed visual and component contracts remain in the
 
 ### 5.5. Browser Compatibility
 
-The current styling, theme, and shared component implementations target
-modern browsers.
+The current styling, theme, shared component, and HTTP implementations
+target modern browsers.
 
-Native CSS feature support remains distinct from Node.js compatibility
+Native browser feature support remains distinct from Node.js compatibility
 and successful production compilation.
 
 Support for the selected native color function can be inspected through:
@@ -957,25 +1244,13 @@ operating systems.
 CSS animations, forced-colors adaptations, logical sizing, and
 reduced-motion behavior also require appropriate browser evaluation.
 
-Successful builds and DOM-based automated tests do not establish:
-
-- Actual browser color resolution.
-- Responsive layout correctness.
-- Native control appearance.
-- Focus indicator visibility.
-- Interactive target dimensions.
-- Actual CSS animation behavior.
-- Reduced-motion presentation in every supported environment.
-- Forced-colors compatibility.
-- Screen reader compatibility.
-- Actual live-region announcement behavior.
-- Complete WCAG 2.2 Level AA conformance.
+#### Shared UI Browser Validation
 
 Local manual browser review of the six shared UI components was
 confirmed.
 
-Successful component presentation in Light, Dark, and System theme
-modes was explicitly confirmed.
+Successful component presentation in Light, Dark, and System theme modes
+was explicitly confirmed.
 
 All 21 queried CSS custom properties were available without missing
 values.
@@ -985,10 +1260,6 @@ and did not independently revalidate the complete ThemeProvider
 persistence lifecycle.
 
 Individual manual scenario results were not recorded separately.
-
-The recorded review therefore does not establish complete browser
-compatibility or independent confirmation of every responsive and
-accessibility scenario.
 
 A Chrome DevTools autocomplete-related issue was identified in the
 temporary development preview.
@@ -1004,63 +1275,286 @@ future consuming forms.
 No permanent component correction was required as a result of the
 recorded manual review.
 
+#### HTTP Browser Validation
+
+The initial shared HTTP infrastructure was manually exercised through
+Google Chrome using the actual backend and Vite development server.
+
+The recorded integration confirmed:
+
+- Native Fetch request execution.
+- Native HTTP response access.
+- JSON request serialization and response interpretation.
+- Form-encoded authentication.
+- Browser-managed session cookies.
+- Dynamic CSRF headers.
+- Request cancellation.
+- Browser-level transport failure handling.
+- Recovery following restored connectivity.
+
+The validation does not establish identical behavior across every
+supported browser.
+
+Real multipart transmission, binary content delivery, and complete
+production cookie behavior remain subject to additional validation.
+
+#### Compatibility Boundaries
+
+Successful builds and DOM-based automated tests do not independently
+establish:
+
+- Actual browser color resolution.
+- Responsive layout correctness.
+- Native control appearance.
+- Focus indicator visibility.
+- Interactive target dimensions.
+- Actual CSS animation behavior.
+- Reduced-motion presentation in every supported environment.
+- Forced-colors compatibility.
+- Screen reader compatibility.
+- Actual live-region announcement behavior.
+- Cross-browser HTTP behavior.
+- Complete browser session and cookie behavior.
+- Complete WCAG 2.2 Level AA conformance.
+
 The project targets WCAG 2.2 Level AA without claiming complete conformance.
 
 A complete browser compatibility policy and validation matrix have not yet
 been established.
 
-Additional browser fallbacks should be introduced only when supported
-browser requirements justify their complexity.
+Additional browser fallbacks or polyfills should be introduced only when
+supported browser requirements justify their complexity.
 
 Detailed manual validation evidence is maintained in the
 [Testing Strategy](./TESTING.md).
 
 ## 6. HTTP Integration and Security Technologies
 
-**Status:** Planned.
+**Status:** Shared HTTP infrastructure implemented and locally validated.
+
+Permanent feature-specific API operations, shared session management,
+authentication forms, protected navigation, and automated browser-based
+end-to-end testing remain planned.
 
 ### 6.1. Native HTTP Communication
 
-The native Fetch API is selected for communication with the backend.
+The native Fetch API is the selected and implemented technology for
+communication with the backend.
 
 It provides the initial capabilities required for REST requests, JSON
 handling, form submissions, multipart uploads, session-compatible requests,
 HTTP status inspection, and request cancellation.
 
-A lightweight shared HTTP client will centralize:
+The implemented shared HTTP infrastructure resides in:
 
-- API base path handling.
+```text
+src/shared/api/
+├── httpClient.ts
+├── httpClient.test.ts
+├── httpError.ts
+├── httpError.test.ts
+└── httpRequestOptions.test.ts
+```
+
+The implementation contains two production modules and three automated
+test files.
+
+| Module          | Responsibility                           |
+| --------------- | ---------------------------------------- |
+| `httpClient.ts` | Request execution and response handling. |
+| `httpError.ts`  | Shared errors and Problem Details.       |
+
+The shared HTTP client centralizes:
+
+- Relative API path handling.
 - Common request construction.
+- Native header handling.
+- JSON request serialization.
+- Native request body preservation.
 - JSON and empty response handling.
 - HTTP status evaluation.
-- Appropriate error normalization.
-- CSRF-related request configuration.
+- HTTP error normalization.
+- Transport error normalization.
+- Unexpected response error normalization.
+- Dynamic CSRF header support.
 - Request cancellation.
 
-Fetch does not automatically reject every unsuccessful HTTP response status.
+Fetch does not automatically reject promises solely because an HTTP
+response contains an unsuccessful status.
 
-The shared HTTP client must explicitly handle relevant error responses.
+The shared client therefore distinguishes low-level native response access
+from higher-level response interpretation.
 
-Feature-specific API operations remain within their corresponding feature
-boundaries.
+#### Request Configuration
 
-The HTTP client must remain independent of shared UI presentation.
+The implemented request defaults are:
+
+| Option      | Value                                        |
+| ----------- | -------------------------------------------- |
+| Method      | GET unless explicitly supplied.              |
+| Credentials | `same-origin`                                |
+| Redirect    | `error`                                      |
+| Accept      | `application/json, application/problem+json` |
+
+Requests use relative paths within `/api/`.
+
+The client verifies the original path and normalized pathname before
+executing Fetch.
+
+Query parameters are preserved.
+
+The shared HTTP infrastructure constructs a new native Headers instance
+without modifying the caller's original header representation.
+
+Explicit caller-provided Accept headers are preserved.
+
+Credential and redirect behavior remain controlled by the shared
+infrastructure.
+
+The redirect configuration prevents Fetch from automatically following
+unexpected redirects.
+
+#### Request Formats
+
+| Format                              | Implementation                  |
+| ----------------------------------- | ------------------------------- |
+| JSON                                | Explicit `json` request option. |
+| `application/x-www-form-urlencoded` | Native URLSearchParams body.    |
+| `multipart/form-data`               | Native FormData body.           |
+| No body                             | Native request configuration.   |
+
+JSON serialization uses `JSON.stringify()`.
+
+The shared client assigns `application/json` when its explicit JSON
+option is used without a caller-provided content type.
+
+Native request bodies remain available through the standard Fetch
+configuration.
+
+The client does not indiscriminately apply a JSON content type to
+native request bodies.
+
+Conflicting body configurations and unsupported JSON serialization
+results are rejected before Fetch execution.
+
+JSON serialization failures are not misclassified as network failures.
+
+Automated tests establish the relevant request configuration behavior.
+
+Real JSON serialization and form-encoded authentication were also
+validated against the backend.
+
+#### Response Contracts
+
+The shared HTTP client provides three public functions.
+
+| Function        | Responsibility                        |
+| --------------- | ------------------------------------- |
+| `httpRequest()` | Return the native HTTP Response.      |
+| `httpJson<T>()` | Interpret a successful JSON response. |
+| `httpVoid()`    | Require a successful empty response.  |
+
+`httpRequest()` returns native successful and unsuccessful HTTP
+responses without automatically interpreting the body.
+
+`httpJson<T>()` validates the expected JSON representation, interprets
+the body, and normalizes unsuccessful HTTP responses.
+
+`httpVoid()` requires an empty successful response and normalizes
+unsuccessful HTTP responses.
+
+The shared JSON response contract recognizes `application/json` and
+media types ending in `+json`.
+
+The generic TypeScript return type does not establish runtime
+feature-specific schema validation.
+
+#### Error Representations
+
+The implemented error classes are:
+
+| Error                | Responsibility                       |
+| -------------------- | ------------------------------------ |
+| `HttpError`          | Unsuccessful HTTP response.          |
+| `HttpTransportError` | Failure to complete a Fetch request. |
+| `HttpResponseError`  | Unexpected successful HTTP response. |
+
+Problem Details normalization preserves recognized optional fields
+with compatible value types.
+
+The actual HTTP response status remains authoritative.
+
+Underlying causes are preserved where applicable.
+
+Request cancellation remains distinct from ordinary HTTP and transport
+failures.
+
+#### Cancellation
+
+The shared HTTP client supports native AbortSignal values.
+
+Consumers may use AbortController to cancel obsolete or unnecessary
+requests.
+
+Relevant future use cases include discovery search, filtering,
+pagination, route changes, resource selection changes, and component
+unmounting.
+
+The implementation preserves the original thrown cancellation reason
+when cancellation is detected rather than converting it into a shared
+transport error.
+
+Cancellation does not independently guarantee that backend processing
+has stopped.
+
+Consuming features remain responsible for preventing stale results
+from overwriting newer application state.
+
+#### Technology Boundaries
+
+The shared HTTP infrastructure remains independent of:
+
+- React rendering.
+- React Context and application providers.
+- Shared UI presentation.
+- React Router.
+- Feature-specific API operations.
+- Session state and token lifecycle management.
+
+Feature-specific API operations remain within their corresponding
+feature boundaries.
 
 The existing LoadingIndicator, ErrorState, and EmptyState components
 provide presentation capabilities for future consuming features.
 
 They must not become part of the transport implementation.
 
-Axios or another external HTTP client is not initially required.
+The shared client does not introduce a global interceptor framework,
+automatic mutation retries, automatic authentication redirects, a global
+resource cache, or automatic CSRF refresh behavior.
+
+Axios or another external HTTP client is not required by the current
+implementation.
+
+Detailed request, response, error, and endpoint contracts remain in
+[API Integration](./API_INTEGRATION.md).
 
 ### 6.2. File Uploads and Image Delivery
 
 Cover and page image uploads will use native `FormData`.
 
+The shared HTTP client already preserves native multipart request bodies.
+
 Multipart boundaries must be generated by the browser.
 
 The frontend must not manually construct multipart boundaries or encode
 uploaded images as Base64 without justification.
+
+The implemented request infrastructure has automated coverage for native
+FormData preservation.
+
+Actual multipart transmission and backend file processing have not yet
+been validated through real creator operations.
 
 The initial upload interface should communicate operation status and
 file-level progress where applicable.
@@ -1077,6 +1571,9 @@ Artwork should be retrieved through appropriate backend content endpoints.
 
 Image elements should reference image resources directly where applicable.
 
+The low-level native Response contract remains available when explicit
+binary response handling is justified.
+
 Progressive loading and selective preloading should support the reading
 experience.
 
@@ -1086,21 +1583,76 @@ requirements.
 The initial shared UI components may support contextual upload feedback
 and actions.
 
-Specialized file selection, preview, upload coordination, and page
-organization remain planned.
+Specialized file selection, preview, upload coordination, page organization,
+and real binary content integration remain planned.
 
 ### 6.3. Authentication and Session Handling
 
-The frontend will preserve the backend's existing session-based
+The frontend preserves the backend's existing session-based
 authentication model.
 
 Session cookies remain managed by the browser and backend.
 
-The planned implementation will retrieve authenticated identity, represent
-session state, support login and logout, handle expired sessions, and
-respect backend authorization decisions.
+The implemented HTTP client uses:
 
-CSRF protection must follow the backend contract.
+```ts
+credentials: 'same-origin'
+```
+
+Initial real integration confirmed successful backend authentication,
+session cookie handling, authenticated identity retrieval,
+reauthentication, and logout.
+
+The observed local session cookie was `JSESSIONID`.
+
+Chrome DevTools inspection confirmed the HttpOnly attribute.
+
+The Secure attribute was not enabled in the local HTTP environment.
+
+SameSite was not explicitly displayed in the recorded inspection.
+
+Production cookie policy remains a separate deployment and security
+responsibility.
+
+The exact cause of an observed spontaneous loss of authenticated access
+was not independently established.
+
+That observation does not establish a measured session timeout.
+
+#### CSRF Technology
+
+The existing backend CSRF endpoint provides token metadata and the
+corresponding header name.
+
+The shared HTTP client accepts native request headers and therefore
+supports dynamically supplied CSRF headers.
+
+It does not independently retrieve, cache, persist, refresh, or invalidate
+CSRF tokens.
+
+The principal token retrieval and authentication transitions were
+manually validated.
+
+Permanent frontend token lifecycle orchestration remains planned.
+
+Explicit rejection of obsolete tokens and complete logout-without-CSRF
+behavior remain subject to complementary validation.
+
+#### Permanent Session Implementation
+
+The future session implementation will retrieve authenticated identity,
+represent session state, support login and logout, handle expired or
+otherwise invalidated sessions, and respect backend authorization
+decisions.
+
+Unexpected transport or backend failures must not automatically be
+interpreted as logout.
+
+The current verified identity representation contains the authenticated
+username without administrative role or authority information.
+
+An appropriate administrative authorization contract must be evaluated
+before implementing corresponding protected navigation.
 
 JWT-based authentication, OAuth-based authentication, and external identity
 providers are not introduced by the initial frontend MVP.
@@ -1112,16 +1664,17 @@ The initial shared Input, Button, LoadingIndicator, and ErrorState
 components provide reusable presentation foundations for authentication
 interfaces.
 
-Their availability does not independently establish authentication,
-session initialization, protected navigation, or backend authorization.
+Their availability, together with the shared HTTP client, does not
+independently establish permanent authentication forms, session
+initialization, protected navigation, or backend authorization.
 
 ### 6.4. Browser Storage and Client-Side Security
 
 Browser storage may contain non-sensitive presentation preferences.
 
 It must not contain passwords, session identifiers, authentication
-credentials, sensitive administrative information, or unjustified private
-backend resource data.
+credentials, CSRF tokens, sensitive administrative information, or
+unjustified private backend resource data.
 
 The current `metopa.theme` entry contains a validated presentation
 preference rather than authentication state.
@@ -1144,16 +1697,123 @@ operation-level concurrency protection or security enforcement.
 Shared UI components must not expose sensitive backend diagnostic
 information through their contextual feedback properties.
 
+The shared HTTP client's relative path validation does not establish
+an authorization boundary.
+
+The Vite development proxy is also not an authorization boundary.
+
+The frontend must preserve actual HTTP response semantics.
+
+It must not silently rewrite response statuses to conceal backend
+contract inconsistencies.
+
+Production readiness must include appropriate evaluation of:
+
+- HTTPS.
+- Session cookie Secure attributes.
+- Explicit SameSite policy.
+- Session expiration behavior.
+- Backend API routing.
+- Error response consistency.
+- Safe handling of user-generated content.
+
 Detailed HTTP contracts and security integration responsibilities are
 maintained in the [API Integration](./API_INTEGRATION.md) and
 [Frontend Architecture](./ARCHITECTURE.md).
+
+### 6.5. Real Connectivity and Failure Classification
+
+Initial real integration demonstrated that the shared HTTP infrastructure
+can distinguish several categories of operation failure.
+
+| Scenario                       | Observed Representation |
+| ------------------------------ | ----------------------- |
+| Invalid backend request        | HTTP error response     |
+| Unauthenticated identity       | `HttpError` — 401       |
+| Invalid credentials            | `HttpError` — 401       |
+| Backend unavailable via proxy  | `HttpError` — 502       |
+| Unexpected successful response | `HttpResponseError`     |
+| Browser network unavailable    | `HttpTransportError`    |
+| Intentional cancellation       | Original `AbortError`   |
+
+When the browser was configured to operate offline, Fetch failed without
+an authoritative HTTP response status.
+
+The shared client classified the failure as `HttpTransportError`.
+
+When the Spring Boot backend was stopped but Vite remained operational,
+the development proxy returned an actual HTTP 502 response.
+
+The shared client classified that response as `HttpError`.
+
+The observed distinction does not require an external HTTP library.
+
+Successful requests resumed after network connectivity was restored and
+after the backend was restarted.
+
+No global HTTP client reset or additional runtime mechanism was required.
+
+The real integration did not establish a complete application-level
+recovery policy.
+
+Session reconciliation, operation-specific retry decisions, and
+user-facing feedback remain responsibilities of consuming infrastructure
+and features.
+
+### 6.6. Known Backend Security Response Inconsistency
+
+During initial real integration, a login request without valid CSRF
+information returned HTTP 401 rather than the expected HTTP 403.
+
+Temporary Spring Security DEBUG logging established that the CSRF
+filter rejected the request and the access-denied handler determined
+an initial HTTP 403 response.
+
+Internal error processing subsequently reached `/error`, which was
+processed by the security filter chain.
+
+The final anonymous-client response was HTTP 401.
+
+The investigated request remained rejected.
+
+No CSRF bypass was identified in that scenario.
+
+The defect concerns preservation of the original security status and
+the accuracy of the final error representation.
+
+The shared HTTP client correctly preserves the actual HTTP response
+received from the backend.
+
+An external HTTP library, frontend interceptor, or frontend status
+translation mechanism is not required to address the identified problem.
+
+The proposed independent backend correction is:
+
+```text
+fix/security-error-responses
+```
+
+The correction should preserve the existing security model, establish
+appropriate error response behavior, and include automated regression
+tests and validation through a real HTTP server.
+
+The preferred implementation order is to complete the independent backend
+correction before permanent frontend session authentication implementation.
+
+The original backend MVP tag must remain unchanged.
+
+The backend correction has not yet been implemented.
+
+Detailed diagnostic evidence and correction requirements remain in
+[API Integration](./API_INTEGRATION.md) and
+[Testing Strategy](./TESTING.md).
 
 ## 7. Development Environment and Package Management
 
 ### 7.1. Recorded Local Environment
 
 The following environment was used for Technical Foundation, Application
-Shell, Design Tokens, and Shared UI development.
+Shell, Design Tokens, Shared UI, and HTTP Client development.
 
 | Component        | Recorded Environment  |
 | ---------------- | --------------------- |
@@ -1178,6 +1838,10 @@ The environment has supported:
 - Shared UI component development.
 - Temporary component preview execution.
 - Manual browser inspection.
+- Native HTTP infrastructure development.
+- Simultaneous local frontend and backend execution.
+- PostgreSQL execution through Docker.
+- Real browser and backend integration.
 - Automated tests.
 - Coverage generation.
 - Production builds.
@@ -1186,12 +1850,18 @@ No immediate hardware or operating system migration was required for the
 recorded implementation and automated validation.
 
 The existing environment successfully executed the consolidated suite
-containing 94 automated tests across 13 test files.
+containing 146 automated tests across 16 test files.
 
 Execution durations vary according to local environment conditions.
 
 Individual timing differences do not independently establish that an
 environment migration or test configuration change is required.
+
+The consolidated HTTP Client automated validation was executed after
+stopping the development servers.
+
+This execution context should remain distinguishable from simultaneous
+frontend and backend development activity.
 
 ### 7.2. Node.js Runtime
 
@@ -1227,8 +1897,11 @@ Global installation of development tools is not required.
 Node.js is required by the development toolchain rather than the end
 user's browser.
 
-The Design Tokens and Shared UI implementations required no Node.js
-runtime migration.
+The Design Tokens, Shared UI, and HTTP Client implementations required
+no Node.js runtime migration.
+
+The browser-native HTTP infrastructure does not introduce a separate
+Node.js HTTP application runtime.
 
 ### 7.3. npm and Reproducible Dependencies
 
@@ -1254,16 +1927,16 @@ React Router was also introduced using an exact version declaration.
 Vitest and its coverage provider should be maintained using compatible
 versions.
 
-The initial Shared UI implementation preserves the established package
-manifest and lockfile.
+The Shared UI and HTTP Client implementations preserve the established
+package manifest and lockfile.
 
 Dependency upgrades must remain intentional, reviewed, and validated.
 
 ### 7.4. Local Service Configuration
 
-The planned local integration environment uses:
+The validated local integration environment uses:
 
-| Service                     | Default Address         |
+| Service                     | Address                 |
 | --------------------------- | ----------------------- |
 | Frontend development server | `http://localhost:5173` |
 | Backend application         | `http://localhost:8080` |
@@ -1273,6 +1946,8 @@ The frontend and backend run independently.
 
 PostgreSQL remains managed by the backend development environment.
 
+The frontend does not require a separate database.
+
 The current placeholder-based frontend operates without the backend or
 PostgreSQL.
 
@@ -1281,10 +1956,145 @@ The shared UI components also operate independently of backend services.
 Their temporary development preview required only the existing frontend
 development environment.
 
+The shared HTTP client requires a reachable API when executing real
+backend requests.
+
+Its automated tests do not require a running backend.
+
+#### Backend Integration Environment
+
+The following backend environment was recorded during initial real
+integration on December 10–11, 2026.
+
+| Component       | Recorded Environment        |
+| --------------- | --------------------------- |
+| Java            | 25.0.4.1 LTS                |
+| Spring Boot     | 4.1.1                       |
+| Spring Modulith | 2.1.1                       |
+| Maven           | 3.9.16                      |
+| PostgreSQL      | 18.6                        |
+| Docker Desktop  | 4.24.2                      |
+| Docker Engine   | 24.0.6                      |
+| Docker Compose  | 2.22.0 desktop distribution |
+
+The existing backend Spring Boot Docker Compose integration manages the
+PostgreSQL service during local development.
+
+Docker must be operational before starting the backend when this
+integration is responsible for database startup.
+
+The initial integration confirmed successful PostgreSQL startup,
+database connectivity, Flyway migration validation, HikariCP
+initialization, and Tomcat startup.
+
+The database remained at schema version 18.
+
+No additional migration was required.
+
+#### Backend Startup
+
+From the backend repository:
+
+```bash
+./mvnw spring-boot:run
+```
+
+The required backend environment configuration must already be available.
+
+Backend database credentials and other sensitive configuration must not be
+duplicated into the frontend repository.
+
+#### Frontend Startup
+
+From the frontend repository:
+
+```bash
+nvm use
+npm run dev -- --port 5173 --strictPort
+```
+
+The strict port option prevents the development server from silently
+selecting a different port.
+
 The actual Vite terminal output remains authoritative for the development
 server address.
 
-The development API proxy will be introduced during HTTP integration.
+The established proxy forwards `/api/` requests to the backend
+application on port 8080.
+
+#### Local Request Flow
+
+```mermaid
+flowchart LR
+    Browser["Browser"]
+    Vite["Vite: 5173"]
+    Backend["Spring Boot: 8080"]
+    Database[("PostgreSQL: 5432")]
+    Storage["Backend Storage"]
+
+    Browser <-->|Relative API Requests| Vite
+    Vite <-->|Development Proxy| Backend
+    Backend --> Database
+    Backend --> Storage
+```
+
+The initial manual integration used separate terminal sessions for the
+backend, frontend, and HTTP diagnostics.
+
+curl was used to compare direct backend communication and communication
+through the development proxy.
+
+Chrome DevTools was used to exercise the actual shared HTTP client,
+inspect session cookie attributes, simulate offline behavior, and
+validate request cancellation.
+
+No additional frontend development server or separate local integration
+service was required.
+
+#### Temporary Diagnostic Configuration
+
+Temporary Spring Security DEBUG logging was enabled during investigation
+of the security response inconsistency.
+
+The runtime command was:
+
+```bash
+./mvnw spring-boot:run \
+  '-Dspring-boot.run.arguments=--logging.level.org.springframework.security=DEBUG'
+```
+
+The logging configuration was supplied through runtime arguments.
+
+No versioned backend configuration file was modified.
+
+The temporary logging configuration ended when the backend process was
+stopped.
+
+Debug logging must not unnecessarily expose credentials, CSRF tokens,
+session identifiers, or sensitive backend information.
+
+#### Environment Cleanup and Isolation
+
+The development servers were stopped after completing manual integration.
+
+The final backend Docker Compose status listed no running containers
+for the project.
+
+Persistent database volumes were not intentionally removed.
+
+The backend repository remained clean at its original MVP reference.
+
+The frontend repository remained clean at the validated HTTP Client
+code reference before documentation changes.
+
+The existing local database contains previously accumulated development
+and test data.
+
+It must not be treated as an isolated or deterministic automated E2E
+environment.
+
+Future browser-based end-to-end infrastructure must establish controlled
+accounts, isolated database resources, and isolated backend file storage.
 
 ### 7.5. Environment Evolution
 
@@ -1295,7 +2105,9 @@ Future dependency and runtime upgrades must consider:
 - Native dependency compatibility.
 - Browser availability and support.
 - Modern CSS feature support.
+- Native HTTP API compatibility.
 - Playwright browser requirements.
+- Backend integration runtime compatibility.
 - Available memory and storage.
 
 The project must not indefinitely retain unsupported or insecure dependency
@@ -1307,9 +2119,12 @@ migration.
 The architecture and dependency management strategy should support a newer
 development environment without unnecessary application restructuring.
 
-The Shared UI implementation preserves this strategy by relying on the
-existing React, TypeScript, CSS Modules, and browser capabilities rather
-than introducing environment-specific component infrastructure.
+The Shared UI and HTTP Client implementations preserve this strategy by
+relying on the existing React, TypeScript, CSS Modules, and native browser
+capabilities rather than introducing environment-specific infrastructure.
+
+Future runtime or dependency upgrades must follow the established
+dependency governance process.
 
 ## 8. Code Quality and Testing Toolchain
 
@@ -1324,11 +2139,11 @@ and React Refresh integration.
 
 Generated build and coverage directories are excluded from static analysis.
 
-The Application Shell, Design Tokens, and Shared UI implementations
-preserve the existing ESLint configuration.
+The Application Shell, Design Tokens, Shared UI, and HTTP Client
+implementations preserve the existing ESLint configuration.
 
-No additional component-specific linting plugin or rule configuration
-was required.
+No additional component-specific or HTTP-specific linting plugin or rule
+configuration was required.
 
 ### 8.2. Prettier and EditorConfig
 
@@ -1359,7 +2174,7 @@ indentation, final newlines, and appropriate trailing whitespace handling.
 EditorConfig does not replace Prettier.
 
 The existing formatting infrastructure supports the shared UI TypeScript,
-CSS Module, test, and documentation files.
+CSS Module, shared HTTP TypeScript, test, and documentation files.
 
 No formatting configuration change was required.
 
@@ -1394,12 +2209,12 @@ Project validation remains available through npm scripts regardless of
 the selected editor.
 
 No additional mandatory editor extension was introduced during
-Shared UI development.
+Shared UI or HTTP Client development.
 
 ### 8.4. Automated Testing Technologies
 
-Vitest provides the selected unit, component, provider, and routing
-integration testing infrastructure.
+Vitest provides the selected unit, component, provider, routing integration,
+and shared HTTP testing infrastructure.
 
 React Testing Library and its supporting packages provide behavior-oriented
 component testing, semantic DOM queries, DOM-specific assertions, and
@@ -1418,6 +2233,8 @@ Established testing capabilities include:
 | `renderHook`          | Focused Hook and provider tests. |
 | jsdom                 | DOM-based test environment.      |
 | V8 coverage           | Source code coverage reporting.  |
+| Vitest Fetch mocks    | Controlled HTTP execution.       |
+| Native web API types  | Request and response test data.  |
 
 `MemoryRouter` and `renderHook` are supplied by existing dependencies.
 
@@ -1428,8 +2245,11 @@ The shared test initialization remains in `src/test/setup.ts`.
 Test discovery supports `.test.ts`, `.test.tsx`, `.spec.ts`, and
 `.spec.tsx` files according to the established configuration.
 
-The Design Tokens and Shared UI implementations preserve the existing
-Vitest and coverage configuration.
+The Design Tokens, Shared UI, and HTTP Client implementations preserve
+the existing Vitest and coverage configuration.
+
+The HTTP Client branch modifies `vite.config.ts` only to introduce the
+development API proxy.
 
 #### Shared UI Component Testing
 
@@ -1449,19 +2269,9 @@ test files.
 The component tests use the existing semantic query and user interaction
 capabilities.
 
-Relevant testing techniques include:
-
-- Accessible role and name queries.
-- Native control property assertions.
-- Label and identifier association checks.
-- Accessible description and error assertions.
-- Controlled and uncontrolled form interaction.
-- Native keyboard activation.
-- Disabled interaction prevention.
-- Explicit and default form submission behavior.
-- Optional action callback verification.
-- Loading, alert, and status message assertions.
-- Preservation of message region elements during updates.
+They verify native control semantics, accessible labels, descriptions,
+error associations, interaction states, explicit form submission,
+callback behavior, and contextual messages.
 
 The shared UI components can be tested without rendering the complete
 application, ThemeProvider, or BrowserRouter.
@@ -1472,7 +2282,56 @@ shared Button.
 The implementation requires no additional test provider, external component
 testing framework, or test configuration modification.
 
-Detailed test scenarios remain in the
+#### Shared HTTP Testing
+
+The HTTP Client implementation introduces three colocated test files.
+
+| Test File                    | Automated Tests |
+| ---------------------------- | --------------: |
+| `httpClient.test.ts`         |              29 |
+| `httpError.test.ts`          |               8 |
+| `httpRequestOptions.test.ts` |              15 |
+| Total                        |              52 |
+
+Vitest mocks the Fetch boundary while exercising the actual shared HTTP
+implementation.
+
+Relevant test mechanisms include:
+
+- Controlled Fetch responses.
+- Mocked Fetch failures.
+- Native Response objects.
+- Native Headers instances.
+- Native JSON request representations.
+- URLSearchParams bodies.
+- FormData bodies.
+- AbortController and AbortSignal.
+- Error and cancellation reason assertions.
+
+The tests verify request configuration, response interpretation,
+error normalization, native body preservation, and cancellation.
+
+No additional HTTP request interception library is required.
+
+Mock Service Worker or comparable infrastructure may be evaluated later
+when actual feature integration testing complexity justifies its adoption.
+
+The HTTP tests do not require React rendering, a session provider,
+application routing, PostgreSQL, or a running backend.
+
+#### Consolidated Test Inventory
+
+| Scope                      | Test Files | Tests |
+| -------------------------- | ---------: | ----: |
+| Application and routing    |          5 |    34 |
+| Theme infrastructure       |          2 |    21 |
+| Shared UI                  |          6 |    39 |
+| Shared HTTP infrastructure |          3 |    52 |
+| Total                      |         16 |   146 |
+
+All 94 previously established automated tests remain passing.
+
+Detailed test scenarios and validation history remain in the
 [Testing Strategy](./TESTING.md).
 
 ### 8.5. Test Environment Limitations
@@ -1491,6 +2350,15 @@ They do not independently establish actual CSS rendering, visual focus
 quality, rendered control dimensions, responsive geometry, animation
 behavior, or assistive technology announcements.
 
+Shared HTTP tests use controlled Fetch execution.
+
+They do not independently establish real browser session handling,
+network behavior, intermediary server behavior, or backend security
+filter behavior.
+
+The initial HTTP integration therefore complemented automated tests
+with real backend and browser execution.
+
 Vitest has reported informational diagnostics regarding jsdom environment
 initialization cost.
 
@@ -1498,14 +2366,18 @@ These diagnostics do not represent test failures.
 
 The existing test isolation configuration remains unchanged.
 
-Alternative worker pools or relaxed isolation should only be considered
-when a reproducible performance problem justifies the change.
+Alternative worker pools, specialized non-DOM test environments, or relaxed
+isolation should only be considered when a reproducible performance
+problem justifies the change.
 
 Reliable test isolation remains more important than speculative execution
 time improvements.
 
-The Shared UI validation increased the automated suite from seven to
+The Shared UI implementation increased the automated suite from seven to
 thirteen test files.
+
+The HTTP Client implementation subsequently increased the suite to
+sixteen test files.
 
 The corresponding execution logs report additional jsdom environment
 initializations.
@@ -1513,7 +2385,8 @@ initializations.
 Execution durations varied during local validation without a demonstrated
 test infrastructure defect.
 
-No worker pool or isolation configuration change was introduced.
+No worker pool, test environment, or isolation configuration change
+was introduced.
 
 V8 coverage reports are available in terminal, HTML, and LCOV formats.
 
@@ -1521,12 +2394,12 @@ Generated reports are stored in `coverage/`.
 
 CSS files remain outside the current TypeScript and React coverage scope.
 
-All six initial shared UI components achieved 100% coverage across the
-four reported V8 metrics.
+All six initial shared UI components and both shared HTTP implementation
+files achieved 100% coverage across the four reported V8 metrics.
 
 These coverage values do not independently establish that every
-possible component input, visual state, or browser interaction has
-been validated.
+possible component input, visual state, browser interaction, HTTP
+response, or network condition has been validated.
 
 No mandatory minimum coverage percentage is currently enforced.
 
@@ -1550,21 +2423,32 @@ Planned responsibilities include:
 
 - Real browser interaction.
 - Authentication workflows.
+- Session and CSRF lifecycle verification.
 - Public discovery and reading.
 - Creator Studio workflows.
 - Administrative moderation.
 - Frontend and backend integration.
 - Representative browser-level theme regression testing.
 
+The initial implementation will also require appropriate backend revision
+selection, isolated database resources, controlled accounts, isolated
+file storage, and reproducible application readiness.
+
 Playwright is not currently installed.
 
-Its introduction remains planned for M03 and subsequent functional
-milestones.
+Its introduction remains planned for:
+
+```text
+ci/e2e-foundation
+```
 
 The temporary Shared UI development preview represents manual browser
 inspection rather than automated end-to-end testing.
 
-It does not replace the planned Playwright infrastructure.
+The real HTTP integration represents manual browser and backend
+validation rather than automated end-to-end testing.
+
+Neither replaces the planned Playwright infrastructure.
 
 ### 8.7. Development Commands
 
@@ -1603,14 +2487,33 @@ npm run test:run -- \
   src/shared/ui/Select/Select.test.tsx
 ```
 
+The complete shared HTTP test inventory can be validated through:
+
+```bash
+npm run test:run -- src/shared/api/
+```
+
+Individual HTTP responsibilities can also be validated independently:
+
+```bash
+npm run test:run -- src/shared/api/httpClient.test.ts
+
+npm run test:run -- src/shared/api/httpError.test.ts
+
+npm run test:run -- src/shared/api/httpRequestOptions.test.ts
+```
+
 These commands use the existing Vitest configuration and do not require
 additional npm scripts.
 
-The current Shared UI implementation preserves all established
+The Shared UI and HTTP Client implementations preserve all established
 development and validation commands.
 
 Vite preview is intended for local build validation rather than final
 production hosting.
+
+The development API proxy must not be assumed to establish the complete
+production integration environment.
 
 ## 9. Continuous Integration and Repository Infrastructure
 
@@ -1648,8 +2551,8 @@ Runner images may still receive updates.
 The exact remote Node.js and npm version output and runner architecture
 have not been separately recorded in this document.
 
-The Design Tokens and Shared UI implementations preserve the established
-workflow configuration.
+The Design Tokens, Shared UI, and HTTP Client implementations preserve
+the established workflow configuration.
 
 ### 9.2. Workflow Triggers and Validation
 
@@ -1689,13 +2592,16 @@ Text coverage results are available in GitHub Actions.
 HTML and LCOV reports are generated but are not uploaded as persistent
 workflow artifacts.
 
-The six Shared UI component test files follow the existing test discovery
-conventions.
+The six Shared UI component test files and three shared HTTP test files
+follow the existing test discovery conventions.
 
 They require no additional CI step or test selection configuration.
 
-Required remote validation must still execute against the final submitted
-Shared UI revision.
+The shared HTTP tests use controlled Fetch behavior and therefore do
+not introduce a backend service requirement into the existing workflow.
+
+Required remote validation must execute against the final submitted
+HTTP Client revision.
 
 ### 9.3. Infrastructure Boundaries
 
@@ -1709,6 +2615,11 @@ browser binaries, or external testing services.
 The initial Shared UI component tests remain independent of backend
 services and real browser binaries.
 
+The shared HTTP automated tests remain independent of actual backend
+connectivity.
+
+Real manual HTTP integration is a separate validation responsibility.
+
 Actions are referenced by major version tags.
 
 Pinning external actions to immutable commit SHAs may be evaluated as an
@@ -1717,6 +2628,12 @@ additional supply chain security improvement.
 The frontend workflow remains independent of backend continuous integration.
 
 No deployment stage is currently configured.
+
+Future browser-based end-to-end execution may introduce additional jobs,
+backend service orchestration, database isolation, storage isolation,
+and browser binary installation.
+
+Those responsibilities remain outside the current CI implementation.
 
 ### 9.4. Main Branch Protection
 
@@ -1775,44 +2692,76 @@ Protection rules must not be disabled solely to bypass failed validation.
 No mandatory coverage threshold, browser-based E2E check, deployment
 check, or external quality platform is currently required.
 
-The Shared UI implementation introduces no change to the established
-repository protection requirements.
+The Shared UI and HTTP Client implementations introduce no change
+to the established repository protection requirements.
 
 ### 9.5. Integration History and Current Status
 
 The initial CI workflow was successfully validated through pull request #4
 and subsequent execution on `main`.
 
-The first protected pull request integration was completed through
-`docs/technical-foundation-completion`.
+The first protected pull request integration was completed through:
+
+```text
+docs/technical-foundation-completion
+```
 
 M01 was formally completed on December 3, 2026.
 
-The Application Shell was subsequently integrated through pull request #6.
+M02 integration references:
 
-The Design Tokens branch was integrated through pull request #7 on
-December 8, 2026.
+| Branch                      | Pull Request | Merge Commit | Status     |
+| --------------------------- | ------------ | ------------ | ---------- |
+| `feature/application-shell` | #6           | `3fa7fa5`    | Integrated |
+| `feature/design-tokens`     | #7           | `f8ee835`    | Integrated |
+| `feature/shared-ui`         | #8           | `a76394f`    | Integrated |
 
-Current M02 integration references:
+The Design Tokens branch was integrated on December 8, 2026.
 
-| Branch                      | Pull Request | Merge Commit | Status            |
-| --------------------------- | ------------ | ------------ | ----------------- |
-| `feature/application-shell` | #6           | `3fa7fa5`    | Integrated        |
-| `feature/design-tokens`     | #7           | `f8ee835`    | Integrated        |
-| `feature/shared-ui`         | Pending      | Pending      | Locally validated |
+The Shared UI branch was integrated on December 9, 2026.
 
-The Design Tokens pull request validation and resulting main branch CI
-execution completed successfully.
+Required pull request validation and post-merge continuous integration
+completed successfully.
 
-The initial Shared UI implementation preserves the existing CI workflow,
-dependency baseline, test configuration, and repository protection.
+The recorded Shared UI remote execution results were:
 
-The latest validated Shared UI code reference is `8095882`.
+| Execution            | Result  | Duration |
+| -------------------- | ------- | -------: |
+| PR #8 Frontend CI    | Success |     29 s |
+| Main branch after PR | Success |     40 s |
 
-All four code increments have been committed and pushed.
+These are recorded workflow durations rather than controlled
+performance benchmarks.
 
-Its final documentation commit, required remote validation, protected
-integration, and post-merge CI remain pending.
+M02 was formally completed on December 9, 2026.
+
+The current frontend milestone is M03 — HTTP and Authentication.
+
+Current development branch:
+
+```text
+feature/http-client
+```
+
+Latest validated code reference:
+
+```text
+dd04184
+```
+
+The four versioned implementation increments have been committed and pushed.
+
+The fifth increment established real backend connectivity without
+requiring additional versioned source changes.
+
+The current documentation increment records the implementation and
+validation evidence.
+
+The HTTP Client implementation preserves the existing dependency baseline,
+test configuration, CI workflow, and repository protection.
+
+Final documentation validation, pull request creation, required remote
+validation, protected integration, and post-merge CI remain pending.
 
 Successful ordinary protected integration does not establish that every
 possible prohibited operation has been individually attempted and rejected.
@@ -1829,25 +2778,25 @@ subsequent implementation.
 They remain deferred or excluded from the initial MVP because the selected
 technologies satisfy the current implementation requirements.
 
-| Alternative                            | Selected Approach and Rationale                                                                |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Next.js                                | React and Vite provide the required CSR architecture without another rendering framework.      |
-| Angular and Vue                        | React is the established application library.                                                  |
-| Redux and Zustand                      | Local state and Context satisfy current state management requirements.                         |
-| TanStack Query                         | Lightweight HTTP infrastructure and feature-owned asynchronous state are sufficient initially. |
-| Axios                                  | Native Fetch provides the intended HTTP capabilities.                                          |
-| Tailwind CSS                           | Native CSS, CSS Modules, and Custom Properties provide sufficient styling capabilities.        |
-| Bootstrap and Material UI              | Application-owned components support the selected editorial design direction.                  |
-| Runtime CSS-in-JS                      | CSS Modules provide component style scoping without an additional styling runtime.             |
-| Jest                                   | Vitest aligns with the existing Vite and TypeScript environment.                               |
-| Cypress                                | Playwright is the selected future browser automation tool.                                     |
-| Elasticsearch                          | Public search remains a backend responsibility.                                                |
-| Nx and Turborepo                       | Independent repositories do not require monorepo orchestration.                                |
-| Advanced React Router modes            | Declarative Mode satisfies current routing and layout requirements.                            |
-| Accessibility-specific libraries       | Native semantics and browser capabilities support the initial implementation.                  |
-| External theme libraries               | React Hooks, Context, browser APIs, and native CSS satisfy current theme requirements.         |
-| Sass, Less, and token generation tools | Native CSS Custom Properties provide sufficient shared visual infrastructure.                  |
-| Custom theme selection widgets         | Native HTML select provides the required semantic and interaction foundation.                  |
+| Alternative                            | Selected Approach and Rationale                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Next.js                                | React and Vite provide the required CSR architecture without another rendering framework. |
+| Angular and Vue                        | React is the established application library.                                             |
+| Redux and Zustand                      | Local state and Context satisfy current state management requirements.                    |
+| TanStack Query                         | Shared HTTP infrastructure and feature-owned asynchronous state are sufficient initially. |
+| Axios                                  | Native Fetch provides the implemented HTTP capabilities.                                  |
+| Tailwind CSS                           | Native CSS, CSS Modules, and Custom Properties provide sufficient styling capabilities.   |
+| Bootstrap and Material UI              | Application-owned components support the selected editorial design direction.             |
+| Runtime CSS-in-JS                      | CSS Modules provide component style scoping without an additional styling runtime.        |
+| Jest                                   | Vitest aligns with the existing Vite and TypeScript environment.                          |
+| Cypress                                | Playwright is the selected future browser automation tool.                                |
+| Elasticsearch                          | Public search remains a backend responsibility.                                           |
+| Nx and Turborepo                       | Independent repositories do not require monorepo orchestration.                           |
+| Advanced React Router modes            | Declarative Mode satisfies current routing and layout requirements.                       |
+| Accessibility-specific libraries       | Native semantics and browser capabilities support the initial implementation.             |
+| External theme libraries               | React Hooks, Context, browser APIs, and native CSS satisfy current theme requirements.    |
+| Sass, Less, and token generation tools | Native CSS Custom Properties provide sufficient shared visual infrastructure.             |
+| Custom theme selection widgets         | Native HTML select provides the required semantic and interaction foundation.             |
 
 These decisions do not imply that the alternatives are inherently inferior,
 insecure, or unsuitable for other projects.
@@ -1866,6 +2815,8 @@ Examples include:
 - Specialized accessibility testing.
 - Advanced routing requirements.
 - More complex reusable component documentation.
+
+### 10.1. Shared UI Technology Evaluation
 
 The initial Shared UI implementation demonstrates that the existing
 technology stack supports the required native actions, form controls,
@@ -1886,6 +2837,47 @@ documentation requirements justify dedicated infrastructure.
 The temporary Vite development preview satisfied the immediate manual
 component inspection responsibility without introducing a permanent
 component documentation system.
+
+### 10.2. HTTP Technology Evaluation
+
+The initial shared HTTP implementation and real backend integration
+demonstrate that native Fetch satisfies the current transport requirements.
+
+The existing platform capabilities provide:
+
+- Request execution.
+- Native headers.
+- JSON and native request bodies.
+- Session-compatible browser requests.
+- Native response inspection.
+- Request cancellation.
+- HTTP and transport error handling.
+
+The implemented application-owned modules establish focused conventions
+around these capabilities.
+
+The native Fetch approach does not provide every possible higher-level
+HTTP capability automatically.
+
+In particular, the current implementation does not introduce general
+request caching, deduplication, retry policies, automatic CSRF lifecycle
+management, or global session orchestration.
+
+Those responsibilities should not be introduced solely to imitate
+the features of an external HTTP library.
+
+Axios or another HTTP library may be reconsidered if a concrete
+requirement establishes a meaningful advantage.
+
+A runtime schema-validation library may be reconsidered when
+feature-specific response validation establishes sufficient complexity.
+
+An HTTP request interception library may be reconsidered when the
+existing Vitest mocking approach no longer provides adequate testing
+clarity or maintainability.
+
+An alternative upload mechanism may be evaluated if precise byte-level
+upload progress becomes a requirement.
 
 No additional technology should be adopted solely because it is popular
 or might become useful in the future.
@@ -1913,6 +2905,9 @@ accessibility evaluation even when no additional package is required.
 
 The existence of a new shared component does not independently establish
 a requirement for an external component library.
+
+Similarly, the existence of an HTTP integration requirement does not
+independently establish a need for an external transport library.
 
 ### 11.2. Adoption Workflow
 
@@ -1960,7 +2955,7 @@ and local browser execution completed successfully.
 The recorded Application Shell audit reported zero known vulnerabilities
 at the time of execution.
 
-The Design Tokens and Shared UI implementations introduce:
+The Design Tokens, Shared UI, and HTTP Client implementations introduce:
 
 - No production dependency additions.
 - No development dependency additions.
@@ -1969,13 +2964,18 @@ The Design Tokens and Shared UI implementations introduce:
 - No Node.js or npm migration.
 - No package manifest changes.
 - No lockfile changes.
-- No Vite configuration changes.
 - No Vitest or coverage configuration changes.
 - No ESLint configuration changes.
 - No formatting configuration changes.
 - No additional npm scripts.
 - No CI workflow changes.
 - No repository protection changes.
+
+The HTTP Client implementation does introduce one intentional Vite
+configuration change for the development API proxy.
+
+The existing Vitest configuration within `vite.config.ts` remains
+unchanged.
 
 The current direct dependency inventory remains:
 
@@ -1988,13 +2988,13 @@ The current direct dependency inventory remains:
 The dependency count remains based on the package manifest verification
 recorded on December 7, 2026.
 
-Neither subsequent implementation introduced dependency changes.
+No subsequent implementation introduced dependency changes.
 
 The previous audit remains historical evidence rather than a current
 security guarantee.
 
-The consolidated Shared UI validation did not establish a new dependency
-audit result.
+Neither the consolidated Shared UI validation nor the consolidated
+HTTP Client validation establishes a new dependency audit result.
 
 A successful dependency audit does not establish the absence of all
 application vulnerabilities.
@@ -2002,8 +3002,15 @@ application vulnerabilities.
 Dependency auditing should remain part of appropriate dependency review
 and security maintenance.
 
-Repeated audits are not required solely because component, CSS, or
-documentation files have changed without dependency modifications.
+Repeated audits are not required solely because component, CSS, HTTP
+implementation, or documentation files have changed without dependency
+modifications.
+
+The identified backend security response inconsistency concerns runtime
+security error handling rather than a frontend dependency defect.
+
+No frontend package update was introduced to conceal or address that
+backend-owned contract issue.
 
 ### 11.4. Incremental Dependency Management
 
@@ -2015,8 +3022,8 @@ Meaningful progress should be committed and pushed regularly.
 Artificial commits are not required.
 
 The introduction of a native CSS capability, React Hook, browser API,
-or reusable React component does not independently justify adding a new
-dependency.
+reusable React component, or shared TypeScript transport module does not
+independently justify adding a new dependency.
 
 The Design Tokens implementation introduced shared visual and theme
 capabilities through the existing stack.
@@ -2024,7 +3031,14 @@ capabilities through the existing stack.
 The Shared UI implementation introduced six reusable components through
 the same established technology foundation.
 
-Additional components should follow this incremental strategy unless
+The HTTP Client implementation introduced shared transport behavior,
+request formats, error representations, and cancellation through native
+browser capabilities.
+
+The initial real backend integration confirmed the practical suitability
+of that selected approach for the exercised scenarios.
+
+Additional functionality should follow this incremental strategy unless
 actual requirements establish a meaningful benefit from an external
 dependency.
 
@@ -2146,20 +3160,20 @@ index-BlRUO13Q.js
 
 Detailed remote Application Shell CI metrics are not reproduced here.
 
-### 12.3. Design Tokens Bundle Evolution
+### 12.3. Design Tokens, Shared UI, and HTTP Client Bundle Evolution
+
+#### Design Tokens
 
 The Design Tokens implementation extended the visual foundation without
 introducing new dependencies.
 
-Historical validated code reference: `1898b74`.
-
-Final branch commit: `e07d273`.
-
-Pull request: #7.
-
-Merge commit: `f8ee835`.
-
-Integration date: December 8, 2026.
+| Reference           | Value            |
+| ------------------- | ---------------- |
+| Code reference      | `1898b74`        |
+| Final branch commit | `e07d273`        |
+| Pull request        | #7               |
+| Merge commit        | `f8ee835`        |
+| Integration date    | December 8, 2026 |
 
 Recorded production bundle measurements:
 
@@ -2196,12 +3210,7 @@ Relative to the Application Shell baseline:
 The differences are approximate because reported build measurements are
 rounded.
 
-#### Consolidated Design Tokens Validation
-
 Consolidated local validation was recorded on December 7 and December 8, 2026.
-
-Both executions validated the established code implementation and the
-documentation revision available at their corresponding execution time.
 
 | Validation Date  | Transformed Modules | Build Duration |
 | ---------------- | ------------------: | -------------: |
@@ -2225,10 +3234,18 @@ also completed successfully.
 
 Detailed remote execution measurements are not reproduced here.
 
-#### Shared UI Bundle Evolution
+#### Shared UI
 
 The initial Shared UI implementation extends the available reusable
 component inventory without introducing new dependencies.
+
+| Reference           | Value            |
+| ------------------- | ---------------- |
+| Code reference      | `8095882`        |
+| Final branch commit | `94b9657`        |
+| Pull request        | #8               |
+| Merge commit        | `a76394f`        |
+| Integration date    | December 9, 2026 |
 
 Its four code increments are:
 
@@ -2306,82 +3323,187 @@ The temporary development preview was not configured as an additional
 production build entry point and was removed before final consolidated
 validation.
 
+#### HTTP Client
+
+The HTTP Client implementation extends the technical infrastructure
+without introducing new production or development dependencies.
+
+| Reference           | Value                 |
+| ------------------- | --------------------- |
+| Development branch  | `feature/http-client` |
+| Base merge commit   | `a76394f`             |
+| Validated reference | `dd04184`             |
+| Validation date     | December 11, 2026     |
+| Current milestone   | M03                   |
+
+Its four versioned implementation increments are:
+
+| Commit    | Responsibility                             |
+| --------- | ------------------------------------------ |
+| `1c317cf` | Development API proxy.                     |
+| `b7dc226` | Shared HTTP request infrastructure.        |
+| `f695011` | Response handling and error normalization. |
+| `dd04184` | Request formats and cancellation.          |
+
+The implementation introduces:
+
+| Change Category                       | Count |
+| ------------------------------------- | ----: |
+| Shared HTTP implementation files      |     2 |
+| Shared HTTP test files                |     3 |
+| New automated HTTP tests              |    52 |
+| Existing configuration files modified |     1 |
+| New production dependencies           |     0 |
+| New development dependencies          |     0 |
+
+The modified existing configuration file is `vite.config.ts`.
+
+The fifth increment, Real Backend Connectivity, did not require an
+additional versioned code change.
+
+The sixth increment records documentation closure.
+
+Recorded production bundle measurements:
+
+| Implementation Stage              | Modules |     CSS | CSS (gzip) | JavaScript | JS (gzip) |
+| --------------------------------- | ------: | ------: | ---------: | ---------: | --------: |
+| Shared UI baseline                |     106 | 5.82 kB |    1.48 kB |  263.75 kB |  83.47 kB |
+| Request formats and cancellation  |     106 | 5.82 kB |    1.48 kB |  263.75 kB |  83.47 kB |
+| Final real integration validation |     106 | 5.82 kB |    1.48 kB |  263.75 kB |  83.47 kB |
+
+The reported HTML size remained 0.39 kB, or 0.26 kB after gzip
+compression.
+
+Recorded local build durations:
+
+| Implementation Stage               | Build Duration |
+| ---------------------------------- | -------------: |
+| Shared UI baseline                 |         626 ms |
+| Development API proxy              |         575 ms |
+| Shared HTTP request infrastructure |         579 ms |
+| Response handling and errors       |         545 ms |
+| Request formats and cancellation   |         508 ms |
+| Final real integration validation  |         523 ms |
+
+The latest consolidated execution followed completion of the real
+backend integration and shutdown of the local development servers.
+
+The latest build reported the established production artifacts:
+
+```text
+dist/index.html
+dist/assets/index-C8SN_HGi.css
+dist/assets/index-DSUWApYd.js
+```
+
+The reported module count, asset sizes, and filenames remained unchanged
+relative to the Shared UI baseline.
+
+The shared HTTP client is not yet imported into the permanent
+production application tree.
+
+The real browser integration imported the module directly through the
+development server rather than introducing a permanent application
+consumer.
+
+The unchanged production bundle therefore does not establish that the
+HTTP client has no future production bundle cost.
+
+Its effective production impact must be evaluated when functional
+feature API operations and session infrastructure begin consuming it.
+
+The development proxy configuration does not constitute a new
+browser-side production runtime dependency.
+
+#### Measurement Interpretation
+
 The reported module counts, filenames, and rounded sizes remain useful
 historical references rather than cryptographic verification of complete
 artifact equality.
 
 Individual build duration differences do not independently establish
-a reproducible performance regression.
+a reproducible performance improvement or regression.
+
+The HTTP Client implementation has not been evaluated through a
+controlled application runtime performance benchmark.
 
 Detailed automated test execution history remains in the
 [Testing Strategy](./TESTING.md).
 
 ### 12.4. Consolidated Technical Baseline
 
-| Metric                  | Technical Foundation | Application Shell | Design Tokens | Shared UI |
-| ----------------------- | -------------------: | ----------------: | ------------: | --------: |
-| Production dependencies |                    2 |                 3 |             3 |         3 |
-| Transformed modules     |                   16 |               102 |           106 |       106 |
-| HTML                    |              0.39 kB |           0.39 kB |       0.39 kB |   0.39 kB |
-| HTML (gzip)             |              0.26 kB |           0.26 kB |       0.26 kB |   0.26 kB |
-| CSS                     |              0.31 kB |           2.10 kB |       5.82 kB |   5.82 kB |
-| CSS (gzip)              |              0.20 kB |           0.79 kB |       1.48 kB |   1.48 kB |
-| JavaScript              |            219.15 kB |         262.12 kB |     263.75 kB | 263.75 kB |
-| JavaScript (gzip)       |             68.55 kB |          82.97 kB |      83.47 kB |  83.47 kB |
+| Metric                  | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client |
+| ----------------------- | -------------------: | ----------------: | ------------: | --------: | ----------: |
+| Production dependencies |                    2 |                 3 |             3 |         3 |           3 |
+| Transformed modules     |                   16 |               102 |           106 |       106 |         106 |
+| HTML                    |              0.39 kB |           0.39 kB |       0.39 kB |   0.39 kB |     0.39 kB |
+| HTML (gzip)             |              0.26 kB |           0.26 kB |       0.26 kB |   0.26 kB |     0.26 kB |
+| CSS                     |              0.31 kB |           2.10 kB |       5.82 kB |   5.82 kB |     5.82 kB |
+| CSS (gzip)              |              0.20 kB |           0.79 kB |       1.48 kB |   1.48 kB |     1.48 kB |
+| JavaScript              |            219.15 kB |         262.12 kB |     263.75 kB | 263.75 kB |   263.75 kB |
+| JavaScript (gzip)       |             68.55 kB |          82.97 kB |      83.47 kB |  83.47 kB |    83.47 kB |
 
 The package manifest declares 21 direct development dependencies,
 as verified on December 7, 2026.
 
-The Design Tokens and Shared UI implementations introduce no dependency
-changes.
+The Design Tokens, Shared UI, and HTTP Client implementations introduce
+no dependency changes.
 
 The current direct dependency inventory therefore remains at 24 packages.
 
-The Shared UI implementation also preserves the existing structural and
-semantic design token inventory.
+The Shared UI and HTTP Client implementations preserve the existing
+structural and semantic design token inventory.
 
-| Foundation Indicator            | Current Count |
-| ------------------------------- | ------------: |
-| Direct production dependencies  |             3 |
-| Direct development dependencies |            21 |
-| Total direct dependencies       |            24 |
-| Shared design tokens            |            33 |
-| Shared application layouts      |             3 |
-| Theme preferences               |             3 |
-| Visual themes                   |             2 |
-| General-purpose UI components   |             6 |
-| Shared UI CSS Modules           |             4 |
-| Shared UI component test files  |             6 |
-| Automated test files            |            13 |
-| Passing automated tests         |            94 |
+| Foundation Indicator             | Current Count |
+| -------------------------------- | ------------: |
+| Direct production dependencies   |             3 |
+| Direct development dependencies  |            21 |
+| Total direct dependencies        |            24 |
+| Shared design tokens             |            33 |
+| Shared application layouts       |             3 |
+| Theme preferences                |             3 |
+| Visual themes                    |             2 |
+| General-purpose UI components    |             6 |
+| Shared UI CSS Modules            |             4 |
+| Shared UI component test files   |             6 |
+| Shared HTTP implementation files |             2 |
+| Shared HTTP test files           |             3 |
+| Automated test files             |            16 |
+| Passing automated tests          |           146 |
 
 The number of transformed production modules must not be interpreted as
 the total number of source files or installed dependency packages.
 
-The shared UI inventory represents implemented reusable components rather
-than their integration into functional production screens.
+The shared UI and HTTP inventories represent implemented reusable
+infrastructure rather than complete integration into functional
+production screens.
 
 The current production bundle measurements do not establish a demonstrated
 requirement for immediate optimization.
 
 ### 12.5. Latest Local Validation
 
-The latest validated Shared UI code reference is `8095882`.
+The latest validated HTTP Client code reference is:
 
-Consolidated automated validation was executed on December 8, 2026,
-following manual browser review and removal of the temporary Shared UI
-development preview.
+```text
+dd04184
+```
+
+Consolidated automated validation was executed on December 11, 2026,
+following completion of real backend integration and shutdown of
+the local development servers.
 
 The final consolidated execution used the existing local validation
-commands.
+commands:
 
 ```bash
 npm run check
 npm run test:coverage
-```
 
-The working tree and Git whitespace checks were also reviewed following
-preview removal.
+git --no-pager diff --check
+git status --short --branch
+git --no-pager log --oneline -6
+```
 
 | Validation Responsibility                 | Result    |
 | ----------------------------------------- | --------- |
@@ -2395,23 +3517,23 @@ preview removal.
 | Working tree before documentation updates | Clean     |
 | Remote code branch synchronization        | Confirmed |
 
-All 94 automated tests across 13 test files passed.
+All 146 automated tests across 16 test files passed.
 
-The implementation contributes 39 additional automated component tests.
+The implementation contributes 52 additional automated HTTP tests.
 
-All 55 previously established automated tests remain passing.
+All 94 previously established automated tests remain passing.
 
 Recorded consolidated coverage:
 
-| Coverage Metric | Result |
-| --------------- | -----: |
-| Statements      | 98.75% |
-| Branches        | 98.66% |
-| Functions       |   100% |
-| Lines           | 98.73% |
+| Coverage Metric | Overall | Shared HTTP |
+| --------------- | ------: | ----------: |
+| Statements      |  99.37% |        100% |
+| Branches        |  99.25% |        100% |
+| Functions       |    100% |        100% |
+| Lines           |  99.37% |        100% |
 
-All six initial shared UI components achieved 100% coverage across the
-four reported V8 metrics.
+All six initial shared UI components also retain complete reported
+coverage across the four V8 metrics.
 
 The established application entry point and Management Layout coverage
 findings remain unchanged.
@@ -2425,6 +3547,7 @@ The latest consolidated production build recorded:
 
 | Metric              |    Result |
 | ------------------- | --------: |
+| Vite version        |     8.4.0 |
 | Transformed modules |       106 |
 | HTML                |   0.39 kB |
 | HTML (gzip)         |   0.26 kB |
@@ -2432,7 +3555,7 @@ The latest consolidated production build recorded:
 | CSS (gzip)          |   1.48 kB |
 | JavaScript          | 263.75 kB |
 | JavaScript (gzip)   |  83.47 kB |
-| Build duration      |    626 ms |
+| Build duration      |    523 ms |
 
 Recorded production artifacts:
 
@@ -2443,32 +3566,40 @@ dist/assets/index-DSUWApYd.js
 ```
 
 The reported asset sizes and filenames remain consistent with the
-integrated Design Tokens baseline.
+integrated Design Tokens and Shared UI baselines.
 
-The shared UI components are not yet consumed by the production
-application tree.
+The shared UI components and shared HTTP infrastructure are not yet
+consumed by the permanent production application tree.
 
 Their future functional integration must be evaluated through subsequent
 production build measurements.
 
 #### Execution Environment Observations
 
-The consolidated ordinary test execution completed in 24.82 seconds.
+The consolidated ordinary test execution completed in 20.74 seconds.
 
-The consolidated coverage execution completed in 23.71 seconds.
+The consolidated coverage execution completed in 25.41 seconds.
 
 The corresponding Vitest diagnostics reported:
 
 | Execution               | jsdom Environments | Aggregate Environment Initialization | Tracked Time Share |
 | ----------------------- | -----------------: | -----------------------------------: | -----------------: |
-| Ordinary test execution |                 13 |                              39.10 s |                61% |
-| Coverage execution      |                 13 |                              33.32 s |                58% |
+| Ordinary test execution |                 16 |                              33.02 s |                62% |
+| Coverage execution      |                 16 |                              39.75 s |                62% |
 
 The aggregate environment initialization measurements are not equivalent
 to total wall-clock execution time.
 
 Parallel test execution may produce aggregate initialization durations
 greater than the overall elapsed execution duration.
+
+For historical comparison:
+
+| Validation Stage                      | Ordinary Tests | Coverage |
+| ------------------------------------- | -------------: | -------: |
+| Final Shared UI validation            |        24.82 s |  23.71 s |
+| HTTP request formats and cancellation |        16.79 s |  17.88 s |
+| Final HTTP integration validation     |        20.74 s |  25.41 s |
 
 These diagnostics remain informational.
 
@@ -2478,12 +3609,60 @@ No test isolation, worker pool, runtime, or coverage configuration change
 was introduced.
 
 The recorded durations do not establish a reproducible performance
-regression.
+regression or improvement.
 
 Detailed execution history remains in the
 [Testing Strategy](./TESTING.md).
 
 No new dependency audit result is established by this validation record.
+
+#### Backend Environment Observations
+
+The initial real integration established successful local startup and
+communication using the existing backend technology baseline.
+
+Recorded backend application startup durations:
+
+| Execution                    | Startup Duration |
+| ---------------------------- | ---------------: |
+| Initial backend startup      |         22.175 s |
+| Restart with temporary DEBUG |         22.378 s |
+
+Both startups completed successfully.
+
+These are individual local observations rather than controlled backend
+performance benchmarks.
+
+The initial integration required no change to the backend runtime,
+dependencies, database schema, or versioned configuration.
+
+Temporary security DEBUG logging was supplied through runtime arguments
+and ended with process shutdown.
+
+The backend repository remained clean at:
+
+```text
+main
+4bfc47e
+backend-mvp-v0.1.0
+```
+
+The final backend Docker Compose status listed no running containers.
+
+#### Current Frontend Reference
+
+The frontend repository remained clean and synchronized at:
+
+```text
+feature/http-client
+dd04184
+```
+
+This state represents the validated code baseline before the
+documentation increment.
+
+Subsequent documentation changes require final formatting and Git
+verification before protected integration.
 
 ### 12.6. Validation Boundaries
 
@@ -2496,15 +3675,19 @@ Successful local validation does not independently establish:
 - Absence of initial theme presentation differences.
 - Complete assistive technology compatibility.
 - Complete accessibility conformance.
-- Backend integration correctness.
+- Complete backend integration correctness.
+- Complete frontend authentication behavior.
+- Complete authorization and protected navigation behavior.
 - Functional MVP completion.
 - Production deployment readiness.
+
+#### Shared UI Boundaries
 
 Local manual browser review of the initial Shared UI implementation
 was confirmed.
 
-Successful component presentation in Light, Dark, and System theme modes
-was explicitly confirmed.
+Successful component presentation in Light, Dark, and System theme
+modes was explicitly confirmed.
 
 The temporary preview consumed the actual shared component implementations
 and existing global styles.
@@ -2520,21 +3703,52 @@ forced-colors, or accessibility scenario.
 The preview also did not independently revalidate the full application
 theme persistence lifecycle.
 
+#### HTTP Integration Boundaries
+
+The initial real backend integration confirmed native Fetch communication,
+Vite proxy behavior, JSON serialization, form-encoded authentication,
+session cookie continuity, CSRF transmission, logout, cancellation,
+error classification, and recovery following connectivity interruptions.
+
+It did not establish:
+
+- Integration of all documented backend operations.
+- Permanent frontend authentication forms.
+- Shared session state orchestration.
+- Exhaustive CSRF token invalidation.
+- Complete logout-without-CSRF behavior.
+- Exact server-side session timeout.
+- Immediate browser cookie removal behavior after logout.
+- Real multipart upload transmission.
+- Complete binary content integration.
+- Comprehensive administrative authorization.
+- Automated browser-based end-to-end coverage.
+- Production HTTPS and session cookie behavior.
+
+The identified backend security response inconsistency remains unresolved.
+
+Its correction must occur independently in the backend repository.
+
+The frontend must preserve the actual HTTP status returned by the
+backend or intermediary server.
+
+#### Tooling and Production Boundaries
+
 The current jsdom-based tests and V8 coverage results do not establish
 actual CSS rendering or complete browser behavior.
 
-The shared UI components have not yet been integrated into functional
-application screens.
+The shared UI components and shared HTTP client have not yet been
+integrated into permanent functional application screens.
 
 Their behavior within actual application forms, resource retrieval,
 asynchronous operations, and backend-dependent workflows requires
 subsequent validation.
 
-The unchanged production bundle does not establish the future bundle
-impact of integrated shared UI components.
+The unchanged production bundle does not establish their future bundle
+impact.
 
 No new dependency vulnerability assessment was recorded during the
-consolidated Shared UI validation.
+consolidated HTTP Client validation.
 
 The existing dependency audit result remains historical evidence.
 
@@ -2552,66 +3766,107 @@ application requirements.
 
 ### 12.7. Next Technology Evolution
 
-The initial Shared UI implementation is complete and locally validated.
+The initial Shared UI implementation is complete and integrated.
 
-It preserves the established React, TypeScript, CSS Modules, native HTML,
-design token, dependency, and testing infrastructure.
+M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
-Documentation closure, protected integration, and post-merge validation
-remain pending.
+M03 — HTTP and Authentication is currently in progress.
 
-Following successful integration of `feature/shared-ui` and completion
-of M02 — Visual Foundation and Navigation, development will proceed
-with M03 — HTTP and Authentication.
-
-The next planned development branch is:
+The current development branch is:
 
 ```text
 feature/http-client
 ```
 
-This branch will establish the initial shared HTTP communication
-infrastructure using the native Fetch API.
+Its four implementation increments and initial real backend connectivity
+validation have been completed.
 
-Its technical responsibilities include:
+The implementation establishes:
 
-- Verified backend API contracts.
+- Native Fetch-based shared HTTP communication.
+- Relative API path handling.
+- Vite development API proxy.
 - Shared HTTP request construction.
-- Appropriate API path handling.
-- Development API proxy configuration.
 - JSON and empty response handling.
 - Form-encoded request support.
-- Multipart request support.
+- Native multipart request body support.
 - HTTP status and transport error representation.
+- Unexpected response handling.
 - Request cancellation.
-- CSRF-related request configuration.
+- Dynamic CSRF header support.
 - Automated HTTP infrastructure tests.
 - Actual local frontend and backend connectivity validation.
 
-The implementation should use native browser capabilities and the
-existing technology foundation whenever sufficient.
+These responsibilities were implemented without introducing additional
+dependencies or runtime migrations.
 
-The HTTP client must remain independent of shared UI components and
-feature-specific business behavior.
+Documentation closure, protected integration, and post-merge validation
+remain pending for the branch.
 
-Subsequent M03 development branches will introduce:
+#### Independent Backend Correction
+
+The initial real integration identified a backend security response
+inconsistency involving HTTP 403 and HTTP 401.
+
+The proposed backend correction is:
+
+```text
+fix/security-error-responses
+```
+
+It must be implemented independently of frontend changes.
+
+The preferred implementation order is:
+
+1. Complete the frontend HTTP Client branch.
+2. Implement and validate the independent backend correction.
+3. Preserve the original backend MVP tag.
+4. Establish the updated backend integration reference after review
+   and validation.
+5. Continue permanent frontend session authentication implementation.
+
+The correction is a backend contract responsibility.
+
+It does not currently justify introducing an additional frontend HTTP
+dependency, changing the frontend rendering strategy, or weakening
+the established security model.
+
+#### Remaining M03 Frontend Development
+
+| Branch                           | Primary Technical Responsibility     |
+| -------------------------------- | ------------------------------------ |
+| `feature/session-authentication` | Shared session lifecycle.            |
+| `feature/user-registration`      | Account registration interface.      |
+| `feature/protected-navigation`   | Session-aware navigation and access. |
+| `ci/e2e-foundation`              | Initial Playwright infrastructure.   |
+
+The subsequent M03 branches will introduce:
 
 - Session initialization.
-- Login and logout.
+- Permanent login and logout interactions.
 - Account registration.
 - CSRF lifecycle coordination.
+- Session reconciliation.
 - Session-aware navigation.
 - Protected route handling.
-- Initial Playwright infrastructure.
+- Initial browser-based end-to-end infrastructure.
 
 The existing shared Input, Button, LoadingIndicator, and ErrorState
 components should support applicable authentication interfaces.
+
+The shared HTTP infrastructure should be reused by its corresponding
+session and feature consumers.
 
 Additional form controls, component variants, and UI infrastructure
 should be introduced only when corresponding functional requirements
 justify them.
 
 The theme context remains independent of authentication and session state.
+
+Playwright adoption will require an explicit dependency and environment
+compatibility review.
+
+No Playwright version is currently pinned or installed.
 
 Any necessary dependency or runtime change must follow the established
 dependency governance process.
@@ -2627,6 +3882,7 @@ Significant technology changes should document:
 - Runtime and dependency compatibility.
 - Architectural implications.
 - Testing and validation requirements.
+- Backend integration implications.
 - Maintenance and security implications.
 
 Technology documentation must remain synchronized with actual dependency
@@ -2644,11 +3900,18 @@ implementation reference and validation context.
 Unchanged production asset sizes must not be interpreted as proof that
 unconsumed source code has no future production cost.
 
-Local validation, manual browser review, remote validation, and protected
-integration must remain distinguishable.
+Local validation, manual browser review, real backend integration,
+remote validation, and protected integration must remain distinguishable.
+
+Mocked HTTP testing must remain distinguishable from actual browser
+and backend communication.
 
 Historical dependency audit results must not be represented as current
 security guarantees.
+
+Backend contract inconsistencies must be addressed at their corresponding
+architectural boundary rather than concealed through unnecessary frontend
+technology changes.
 
 The approved technology stack provides an initial foundation rather than
 an irreversible constraint.
@@ -2657,11 +3920,12 @@ The project should remain capable of adopting newer development environments,
 compatible runtime versions, and justified improvements without unnecessary
 architectural restructuring.
 
-The Design Tokens and Shared UI implementations demonstrate incremental
-technology evolution through existing application and browser capabilities.
+The Design Tokens, Shared UI, and HTTP Client implementations demonstrate
+incremental technology evolution through existing application and browser
+capabilities.
 
-Neither implementation required expansion of the dependency inventory
-or replacement of the established development infrastructure.
+None of these implementations required expansion of the dependency
+inventory or replacement of the established development infrastructure.
 
 Additional technologies should be adopted when actual implementation
 requirements justify their maintenance and operational costs.
