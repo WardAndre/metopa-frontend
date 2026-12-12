@@ -3,14 +3,17 @@
 ## 1. Purpose and Testing Principles
 
 This document defines the testing strategy, automated validation, quality
-gates, manual review procedures, and acceptance criteria for the Metopa
-frontend MVP.
+gates, manual review procedures, regression responsibilities, and acceptance
+criteria for the Metopa frontend MVP.
 
 Testing prioritizes observable user behavior, reliable backend integration,
-maintainability, accessibility, and regression prevention.
+maintainability, accessibility, security, and regression prevention.
 
 This document is the primary reference for frontend test scenarios,
 coverage measurements, validation evidence, and quality requirements.
+
+Detailed architectural decisions, endpoint contracts, dependency versions,
+and implementation planning remain in their corresponding documents.
 
 Related documentation:
 
@@ -35,11 +38,13 @@ The testing strategy aims to:
 - Support accessible and responsive interface development.
 - Maintain reliable application navigation and presentation state.
 - Establish predictable reusable component behavior.
+- Establish consistent HTTP request and response handling.
+- Distinguish HTTP failures, transport failures, and cancellation.
 - Support reproducible builds and independent frontend evolution.
 
 ### 1.2. Testing Principles
 
-- Test observable behavior rather than unnecessary implementation details.
+- Test observable behavior and explicit public contracts.
 - Prefer deterministic and independently executable tests.
 - Introduce tests alongside corresponding implementation changes.
 - Cover successful and unsuccessful scenarios.
@@ -48,100 +53,115 @@ The testing strategy aims to:
 - Isolate tests from production data and infrastructure.
 - Preserve meaningful regression coverage.
 - Balance testing cost against implementation risk.
+- Complement controlled tests with real integration when appropriate.
 - Record only validation outcomes supported by actual evidence.
 
 Test quantity and coverage percentages are quality indicators rather than
 isolated implementation objectives.
 
 A passing automated suite does not independently establish complete
-functional, visual, accessibility, or security correctness.
+functional, visual, accessibility, integration, or security correctness.
+
+Mocked HTTP execution must remain distinguishable from actual network
+communication.
+
+Manual verification must remain distinguishable from automated end-to-end
+testing.
 
 ### 1.3. Current Implementation Context
 
 M01 — Technical Foundation was completed on December 3, 2026.
 
-Development is progressing through M02 — Visual Foundation and Navigation.
+M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
-| Branch                      | Status                                        |
-| --------------------------- | --------------------------------------------- |
-| `feature/application-shell` | Completed and integrated — PR #6              |
-| `feature/design-tokens`     | Completed and integrated — PR #7              |
-| `feature/shared-ui`         | Implementation validated; integration pending |
+Development is currently progressing through M03 — HTTP and Authentication.
 
-The Application Shell was integrated through pull request #6, with merge
-commit `3fa7fa5`.
+| Branch                      | Status                                          |
+| --------------------------- | ----------------------------------------------- |
+| `feature/application-shell` | Completed and integrated — PR #6                |
+| `feature/design-tokens`     | Completed and integrated — PR #7                |
+| `feature/shared-ui`         | Completed and integrated — PR #8                |
+| `feature/http-client`       | Implementation validated; documentation closure |
 
-The Design Tokens branch was integrated through pull request #7 on
-December 8, 2026.
+The integrated M02 branches established the following merge references:
 
-Its final branch commit is `e07d273`, and its merge commit is `f8ee835`.
+| Pull Request           | Merge Commit |
+| ---------------------- | ------------ |
+| #6 — Application Shell | `3fa7fa5`    |
+| #7 — Design Tokens     | `f8ee835`    |
+| #8 — Shared UI         | `a76394f`    |
+
+The Shared UI branch was integrated on December 9, 2026.
 
 Required pull request validation and post-merge continuous integration
 completed successfully.
 
-The latest validated Shared UI code reference is `8095882`.
+The latest validated HTTP client code reference is:
 
-The current automated testing foundation covers:
+```text
+dd04184 feat: support HTTP request formats and cancellation
+```
 
-- Application composition.
-- Shared layouts.
-- Client-side routing.
-- General and contextual navigation.
-- Structural accessibility.
-- Navigation focus management.
-- Theme preference resolution.
-- Browser preference persistence.
-- Provider lifecycle and cleanup.
-- Native theme selection.
-- Shared Button interactions.
-- Native Input and Select behavior.
-- Accessible field descriptions and errors.
-- Loading feedback.
-- Operational error presentation.
-- Empty content presentation.
+The consolidated local HTTP client validation completed successfully
+on December 11, 2026.
 
-The initial Shared UI implementation contributes 39 automated tests
-across six additional component test files.
+The current automated suite contains:
 
-Consolidated local automated validation was successfully executed on
-December 8, 2026, following manual browser review and removal of the
-temporary Shared UI development preview.
+| Scope                                         | Test Files | Passing Tests |
+| --------------------------------------------- | ---------: | ------------: |
+| Application composition, layouts, and routing |          5 |            34 |
+| Theme infrastructure                          |          2 |            21 |
+| Shared UI                                     |          6 |            39 |
+| Shared HTTP infrastructure                    |          3 |            52 |
+| **Total**                                     |     **16** |       **146** |
 
-All 94 automated tests across 13 test files passed.
+All 94 previously established automated tests remain passing.
 
-All 55 previously established automated tests remain passing.
+The six initial shared UI component implementation files and both shared
+HTTP implementation files achieved 100% coverage across the four
+reported V8 metrics.
 
-All six initial shared UI components achieved 100% coverage across
-the four reported V8 coverage metrics.
+Initial real backend integration was performed on December 10–11, 2026,
+against backend reference:
 
-The developer confirmed successful local manual browser review,
-including component presentation in Light, Dark, and System theme modes.
+```text
+backend-mvp-v0.1.0
+4bfc47e
+```
 
-All 21 queried CSS custom properties were available.
+The integration confirmed real HTTP communication, session authentication,
+CSRF handling, registration, logout, cancellation, transport failure
+classification, and connectivity recovery.
 
-Documentation closure, final documentation review, protected pull request
-integration, and post-merge validation remain pending for Shared UI.
+It also identified a backend security response inconsistency involving
+HTTP 403 and HTTP 401.
 
-HTTP integration, authentication, functional feature tests, and browser-based
-end-to-end testing remain planned.
+No permanent frontend or backend source code correction was required
+during the manual integration itself.
+
+The backend inconsistency requires a separate corrective implementation.
+
+Permanent frontend authentication, shared session state, protected navigation,
+feature-specific API operations, and automated browser-based end-to-end
+testing remain planned.
 
 ## 2. Testing Levels and Technology Stack
 
 ### 2.1. Testing Levels
 
-The frontend uses four complementary automated testing levels.
+The frontend testing strategy defines four complementary automated levels.
 
-| Level            | Responsibility                                    |
-| ---------------- | ------------------------------------------------- |
-| Unit             | Independently testable logic and transformations. |
-| Component        | Observable React interface behavior.              |
-| HTTP integration | Request construction and response interpretation. |
-| End-to-end       | Complete workflows in a real browser environment. |
+| Level            | Responsibility                                    | Current Status               |
+| ---------------- | ------------------------------------------------- | ---------------------------- |
+| Unit             | Independently testable logic and transformations. | Implemented                  |
+| Component        | Observable React interface behavior.              | Implemented                  |
+| HTTP integration | Request construction and response interpretation. | Shared transport implemented |
+| End-to-end       | Complete workflows in a real browser environment. | Planned                      |
 
 Routing, provider, and application composition tests are established
 specializations of component testing.
 
-Manual browser validation complements automated testing.
+Manual browser and real backend validation complement automated testing.
 
 No fixed testing pyramid ratio is required.
 
@@ -152,14 +172,16 @@ behavior, and risk.
 
 Unit tests should validate independently testable responsibilities such as:
 
-- Reader navigation and page ordering.
-- Reading position transformations.
-- Search parameters and pagination.
-- Form validation.
 - HTTP request construction.
+- Relative API path validation.
+- Response interpretation.
 - Error normalization.
 - Theme preference resolution.
+- Search parameters and pagination.
+- Form validation.
 - Session state transitions.
+- Reader navigation and page ordering.
+- Reading position transformations.
 - Reading progress coordination.
 
 Pure functions should be preferred when they improve implementation clarity
@@ -169,9 +191,9 @@ Unit tests must not require a running backend.
 
 ### 2.3. Component and Integration Testing
 
-Component tests should verify relevant rendering, semantics, user
-interactions, application state, loading states, error feedback, navigation,
-and confirmation behavior.
+Component tests verify relevant rendering, semantics, user interactions,
+application state, loading states, error feedback, navigation, and
+confirmation behavior.
 
 Routing integration tests exercise actual route configuration and shared
 layouts through React Router.
@@ -182,34 +204,46 @@ contract.
 Application composition tests verify that established providers, routing,
 layouts, and shared components work together.
 
-Shared UI component tests verify their observable behavior through
-explicit properties, native HTML semantics, accessible queries, and
-simulated user interactions.
+Shared UI tests exercise explicit component properties, native HTML
+semantics, accessible queries, and simulated user interactions.
 
-The shared components do not require application-level providers or
-backend services to execute their focused tests.
+ErrorState and EmptyState exercise their composition with the actual
+shared Button component.
 
-ErrorState and EmptyState tests exercise their composition with the
-actual shared Button rather than substituting an artificial action
-component.
-
-These tests remain independent of backend services.
+Focused shared component tests do not require application-level providers
+or backend services unless their explicit contracts require them.
 
 ### 2.4. HTTP Integration Testing
 
-HTTP integration tests will verify:
+The shared HTTP infrastructure is tested through controlled Fetch behavior
+using Vitest.
 
-- Request methods, paths, parameters, headers, and bodies.
-- Session-compatible credential behavior.
-- CSRF information.
-- Response parsing and error normalization.
-- Request cancellation.
-- Mutation safety and state reconciliation.
+Established transport testing responsibilities include:
 
-The initial strategy uses controlled Fetch responses.
+- HTTP methods, paths, parameters, headers, and bodies.
+- Same-origin credential configuration.
+- Explicit redirect handling.
+- JSON serialization.
+- Native form-encoded and multipart request bodies.
+- JSON and empty response contracts.
+- Native Response access.
+- HTTP error normalization.
+- Problem Details normalization.
+- Transport and response-body reading failures.
+- Dynamic CSRF header support.
+- Native request cancellation.
+
+Future feature HTTP integration tests must verify operation-specific
+request construction, state reconciliation, and contextual recovery.
 
 Mocked HTTP tests do not independently establish compatibility with the
 actual backend.
+
+Initial real backend connectivity was therefore validated separately using
+curl, Chrome DevTools, the Vite development proxy, and the actual shared
+HTTP client.
+
+The corresponding evidence is maintained in Section 8.14.
 
 ### 2.5. End-to-End Testing
 
@@ -218,13 +252,19 @@ the actual frontend, a pinned backend revision, and isolated test resources.
 
 Playwright is the selected E2E framework.
 
-Its implementation remains planned for M03 — HTTP and Authentication.
+Its implementation remains planned for:
+
+```text
+ci/e2e-foundation
+```
+
+This branch belongs to M03 — HTTP and Authentication.
 
 E2E tests should complement rather than indiscriminately duplicate unit
 and component tests.
 
-Temporary manual development previews do not establish automated
-end-to-end testing infrastructure.
+Temporary component previews and manual browser console integration
+do not constitute automated end-to-end testing infrastructure.
 
 ### 2.6. Established Testing Tools
 
@@ -244,17 +284,15 @@ for controlled routing tests.
 
 React Testing Library provides renderHook for focused provider testing.
 
-Vitest provides spies, mocks, browser global stubs, and lifecycle
-utilities.
+Vitest provides spies, mocks, browser global stubs, and lifecycle utilities.
 
-Testing Library user-event supports the existing native control
-interaction tests, including button activation, typing, keyboard
-interaction, and option selection.
+Native browser and Fetch-compatible objects are used where appropriate
+during HTTP testing.
 
-The Design Tokens and Shared UI implementations introduce no additional
-testing dependencies.
+The Design Tokens, Shared UI, and HTTP Client implementations introduce
+no additional testing dependencies.
 
-The authoritative technology baseline is maintained in
+The authoritative dependency inventory is maintained in
 [Technology Stack](./TECH_STACK.md).
 
 ### 2.7. Planned and Optional Tools
@@ -272,16 +310,19 @@ justify their adoption.
 Mandatory paid testing services, competing test runners, multiple E2E
 frameworks, and dedicated test management platforms are not required.
 
-The initial Shared UI implementation does not require Storybook,
+The established Shared UI implementation does not require Storybook,
 a separate component testing framework, or permanent component preview
 infrastructure.
+
+The HTTP client does not require an additional HTTP mocking library
+or a separate test runner.
 
 ## 3. Test Organization and Configuration
 
 ### 3.1. Test Organization
 
-Unit, component, provider, and routing integration tests remain colocated
-with their corresponding source files.
+Unit, component, provider, routing, and HTTP tests remain colocated
+with their corresponding source responsibilities.
 
 Current test locations:
 
@@ -298,6 +339,10 @@ src/
 │   │   └── AppRouter.test.tsx
 │   └── App.test.tsx
 ├── shared/
+│   ├── api/
+│   │   ├── httpClient.test.ts
+│   │   ├── httpError.test.ts
+│   │   └── httpRequestOptions.test.ts
 │   ├── theme/
 │   │   └── ThemeSelector.test.tsx
 │   └── ui/
@@ -317,10 +362,16 @@ src/
     └── setup.ts
 ```
 
-The current inventory contains thirteen automated test files.
+The current inventory contains sixteen automated test files.
 
-Each of the six general-purpose shared UI components has a colocated
-automated test file.
+Each of the six general-purpose shared UI components has a dedicated
+colocated automated test file.
+
+The shared HTTP infrastructure contains three test files associated
+with two production implementation modules.
+
+`httpRequestOptions.test.ts` separates request format and configuration
+scenarios from the primary HTTP client suite.
 
 SkipLink is exercised through routing integration tests.
 
@@ -332,7 +383,7 @@ when its behavior is appropriately covered by a higher-level test.
 Future feature tests should remain within their corresponding feature
 boundaries.
 
-Illustrative organization:
+Illustrative future organization:
 
 ```text
 src/features/discovery/
@@ -348,17 +399,19 @@ src/features/discovery/
     └── DiscoveryPage.test.tsx
 ```
 
-The example represents future feature organization rather than currently
-implemented discovery files.
+This example does not represent currently implemented discovery files.
 
 ### 3.2. Test Naming
 
-Preferred file naming conventions:
+Preferred test file naming conventions:
 
 - `*.test.ts`
 - `*.test.tsx`
 
-The configured test discovery also supports `*.spec.ts` and `*.spec.tsx`.
+The configured discovery pattern also supports:
+
+- `*.spec.ts`
+- `*.spec.tsx`
 
 Test descriptions use English and describe expected behavior.
 
@@ -381,6 +434,7 @@ Future functional examples include:
 ```text
 displays an empty state when no works are available
 prevents duplicate publication submissions
+preserves the session error state when the backend is unavailable
 ```
 
 Test names should remain understandable in terminal and CI reports.
@@ -389,12 +443,23 @@ Test names should remain understandable in terminal and CI reports.
 
 The established configuration is maintained in `vite.config.ts`.
 
+The HTTP Client branch adds the development API proxy while preserving
+the existing Vitest configuration.
+
 ```ts
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
   test: {
     globals: false,
     environment: 'jsdom',
@@ -411,15 +476,15 @@ export default defineConfig({
 })
 ```
 
-Vitest global test functions are disabled.
+Vitest global test functions remain disabled.
 
 Tests explicitly import the functions required by their implementation.
 
-The configuration has been preserved throughout Application Shell,
-Design Tokens, and Shared UI development.
+All HTTP test files are discovered through the existing test inclusion
+pattern.
 
-The shared UI test files are discovered through the existing test
-inclusion pattern.
+The Vite proxy supports real development integration but is not required
+for the mocked HTTP test suite.
 
 No additional test project, browser runner, worker configuration,
 coverage exclusion, or test-specific Vite plugin was required.
@@ -449,7 +514,8 @@ where practical.
 
 A centralized rendering abstraction has not been introduced.
 
-The initial Shared UI tests reuse the existing setup without modification.
+The Shared UI and HTTP client tests reuse the existing setup without
+modification.
 
 The availability of jest-dom does not imply that every conceivable
 DOM assertion is provided as a registered matcher.
@@ -460,8 +526,8 @@ Tests should use supported assertions or relevant native DOM properties.
 
 jsdom provides DOM functionality without launching a real browser.
 
-It supports component rendering, DOM assertions, controlled browser
-state, and simulated user interactions.
+It supports component rendering, DOM assertions, controlled browser state,
+and simulated user interactions.
 
 It does not establish actual browser layout, visual CSS correctness,
 complete browser history behavior, or real backend integration.
@@ -476,16 +542,26 @@ In particular, the Shared UI tests do not independently validate:
 - Actual assistive technology announcements.
 - Complete keyboard behavior across browser environments.
 
-Vitest has reported informational diagnostics regarding jsdom environment
+The HTTP tests do not independently validate:
+
+- Actual browser cookie handling.
+- Real network connectivity.
+- Vite proxy behavior.
+- Backend authentication filter behavior.
+- Actual multipart transmission.
+- Browser-specific transport diagnostics.
+- Production infrastructure behavior.
+
+Vitest reports informational diagnostics regarding jsdom environment
 initialization costs.
 
 These diagnostics do not represent test failures.
 
-The established isolation configuration remains unchanged.
+The existing isolation configuration remains unchanged.
 
-Alternative worker pools, including `vmThreads`, or reduced isolation
-should only be evaluated when reproducible performance limitations
-justify the change.
+Alternative worker pools, including `vmThreads`, reduced isolation,
+or specialized non-DOM test environments should only be evaluated
+when reproducible performance limitations justify the change.
 
 Reliable test isolation remains a priority.
 
@@ -532,11 +608,7 @@ Native shared controls should be identified through their accessible
 roles and names whenever appropriate.
 
 An accessible name may differ from a visually perceived string because
-the accessible name computation follows its own rules.
-
-Tests should evaluate the relevant accessible naming contract rather
-than assume that whitespace between separate rendered elements is
-always preserved identically.
+accessible name computation follows its own rules.
 
 ### 4.2. Assertion Strategy
 
@@ -555,31 +627,27 @@ Relevant examples include:
 - The effective document theme is updated.
 - A preference is persisted.
 - A form control receives its expected value.
-- A selected option is represented by native selection state.
 - A field description is associated with its control.
 - An optional interface action invokes its supplied callback.
+- An HTTP request uses the expected path and configuration.
+- An error preserves the actual HTTP response status.
+- A cancellation preserves the original reason.
 
 Focused component tests may verify delegated callback behavior.
 
-Application integration tests should verify the resulting application
-state.
+Application integration tests should verify the resulting application state.
 
 CSS class and document attribute assertions do not independently establish
 visual correctness.
 
-Native element state may be verified through supported DOM assertions
+Native selection state can be inspected through supported assertions
 or appropriately typed DOM properties.
 
-For example:
+Examples:
 
 ```tsx
 expect(select).toHaveValue('a')
 ```
-
-An option's native selection state can also be inspected through its
-`selected` property or an appropriate supported assertion.
-
-Illustrative assertion:
 
 ```tsx
 const option = screen.getByRole<HTMLOptionElement>('option', {
@@ -589,9 +657,6 @@ const option = screen.getByRole<HTMLOptionElement>('option', {
 expect(option.selected).toBe(true)
 ```
 
-These examples describe supported assertion approaches rather than
-a requirement to use identical syntax in every component test.
-
 Unsupported matchers must not be introduced under the assumption that
 they are available through jest-dom.
 
@@ -599,7 +664,7 @@ they are available through jest-dom.
 
 Focused routing tests use MemoryRouter and the actual ThemeProvider.
 
-The current rendering helper follows this approach:
+The established rendering helper follows this approach:
 
 ```tsx
 function renderRouter(initialPath: string) {
@@ -621,12 +686,12 @@ Tests rendering App must not introduce another router or ThemeProvider,
 because App already establishes both.
 
 ReaderLayout tests may remain focused on the layout itself because its
-dedicated color scheme is provided through CSS rather than shared context
-consumption.
+dedicated color scheme is provided through CSS rather than shared
+context consumption.
 
 ### 4.4. Provider Test Context
 
-The ThemeProvider tests exercise its public `useTheme()` contract.
+ThemeProvider tests exercise its public `useTheme()` contract.
 
 The established local helper follows this approach:
 
@@ -641,7 +706,7 @@ function renderTheme() {
 State changes not initiated through Testing Library interactions are
 coordinated through React's `act` when required.
 
-Tests should distinguish selected preference from effective theme.
+Tests distinguish selected preference from effective theme.
 
 Example assertions:
 
@@ -654,8 +719,7 @@ expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
 expect(window.localStorage.getItem('metopa.theme')).toBe('dark')
 ```
 
-Private provider implementation functions should not be exposed solely
-for testing.
+Private provider functions should not be exposed solely for testing.
 
 ### 4.5. Shared Theme Component Testing
 
@@ -718,6 +782,8 @@ Relevant isolation responsibilities include:
 - Browser history restoration where required.
 - Relevant document title and root attribute state.
 - Controlled time and randomness when applicable.
+- Independent HTTP response fixtures.
+- Fresh AbortController instances when required.
 
 Tests must not depend on execution order.
 
@@ -745,7 +811,7 @@ afterEach(() => {
 Unmounting the provider before restoring mocks allows subscription and
 document cleanup to execute against the corresponding test environment.
 
-The suite also establishes clean preference and document state before
+The suite establishes clean preference and document state before
 each test.
 
 Other theme-aware application, layout, and routing tests isolate browser
@@ -798,37 +864,55 @@ Illustrative route identifiers such as `example-work` and
 
 They do not identify actual backend resources.
 
-The initial shared UI component labels, descriptions, error messages,
-option values, and callbacks are local test data.
+Shared UI component labels, descriptions, error messages, option values,
+and callbacks remain local test data.
 
 They do not establish actual backend validation responses or supported
 domain enumerations.
 
-Future API fixtures must follow verified endpoint and response contracts.
+HTTP tests replace the Fetch boundary rather than mock the complete
+shared HTTP client.
 
-Initial HTTP integration tests may mock Fetch through Vitest.
+The primary HTTP client tests use a controlled Fetch mock with local
+setup and cleanup.
 
-Avoid mocking the complete feature API when its HTTP behavior is the
-responsibility under test.
+The established pattern is:
+
+```ts
+const fetchMock = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+```
+
+Native Response objects and request-related representations are used
+where appropriate.
+
+Mocked responses allow deterministic testing of HTTP statuses, content
+types, response bodies, and request failure scenarios.
+
+The Fetch mock must not remain active outside its intended test scope.
+
+A successful mocked request does not establish that the corresponding
+backend operation exists or accepts the provided representation.
 
 Request interception libraries may be introduced if actual testing
 complexity justifies them.
 
 ### 4.12. Shared UI Component Testing
 
-General-purpose shared UI components should be tested independently of
-application composition when their contracts do not require application
-context.
-
 Button, Input, Select, LoadingIndicator, ErrorState, and EmptyState do
 not require ThemeProvider, BrowserRouter, or a running backend for
 their focused automated tests.
 
-Shared visual values are resolved through CSS rather than through
-direct component consumption of theme context.
-
-The component tests should therefore not introduce an artificial theme
-provider solely to simulate ordinary component rendering.
+Shared visual values are resolved through CSS rather than through direct
+component consumption of theme context.
 
 Relevant testing techniques include:
 
@@ -846,23 +930,22 @@ Relevant testing techniques include:
 
 ErrorState and EmptyState reuse the actual shared Button.
 
-Their tests should evaluate contextual presentation and delegated actions
-rather than duplicate every assertion already maintained by the Button
-suite.
+Their tests evaluate contextual presentation and delegated actions
+rather than duplicate every assertion maintained by the Button suite.
 
-Consumer tests remain responsible for the feature-specific consequences
-of these interactions.
+Consumer tests remain responsible for feature-specific consequences.
 
-For example, a Button test may establish that an action callback is
-invoked, while an authentication test must establish that the resulting
-login operation follows the verified backend contract.
+A Button test may establish that an action callback is invoked.
+
+An authentication test must establish that the resulting login operation
+follows the verified backend contract.
 
 ### 4.13. Native Control and Dynamic Feedback Assertions
 
 Accessible names, descriptions, native properties, and contextual
-message roles should remain distinct testing responsibilities.
+message roles remain distinct testing responsibilities.
 
-For form controls, relevant assertions include:
+Relevant form control assertions include:
 
 ```tsx
 expect(input).toBeRequired()
@@ -871,14 +954,13 @@ expect(input).toHaveAccessibleDescription('Informe um e-mail válido.')
 expect(input).toHaveAttribute('aria-invalid', 'true')
 ```
 
-The exact expected description must reflect the corresponding
-component properties and rendered associations.
+The exact description must reflect the corresponding component
+properties and rendered associations.
 
-A field error should not be considered accessible solely because its
-text exists somewhere in the document.
+A field error is not necessarily accessible solely because its text
+exists somewhere in the document.
 
-The relevant association with the affected control must also be
-verified.
+The association with the affected control must also be verified.
 
 LoadingIndicator provides status semantics.
 
@@ -893,68 +975,154 @@ screen.getByRole('status')
 screen.getByRole('alert')
 ```
 
-Tests can establish that a message region exists, contains the expected
-content, and remains appropriately represented when its properties
-change.
+Tests can establish that message regions exist, contain the expected
+content, and remain appropriately represented when properties change.
 
 They cannot independently establish actual screen reader announcement
 timing or compatibility.
 
-Where a decorative element is excluded from the accessibility tree,
-tests may verify its explicit accessibility contract.
+Decorative elements should be evaluated according to their explicit
+accessibility contracts.
 
-Decorative CSS animation behavior remains a browser validation
-responsibility.
+CSS animation behavior remains a browser validation responsibility.
+
+### 4.14. HTTP Request and Response Assertions
+
+HTTP tests should verify the observable request supplied to Fetch.
+
+Relevant assertions include:
+
+- Normalized relative API path.
+- Explicit HTTP method.
+- Default request behavior.
+- Headers and caller-provided header preservation.
+- Same-origin credentials.
+- Redirect policy.
+- Serialized JSON body.
+- Native request body identity.
+- AbortSignal forwarding.
+- Number of Fetch invocations.
+
+The original request headers must not be mutated.
+
+Invalid request configuration should be rejected before Fetch is invoked.
+
+Native body tests must distinguish preservation of a FormData or
+URLSearchParams object from actual browser transmission.
+
+For example, a test may establish that a FormData object reaches Fetch
+without an explicitly assigned multipart content type.
+
+It does not thereby prove that a real backend received and processed
+the multipart request successfully.
+
+Response tests should verify:
+
+- Native Response identity where applicable.
+- Successful JSON interpretation.
+- Empty response behavior.
+- Actual HTTP status preservation.
+- Optional normalized Problem Details.
+- Unexpected response handling.
+- Preservation of underlying error causes.
+
+The generic type parameter of `httpJson<T>()` does not establish runtime
+schema validation.
+
+Transport tests must not assume that Fetch rejects solely because a
+response has an unsuccessful HTTP status.
+
+### 4.15. Cancellation Testing
+
+Cancellation tests must distinguish intentional request cancellation
+from ordinary transport failures.
+
+The shared HTTP client preserves the original cancellation reason
+when cancellation is detected.
+
+Tests should verify:
+
+- Signal forwarding.
+- Cancellation before request execution.
+- Cancellation during relevant asynchronous operations.
+- Preservation of the original cancellation reason.
+- Absence of inappropriate transport error conversion.
+
+For asynchronous cancellation assertions, the expected reason must
+be established before the asynchronous operation changes the signal state.
+
+Illustrative pattern:
+
+```ts
+const controller = new AbortController()
+const reason = new DOMException('Request cancelled', 'AbortError')
+
+controller.abort(reason)
+
+expect(controller.signal.reason).toBe(reason)
+```
+
+The actual shared HTTP tests exercise cancellation through the
+corresponding request and response handling scenarios.
+
+Cancellation of a browser request does not guarantee interruption
+of backend processing.
+
+Prevention of stale application state updates remains a responsibility
+of the consuming feature.
+
+Mutation cancellation must not be treated as proof that a backend
+mutation never executed.
 
 ## 5. Established Automated Test Scenarios
 
 ### 5.1. Current Test Inventory
 
-| Test File                   | Application Shell | Design Tokens | Shared UI |
-| --------------------------- | ----------------: | ------------: | --------: |
-| `App.test.tsx`              |                 2 |             3 |         3 |
-| `MainLayout.test.tsx`       |                 4 |             4 |         4 |
-| `ReaderLayout.test.tsx`     |                 2 |             2 |         2 |
-| `ManagementLayout.test.tsx` |                 4 |             4 |         4 |
-| `AppRouter.test.tsx`        |                21 |            21 |        21 |
-| `ThemeProvider.test.tsx`    |                 0 |            16 |        16 |
-| `ThemeSelector.test.tsx`    |                 0 |             5 |         5 |
-| `Button.test.tsx`           |                 0 |             0 |         9 |
-| `Input.test.tsx`            |                 0 |             0 |         8 |
-| `Select.test.tsx`           |                 0 |             0 |         8 |
-| `LoadingIndicator.test.tsx` |                 0 |             0 |         4 |
-| `ErrorState.test.tsx`       |                 0 |             0 |         5 |
-| `EmptyState.test.tsx`       |                 0 |             0 |         5 |
-| **Total**                   |            **33** |        **55** |    **94** |
+| Test File                    | Application Shell | Design Tokens | Shared UI | HTTP Client |
+| ---------------------------- | ----------------: | ------------: | --------: | ----------: |
+| `App.test.tsx`               |                 2 |             3 |         3 |           3 |
+| `MainLayout.test.tsx`        |                 4 |             4 |         4 |           4 |
+| `ReaderLayout.test.tsx`      |                 2 |             2 |         2 |           2 |
+| `ManagementLayout.test.tsx`  |                 4 |             4 |         4 |           4 |
+| `AppRouter.test.tsx`         |                21 |            21 |        21 |          21 |
+| `ThemeProvider.test.tsx`     |                 0 |            16 |        16 |          16 |
+| `ThemeSelector.test.tsx`     |                 0 |             5 |         5 |           5 |
+| `Button.test.tsx`            |                 0 |             0 |         9 |           9 |
+| `Input.test.tsx`             |                 0 |             0 |         8 |           8 |
+| `Select.test.tsx`            |                 0 |             0 |         8 |           8 |
+| `LoadingIndicator.test.tsx`  |                 0 |             0 |         4 |           4 |
+| `ErrorState.test.tsx`        |                 0 |             0 |         5 |           5 |
+| `EmptyState.test.tsx`        |                 0 |             0 |         5 |           5 |
+| `httpClient.test.ts`         |                 0 |             0 |         0 |          29 |
+| `httpError.test.ts`          |                 0 |             0 |         0 |           8 |
+| `httpRequestOptions.test.ts` |                 0 |             0 |         0 |          15 |
+| **Total**                    |            **33** |        **55** |    **94** |     **146** |
 
-The Design Tokens implementation adds 22 tests and extends relevant
-assertions in existing layout and routing tests.
+Implementation baseline:
 
-The Shared UI implementation adds 39 tests across six additional
-component test files.
-
-| Implementation Baseline | Test Files | Passing Tests | Additional Tests |
-| ----------------------- | ---------: | ------------: | ---------------: |
-| Technical Foundation    |          1 |             2 |                2 |
-| Application Shell       |          5 |            33 |               31 |
-| Design Tokens           |          7 |            55 |               22 |
-| Shared UI               |         13 |            94 |               39 |
+| Implementation       | Test Files | Passing Tests | Additional Tests |
+| -------------------- | ---------: | ------------: | ---------------: |
+| Technical Foundation |          1 |             2 |                2 |
+| Application Shell    |          5 |            33 |               31 |
+| Design Tokens        |          7 |            55 |               22 |
+| Shared UI            |         13 |            94 |               39 |
+| HTTP Client          |         16 |           146 |               52 |
 
 An unchanged test count does not imply that the corresponding test file
 remains unchanged.
 
-All thirteen test files passed in the latest consolidated local validation.
-
-All 55 previously established tests remain passing.
+All sixteen test files passed in the latest consolidated validation.
 
 ### 5.2. Application Composition
 
-The App suite preserves the original scenarios:
+The App suite contains three tests.
 
-- Render the Metopa heading.
-- Render the platform description.
+The original scenarios verify:
 
-The additional integration scenario verifies:
+- Rendering the Metopa heading.
+- Rendering the platform description.
+
+The additional theme integration scenario verifies:
 
 1. Initial system preference.
 2. Explicit dark preference selection.
@@ -968,46 +1136,46 @@ The additional integration scenario verifies:
 The scenario exercises the actual application composition, including
 ThemeProvider and BrowserRouter.
 
-The initial Shared UI implementation does not alter the application
-composition or introduce additional production routes.
+The Shared UI and HTTP Client implementations introduce no additional
+permanent application routes.
 
 ### 5.3. Shared Layout Tests
 
-The MainLayout suite contains four tests covering its general navigation,
-semantic content structure, matched content, and relevant header behavior.
+MainLayout contains four tests covering general navigation, semantic
+content structure, matched content, and relevant header behavior.
 
-The ManagementLayout suite contains four tests covering contextual
-navigation, matched child content, return navigation, and Studio
-active-section behavior.
+ManagementLayout contains four tests covering contextual navigation,
+matched child content, return navigation, and Studio active-section
+behavior.
 
 Main and Management header assertions include the accessible theme
 preference control.
 
-The ReaderLayout suite contains two tests covering matched reading and
-preview content within the primary semantic content region.
+ReaderLayout contains two tests covering matched reading and preview
+content within the primary semantic content region.
 
-Routing integration tests additionally verify the absence of the general
-header, application navigation, management navigation, skip link, and
-ThemeSelector from reader routes.
+Routing integration tests additionally verify the absence of the
+general header, application navigation, management navigation, skip link,
+and ThemeSelector from reader routes.
 
-Actual dark reader rendering is a browser validation responsibility.
+Actual dark reader rendering remains a browser validation responsibility.
 
 ### 5.4. Routing Test Distribution
 
-| Test Group                           | Tests |
-| ------------------------------------ | ----: |
-| Main Layout routes                   |     5 |
-| Reader Layout routes                 |     2 |
-| Management Layout routes             |     6 |
-| Unknown routes                       |     2 |
-| Navigation between layouts           |     1 |
-| Keyboard-accessible skip links       |     3 |
-| Search parameter focus preservation  |     1 |
-| Keyboard recovery from unknown route |     1 |
-| **Total**                            |    21 |
+| Test Group                           |  Tests |
+| ------------------------------------ | -----: |
+| Main Layout routes                   |      5 |
+| Reader Layout routes                 |      2 |
+| Management Layout routes             |      6 |
+| Unknown routes                       |      2 |
+| Navigation between layouts           |      1 |
+| Keyboard-accessible skip links       |      3 |
+| Search parameter focus preservation  |      1 |
+| Keyboard recovery from unknown route |      1 |
+| **Total**                            | **21** |
 
-The current suite exercises actual route matching and layout composition
-rather than mocked navigation functions.
+The suite exercises actual route matching and layout composition rather
+than mocked navigation functions.
 
 ### 5.5. Route Test Matrix
 
@@ -1037,10 +1205,10 @@ Representative unknown route scenarios:
 | `/studio/unknown` | Página não encontrada | Main   |
 
 Route tests verify structural presentation rather than completed feature
-behavior or backend resource availability.
+behavior, authentication, authorization, or backend resource availability.
 
-The temporary Shared UI development preview does not constitute an
-additional application route or MVP screen.
+Neither the temporary Shared UI preview nor manual HTTP console testing
+constitutes an additional permanent application route.
 
 ### 5.6. Navigation and Accessibility Scenarios
 
@@ -1060,7 +1228,7 @@ Established navigation assertions cover:
 
 Document title conventions:
 
-| Context | Expected Title Format  |
+| Context | Expected Title         |
 | ------- | ---------------------- |
 | Home    | `Metopa`               |
 | Other   | `Page title \| Metopa` |
@@ -1106,11 +1274,11 @@ The main content region uses the established identifier and negative
 tab index.
 
 Visual concealment, focused presentation, and actual browser keyboard
-behavior require manual or browser-based validation.
+behavior require browser validation.
 
 ### 5.8. ThemeProvider Test Scenarios
 
-The ThemeProvider suite contains 16 test cases.
+The ThemeProvider suite contains sixteen tests.
 
 | Scenario                                          | Expected Behavior                                |
 | ------------------------------------------------- | ------------------------------------------------ |
@@ -1131,15 +1299,14 @@ The ThemeProvider suite contains 16 test cases.
 | Previously established document theme             | Restore the previous attribute during cleanup.   |
 | Context access outside the provider               | Throw an explicit composition error.             |
 
-The tests exercise the actual provider through its public context
-contract.
+The tests exercise the actual provider through its public context contract.
 
 Recoverable browser capability limitations remain distinct from invalid
 application composition.
 
 ### 5.9. ThemeSelector Test Scenarios
 
-The ThemeSelector suite contains five test cases.
+The ThemeSelector suite contains five tests.
 
 | Scenario                     | Expected Behavior                                   |
 | ---------------------------- | --------------------------------------------------- |
@@ -1151,34 +1318,32 @@ The ThemeSelector suite contains five test cases.
 
 The native control is identified through its accessible name `Tema`.
 
-Routing and layout tests verify the appropriate placement of the selector.
+Routing and layout tests verify appropriate selector placement.
 
-Both public reading and creator preview omit the selector.
+Public reading and creator preview omit the selector.
 
-The introduction of the general-purpose Select component does not
-replace or modify the established ThemeSelector tests.
+The general-purpose Select implementation does not replace or modify
+the established ThemeSelector tests.
 
 ### 5.10. Shared UI Component Test Scenarios
 
-The initial Shared UI implementation establishes six focused component
-test suites.
+| Component        |  Tests | Latest Result |
+| ---------------- | -----: | ------------- |
+| Button           |      9 | Passed        |
+| Input            |      8 | Passed        |
+| Select           |      8 | Passed        |
+| LoadingIndicator |      4 | Passed        |
+| ErrorState       |      5 | Passed        |
+| EmptyState       |      5 | Passed        |
+| **Total**        | **39** | **Passed**    |
 
-| Component        | Tests | Latest Result |
-| ---------------- | ----: | ------------- |
-| Button           |     9 | Passed        |
-| Input            |     8 | Passed        |
-| Select           |     8 | Passed        |
-| LoadingIndicator |     4 | Passed        |
-| ErrorState       |     5 | Passed        |
-| EmptyState       |     5 | Passed        |
-| **Total**        |    39 | Passed        |
+All six suites passed during the original Shared UI validation and
+subsequent HTTP Client regression validation.
 
-All six suites passed in the consolidated December 8, 2026, validation.
+Detailed component contracts and visual conventions are maintained in
+[Design System](./DESIGN_SYSTEM.md).
 
-Detailed component property contracts and visual conventions are
-maintained in [Design System](./DESIGN_SYSTEM.md).
-
-#### Button Test Scenarios
+#### Button
 
 Test file:
 
@@ -1186,9 +1351,7 @@ Test file:
 src/shared/ui/Button/Button.test.tsx
 ```
 
-The Button suite contains nine tests.
-
-The recorded test descriptions are:
+The nine recorded test descriptions are:
 
 1. `renders an accessible button`
 2. `uses button as the default type`
@@ -1200,59 +1363,38 @@ The recorded test descriptions are:
 8. `supports keyboard activation`
 9. `supports additional native button properties`
 
-The corresponding responsibilities are:
+The suite verifies accessible rendering, native button semantics,
+interaction handling, default non-submit behavior, explicit submission,
+disabled and loading states, keyboard activation, and additional
+native properties.
 
-| Scenario                 | Expected Behavior                                |
-| ------------------------ | ------------------------------------------------ |
-| Accessible rendering     | Expose a native button with an accessible name.  |
-| Default button type      | Use `type="button"` when no type is supplied.    |
-| Click interaction        | Invoke the supplied action callback.             |
-| Disabled state           | Prevent ordinary activation.                     |
-| Loading state            | Display loading feedback and prevent activation. |
-| Default form behavior    | Avoid unintended form submission.                |
-| Explicit form submission | Submit when configured with `type="submit"`.     |
-| Keyboard activation      | Preserve native keyboard interaction.            |
-| Additional native props  | Preserve supported native button properties.     |
+The loading scenario also verifies the disabled state and applicable
+`aria-busy` contract.
 
-The loading scenario also concerns the native disabled state and
-the `aria-busy` accessibility contract.
+The initial focused execution identified a difference between expected
+and computed accessible names.
 
-The component preserves its action content while appending loading
-feedback.
-
-The initial focused execution identified a mismatch between the expected
-accessible name and the name computed in the test environment.
-
-The expected name was:
+Expected:
 
 ```text
 Entrar (Carregando…)
 ```
 
-The computed accessible name was:
+Computed:
 
 ```text
 Entrar(Carregando…)
 ```
 
-The visible DOM contained the action content and a separate loading
-message span.
+The expectation was adjusted to reflect accessible name computation
+while preserving meaningful loading and interaction assertions.
 
-The test expectation was adjusted to account for the observed accessible
-name computation while preserving the intended loading feedback and
-interaction assertions.
+All nine tests subsequently passed.
 
-The subsequent focused execution passed all nine tests.
+Operation lifecycle management and duplicate mutation prevention remain
+consumer responsibilities.
 
-The recorded failure does not establish that visible loading feedback
-was absent or that native disabled behavior failed.
-
-The Button suite verifies component-level interaction behavior.
-
-Actual operation lifecycle management, backend mutation safety, and
-duplicate submission prevention remain consumer responsibilities.
-
-#### Input Test Scenarios
+#### Input
 
 Test file:
 
@@ -1260,43 +1402,27 @@ Test file:
 src/shared/ui/Input/Input.test.tsx
 ```
 
-The Input suite contains eight tests.
-
-The established component testing responsibilities include:
+The eight-test suite covers:
 
 - Accessible text input rendering.
 - Associated visible labels.
 - Automatically generated and explicit identifiers.
 - Relevant native references.
 - Description and error associations.
-- Native required and disabled behavior.
-- Additional native input properties.
+- Required and disabled behavior.
+- Additional native properties.
 - Controlled and uncontrolled input behavior.
 
-The recorded execution explicitly confirms the accessible text input
-rendering scenario and the complete eight-test suite.
-
-The responsibilities listed above summarize the component validation
-scope rather than reproduce an independently captured list of all eight
-exact test descriptions.
+These responsibilities summarize the established scope rather than
+reproduce all eight exact test descriptions.
 
 Input uses the native HTML `input` element.
 
-Its field descriptions and errors must remain associated with the
-corresponding control.
-
 A supplied error establishes the applicable invalid-state representation.
-
-Consumer-provided native field properties remain part of the public
-component contract.
 
 The component does not determine feature-specific validation rules.
 
-Tests of authentication, registration, work metadata, and other
-functional forms must independently verify their actual validation
-and operation behavior.
-
-#### Select Test Scenarios
+#### Select
 
 Test file:
 
@@ -1304,9 +1430,7 @@ Test file:
 src/shared/ui/Select/Select.test.tsx
 ```
 
-The Select suite contains eight tests.
-
-The recorded test descriptions are:
+The eight recorded test descriptions are:
 
 1. `renders an accessible selection control with options`
 2. `generates unique identifiers for different selects`
@@ -1317,48 +1441,24 @@ The recorded test descriptions are:
 7. `supports uncontrolled selection interactions`
 8. `supports controlled selection values`
 
-The corresponding responsibilities are:
-
-| Scenario                | Expected Behavior                                    |
-| ----------------------- | ---------------------------------------------------- |
-| Accessible rendering    | Expose the native control and available options.     |
-| Generated identifiers   | Distinguish separate rendered controls.              |
-| Explicit identifiers    | Preserve supplied identifiers and native references. |
-| Description and errors  | Associate contextual feedback with the control.      |
-| Required and disabled   | Preserve native control state.                       |
-| Additional native props | Preserve supported native select properties.         |
-| Uncontrolled selection  | Update native selection and invoke change behavior.  |
-| Controlled selection    | Reflect the supplied controlled value.               |
-
-The component accepts native option content.
-
-Its focused tests do not establish the correctness of future backend
-enumeration values or domain-specific selection requirements.
-
-The initial focused execution of the Input and Select suites identified
-one Select assertion failure:
+The initial combined Input and Select execution identified an unavailable
+assertion matcher:
 
 ```text
 Invalid Chai property: toBeSelected
 ```
 
-The failure occurred after the uncontrolled selection interaction.
-
-The preceding assertions verified the selected value and invocation
-of the change callback.
-
-The unavailable `toBeSelected` matcher was replaced with a supported
-selection-state assertion.
+The matcher was replaced with a supported native selection-state
+assertion.
 
 No additional assertion library was required.
 
-The subsequent focused execution passed all sixteen tests across
-the Input and Select suites.
+All sixteen Input and Select tests subsequently passed.
 
-The recorded failure concerned the assertion mechanism rather than
-a demonstrated failure of native selection behavior.
+The Select tests do not establish the correctness of future backend
+enumeration values or domain-specific option requirements.
 
-#### LoadingIndicator Test Scenarios
+#### LoadingIndicator
 
 Test file:
 
@@ -1366,44 +1466,28 @@ Test file:
 src/shared/ui/LoadingIndicator/LoadingIndicator.test.tsx
 ```
 
-The LoadingIndicator suite contains four tests.
-
-The recorded test descriptions are:
+The four recorded test descriptions are:
 
 1. `renders an accessible status with the default message`
 2. `supports a custom loading message`
 3. `updates the message while preserving the status region`
 4. `hides the decorative spinner from assistive technologies`
 
-The corresponding responsibilities are:
-
-| Scenario           | Expected Behavior                                  |
-| ------------------ | -------------------------------------------------- |
-| Default status     | Expose the default loading message through status. |
-| Custom message     | Display contextual loading information.            |
-| Message updates    | Preserve the status region while updating content. |
-| Decorative spinner | Exclude the spinner from the accessibility tree.   |
-
-The default loading message is:
+Default message:
 
 ```text
 Carregando…
 ```
 
-The component provides `role="status"` for its message region.
+The suite establishes status semantics, custom messages, message region
+preservation, and decorative spinner accessibility behavior.
 
 The decorative spinner uses `aria-hidden="true"`.
 
-Preserving the status element during message updates supports
-appropriate live-region behavior.
+Actual animation, reduced-motion rendering, and screen reader
+announcements remain separate browser validation responsibilities.
 
-The automated tests do not independently verify actual announcements
-in screen reader environments.
-
-The CSS spinner animation and its reduced-motion adaptation are
-outside the current DOM-based component testing scope.
-
-#### ErrorState Test Scenarios
+#### ErrorState
 
 Test file:
 
@@ -1411,7 +1495,21 @@ Test file:
 src/shared/ui/ErrorState/ErrorState.test.tsx
 ```
 
-The ErrorState suite contains five tests.
+The five-test suite covers default error presentation, custom titles
+and messages, alert semantics, optional recovery actions, delegated
+callbacks, and applicable message region behavior.
+
+Default title:
+
+```text
+Não foi possível concluir a operação
+```
+
+The component requires a contextual message.
+
+Its optional action composes the shared Button with primary presentation.
+
+Interactive recovery actions remain outside the alert message region.
 
 The recorded execution explicitly confirms the scenario:
 
@@ -1419,46 +1517,10 @@ The recorded execution explicitly confirms the scenario:
 renders the default title and an accessible error message
 ```
 
-All five tests passed.
-
-The established component testing responsibilities include:
-
-- Default contextual error presentation.
-- Consumer-provided error titles and messages.
-- Appropriate alert semantics.
-- Optional recovery action presentation.
-- Delegation of recovery behavior to the supplied callback.
-- Relevant message region behavior.
-
-These responsibilities describe the component testing scope rather
-than a verbatim inventory of the five individual test descriptions.
-
-The default title is:
-
-```text
-Não foi possível concluir a operação
-```
-
-ErrorState requires a contextual message.
-
-It may receive an optional action containing a label and callback.
-
-The message uses `role="alert"`.
-
-The optional action composes the shared Button with primary
-presentation.
-
-Interactive recovery actions remain outside the alert message region.
-
-The component tests verify presentation and applicable interaction
-contracts.
-
-They do not verify HTTP error classification, actual request retry
+The suite does not establish actual HTTP classification, request retry
 behavior, mutation safety, or successful operation recovery.
 
-These remain responsibilities of the consuming feature.
-
-#### EmptyState Test Scenarios
+#### EmptyState
 
 Test file:
 
@@ -1466,7 +1528,21 @@ Test file:
 src/shared/ui/EmptyState/EmptyState.test.tsx
 ```
 
-The EmptyState suite contains five tests.
+The five-test suite covers default empty content presentation,
+custom titles and messages, status semantics, optional actions,
+delegated callbacks, and applicable message region behavior.
+
+Default title:
+
+```text
+Nenhum conteúdo encontrado
+```
+
+The component requires a contextual message.
+
+Its optional action composes the shared Button with secondary presentation.
+
+Interactive actions remain outside the status message region.
 
 The recorded execution explicitly confirms the scenario:
 
@@ -1474,101 +1550,299 @@ The recorded execution explicitly confirms the scenario:
 renders the default title and an accessible status message
 ```
 
-All five tests passed.
-
-The established component testing responsibilities include:
-
-- Default empty content presentation.
-- Consumer-provided titles and messages.
-- Appropriate status semantics.
-- Optional contextual action presentation.
-- Delegation of contextual behavior to the supplied callback.
-- Relevant message region behavior.
-
-These responsibilities describe the component testing scope rather
-than a verbatim inventory of the five individual test descriptions.
-
-The default title is:
-
-```text
-Nenhum conteúdo encontrado
-```
-
-EmptyState requires a contextual message.
-
-It may receive an optional action containing a label and callback.
-
-The message uses `role="status"`.
-
-The optional action composes the shared Button with secondary
-presentation.
-
-Interactive actions remain outside the status message region.
-
-An empty content result must remain distinguishable from an
-operational error.
-
-The component tests do not independently establish that a backend
-request succeeded or returned an empty collection.
+A legitimate empty result remains distinct from an operational failure.
 
 The consuming feature determines the actual resource state.
 
 #### Shared UI Test Boundaries
 
 The six component suites establish focused presentation and interaction
-coverage.
+coverage without requiring backend services or application providers.
 
-They do not require additional application providers, backend services,
-database connectivity, or browser binaries.
+Consumer tests remain responsible for:
 
-Component tests should not be expanded to duplicate unrelated
-functional feature behavior.
-
-Consumers must verify their actual responsibilities, including:
-
-- Field validation rules.
+- Feature-specific validation.
 - Submission orchestration.
 - Session and authentication behavior.
-- HTTP request lifecycle.
+- HTTP operation lifecycle.
 - Error interpretation.
-- Recovery action consequences.
-- Duplicate operation prevention.
+- Recovery consequences.
+- Duplicate mutation prevention.
 - Resource state reconciliation.
 - Feature-level focus management.
-- Actual responsive component composition.
+- Actual responsive composition.
 
 ### 5.11. Current Automated Validation Boundaries
 
-The current suite establishes confidence in application composition,
-routing, shared layouts, navigation, structural accessibility, theme
-management, native controls, accessible field feedback, loading
-presentation, and contextual interface states.
+The current suite establishes confidence in:
 
-It does not establish:
+- Application composition and routing.
+- Shared layouts and navigation.
+- Structural accessibility.
+- Theme management.
+- Native controls and accessible field feedback.
+- Loading and contextual interface states.
+- Shared HTTP request construction.
+- Response interpretation.
+- Error normalization.
+- Request cancellation.
 
-- Actual browser light and dark color rendering.
+It does not independently establish:
+
+- Actual browser light and dark rendering.
 - Responsive layout correctness.
 - Native control appearance across browsers.
 - Focus indicator geometry or visibility.
 - Actual interactive target dimensions.
 - Complete component-state contrast.
-- Actual CSS animation presentation.
-- Reduced-motion behavior in every supported environment.
+- Actual animation and reduced-motion behavior.
 - Forced-colors rendering.
 - Complete screen reader compatibility.
-- Actual live-region announcement behavior.
-- Authentication or authorization correctness.
-- Backend resource retrieval.
+- Real backend authentication or authorization correctness.
+- Actual browser session cookie behavior.
+- Real multipart file transmission.
 - Complete functional user journeys.
 - Production deployment readiness.
 
-The current 94 tests are not browser-based E2E tests.
+The current 146 automated tests are not browser-based E2E tests.
 
-The six initial shared UI components are not yet consumed by functional
-production screens.
+The six shared UI components and shared HTTP client are not yet consumed
+by permanent functional application screens.
 
-Their isolated test results do not replace validation of their future
-feature-level composition.
+Their isolated results do not replace validation of future feature-level
+composition.
+
+### 5.12. Shared HTTP Automated Test Scenarios
+
+The HTTP Client implementation introduces three focused automated suites.
+
+| Test File                    |  Tests | Latest Result |
+| ---------------------------- | -----: | ------------- |
+| `httpClient.test.ts`         |     29 | Passed        |
+| `httpError.test.ts`          |      8 | Passed        |
+| `httpRequestOptions.test.ts` |     15 | Passed        |
+| **Total**                    | **52** | **Passed**    |
+
+The suites exercise two production implementation files:
+
+```text
+src/shared/api/httpClient.ts
+src/shared/api/httpError.ts
+```
+
+The production contracts are documented in
+[API Integration](./API_INTEGRATION.md).
+
+The following scenarios describe the established testing scope.
+
+They are not presented as a verbatim inventory of every individual
+test description.
+
+#### HTTP Request Infrastructure
+
+The `httpRequest()` scenarios verify:
+
+- Default GET method.
+- Default Accept header.
+- Same-origin credentials.
+- Explicit redirect rejection configuration.
+- Native Response return behavior.
+- Explicit request method preservation.
+- Caller-provided request body preservation.
+- Custom header preservation.
+- Caller-provided Accept header preservation.
+- Query parameter preservation.
+- Original header object preservation.
+- Native unsuccessful HTTP responses.
+- Transport error normalization.
+- Preservation of transport failure causes.
+- Absence of automatic request retries.
+- Rejection of unsupported request paths.
+- Preservation of cancellation reasons.
+
+Representative rejected paths include:
+
+```text
+/works
+https://example.com/api/works
+//example.com/api/works
+/api/../login
+/api/%2e%2e/login
+```
+
+The tests establish the expected application request boundary rather
+than backend authorization.
+
+#### JSON Response Handling
+
+The `httpJson<T>()` scenarios verify:
+
+- Successful JSON responses.
+- Recognized JSON media types.
+- Media type parameters and normalization.
+- Rejection of empty successful responses.
+- Rejection of incompatible successful response content types.
+- Rejection of malformed JSON.
+- Normalization of unsuccessful HTTP responses.
+- Preservation of actual HTTP status.
+- Structured Problem Details handling.
+- Empty error bodies.
+- Non-JSON error bodies.
+- Invalid JSON error bodies.
+- Unrecognized JSON error structures.
+- Failure to read a successful response body.
+- Failure to read an unsuccessful response body.
+- Preservation of cancellation during body reading.
+
+A successful JSON parse does not independently establish that the
+result conforms to a feature-specific TypeScript schema.
+
+#### Empty Response Handling
+
+The `httpVoid()` scenarios verify:
+
+| Scenario                      | Expected Behavior                |
+| ----------------------------- | -------------------------------- |
+| Empty HTTP 200 response       | Resolve without a return value.  |
+| HTTP 204 response             | Resolve without a return value.  |
+| Successful non-empty response | Reject with `HttpResponseError`. |
+
+Real login and logout operations were subsequently validated against
+the empty response contract.
+
+#### HTTP Error Representations
+
+The `httpError.test.ts` suite contains eight tests.
+
+Its responsibilities include:
+
+- Preservation of the actual HTTP status.
+- Normalization of recognized Problem Details fields.
+- Removal of unexpected fields.
+- Support for partially populated problem information.
+- Rejection of invalid status representations.
+- Rejection of unsupported problem structures.
+
+Normalized Problem Details may contain:
+
+```ts
+interface ProblemDetails {
+  type?: string
+  title?: string
+  status?: number
+  detail?: string
+  instance?: string
+}
+```
+
+The actual HTTP response status remains authoritative.
+
+A malformed or missing error payload does not eliminate the underlying
+HTTP failure.
+
+#### Request Formats and Additional Options
+
+The `httpRequestOptions.test.ts` suite contains fifteen tests.
+
+Its established responsibilities include:
+
+- JSON request serialization.
+- Default JSON content type assignment.
+- Explicit content type preservation.
+- Handling supported falsy JSON values.
+- Rejection of conflicting native and JSON body configurations.
+- Rejection of unsupported JSON serialization results.
+- Propagation of JSON serialization failures.
+- Preservation of native URLSearchParams bodies.
+- Preservation of native FormData bodies.
+- Dynamic CSRF header configuration.
+- Native request option forwarding.
+- Additional cancellation and response media type scenarios.
+
+The shared HTTP client must not:
+
+- Forward its custom JSON option to Fetch.
+- Assign a JSON content type indiscriminately to native request bodies.
+- Manually generate multipart boundaries.
+- Convert request configuration errors into ordinary transport errors.
+- Convert intentional cancellation into a transport failure.
+
+The automated request format tests establish native body handling.
+
+Actual multipart upload transmission remains subject to creator
+feature integration validation.
+
+#### HTTP Error Classification
+
+The implemented shared error representations are:
+
+| Representation               | Responsibility                                                            |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `HttpError`                  | Unsuccessful HTTP response interpreted by a higher-level client function. |
+| `HttpTransportError`         | Non-cancellation Fetch execution failure.                                 |
+| `HttpResponseError`          | Unexpected response from an otherwise successful HTTP operation.          |
+| Original cancellation reason | Intentional request cancellation.                                         |
+
+The low-level `httpRequest()` function returns unsuccessful native HTTP
+responses rather than automatically normalizing them into `HttpError`.
+
+The shared client does not render messages, navigate, invalidate sessions,
+or implement feature-specific retry policies.
+
+### 5.13. HTTP Test Correction History
+
+During the Response Handling and Error Normalization increment, the
+initial focused execution reported:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files         |      2 |
+| Passing tests      |     36 |
+| Failing tests      |      1 |
+| Execution duration | 4.57 s |
+
+The failing scenario concerned cancellation while reading a response body.
+
+The assertion initially evaluated `controller.signal.reason` before
+the asynchronous cancellation assigned its value.
+
+The resulting expectation was therefore not synchronized with the
+actual cancellation operation.
+
+The correction established an explicit cancellation reason before the
+asynchronous response-body reading scenario and reused that reason
+when aborting the signal.
+
+The corrected assertion preserved the requirement that the original
+cancellation reason must be propagated.
+
+During a subsequent partial test-file replacement, a missing closing
+delimiter caused a formatting and parsing failure.
+
+The complete test file was restored with the required test group
+closure.
+
+No production HTTP behavior needed to be weakened or changed to resolve
+these test correction issues.
+
+The corrected focused execution reported:
+
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |      2 |
+| Tests passed       |     37 |
+| Tests failed       |      0 |
+| Execution duration | 5.27 s |
+
+The consolidated suite subsequently passed all 131 tests.
+
+Following the Request Formats, Cancellation and CSRF increment, all
+52 shared HTTP tests passed.
+
+The final consolidated validation passed all 146 tests.
+
+This history demonstrates the importance of distinguishing production
+defects from asynchronous assertion errors and source editing mistakes.
 
 ## 6. Code Coverage Strategy and Baselines
 
@@ -1584,10 +1858,10 @@ npm run test:coverage
 
 The report includes statement, branch, function, and line coverage.
 
-Production TypeScript and React files are included, including production
+Production TypeScript and React files are included, including source
 files that have not yet been exercised.
 
-The established exclusions are:
+Established exclusions:
 
 - Test files.
 - Shared test initialization.
@@ -1595,16 +1869,16 @@ The established exclusions are:
 
 CSS files remain outside the current V8 measurement scope.
 
-High TypeScript coverage does not establish visual correctness.
-
-The shared UI component implementation files participate in the
+The shared UI and HTTP implementation files participate in the
 existing coverage configuration.
 
 No additional inclusion or exclusion rule was introduced.
 
-Coverage can therefore include shared component source files even
-when those components have not yet been imported into the production
-application tree.
+Coverage may include production source files that are not yet imported
+into the production application tree.
+
+High TypeScript coverage does not establish visual correctness,
+complete runtime correctness, or backend security.
 
 ### 6.2. Coverage Reports
 
@@ -1616,7 +1890,7 @@ application tree.
 
 Generated coverage reports are excluded from version control.
 
-On macOS, open the generated HTML report using:
+On macOS, open the HTML report using:
 
 ```bash
 open coverage/index.html
@@ -1654,50 +1928,59 @@ Thresholds may be introduced later when they provide meaningful regression
 safeguards.
 
 The current high coverage baseline does not establish a mandatory
-requirement that every future implementation achieve identical
+requirement for every future implementation to achieve identical
 percentages.
-
-Coverage targets must remain subordinate to meaningful behavioral
-validation.
 
 ### 6.4. Historical Coverage Evolution
 
-| Implementation Stage       | Statements | Branches | Functions |  Lines |
-| -------------------------- | ---------: | -------: | --------: | -----: |
-| Technical Foundation       |        50% |     100% |      100% |    50% |
-| Initial Routes             |     88.88% |     100% |      100% | 88.88% |
-| Application Shell          |     95.45% |   87.50% |      100% | 95.45% |
-| Theme Management           |     96.55% |   91.30% |      100% | 96.49% |
-| Theme Preference Control   |     98.36% |   95.65% |      100% | 98.33% |
-| Consolidated Design Tokens |     98.36% |   95.65% |      100% | 98.33% |
-| Shared Button              |     98.41% |   96.96% |      100% | 98.38% |
-| Shared Form Controls       |     98.70% |   98.52% |      100% | 98.68% |
-| Shared LoadingIndicator    |     98.71% |   98.55% |      100% | 98.70% |
-| Shared Interface States    |     98.75% |   98.66% |      100% | 98.73% |
-| Consolidated Shared UI     |     98.75% |   98.66% |      100% | 98.73% |
+| Implementation Stage                  | Statements | Branches | Functions |  Lines |
+| ------------------------------------- | ---------: | -------: | --------: | -----: |
+| Technical Foundation                  |        50% |     100% |      100% |    50% |
+| Initial Routes                        |     88.88% |     100% |      100% | 88.88% |
+| Application Shell                     |     95.45% |   87.50% |      100% | 95.45% |
+| Theme Management                      |     96.55% |   91.30% |      100% | 96.49% |
+| Theme Preference Control              |     98.36% |   95.65% |      100% | 98.33% |
+| Consolidated Design Tokens            |     98.36% |   95.65% |      100% | 98.33% |
+| Shared Button                         |     98.41% |   96.96% |      100% | 98.38% |
+| Shared Form Controls                  |     98.70% |   98.52% |      100% | 98.68% |
+| Shared LoadingIndicator               |     98.71% |   98.55% |      100% | 98.70% |
+| Shared Interface States               |     98.75% |   98.66% |      100% | 98.73% |
+| Consolidated Shared UI                |     98.75% |   98.66% |      100% | 98.73% |
+| Shared HTTP Request Infrastructure    |     98.88% |   98.80% |      100% | 98.87% |
+| HTTP Response Handling and Errors     |     99.31% |   96.85% |      100% | 99.31% |
+| HTTP Request Formats and Cancellation |     99.37% |   99.25% |      100% | 99.37% |
+| Consolidated HTTP Client              |     99.37% |   99.25% |      100% | 99.37% |
 
 Historical code references:
 
-| Implementation Stage       | Reference |
-| -------------------------- | --------- |
-| Initial Routes             | `bd78876` |
-| Application Shell          | `343c68e` |
-| Theme Management           | `7e74b9c` |
-| Theme Preference Control   | `f4a27aa` |
-| Consolidated Design Tokens | `1898b74` |
-| Shared Button              | `6dbbc8c` |
-| Shared Form Controls       | `e6f86b5` |
-| Shared LoadingIndicator    | `658d573` |
-| Shared Interface States    | `8095882` |
-| Consolidated Shared UI     | `8095882` |
+| Implementation Stage                  | Reference |
+| ------------------------------------- | --------- |
+| Initial Routes                        | `bd78876` |
+| Application Shell                     | `343c68e` |
+| Theme Management                      | `7e74b9c` |
+| Theme Preference Control              | `f4a27aa` |
+| Consolidated Design Tokens            | `1898b74` |
+| Shared Button                         | `6dbbc8c` |
+| Shared Form Controls                  | `e6f86b5` |
+| Shared LoadingIndicator               | `658d573` |
+| Shared Interface States               | `8095882` |
+| Consolidated Shared UI                | `8095882` |
+| Shared HTTP Request Infrastructure    | `b7dc226` |
+| HTTP Response Handling and Errors     | `f695011` |
+| HTTP Request Formats and Cancellation | `dd04184` |
+| Consolidated HTTP Client              | `dd04184` |
+
+The Development API Proxy increment did not introduce executable
+application source files or new automated tests.
+
+A separate fresh coverage measurement was not recorded for that
+increment.
 
 The Technical Foundation coverage results were reproduced in the first
 successful Linux CI execution.
 
-The Application Shell coverage report was recorded locally on
-December 4, 2026.
-
-Its absolute totals were:
+The Application Shell coverage report recorded the following absolute
+totals on December 4, 2026:
 
 | Metric     | Covered | Total |
 | ---------- | ------: | ----: |
@@ -1709,44 +1992,60 @@ Its absolute totals were:
 The Theme Management increment achieved complete ThemeProvider coverage
 while leaving the invalid-context-access path uncovered.
 
-The Theme Preference Control increment introduced a meaningful test for
-that context contract.
+The Theme Preference Control increment introduced a meaningful test
+for that contract.
 
-The consolidated December 7 and December 8 Design Tokens executions
-confirmed that the aggregate coverage percentages remained unchanged
-after the CSS-only increments.
-
-The Shared UI implementation introduces six fully covered component
+The Shared UI implementation introduced six fully covered component
 implementation files.
 
 Relative to the Design Tokens baseline:
 
-| Metric     | Design Tokens | Shared UI |                  Change |
-| ---------- | ------------: | --------: | ----------------------: |
-| Statements |        98.36% |    98.75% | +0.39 percentage points |
-| Branches   |        95.65% |    98.66% | +3.01 percentage points |
-| Functions  |          100% |      100% |               Unchanged |
-| Lines      |        98.33% |    98.73% | +0.40 percentage points |
+| Metric     | Design Tokens | Shared UI |    Change |
+| ---------- | ------------: | --------: | --------: |
+| Statements |        98.36% |    98.75% |  +0.39 pp |
+| Branches   |        95.65% |    98.66% |  +3.01 pp |
+| Functions  |          100% |      100% | Unchanged |
+| Lines      |        98.33% |    98.73% |  +0.40 pp |
 
-The differences are based on the rounded percentages reported by V8.
+Relative to the Shared UI baseline:
 
-The increase in aggregate coverage reflects the addition of covered
-component source code.
+| Metric     | Shared UI | HTTP Client |    Change |
+| ---------- | --------: | ----------: | --------: |
+| Statements |    98.75% |      99.37% |  +0.62 pp |
+| Branches   |    98.66% |      99.25% |  +0.59 pp |
+| Functions  |      100% |        100% | Unchanged |
+| Lines      |    98.73% |      99.37% |  +0.64 pp |
 
-It does not establish that the previously uncovered entry point or
-Management Layout conditional path has been covered.
+Changes are calculated from the rounded percentages reported by V8.
+
+The HTTP Response Handling increment temporarily reduced aggregate
+branch coverage while introducing additional executable branches.
+
+The subsequent Request Formats, Cancellation and CSRF increment
+established complete coverage of the shared HTTP implementation.
+
+The remaining application entry point and Management Layout coverage
+findings were not eliminated.
 
 Coverage percentages must be interpreted together with the executable
 source code and tested behavior at each implementation stage.
 
 ### 6.5. Latest Consolidated Coverage
 
-Validation date: December 8, 2026.
+Validation date:
 
-Code reference: `8095882`.
+```text
+December 11, 2026
+```
 
-The execution followed removal of the temporary Shared UI development
-preview.
+Validated frontend code reference:
+
+```text
+dd04184
+```
+
+The execution followed completion of manual backend integration and
+shutdown of the local development servers.
 
 | File                   | Statements |   Branches | Functions |      Lines |
 | ---------------------- | ---------: | ---------: | --------: | ---------: |
@@ -1758,6 +2057,8 @@ preview.
 | `SkipLink.tsx`         |       100% |       100% |      100% |       100% |
 | `ThemeProvider.tsx`    |       100% |       100% |      100% |       100% |
 | `AppRouter.tsx`        |       100% |       100% |      100% |       100% |
+| `httpClient.ts`        |       100% |       100% |      100% |       100% |
+| `httpError.ts`         |       100% |       100% |      100% |       100% |
 | `ThemeSelector.tsx`    |       100% |       100% |      100% |       100% |
 | `themeContext.ts`      |       100% |       100% |      100% |       100% |
 | `Button.tsx`           |       100% |       100% |      100% |       100% |
@@ -1766,20 +2067,24 @@ preview.
 | `LoadingIndicator.tsx` |       100% |       100% |      100% |       100% |
 | `ErrorState.tsx`       |       100% |       100% |      100% |       100% |
 | `EmptyState.tsx`       |       100% |       100% |      100% |       100% |
-| **Overall**            | **98.75%** | **98.66%** |  **100%** | **98.73%** |
+| **Overall**            | **99.37%** | **99.25%** |  **100%** | **99.37%** |
 
 Files without applicable branches or functions may report complete
 coverage for those metrics.
 
-The report includes sixteen implementation files.
+The report includes eighteen production implementation files.
 
-The six newly introduced component implementation files achieved
-complete coverage across the four reported metrics.
+Shared HTTP coverage:
 
-The existing coverage configuration does not include their CSS Modules.
+| Metric     | Result |
+| ---------- | -----: |
+| Statements |   100% |
+| Branches   |   100% |
+| Functions  |   100% |
+| Lines      |   100% |
 
-The coverage result therefore does not establish complete component
-style or browser behavior validation.
+All six initial Shared UI component implementation files continue
+to report complete coverage.
 
 ### 6.6. Remaining Coverage Findings
 
@@ -1791,7 +2096,7 @@ The uncovered application initialization statement is reported in:
 src/main.tsx:6
 ```
 
-The current component tests render application components directly rather
+Current component tests render application components directly rather
 than execute the browser initialization entry point.
 
 The file remains included in coverage reporting.
@@ -1801,22 +2106,21 @@ required.
 
 Future real browser testing will exercise application startup.
 
-That execution will not automatically contribute to Vitest coverage unless
-corresponding coverage instrumentation is deliberately introduced.
+That execution will not automatically contribute to Vitest coverage
+unless corresponding instrumentation is deliberately introduced.
 
 #### Management Layout Branch
 
-The latest report identifies an uncovered conditional path at:
+The uncovered conditional path remains reported at:
 
 ```text
 src/app/layouts/ManagementLayout.tsx:32
 ```
 
-The historical Application Shell report identified line 29 before the
-theme integration changes.
+The historical Application Shell report identified line 29 before
+the theme integration changes.
 
-The likely uncovered alternative is associated with the conditional Studio
-section class:
+The likely uncovered alternative is associated with:
 
 ```tsx
 className={studioMatch ? styles.sectionActive : undefined}
@@ -1825,43 +2129,70 @@ className={studioMatch ? styles.sectionActive : undefined}
 The precise conditional path should only be considered definitively
 identified after reviewing the corresponding source-level coverage detail.
 
-Unsupported synthetic route configurations should not be introduced solely
-to increase coverage.
+Unsupported synthetic route configurations should not be introduced
+solely to increase coverage.
 
 The remaining branch should be reconsidered when management navigation
 evolves.
 
 #### Shared UI Findings
 
-The latest V8 report identifies no uncovered executable statements,
-branches, functions, or lines in the six initial shared component
-implementation files.
+The latest report identifies no uncovered executable statements, branches,
+functions, or lines in the six initial shared component implementation
+files.
 
-No component coverage exclusion was introduced.
+This does not establish that every property combination, dynamic state,
+browser behavior, or consumer interaction has been evaluated.
 
-This result does not establish that every possible component property
-combination, dynamic state, browser behavior, or consumer interaction
-has been evaluated.
+#### Shared HTTP Findings
 
-Additional tests should follow meaningful implementation requirements
-and discovered regressions.
+The latest report identifies no uncovered executable statements, branches,
+functions, or lines in `httpClient.ts` and `httpError.ts`.
+
+No HTTP-specific coverage exclusion was introduced.
+
+The preceding Response Handling and Error Normalization increment
+reported:
+
+| Scope           | Statements | Branches | Functions | Lines |
+| --------------- | ---------: | -------: | --------: | ----: |
+| `shared/api`    |       100% |   94.23% |      100% |  100% |
+| `httpClient.ts` |       100% |   92.30% |      100% |  100% |
+| `httpError.ts`  |       100% |     100% |      100% |  100% |
+
+The subsequent request options and cancellation tests completed the
+remaining reported shared HTTP branch coverage.
+
+Complete source coverage does not establish that every possible
+request configuration, server response, browser condition, or network
+failure has been evaluated.
+
+Additional tests should follow meaningful requirements and discovered
+regressions.
 
 ### 6.7. Coverage Interpretation
 
-The current coverage results do not demonstrate a need for artificial
-tests, unnecessary refactoring, or additional coverage exclusions.
+The current results do not demonstrate a need for artificial tests,
+unnecessary refactoring, or additional coverage exclusions.
 
 Actual browser behavior, CSS rendering, functional acceptance, backend
-security, and complete accessibility conformance remain separate validation
+security, and accessibility conformance remain separate validation
 responsibilities.
 
-The shared UI component coverage does not establish their production
+The real integration identified a backend security response inconsistency
+despite complete shared HTTP coverage.
+
+This finding illustrates that frontend coverage cannot establish the
+correctness of the complete integrated system.
+
+The shared UI and HTTP coverage results do not establish their production
 bundle impact.
 
-The components are not yet consumed by the production application tree.
+These implementations are not yet consumed by permanent functional
+application screens.
 
-Their component tests execute the source implementations independently
-of production bundling.
+Their automated tests execute source implementations independently of
+production bundling.
 
 Coverage and production asset measurements therefore represent
 different technical responsibilities.
@@ -1871,19 +2202,17 @@ different technical responsibilities.
 The following scenarios define incremental testing responsibilities for
 future frontend milestones.
 
-They are planned scenarios rather than implemented or passing tests,
-except where an existing implemented foundation is explicitly identified.
+They remain planned except where an implemented foundation or recorded
+manual integration result is explicitly identified.
 
 Exact request and response assertions must follow verified backend
 contracts.
 
 ### 7.1. Shared UI Evolution
 
-The initial M02 Shared UI implementation is complete and locally
-validated.
+The initial M02 Shared UI implementation is complete and integrated.
 
-Its established automated component scenarios are maintained in
-Section 5.10.
+Its established component scenarios are maintained in Section 5.10.
 
 Future reusable component tests should cover applicable:
 
@@ -1900,87 +2229,102 @@ Future reusable component tests should cover applicable:
 - Specialized form controls.
 - Consumer-specific component composition.
 
-The initial component inventory remains proportional to actual
-MVP requirements.
-
 Additional components such as Textarea, Checkbox, Dialog,
 ConfirmationDialog, Pagination, and Badge should receive appropriate
-automated coverage when their implementation becomes necessary.
+coverage when their implementation becomes necessary.
 
-The complete candidate inventory is not a prerequisite for beginning
-M03.
+The complete candidate component inventory is not a prerequisite
+for subsequent milestones.
 
-Every shared component does not need exhaustive retesting within every
-feature.
-
-Feature-level tests must verify the contextual interactions and
-operation consequences that are not established by isolated
-component tests.
+Feature-level tests must verify contextual interactions and operation
+consequences not established by isolated component tests.
 
 ### 7.2. HTTP Client — M03
 
-| Responsibility       | Required Test Scenarios                                                                                                                  |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Successful responses | JSON, empty responses, relevant non-JSON responses, and `204 No Content`.                                                                |
-| Request construction | Relative paths, methods, encoded parameters, JSON bodies, form-encoded bodies, multipart bodies, credentials, and headers.               |
-| HTTP errors          | 400, 401, 403, 404, 409, unexpected server errors, Problem Details, and malformed or empty error bodies.                                 |
-| Network errors       | Transport failures and appropriate error normalization.                                                                                  |
-| Cancellation         | Forward AbortSignal, distinguish cancellation from ordinary failures, and prevent stale response replacement.                            |
-| CSRF                 | Correct header, relevant token refresh, authentication-related lifecycle, and distinction between authorization and known CSRF failures. |
-| Mutation safety      | Duplicate submission prevention, ambiguous completion, authoritative state reconciliation, and confirmed success feedback.               |
+The initial shared HTTP infrastructure has been implemented and
+locally validated.
+
+Its automated scenarios are maintained in Section 5.12.
+
+| Responsibility       | Established Validation                   | Remaining Responsibility                  |
+| -------------------- | ---------------------------------------- | ----------------------------------------- |
+| Native HTTP requests | Automated and real integration           | Feature-specific operations               |
+| JSON responses       | Automated and real integration           | Feature-specific response schemas         |
+| Empty responses      | Automated and real login/logout          | Additional operation contracts            |
+| JSON request bodies  | Automated and real registration          | Feature-specific request validation       |
+| Form-encoded bodies  | Automated and real login                 | Authentication form integration           |
+| Multipart bodies     | Automated body preservation              | Real creator uploads                      |
+| HTTP errors          | Automated and selected real responses    | Feature-specific status handling          |
+| Transport errors     | Automated and browser offline validation | Contextual application recovery           |
+| Cancellation         | Automated and real browser validation    | Prevention of stale application state     |
+| CSRF headers         | Automated and real integration           | Permanent token lifecycle coordination    |
+| Backend availability | Manual interruption and recovery         | Appropriate feature-level feedback        |
+| Mutation safety      | No automatic shared client retries       | Operation coordination and reconciliation |
+
+The shared client remains independently testable without rendering
+shared UI components.
 
 The browser must generate multipart boundaries.
 
 HTTP 403 responses must not trigger unconditional mutation retries.
 
-Mutations must not be automatically replayed without appropriate
-justification.
+Failed or ambiguous mutations must not be automatically replayed
+without appropriate justification.
 
-The shared HTTP client must remain independently testable without
-rendering shared UI components.
+LoadingIndicator, ErrorState, and EmptyState remain presentation
+responsibilities of consuming features.
 
-Transport failures should be represented through appropriate typed
-contracts.
+The diagnosed backend security status inconsistency must be corrected
+at its owning backend boundary.
 
-LoadingIndicator, ErrorState, and EmptyState belong to the presentation
-responsibilities of consuming features rather than the transport layer.
-
-The initial implementation should use the existing Vitest infrastructure
-and controlled Fetch responses when sufficient.
-
-Actual local frontend and backend connectivity must be validated
-separately from mocked transport tests.
+Frontend tests must preserve the actual response status rather than
+introduce an artificial 401-to-403 translation.
 
 ### 7.3. Authentication and Session — M03
 
+Initial real integration confirmed the principal backend authentication
+contracts.
+
+Permanent frontend authentication and session implementation remain
+planned.
+
 #### Registration
 
-Verify required fields, input validation, expected registration
-representation, successful registration, duplicate account conflicts,
-invalid account information, and backend or network failures.
+Verify:
 
-Successful registration must not establish an authenticated session unless
-confirmed by the backend.
+- Required fields.
+- Backend-aligned input validation.
+- Expected JSON request representation.
+- Valid account creation.
+- Duplicate username and email conflicts.
+- Invalid account information.
+- Backend and transport failures.
+- Duplicate submission prevention.
+- Confirmed success feedback and navigation.
 
-The existing Input and Button components provide reusable field
-presentation and action behavior.
+The actual backend registration constraints include a password
+length between 12 and 128 characters.
 
-Registration tests must establish the actual validation rules,
-request construction, feedback, and resulting navigation.
+The complete verified field constraints are maintained in
+[API Integration](./API_INTEGRATION.md).
+
+Successful registration must not establish an authenticated session
+unless confirmed by the backend.
+
+The existing Input and Button components provide reusable presentation
+and interaction foundations.
 
 #### Login
 
 Verify username and password fields, form-encoded credentials, required
-CSRF information, successful authentication, authenticated identity
-retrieval, invalid credentials, unexpected failures, and duplicate
-submission prevention.
+CSRF information, successful authentication, identity retrieval,
+invalid credentials, unexpected failures, and duplicate submission
+prevention.
 
-Tests should also evaluate appropriate native field properties,
-including field names, input types, autocomplete values, and
-required-state behavior.
+Tests should evaluate appropriate native field properties, including
+field names, input types, autocomplete values, and required states.
 
-The shared Button loading state must follow the actual submission
-lifecycle.
+The Button loading state must follow the actual submission lifecycle.
 
 A disabled loading button does not independently establish complete
 duplicate request prevention.
@@ -1994,8 +2338,14 @@ The session representation must distinguish:
 - Unauthenticated.
 - Error.
 
-Unexpected network failures must not automatically become unauthenticated
-states.
+An HTTP 401 response from the identity endpoint indicates that the
+corresponding request is unauthenticated.
+
+Unexpected transport failures and backend errors must not automatically
+become unauthenticated states.
+
+An HTTP 502 response from an intermediary server must not be treated
+as proof of session expiration.
 
 Protected content must not render prematurely during initialization.
 
@@ -2005,25 +2355,56 @@ is unnecessary.
 LoadingIndicator and ErrorState may represent applicable session
 initialization feedback.
 
-The session implementation remains responsible for the actual state
-transitions.
+#### CSRF Lifecycle
+
+Verify:
+
+- Initial token retrieval.
+- Use of the backend-provided header name.
+- Token transmission for protected mutations.
+- Refresh after successful login.
+- Appropriate invalidation of locally held information.
+- Retrieval after logout.
+- Rejection of missing or invalid tokens.
+- Rejection of obsolete tokens where applicable.
+- Distinction between authorization and CSRF failures.
+
+The main backend CSRF retrieval transitions were manually validated.
+
+Explicit obsolete-token rejection remains unverified.
+
+Token string comparison alone must not establish lifecycle correctness
+because token masking may affect the returned representation.
 
 #### Logout and Session Expiration
 
-Verify confirmed logout, authenticated identity removal, invalidation of
-session-dependent state, loss of protected access, ambiguous logout
+Verify confirmed logout, authenticated identity removal, invalidation
+of session-dependent state, loss of protected access, ambiguous logout
 handling, expired sessions, and appropriate renewed authentication.
 
-Previous mutations must not be automatically replayed.
+The initial real integration confirmed successful logout with CSRF
+and subsequent HTTP 401 from the identity endpoint.
 
-Non-sensitive theme preferences remain independent of authenticated session
-state.
+Remaining complementary scenarios include explicit logout rejection
+without CSRF, preservation of authentication after that rejection,
+and exact browser cookie behavior immediately after logout.
+
+Previously requested mutations must not be automatically replayed.
+
+Non-sensitive theme preferences remain independent of authenticated
+session state.
 
 #### Protected Navigation
 
-Verify anonymous public navigation, protected-route redirects, appropriate
-internal return destinations, rejection of unsafe external destinations,
-administrative access restrictions, and understandable access feedback.
+Verify anonymous public navigation, protected-route redirects,
+appropriate internal return destinations, rejection of unsafe external
+destinations, administrative access restrictions, and understandable
+access feedback.
+
+The current identity endpoint returns only the authenticated username.
+
+Administrative authorization representation requires contract
+evaluation before corresponding navigation behavior is implemented.
 
 Frontend route protection does not replace backend authorization.
 
@@ -2045,32 +2426,32 @@ Discovery tests should verify:
 - Prevention of stale result replacement.
 - Navigation to public work details.
 
+The default public work collection was retrieved successfully during
+initial real integration.
+
+Permanent discovery screen integration, search, filtering, and work
+details remain planned.
+
 Work details tests should cover metadata, genres, reading configuration,
-published installments, reading actions, unavailable works, and contextual
-authenticated actions.
+published installments, reading actions, unavailable works, and
+contextual authenticated actions.
 
 Public discovery and work details must remain accessible without
 authentication.
 
 Incomplete local collections must not replace backend search and filtering.
 
-The initial shared Input, Select, Button, LoadingIndicator, ErrorState,
-and EmptyState components may support applicable discovery interactions.
-
 A successfully retrieved empty collection must remain distinguishable
 from a failed request.
 
-Feature-level tests must establish the correct conditions under which
-each presentation state appears.
-
 ### 7.5. Reading Experience — M05
 
-| Responsibility    | Required Test Scenarios                                                                                                                 |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Navigation logic  | Valid positions, first and last pages, previous and next calculations, reading direction, unavailable pages, and adjacent installments. |
-| Paged reader      | Active page, position indicator, controls, reading direction, unavailable actions, and image loading or failure feedback.               |
-| Continuous reader | Ordered pages, position changes, content loading, image failures, scrolling, and navigation.                                            |
-| Public reading    | Published installment retrieval, public page access, work and installment consistency, anonymous reading, and unavailable content.      |
+| Responsibility    | Required Test Scenarios                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Navigation logic  | Valid positions, first and last pages, previous and next calculations, reading direction, unavailable pages, adjacent installments. |
+| Paged reader      | Active page, position indicator, controls, reading direction, unavailable actions, image loading and failure feedback.              |
+| Continuous reader | Ordered pages, position changes, content loading, image failures, scrolling, navigation.                                            |
+| Public reading    | Published installment retrieval, public page access, work and installment consistency, anonymous reading, unavailable content.      |
 
 Navigation must not assume consecutive installment numbers.
 
@@ -2080,8 +2461,8 @@ behavior.
 Artwork presentation must preserve original proportions, ordering, and
 colors.
 
-Shared UI feedback and action components introduced into the reader
-must be evaluated within its dedicated local dark color-scheme context.
+Shared UI components introduced into the reader must be evaluated
+within its dedicated local dark color-scheme context.
 
 ### 7.6. Personal Library — M06
 
@@ -2118,8 +2499,6 @@ Verify:
 - Resumption from a valid recorded position.
 - Unavailable recorded pages or installments.
 
-Progress coordination should be tested independently where practical.
-
 Tests must establish that:
 
 - Public reading does not require progress persistence.
@@ -2128,23 +2507,28 @@ Tests must establish that:
 - Creator preview does not record progress.
 - Uncontrolled older mutations cannot overwrite newer confirmed positions.
 
+Progress coordination should be tested independently where practical.
+
 Progress persistence failures should not unnecessarily interrupt public
 reading.
 
 ### 7.8. Creator Work Management — M07
 
-| Responsibility   | Required Test Scenarios                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Owned works      | Authenticated access, retrieval, empty collection, navigation, publication and visibility information, and failures.                              |
-| Work creation    | Required metadata, types, genres, reading direction, presentation mode, validation, successful creation, and confirmed navigation.                |
-| Work editing     | Existing metadata, eligible updates, backend validation failures, and refreshed state.                                                            |
-| Cover management | File selection, validation, multipart requests, upload, replacement, removal, confirmation, failures, and refreshed cover state.                  |
-| Work deletion    | Eligible deletion, confirmation, cancellation, existing installment restrictions, backend conflicts, state refresh, and navigation after success. |
+| Responsibility   | Required Test Scenarios                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Owned works      | Authenticated access, retrieval, empty collection, navigation, publication and visibility information, failures.                     |
+| Work creation    | Required metadata, types, genres, reading direction, presentation mode, validation, creation, confirmed navigation.                  |
+| Work editing     | Existing metadata, eligible updates, backend validation failures, refreshed state.                                                   |
+| Cover management | File selection, validation, multipart requests, upload, replacement, removal, confirmation, failures, refreshed cover state.         |
+| Work deletion    | Eligible deletion, confirmation, cancellation, installment restrictions, backend conflicts, state refresh, navigation after success. |
 
 Create and edit contexts should be tested independently even when they
 reuse form components.
 
 Local object URLs should be cleaned up where applicable.
+
+Real multipart transmission must be verified using the backend file
+upload contract.
 
 The frontend must not attempt cascading installment or page deletion.
 
@@ -2167,6 +2551,9 @@ Verify file selection, multipart construction, page number association,
 sequential upload coordination, file-level status, partial failures,
 preservation of successful uploads, and duplication prevention during
 retries.
+
+Actual backend file processing and supported image constraints require
+real integration validation.
 
 #### Page Organization and Removal
 
@@ -2200,13 +2587,13 @@ The backend remains authoritative.
 
 ### 7.10. Reporting and Moderation — M09
 
-| Responsibility    | Required Test Scenarios                                                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Work reporting    | Authentication, supported reasons, required information, validation, successful and rejected submission, feedback, and duplicate prevention. |
-| Report collection | Administrative authorization, retrieval, pagination, status filters, empty results, contextual details, and failures.                        |
-| Review initiation | Eligible action, input validation, successful initiation, state update, and rejected transitions.                                            |
-| Report resolution | Resolution with and without restriction, confirmation, cancellation, backend errors, and state reconciliation.                               |
-| Work restoration  | Eligible action, confirmation, successful or rejected restoration, and refreshed report and work information.                                |
+| Responsibility    | Required Test Scenarios                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Work reporting    | Authentication, supported reasons, required information, validation, successful and rejected submission, feedback, duplicate prevention. |
+| Report collection | Administrative authorization, retrieval, pagination, status filters, empty results, contextual details, failures.                        |
+| Review initiation | Eligible action, input validation, successful initiation, state update, rejected transitions.                                            |
+| Report resolution | Resolution with and without restriction, confirmation, cancellation, backend errors, state reconciliation.                               |
+| Work restoration  | Eligible action, confirmation, successful or rejected restoration, refreshed report and work information.                                |
 
 Submitting a report must not independently restrict a work.
 
@@ -2220,31 +2607,35 @@ Hidden controls are not a security boundary.
 
 ### 7.11. Cross-Cutting Interface States
 
-| Interface State         | Expected Validation                            |
-| ----------------------- | ---------------------------------------------- |
-| Loading                 | Appropriate feedback for pending operations.   |
-| Success                 | Feedback follows confirmed completion.         |
-| Empty                   | Meaningful contextual information.             |
-| Validation error        | Accessible identification of invalid input.    |
-| Request error           | Appropriate failure and recovery feedback.     |
-| Unavailable             | Correct handling of inaccessible resources.    |
-| Authentication required | Protected interactions require authentication. |
-| Access denied           | Protected data is not exposed.                 |
-| Confirmation            | Consequential actions require explicit intent. |
-| Cancellation            | Cancelled actions do not execute mutations.    |
+| Interface State                | Expected Validation                                   |
+| ------------------------------ | ----------------------------------------------------- |
+| Loading                        | Appropriate feedback for pending operations.          |
+| Success                        | Feedback follows confirmed completion.                |
+| Empty                          | Meaningful contextual information.                    |
+| Validation error               | Accessible identification of invalid input.           |
+| Request error                  | Appropriate failure and recovery feedback.            |
+| Unavailable                    | Correct handling of inaccessible resources.           |
+| Authentication required        | Protected interactions require authentication.        |
+| Access denied                  | Protected data is not exposed.                        |
+| Confirmation                   | Consequential actions require explicit intent.        |
+| Cancellation before submission | The cancelled action does not initiate a mutation.    |
+| Request cancellation           | No misleading failure feedback or stale state update. |
+| Ambiguous mutation             | Authoritative resource state is reconciled.           |
 
-The initial shared components provide reusable presentation
-foundations for loading, validation error, request error, and
-empty content states.
+Cancellation after a request has been initiated does not establish
+that backend processing was interrupted.
+
+The established shared components provide reusable presentation for
+loading, validation errors, request errors, and empty content.
 
 Their availability does not establish the corresponding functional
 operation state.
 
-The current client-side unknown route fallback remains distinct from
-missing backend resources, unpublished content, restricted content,
-HTTP failures, authorization failures, and rendering errors.
+The client-side unknown route fallback remains distinct from missing
+backend resources, unpublished content, restricted content, HTTP failures,
+authorization failures, and rendering errors.
 
-Each responsibility requires its own contextual tests when implemented.
+Each responsibility requires contextual tests when implemented.
 
 ## 8. Accessibility, Responsive, and Manual Browser Validation
 
@@ -2252,7 +2643,8 @@ Each responsibility requires its own contextual tests when implemented.
 
 The frontend targets WCAG 2.2 Level AA.
 
-Reference: [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/).
+Reference:
+[Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/).
 
 Accessibility evaluation should combine:
 
@@ -2263,19 +2655,22 @@ Accessibility evaluation should combine:
 - Color contrast evaluation.
 - Browser zoom and reflow.
 - Interactive target dimensions.
-- Forced-colors and reduced motion behavior.
+- Forced-colors and reduced-motion behavior.
 - Appropriate image alternatives.
 - Screen reader review where practical.
 
 The current test suite does not constitute a complete accessibility audit
 or establish WCAG conformance.
 
-The initial shared UI implementation introduces additional accessibility
-responsibilities through native form controls, loading messages, error
-feedback, and empty content presentation.
+Shared UI components introduce accessibility responsibilities through
+native controls, loading messages, error feedback, and empty content
+presentation.
 
-Semantic markup and successful DOM assertions support but do not
-replace actual browser and assistive technology evaluation.
+HTTP error classifications must be translated into contextual and
+accessible interface feedback by consuming features.
+
+Semantic markup and successful DOM assertions do not replace actual
+browser and assistive technology evaluation.
 
 ### 8.2. Contrast and Interactive Targets
 
@@ -2309,20 +2704,15 @@ conformance.
 Calculated contrast and declared CSS dimensions do not independently
 establish actual rendered appearance.
 
-Button, Input, and Select consume the existing interactive sizing
-and focus conventions.
-
-Shared form controls use the semantic interactive control border
-rather than relying exclusively on decorative separation.
-
-Actual contrast and interactive target evaluation must consider
-the rendered component state and surrounding surface.
+Actual contrast and target evaluation must consider the rendered
+component state and surrounding surface.
 
 ### 8.3. Browser Validation Environment
 
-Start the development server using:
+Start the frontend development server using:
 
 ```bash
+nvm use
 npm run dev
 ```
 
@@ -2337,8 +2727,7 @@ http://localhost:5173/works/example-work/read/example-installment
 http://localhost:5173/studio/works/example-work/installments/example-installment/preview
 ```
 
-The actual Vite terminal output remains authoritative for the server
-address.
+The actual Vite terminal output remains authoritative for the address.
 
 The current placeholder-based application can be evaluated without
 starting the backend or PostgreSQL.
@@ -2355,23 +2744,23 @@ npm run preview
 Vite preview is a local validation facility rather than the final
 production hosting architecture.
 
+The development API proxy configuration must not be assumed to establish
+the complete production integration environment.
+
 #### Temporary Component Previews
 
 When newly implemented shared components are not yet consumed by
-functional application pages, an independent temporary development
-preview may support browser inspection.
+functional pages, an independent temporary preview may support browser
+inspection.
 
 The preview should:
 
-- Render the actual shared component implementations.
-- Consume the existing shared design tokens and global styles.
+- Render actual shared component implementations.
+- Consume existing design tokens and global styles.
 - Remain independent of permanent application routing.
 - Avoid additional dependencies.
 - Support relevant interaction and presentation states.
 - Be removed when its validation responsibility is complete.
-
-Temporary development previews should not be committed unless their
-permanent maintenance has been explicitly justified.
 
 The Shared UI implementation used:
 
@@ -2382,15 +2771,12 @@ src/shared-ui-preview.tsx
 
 Both files were removed following manual validation.
 
-The temporary Shared UI development preview is distinct from the
-`npm run preview` command used to inspect production build output.
+The temporary preview is distinct from the `npm run preview` command.
 
-Its use does not establish an additional permanent application route,
-production entry point, or automated browser testing framework.
+It does not constitute a permanent route or automated browser testing
+framework.
 
 ### 8.4. Responsive Validation Matrix
-
-Representative viewport widths:
 
 | Category      | Reference Width |
 | ------------- | --------------: |
@@ -2404,22 +2790,18 @@ These widths are validation references rather than mandatory breakpoints.
 
 Evaluate applicable combinations of viewport, theme, and layout.
 
-The shared layout review should include Main Layout, Studio, moderation,
+Shared layout review should include Main Layout, Studio, moderation,
 public reader, and creator preview.
 
 Shared component review should additionally consider:
 
 - Native input and select widths.
-- Long field labels.
-- Long descriptions and error messages.
-- Long action labels.
+- Long labels and field descriptions.
+- Long error messages and action labels.
 - Loading message wrapping.
 - Interface state container width.
 - Optional action placement.
 - Focus visibility within constrained layouts.
-
-Future functional interfaces must receive corresponding responsive
-validation when implemented.
 
 Unintended horizontal document overflow may be investigated through:
 
@@ -2450,7 +2832,7 @@ It does not independently establish complete responsive correctness.
 The established Management Layout breakpoint is `48rem`, with a
 `14rem` desktop navigation column.
 
-Exact layout and visual specifications remain in the Design System.
+Exact specifications remain in the Design System.
 
 ### 8.6. Theme Browser Checklist
 
@@ -2465,23 +2847,20 @@ Exact layout and visual specifications remain in the Design System.
 - [ ] Moderation displays ThemeSelector.
 - [ ] Unknown route recovery preserves Main Layout theme behavior.
 - [ ] The native select remains readable in both themes.
-- [ ] System preference changes update system-dependent presentation.
-- [ ] Explicit preferences remain independent of system preference changes.
+- [ ] System changes update system-dependent presentation.
+- [ ] Explicit preferences remain independent of system changes.
 - [ ] Initial theme presentation has been evaluated.
 - [ ] No unexpected browser console errors occur.
 
-The current implementation does not include a separate pre-render theme
-initialization script.
+The current implementation does not include a separate pre-render
+theme initialization script.
 
-A brief difference between the initial browser color scheme and persisted
-explicit preference remains possible.
-
-Additional initialization infrastructure should only be introduced when
-observed behavior justifies it.
+A brief difference between the initial browser color scheme and
+persisted explicit preference remains possible.
 
 A temporary component preview that directly changes the root document
 theme attribute does not independently verify the complete ThemeProvider
-lifecycle, persistence, or system preference subscription behavior.
+lifecycle.
 
 ### 8.7. Reader Theme Checklist
 
@@ -2497,9 +2876,6 @@ The current reader uses placeholder content.
 
 Actual artwork presentation, image loading, page proportions, scrolling,
 and reading comfort require later functional validation.
-
-The initial shared UI components should be evaluated within the
-dedicated reader context when their functional integration begins.
 
 ### 8.8. Keyboard and Visual Accessibility Checklist
 
@@ -2523,12 +2899,12 @@ dedicated reader context when their functional integration begins.
 A 1280 CSS pixel viewport at 400% browser zoom provides one applicable
 reflow evaluation scenario.
 
-Browser forced-colors emulation may support initial evaluation but does
-not replace validation in actual supported forced-colors environments.
+Browser forced-colors emulation may support initial evaluation but
+does not replace actual supported environment validation.
 
 Dialog focus management, asynchronous announcements, image alternatives,
-and reduced motion behavior should receive appropriate review when
-corresponding functional components are introduced.
+and reduced-motion behavior require appropriate review when corresponding
+functional components are introduced.
 
 ### 8.9. Browser Compatibility
 
@@ -2540,40 +2916,43 @@ Support for `light-dark()` may be inspected through:
 CSS.supports('color', 'light-dark(#ffffff, #18181b)')
 ```
 
-The expected result in a compatible browser is `true`.
+Expected result in a compatible browser:
 
-- [ ] Native color function support has been checked in the evaluated browser.
+```text
+true
+```
+
+The shared UI components additionally depend on applicable native HTML
+control behavior, logical CSS dimensions, CSS animations, reduced-motion
+preferences, and forced-colors adaptations.
+
+The shared HTTP infrastructure uses native Fetch, Headers, URL,
+URLSearchParams, FormData, and AbortController capabilities.
 
 A complete cross-browser compatibility matrix has not been established.
 
-A successful Vite build does not automatically establish support for
-modern CSS capabilities in older browsers.
-
-The shared UI components additionally depend on applicable native
-HTML control behavior, logical CSS dimensions, CSS animations,
-reduced-motion preferences, and forced-colors adaptations.
-
-Actual browser evaluation remains necessary.
+Successful compilation and build generation do not independently
+establish compatibility with every target browser.
 
 ### 8.10. Recording Manual Validation
 
-Manual validation records should identify:
+Manual records should identify:
 
 - Application revision and execution date.
+- Backend revision where applicable.
 - Browser and browser version.
 - Operating system.
-- Viewport, device, or zoom context.
-- Theme preference.
+- Viewport, device, or zoom context where relevant.
+- Theme preference where relevant.
 - Tested scenario.
 - Observed result.
 - Known limitations or required corrections.
 
-Use a compact record when validating individual scenarios.
-
 Illustrative template:
 
 ```text
-Revision:
+Frontend revision:
+Backend revision:
 Date:
 Browser and OS:
 Viewport:
@@ -2583,24 +2962,24 @@ Result:
 Notes:
 ```
 
-Appropriate results include passed, failed, not executed, and not
-applicable.
+Appropriate results include passed, failed, not executed,
+not applicable, and unconfirmed.
 
-When a scenario outcome was not recorded individually, its status
+When an individual scenario outcome was not recorded, its status
 should remain unconfirmed rather than be inferred from a broader
 validation result.
 
-Unavailable testing environments must be recorded as limitations rather
-than successful checks.
+Unavailable environments must be recorded as limitations rather than
+successful checks.
 
-The checklists in this section define validation responsibilities.
-
-They are not completed validation records.
+The reusable checklists in this section are not completed validation
+records.
 
 Historical Design Tokens observations are maintained in Section 12.8.
 
-The confirmed Shared UI browser review is maintained in Section 8.13
-and summarized in the current validation history.
+The confirmed Shared UI browser review is maintained in Section 8.13.
+
+The initial real HTTP integration is maintained in Section 8.14.
 
 ### 8.11. Artwork Accessibility
 
@@ -2612,24 +2991,20 @@ workflow.
 
 This limitation must remain explicit during accessibility evaluation.
 
-Additional automated accessibility tools may be introduced when justified,
-but cannot replace applicable human review.
+Additional automated accessibility tools may be introduced when
+justified but cannot replace applicable human review.
 
 ### 8.12. Shared UI Browser Validation Checklist
 
-The following reusable checklist defines appropriate validation
-responsibilities for the initial shared UI components and their
-subsequent evolution.
+The following checklist defines reusable validation responsibilities.
 
-The individual items are not an assertion that every scenario was
-separately executed and recorded during the initial Shared UI review.
+Individual items are not assertions that every scenario was separately
+executed and recorded during the initial Shared UI review.
 
 #### Button
 
-- [ ] Primary variant remains readable and identifiable.
-- [ ] Secondary variant remains readable and identifiable.
-- [ ] Both variants remain usable in the light theme.
-- [ ] Both variants remain usable in the dark theme.
+- [ ] Primary and secondary variants remain identifiable and readable.
+- [ ] Both variants remain usable in light and dark themes.
 - [ ] Loading feedback remains visible and understandable.
 - [ ] Disabled presentation remains distinguishable.
 - [ ] Keyboard focus remains visible.
@@ -2664,8 +3039,7 @@ separately executed and recorded during the initial Shared UI review.
 
 #### LoadingIndicator
 
-- [ ] The default message remains readable.
-- [ ] Custom messages remain readable.
+- [ ] Default and custom messages remain readable.
 - [ ] The spinner remains identifiable in both themes.
 - [ ] Animation remains proportionate to the loading state.
 - [ ] Reduced-motion preferences disable non-essential rotation.
@@ -2676,7 +3050,7 @@ separately executed and recorded during the initial Shared UI review.
 #### ErrorState
 
 - [ ] The contextual title and message remain readable.
-- [ ] The presentation clearly communicates operational failure.
+- [ ] Presentation communicates operational failure.
 - [ ] Optional recovery actions remain identifiable.
 - [ ] Optional actions preserve visible keyboard focus.
 - [ ] Long contextual messages wrap appropriately.
@@ -2685,7 +3059,7 @@ separately executed and recorded during the initial Shared UI review.
 #### EmptyState
 
 - [ ] The contextual title and message remain readable.
-- [ ] The presentation communicates legitimate absence of content.
+- [ ] Presentation communicates legitimate absence of content.
 - [ ] Optional contextual actions remain identifiable.
 - [ ] Optional actions preserve visible keyboard focus.
 - [ ] Long contextual messages wrap appropriately.
@@ -2693,7 +3067,7 @@ separately executed and recorded during the initial Shared UI review.
 
 #### Cross-Component Validation
 
-- [ ] All components consume the applicable shared color scheme.
+- [ ] Components consume the applicable shared color scheme.
 - [ ] Light, Dark, and System theme modes remain visually consistent.
 - [ ] Shared design token values are available.
 - [ ] Essential control boundaries remain identifiable.
@@ -2706,15 +3080,16 @@ separately executed and recorded during the initial Shared UI review.
 - [ ] Relevant dynamic feedback is evaluated with assistive technology
       where practical.
 
-These checks should be applied according to actual component changes,
-consumer requirements, and available browser environments.
-
-Functional screen integration must repeat the relevant checks in the
+Functional screen integration must repeat applicable checks within the
 actual consuming layout.
 
 ### 8.13. Recorded Shared UI Manual Browser Review
 
-The initial Shared UI browser review was performed on December 8, 2026.
+Validation date:
+
+```text
+December 8, 2026
+```
 
 Validated code reference:
 
@@ -2722,25 +3097,13 @@ Validated code reference:
 8095882
 ```
 
-The review used a temporary independent Vite development preview.
+The review used a temporary independent Vite development preview that
+rendered the actual implementations of all six shared UI components.
 
-The preview rendered the actual implementations of:
-
-- Button.
-- Input.
-- Select.
-- LoadingIndicator.
-- ErrorState.
-- EmptyState.
-
-It consumed the existing shared visual foundation and did not require
-backend connectivity.
+It consumed the existing visual foundation without requiring backend
+connectivity.
 
 #### Confirmed Presentation Results
-
-The developer confirmed successful manual browser review.
-
-Component presentation was explicitly confirmed in:
 
 | Theme Mode | Recorded Result |
 | ---------- | --------------- |
@@ -2748,21 +3111,13 @@ Component presentation was explicitly confirmed in:
 | Dark       | Confirmed       |
 | System     | Confirmed       |
 
-The review provides direct browser presentation evidence for the
-initial shared component implementation.
-
-It remains separate from the automated DOM-based test results.
-
 The temporary preview directly controlled the root document theme
 attribute.
 
-It therefore evaluated the applicable CSS color-scheme presentation
-rather than independently revalidating the complete application
-ThemeProvider lifecycle.
+It therefore evaluated applicable CSS color-scheme presentation rather
+than independently revalidating the complete ThemeProvider lifecycle.
 
 #### CSS Custom Property Availability
-
-All 21 queried CSS custom properties were available.
 
 | Measurement        | Result |
 | ------------------ | -----: |
@@ -2770,29 +3125,22 @@ All 21 queried CSS custom properties were available.
 | Available values   |     21 |
 | Missing values     |      0 |
 
-The check supports the conclusion that the evaluated shared visual
-values were available to the temporary component preview.
+The result does not represent exhaustive verification of all 33
+declared design tokens.
 
-The result does not represent an exhaustive validation of all
-33 declared design tokens.
-
-It also does not independently establish every rendered property
-value, component-state contrast ratio, or responsive dimension.
+It also does not independently establish every rendered property value,
+component-state contrast ratio, or responsive dimension.
 
 #### Browser Diagnostic
 
 Chrome DevTools reported an autocomplete-related issue associated
 with the temporary development preview.
 
-The issue did not establish an unsupported native property in the
-shared Input component.
+The shared Input component already supports the native `autoComplete`
+property.
 
-Input already supports the native `autoComplete` property.
-
-Appropriate autocomplete configuration remains a responsibility
-of the consuming forms.
-
-Examples of relevant autocomplete values include:
+Appropriate autocomplete configuration remains a responsibility of
+consuming forms.
 
 | Field Purpose             | Autocomplete Value |
 | ------------------------- | ------------------ |
@@ -2801,68 +3149,687 @@ Examples of relevant autocomplete values include:
 | Existing account password | `current-password` |
 | New account password      | `new-password`     |
 
-These examples establish future consumer conventions rather than
-implemented authentication forms.
+These examples define consumer conventions rather than implemented
+authentication forms.
 
-The developer identified the reported issue as belonging to the
-temporary Shared UI preview.
-
-No permanent shared component correction was required as a result
-of the recorded browser inspection.
+No permanent shared component correction was required as a result of
+the recorded browser inspection.
 
 #### Temporary Preview Cleanup
 
-The following temporary files were removed without being committed:
+The following files were removed without being committed:
 
 ```text
 shared-ui-preview.html
 src/shared-ui-preview.tsx
 ```
 
-No permanent application route, component documentation application,
-additional dependency, or new build configuration was introduced.
+No permanent route, component documentation application, additional
+dependency, or build configuration was introduced.
 
 The working tree was confirmed clean after preview removal.
 
-The latest development branch commit remained:
-
-```text
-8095882 feat: introduce shared interface states
-```
-
 The branch remained synchronized with its remote counterpart.
 
-Subsequent consolidated automated validation completed successfully.
-
-All 94 tests across 13 test files passed.
+Subsequent consolidated validation passed all 94 tests across
+13 test files.
 
 #### Manual Validation Limitations
 
-Individual manual scenario outcomes were not recorded separately.
+Individual scenario outcomes were not recorded separately.
 
 Exact browser version and individual viewport or zoom measurements
-are not reproduced in this validation record.
+are not reproduced in this record.
 
-The confirmed local manual review must not be interpreted as
-independent confirmation of every scenario listed in Sections 8.5
-through 8.12.
-
-In particular, this record does not establish complete:
+The confirmed review does not establish complete:
 
 - Cross-browser compatibility.
 - Responsive validation across every reference width.
 - Screen reader compatibility.
-- Actual live-region announcement behavior.
+- Live-region announcement behavior.
 - Forced-colors compatibility.
 - Reduced-motion validation across supported environments.
-- Complete component-state contrast.
+- Component-state contrast.
 - Formal WCAG 2.2 Level AA conformance.
-- ThemeProvider persistence and subscription behavior through
-  the temporary preview.
+- ThemeProvider persistence through the temporary preview.
 - Functional shared component integration within application pages.
 
-These limitations remain relevant to subsequent functional
-development and final MVP stabilization.
+### 8.14. Recorded Real Backend Integration
+
+The initial real backend integration was performed on December 10–11, 2026,
+during `feature/http-client`.
+
+#### Validation References
+
+| Reference               | Value                                              |
+| ----------------------- | -------------------------------------------------- |
+| Frontend repository     | `WardAndre/metopa-frontend`                        |
+| Frontend branch         | `feature/http-client`                              |
+| Frontend code reference | `dd04184`                                          |
+| Backend repository      | `WardAndre/metopa`                                 |
+| Backend branch          | `main`                                             |
+| Backend reference tag   | `backend-mvp-v0.1.0`                               |
+| Backend commit          | `4bfc47e`                                          |
+| Operating system        | macOS Monterey 12.7.6                              |
+| Architecture            | x86_64                                             |
+| Browser                 | Google Chrome                                      |
+| Validation tools        | curl and Chrome DevTools                           |
+| HTTP execution          | Actual shared HTTP client and native browser Fetch |
+
+The exact browser version is not reproduced in this validation record.
+
+#### Environment Initialization
+
+| Component      | Recorded Environment        |
+| -------------- | --------------------------- |
+| Java           | 25.0.4.1 LTS                |
+| Spring Boot    | 4.1.1                       |
+| Maven          | 3.9.16                      |
+| PostgreSQL     | 18.6                        |
+| Docker Engine  | 24.0.6                      |
+| Docker Compose | 2.22.0 desktop distribution |
+| Vite           | 8.4.0                       |
+
+The backend used its existing Spring Boot Docker Compose integration.
+
+The local environment consisted of:
+
+| Service                     | Address                 |
+| --------------------------- | ----------------------- |
+| Frontend development server | `http://localhost:5173` |
+| Backend application         | `http://localhost:8080` |
+| PostgreSQL                  | `localhost:5432`        |
+
+The initial backend startup confirmed:
+
+- Docker was operational.
+- The required `.env` file existed.
+- PostgreSQL started through Docker Compose.
+- PostgreSQL connectivity was established.
+- All 18 Flyway migrations were validated.
+- Database schema version 18 was current.
+- HikariCP initialized successfully.
+- JPA initialization completed.
+- Tomcat started on port 8080.
+
+The first recorded Spring Boot application startup duration was
+22.175 seconds.
+
+A later restart with temporary Spring Security DEBUG logging completed
+in 22.378 seconds.
+
+These are local startup observations rather than controlled performance
+benchmarks.
+
+#### Reproduction Commands
+
+Start the backend from its repository:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Start the frontend from its repository:
+
+```bash
+nvm use
+npm run dev -- --port 5173 --strictPort
+```
+
+Use a separate terminal for direct HTTP validation.
+
+Representative public discovery request:
+
+```bash
+curl -sS \
+  -w '\nHTTP %{http_code}\nContent-Type: %{content_type}\n' \
+  'http://localhost:8080/api/works'
+```
+
+Equivalent request through the Vite proxy:
+
+```bash
+curl -sS \
+  -w '\nHTTP %{http_code}\nContent-Type: %{content_type}\n' \
+  'http://localhost:5173/api/works'
+```
+
+The actual shared HTTP module can be imported into Chrome DevTools
+while the Vite development server is running:
+
+```js
+const { httpRequest, httpJson, httpVoid } = await import('/src/shared/api/httpClient.ts')
+```
+
+This temporary console-based validation requires no additional permanent
+application route or React diagnostic component.
+
+Console variables may be lost following navigation, page reload,
+or JavaScript context recreation.
+
+The loss of a console variable does not establish session expiration.
+
+#### Direct and Proxied Communication
+
+| Endpoint             | Direct Backend | Vite Proxy |
+| -------------------- | -------------: | ---------: |
+| `GET /api/works`     |            200 |        200 |
+| `GET /api/auth/me`   |            401 |        401 |
+| `GET /api/auth/csrf` |            200 |        200 |
+
+The identity requests were intentionally unauthenticated.
+
+The corresponding responses confirmed JSON success representations and
+structured authentication errors.
+
+The public discovery responses contained equivalent recorded data
+through both access paths.
+
+#### Public Discovery Representation
+
+The shared HTTP client successfully retrieved and interpreted the
+default paginated public discovery collection.
+
+Representative final browser observation:
+
+| Property               | Observed Value     |
+| ---------------------- | ------------------ |
+| Connection restored    | `true`             |
+| HTTP status            | 200                |
+| Native Response        | `true`             |
+| Content-Type           | `application/json` |
+| Collection is an array | `true`             |
+| Collection length      | 20                 |
+| Page                   | 0                  |
+| Size                   | 20                 |
+| Total elements         | 3146               |
+| Total pages            | 158                |
+
+The total element and page counts reflect the existing local database
+at the time of validation.
+
+They are not permanent API contract values or deterministic test
+fixtures.
+
+The default page size and zero-based page representation were confirmed.
+
+Title search, genre filtering, boundary behavior, work details, and
+binary cover retrieval remain subject to feature-specific validation.
+
+#### Registration Validation
+
+A regular development account was created using:
+
+```http
+POST /api/users
+```
+
+The request used the shared JSON serialization option and
+backend-provided CSRF information.
+
+The initial registration returned:
+
+```http
+400 Bad Request
+Content-Type: application/problem+json
+```
+
+Observed representation:
+
+```json
+{
+  "detail": "One or more account fields are invalid.",
+  "instance": "/api/users",
+  "status": 400,
+  "title": "Invalid account data"
+}
+```
+
+Backend source inspection confirmed the account validation constraints.
+
+In particular, passwords must contain between 12 and 128 characters
+according to the inspected validation annotations.
+
+The developer identified insufficient password length as the likely
+cause of the initial invalid registration.
+
+The backend response did not identify the individual rejected field.
+
+The subsequent registration using compliant input returned:
+
+```http
+201 Created
+Content-Type: application/json
+```
+
+The response contained the generated account UUID.
+
+The actual account credentials and identifier are not included in
+this validation record.
+
+Duplicate username and email responses were not separately reproduced.
+
+The development account remains local test data rather than a controlled
+automated fixture.
+
+#### Authentication Validation
+
+Invalid credentials with valid CSRF information returned:
+
+```http
+401 Unauthorized
+Content-Type: application/problem+json;charset=UTF-8
+```
+
+Observed Problem Details:
+
+```json
+{
+  "title": "Authentication failed",
+  "status": 401,
+  "detail": "Invalid username or password."
+}
+```
+
+Successful authentication used native URLSearchParams and a dynamically
+configured CSRF header.
+
+The operation successfully resolved through `httpVoid()`.
+
+Subsequent retrieval of:
+
+```http
+GET /api/auth/me
+```
+
+confirmed the authenticated username.
+
+The verified identity representation contains only:
+
+```json
+{
+  "username": "example-user"
+}
+```
+
+The example username is illustrative.
+
+The current response does not expose administrative roles or authorities.
+
+#### Session Cookie Validation
+
+The authenticated session cookie was inspected using Chrome DevTools.
+
+| Attribute         | Observed Local Value |
+| ----------------- | -------------------- |
+| Name              | `JSESSIONID`         |
+| Domain            | `localhost`          |
+| Path              | `/`                  |
+| Expires / Max-Age | Session              |
+| HttpOnly          | Enabled              |
+| Secure            | Not enabled          |
+| SameSite          | Not explicitly shown |
+
+The HttpOnly attribute was confirmed.
+
+The local environment uses HTTP rather than production HTTPS.
+
+Production cookie policies remain subject to separate deployment
+and security validation.
+
+During the manual integration, a previously authenticated session
+subsequently returned HTTP 401.
+
+Reauthentication succeeded.
+
+Backend logs also contained HikariCP warnings concerning a substantial
+elapsed-time irregularity and a retrograde clock change.
+
+These observations were compatible with the development computer having
+entered a period of suspension or inactivity.
+
+The exact cause of the session loss was not independently established.
+
+No verified session timeout measurement was recorded.
+
+No persistent database connection failure was established.
+
+#### CSRF Validation
+
+The backend CSRF endpoint returned the following metadata:
+
+| Property        | Observed Value |
+| --------------- | -------------- |
+| `headerName`    | `X-CSRF-TOKEN` |
+| `parameterName` | `_csrf`        |
+| Token type      | String         |
+| Token present   | `true`         |
+
+Confirmed transitions include:
+
+- Retrieval before authentication.
+- Use during account registration.
+- Use during login.
+- Retrieval after successful authentication.
+- Use during authenticated logout.
+- Retrieval after logout.
+
+Actual CSRF token values were not retained in documentation.
+
+The successful sequence does not establish exhaustive token
+invalidation behavior.
+
+Explicit rejection of obsolete tokens remains unverified.
+
+#### Logout Validation
+
+Successful logout was performed using backend-provided CSRF information.
+
+The shared `httpVoid()` function resolved without a response value.
+
+A subsequent identity request returned:
+
+```http
+401 Unauthorized
+```
+
+Observed Problem Details:
+
+```json
+{
+  "title": "Authentication required",
+  "status": 401,
+  "detail": "Authentication is required to access this resource."
+}
+```
+
+This confirms that the browser could no longer access authenticated
+identity through the previous session.
+
+CSRF information could be retrieved again after logout.
+
+Immediate browser cookie removal was not independently recorded.
+
+Explicit evidence of logout rejection without CSRF and preservation
+of authentication after that rejected attempt remains incomplete.
+
+#### Unexpected Response Validation
+
+The following intentionally incompatible operation was executed:
+
+```js
+await httpVoid('/api/works')
+```
+
+The backend returned a successful JSON collection rather than an
+empty response.
+
+Observed error:
+
+| Property | Value                           |
+| -------- | ------------------------------- |
+| Name     | `HttpResponseError`             |
+| Status   | 200                             |
+| Message  | Expected an empty HTTP response |
+
+The result confirmed that the client distinguishes successful HTTP
+communication from satisfaction of the expected response contract.
+
+#### Real Cancellation Validation
+
+Two browser cancellation scenarios were performed.
+
+| Scenario                              | Error Name   | Original Reason Preserved | Transport Error |
+| ------------------------------------- | ------------ | ------------------------- | --------------- |
+| Cancellation before request execution | `AbortError` | `true`                    | `false`         |
+| Cancellation after request initiation | `AbortError` | `true`                    | `false`         |
+
+The browser reported the cancellation message:
+
+```text
+signal is aborted without reason
+```
+
+Both AbortSignal instances reported an aborted state.
+
+The original cancellation reason was preserved.
+
+The shared HTTP client did not convert cancellation into
+`HttpTransportError`.
+
+These tests establish browser-side cancellation behavior.
+
+They do not establish that the backend interrupted an already
+initiated operation.
+
+#### Browser Transport Failure Validation
+
+Chrome DevTools Network was temporarily configured to Offline.
+
+The request explicitly bypassed ordinary cache reuse:
+
+```js
+await httpJson('/api/works', {
+  cache: 'no-store',
+})
+```
+
+The browser reported:
+
+```text
+net::ERR_INTERNET_DISCONNECTED
+```
+
+The shared client produced:
+
+| Property                    | Observed Value                      |
+| --------------------------- | ----------------------------------- |
+| Name                        | `HttpTransportError`                |
+| Message                     | HTTP request could not be completed |
+| Cause name                  | `TypeError`                         |
+| Cause message               | Failed to fetch                     |
+| Numeric HTTP status present | `false`                             |
+
+The client preserved the original failure cause.
+
+After restoring the browser network configuration, the next request
+returned HTTP 200.
+
+No client or development server restart was required.
+
+#### Backend Unavailability Validation
+
+The Spring Boot process was intentionally stopped while the Vite
+development server remained operational.
+
+Direct backend access resulted in a refused connection.
+
+curl reported:
+
+```text
+HTTP 000
+```
+
+This is a curl diagnostic indicating that no HTTP response was received.
+
+It is not an actual HTTP response status.
+
+The request through the Vite proxy returned:
+
+```http
+502 Bad Gateway
+Content-Type: text/plain
+```
+
+The shared HTTP client produced:
+
+| Property                | Observed Value            |
+| ----------------------- | ------------------------- |
+| Name                    | `HttpError`               |
+| Message                 | HTTP request failed (502) |
+| Status                  | 502                       |
+| Problem Details present | `false`                   |
+| Cause name              | Undefined                 |
+
+The proxy response was correctly distinguished from a browser transport
+failure.
+
+The observed HTTP 502 status is specific to the tested development
+configuration and must not be assumed for every intermediary server.
+
+After restarting the backend, the client successfully retrieved
+the public discovery collection again.
+
+The Vite development server did not require a restart.
+
+Historical proxy error messages remained visible in the terminal
+following the intentional interruption.
+
+Successful HTTP 200 retrieval established restored connectivity.
+
+#### Backend Security Response Investigation
+
+A login request without valid CSRF information returned HTTP 401
+rather than the expected HTTP 403.
+
+The behavior was reproduced through the Vite proxy and directly
+against the backend.
+
+Temporary Spring Security DEBUG logging was enabled using:
+
+```bash
+./mvnw spring-boot:run \
+  '-Dspring-boot.run.arguments=--logging.level.org.springframework.security=DEBUG'
+```
+
+The missing-CSRF request was reproduced using dummy invalid credentials
+without submitting CSRF information.
+
+The recorded diagnostic sequence included:
+
+```text
+Securing POST /api/auth/login
+Invalid CSRF token found
+Responding with 403 status code
+Securing GET /error
+Set SecurityContextHolder to anonymous SecurityContext
+```
+
+The actual final HTTP response was:
+
+```http
+401 Unauthorized
+Content-Type: application/problem+json;charset=UTF-8
+```
+
+The evidence confirms that:
+
+- The CSRF filter rejected the request.
+- The access-denied handler determined an initial HTTP 403 response.
+- Internal error processing reached `/error`.
+- The security filter chain processed that internal error dispatch.
+- The final anonymous-client response was HTTP 401.
+
+The observed behavior is consistent with `/error` being subject to
+authentication requirements during internal error processing.
+
+The identified defect concerns preservation of the original security
+response status and its final error representation.
+
+No CSRF bypass was identified in the investigated scenario.
+
+The shared HTTP client correctly preserved the actual response
+received from the backend.
+
+No frontend status translation was introduced.
+
+The proposed independent backend correction is:
+
+```text
+fix/security-error-responses
+```
+
+Regression responsibilities are defined in Section 11.3.
+
+The backend correction has not yet been implemented.
+
+#### Consolidated Error and Recovery Matrix
+
+| Scenario                              | Observed Result                       |
+| ------------------------------------- | ------------------------------------- |
+| Invalid registration                  | HTTP 400                              |
+| Unauthenticated identity              | `HttpError` — 401                     |
+| Invalid login credentials             | `HttpError` — 401                     |
+| Login without CSRF                    | Final HTTP 401; initial rejection 403 |
+| Unexpected successful response        | `HttpResponseError` — 200             |
+| Backend unavailable through proxy     | `HttpError` — 502                     |
+| Browser offline                       | `HttpTransportError`                  |
+| Cancellation before request           | Original `AbortError`                 |
+| Cancellation after request initiation | Original `AbortError`                 |
+| Network restored                      | HTTP 200                              |
+| Backend restarted                     | HTTP 200                              |
+| Logout completed                      | Subsequent identity HTTP 401          |
+
+#### Environment Cleanup
+
+The frontend development server and Spring Boot process were stopped.
+
+The backend shutdown completed without a recorded failure.
+
+Temporary Spring Security DEBUG logging ended with the backend process.
+
+The final Docker Compose status listed no running containers for
+the backend project.
+
+Persistent PostgreSQL volumes were not intentionally removed.
+
+The backend repository remained clean on:
+
+```text
+main
+4bfc47e
+backend-mvp-v0.1.0
+```
+
+The frontend repository remained clean and synchronized on:
+
+```text
+feature/http-client
+dd04184
+```
+
+No permanent frontend or backend source code modification was required
+during the manual integration increment.
+
+The creation of a regular development account represents a local
+database change rather than a source code change.
+
+#### Manual Integration Limitations
+
+The initial integration does not establish:
+
+- Complete permanent frontend authentication behavior.
+- Protected navigation behavior.
+- Comprehensive administrative authorization.
+- Complete real integration of all documented API operations.
+- Duplicate account conflict handling.
+- Explicit obsolete CSRF token rejection.
+- Confirmed logout-without-CSRF behavior.
+- Immediate browser cookie removal after logout.
+- Exact server-side session timeout.
+- Complete binary content retrieval.
+- Real multipart file uploads.
+- Cross-browser HTTP behavior.
+- Production HTTPS and cookie policies.
+- Automated browser-based end-to-end coverage.
+
+The existing development database contains previously accumulated data.
+
+It must not be treated as an isolated or deterministic automated test
+environment.
+
+Future E2E infrastructure must establish controlled accounts, isolated
+database resources, and isolated backend file storage.
 
 ## 9. End-to-End Testing Strategy
 
@@ -2874,15 +3841,13 @@ Playwright will be introduced through:
 ci/e2e-foundation
 ```
 
-This branch belongs to M03 — HTTP and Authentication.
-
 The initial browser target is Chromium.
 
-Additional Firefox and WebKit projects may be introduced according to
-actual compatibility requirements.
+Additional Firefox and WebKit projects may be introduced according
+to actual compatibility requirements.
 
-Playwright WebKit testing does not replace all validation in actual Safari
-environments.
+Playwright WebKit testing does not replace all validation in actual
+Safari environments.
 
 The initial execution environment should prioritize Linux-based CI.
 
@@ -2892,8 +3857,8 @@ binaries are selected.
 
 Playwright is not currently installed.
 
-The temporary Shared UI development preview does not establish an
-automated end-to-end testing environment.
+Neither temporary component previews nor manual HTTP console
+integration establish automated E2E infrastructure.
 
 ### 9.2. Backend Integration Environment
 
@@ -2923,22 +3888,22 @@ Initial backend reference:
 
 The exact backend revision must remain explicit and reproducible.
 
-If a validated backend contract extension becomes necessary, the E2E
-reference must be updated accordingly.
+The proposed backend security correction may establish a newer
+integration reference after implementation, review, and validation.
 
 Tests must not silently follow an unpinned moving backend branch.
 
 The environment requires compatible Java, PostgreSQL, backend migrations,
-isolated storage, controlled test data, compatible browser binaries,
+isolated storage, controlled data, compatible browser binaries,
 and reliable application readiness checks.
 
 ### 9.3. Test Data and Accounts
 
 The E2E environment must not depend on production data, personal
-development accounts, existing library entries, existing reading progress,
-or manually prepared moderation reports.
+development accounts, existing library entries, existing reading
+progress, or manually prepared moderation reports.
 
-Controlled test contexts and accounts should represent:
+Controlled contexts and accounts should represent:
 
 - An anonymous visitor.
 - A regular authenticated user.
@@ -2953,9 +3918,12 @@ backend-supported test setup mechanism.
 
 Production authentication bypasses must not be introduced.
 
+The development account created during manual HTTP integration is
+not an approved deterministic E2E fixture.
+
 ### 9.4. Database and File Isolation
 
-E2E tests must use an isolated PostgreSQL database and isolated backend
+E2E tests must use isolated PostgreSQL resources and isolated backend
 file storage.
 
 Database initialization should follow the backend migration process.
@@ -2972,6 +3940,12 @@ cannot safely isolate shared resources.
 
 Parallel execution should only be introduced when database, storage,
 and account isolation are sufficient.
+
+The initial real integration demonstrated the need to avoid relying
+on accumulated local development data.
+
+Isolation between backend automated tests, ordinary development data,
+and future E2E execution must be reviewed explicitly.
 
 ### 9.5. E2E Conventions and Diagnostics
 
@@ -2995,7 +3969,7 @@ Useful diagnostic artifacts include:
 Artifacts should be retained when useful for debugging.
 
 They must not be committed to version control or unnecessarily expose
-sensitive information.
+credentials, session identifiers, CSRF values, or private information.
 
 ### 9.6. Planned E2E Organization
 
@@ -3030,8 +4004,8 @@ These commands are not currently available.
 
 The approved MVP defines fifteen primary E2E scenario groups.
 
-These represent regression coverage targets rather than a fixed count of
-individual test cases.
+These represent regression coverage targets rather than a fixed count
+of individual test cases.
 
 | ID     | Scenario Group                                          | Related Journeys        |
 | ------ | ------------------------------------------------------- | ----------------------- |
@@ -3053,16 +4027,19 @@ individual test cases.
 
 All fifteen groups remain planned.
 
-The existing 94 automated tests do not represent implementation
+The existing 146 automated tests do not represent implementation
 of these browser-based scenario groups.
+
+Manual registration, authentication, and logout validation do not
+establish automated implementation of E2E-03 or E2E-04.
 
 ### 9.8. E2E Acceptance Scenarios
 
 #### E2E-01 — Public Discovery
 
-A visitor can access public discovery, view available works, search by
-title, filter by genre, combine criteria, navigate result pages, and open
-work details.
+A visitor can access public discovery, view available works, search
+by title, filter by genre, combine criteria, navigate result pages,
+and open work details.
 
 #### E2E-02 — Public Reading
 
@@ -3076,9 +4053,9 @@ Authentication must not be required.
 
 #### E2E-03 — Account Registration
 
-A visitor can access registration, provide valid information, submit the
-registration, receive confirmed success feedback, and continue to
-authentication.
+A visitor can access registration, provide valid information, submit
+the registration, receive confirmed success feedback, and continue
+to authentication.
 
 #### E2E-04 — Authentication Lifecycle
 
@@ -3086,18 +4063,21 @@ A registered user can authenticate, access protected functionality,
 retain the session across an appropriate refresh, reach the intended
 protected destination, log out, and lose protected access.
 
-Invalid credentials and session expiration require additional coverage.
+Invalid credentials, session expiration, CSRF lifecycle, and applicable
+failure recovery require additional coverage.
+
+Backend unavailability must not be incorrectly represented as
+confirmed logout.
 
 #### E2E-05 — Personal Library
 
 An authenticated reader can add a public work to the library, retrieve
-the saved work, remove it, and confirm the updated membership state.
+the saved work, remove it, and confirm updated membership state.
 
 #### E2E-06 — Reading Progress Persistence
 
 An authenticated reader can open published reading content, advance
-through pages, persist a meaningful reading position, and retrieve that
-position.
+through pages, persist a meaningful position, and retrieve that position.
 
 Prior library membership must not be required.
 
@@ -3106,8 +4086,8 @@ Prior library membership must not be required.
 A reader with controlled existing progress can access a work, identify
 the resumption action, and resume at the recorded installment and page.
 
-The scenario must establish its own progress data rather than depend on
-E2E-06.
+The scenario must establish its own progress data rather than depend
+on E2E-06.
 
 #### E2E-08 — Creator Work Management
 
@@ -3119,41 +4099,42 @@ Creating a work must not automatically publish its content.
 #### E2E-09 — Draft and Page Management
 
 A creator can create a draft installment, upload pages, edit eligible
-metadata, reorder pages, remove an eligible page, leave the editor, and
-reopen the persisted draft.
+metadata, reorder pages, remove an eligible page, leave the editor,
+and reopen the persisted draft.
 
 Eligible draft deletion requires additional independent coverage.
 
 #### E2E-10 — Creator Preview
 
-A creator can open an owned draft, access protected preview, view uploaded
-pages, and return to the installment editor.
+A creator can open an owned draft, access protected preview, view
+uploaded pages, and return to the installment editor.
 
 Preview must not create or update personal reading progress.
 
 #### E2E-11 — Publication
 
-A creator can access an eligible draft, request publication, confirm the
-operation, retrieve the resulting state, and verify public availability
-through a separate unauthenticated context.
+A creator can access an eligible draft, request publication, confirm
+the operation, retrieve the resulting state, and verify public
+availability through a separate unauthenticated context.
 
 Published content modification restrictions require appropriate coverage.
 
 #### E2E-12 — Work Deletion
 
-A creator can access an eligible owned work without installments, request
-deletion, confirm the action, and verify removal from the owned collection.
+A creator can access an eligible owned work without installments,
+request deletion, confirm the action, and verify removal from the
+owned collection.
 
-Additional independent cases must verify cancellation and rejection when
-the work contains installments.
+Additional independent cases must verify cancellation and rejection
+when the work contains installments.
 
 The test must not depend on cascading installment deletion.
 
 #### E2E-13 — Work Reporting
 
 An authenticated reader can open an eligible public work, access the
-reporting interface, provide valid information, submit the report, and
-receive confirmed feedback.
+reporting interface, provide valid information, submit the report,
+and receive confirmed feedback.
 
 #### E2E-14 — Administrative Moderation
 
@@ -3180,6 +4161,8 @@ Verify that:
 - Unpublished content cannot be accessed publicly.
 - Restricted content follows backend visibility rules.
 - Logout prevents continued protected access.
+- Protected mutations reject missing or invalid CSRF information.
+- Security errors preserve the applicable backend contract.
 
 Backend authorization responses must be verified independently of hidden
 frontend controls.
@@ -3198,24 +4181,28 @@ Representative browser-level regression coverage may include:
 - Theme continuity between layouts.
 - Dedicated reader presentation.
 - Shared control interactions within functional forms.
-- Loading state presentation during actual asynchronous operations.
+- Loading feedback during actual asynchronous operations.
 - Contextual error and empty content presentation.
 - Applicable native form behavior.
+- Browser session cookie continuity.
+- CSRF transitions.
+- Request cancellation during feature navigation.
+- Recovery following backend unavailability.
 
 These responsibilities complement the existing automated suite.
 
 They do not introduce an additional primary E2E journey group.
 
-Browser-based tests should not duplicate every isolated component
-assertion without a concrete regression or integration benefit.
+Browser tests should not duplicate every isolated component assertion
+without a concrete regression or integration benefit.
 
 ### 9.10. E2E Continuous Integration
 
-The exact E2E workflow or job organization will be established when
+The exact workflow or job organization will be established when
 Playwright is introduced.
 
-Browser-based validation may become an additional required status check
-after:
+Browser-based validation may become an additional required status
+check after:
 
 - The execution environment is operational.
 - Initial scenarios are sufficiently stable.
@@ -3241,8 +4228,8 @@ The current ruleset does not require browser-based E2E validation.
 | `npm run build`         | Validate types and generate production assets. |
 | `npm run check`         | Execute integrated local validation.           |
 
-No additional npm scripts were introduced during Design Tokens or
-Shared UI development.
+No additional npm scripts were introduced during Design Tokens,
+Shared UI, or HTTP Client development.
 
 ### 10.2. Integrated Local Validation
 
@@ -3266,7 +4253,7 @@ Validation stops when an operation fails.
 
 The production build independently performs TypeScript validation.
 
-Coverage generation remains available through a separate command.
+Coverage generation remains available through:
 
 ```bash
 npm run test:coverage
@@ -3276,17 +4263,17 @@ Coverage should be reviewed at appropriate development and pull request
 boundaries rather than repeated unnecessarily after every individual
 change.
 
-Each of the four Shared UI code increments was validated before its
-corresponding commit and push.
+The Shared UI and HTTP Client code increments received applicable local
+validation before their corresponding commits and pushes.
 
-Final consolidated code validation was repeated after removal of
-the temporary development preview.
+Final consolidated HTTP Client validation was repeated after completion
+of the manual integration and shutdown of the development servers.
 
 ### 10.3. Focused Validation
 
-Focused test execution provides faster feedback during development.
+Focused test execution provides faster implementation feedback.
 
-Existing application and theme examples:
+Application and theme examples:
 
 ```bash
 npm run test:run -- src/app/router/AppRouter.test.tsx
@@ -3323,20 +4310,36 @@ npm run test:run -- \
   src/shared/ui/EmptyState/EmptyState.test.tsx
 ```
 
-A successful focused execution does not establish that the entire suite
-passes.
+Shared HTTP infrastructure:
+
+```bash
+npm run test:run -- src/shared/api/
+```
+
+Individual HTTP suites:
+
+```bash
+npm run test:run -- src/shared/api/httpClient.test.ts
+npm run test:run -- src/shared/api/httpError.test.ts
+npm run test:run -- src/shared/api/httpRequestOptions.test.ts
+```
+
+A successful focused execution does not establish that the entire
+suite passes.
 
 Complete integrated validation should be executed before finalizing
 corresponding functional changes.
 
-When a focused test fails, identify whether the failure concerns:
+When a focused test fails, identify whether it concerns:
 
-- An actual component behavior.
-- An incorrect test expectation.
+- Actual production behavior.
+- An incorrect expectation.
 - An unsupported assertion.
-- An invalid test fixture.
+- An asynchronous assertion timing issue.
+- An invalid fixture.
+- A test source editing mistake.
 - An environmental limitation.
-- An actual configuration problem.
+- A configuration problem.
 
 Corrections must preserve meaningful behavioral assertions.
 
@@ -3347,7 +4350,7 @@ Do not weaken a test solely to conceal incorrect application behavior.
 Documentation-only work may consolidate validation after affected files
 have been updated.
 
-The typical branch-closing workflow is:
+Typical branch-closing workflow:
 
 ```bash
 npm run format
@@ -3356,27 +4359,28 @@ npm run test:coverage
 
 git --no-pager diff --check
 git --no-pager diff --stat
+git status --short --branch
 ```
 
-Individual documentation revisions may use focused Prettier and Git diff
-checks.
+Individual documentation revisions may use focused checks.
 
-For example:
+Example:
 
 ```bash
 npx prettier --write docs/TESTING.md
+
+npx prettier --check docs/TESTING.md
 
 git --no-pager diff --check
 git --no-pager diff --stat -- docs/TESTING.md
 ```
 
 When consolidated code validation has already passed and subsequent
-changes are exclusively documentation, final local verification may
-focus on documentation formatting, internal consistency, and Git
-diff review.
+changes are exclusively documentation, focused intermediate checks may
+be sufficient until final branch validation.
 
-The complete automated validation workflow must still execute
-against the final submitted pull request revision.
+The complete automated validation workflow must execute against the
+final submitted pull request revision.
 
 Final documentation review must consider formatting, internal
 consistency, relevant links, actual implementation status, validation
@@ -3385,7 +4389,7 @@ claims, approved scope, and unintended changes.
 Prettier and automated application tests do not independently verify
 every documentation statement or external link.
 
-Documentation work must not introduce unintended source, dependency,
+Documentation changes must not introduce unintended source, dependency,
 configuration, or workflow modifications.
 
 ### 10.5. Continuous Integration
@@ -3402,17 +4406,17 @@ Workflow:
 | Job       | `Frontend Validation` |
 | Runner    | `ubuntu-24.04`        |
 
-Detailed workflow configuration, action versions, permissions, dependency
-caching, concurrency, and repository ruleset settings are maintained in
-[Technology Stack](./TECH_STACK.md).
+Detailed workflow configuration, action versions, permissions,
+dependency caching, concurrency, and repository ruleset settings
+are maintained in [Technology Stack](./TECH_STACK.md).
 
-The workflow executes on pull requests targeting `main`, pushes to `main`,
-and manual workflow dispatch.
+The workflow executes on pull requests targeting `main`, pushes to
+`main`, and manual workflow dispatch.
 
-Manual dispatch is configured but has not been separately validated in
-the recorded evidence.
+Manual dispatch is configured but has not been separately validated
+in the recorded evidence.
 
-After checkout and Node.js environment initialization, CI executes:
+After checkout and Node.js initialization, CI executes:
 
 ```bash
 npm ci
@@ -3423,23 +4427,29 @@ npm run test:coverage
 npm run build
 ```
 
-The coverage-enabled command replaces ordinary test execution to avoid
-running the same test suite twice.
+Coverage-enabled execution replaces ordinary test execution to avoid
+running the same suite twice.
 
-The current workflow does not require backend services, PostgreSQL,
-backend storage, Playwright, browser binaries, or external testing
-services.
+The current workflow does not require:
 
-The Shared UI component tests follow the established test discovery
+- Backend services.
+- PostgreSQL.
+- Backend file storage.
+- Playwright.
+- Browser binaries.
+- External testing services.
+
+The Shared UI and HTTP tests follow the established test discovery
 and coverage conventions.
 
-No additional CI job, test reporting action, browser binary,
-or workflow configuration was required.
+No additional CI job, reporting action, browser binary, or workflow
+configuration was required.
 
-Design Tokens pull request validation and post-merge continuous
-integration completed successfully.
+Design Tokens and Shared UI pull request validation and post-merge
+continuous integration completed successfully.
 
-Shared UI required remote validation remains pending.
+Required remote validation for `feature/http-client` remains pending
+until the final pull request revision is submitted.
 
 ### 10.6. CI Failure Handling
 
@@ -3448,8 +4458,7 @@ When validation fails:
 1. Identify the unsuccessful workflow step.
 2. Review its execution logs.
 3. Reproduce the failure locally when practical.
-4. Identify the affected application, dependency, configuration, or
-   infrastructure responsibility.
+4. Identify the affected responsibility.
 5. Implement the appropriate correction.
 6. Execute relevant local validation.
 7. Push the corrected revision.
@@ -3468,25 +4477,25 @@ validation.
 
 ### 10.7. Validation Boundaries
 
-| Validation Context      | Responsibility                          |
-| ----------------------- | --------------------------------------- |
-| Focused local tests     | Implementation feedback.                |
-| Integrated local checks | Local revision validation.              |
-| Coverage execution      | Executable source code measurement.     |
-| Manual browser checks   | Applicable browser and visual behavior. |
-| Pull request CI         | Applicable pull request validation.     |
-| Required status check   | Enforcement before integration.         |
-| Main branch CI          | Validation of the integrated revision.  |
+| Context                         | Responsibility                                           |
+| ------------------------------- | -------------------------------------------------------- |
+| Focused local tests             | Implementation feedback.                                 |
+| Integrated local checks         | Local revision validation.                               |
+| Coverage execution              | Executable source code measurement.                      |
+| Manual browser checks           | Applicable browser and visual behavior.                  |
+| Manual real backend integration | Actual transport and backend contract verification.      |
+| Pull request CI                 | Applicable pull request validation.                      |
+| Required status check           | Enforcement before integration.                          |
+| Main branch CI                  | Validation of the integrated revision.                   |
+| Automated E2E                   | Reproducible complete browser workflows once configured. |
 
 Successful local validation does not independently satisfy the required
 remote status check.
 
-Pre-merge and post-merge validation remain distinct responsibilities.
+Pre-merge and post-merge validation remain distinct.
 
-A temporary browser preview is a manual validation facility.
-
-It does not establish production deployment, automated E2E execution,
-or complete visual regression coverage.
+Manual real backend integration does not establish automated E2E
+execution or production deployment readiness.
 
 ## 11. Quality Gates, Security, and Definition of Done
 
@@ -3515,7 +4524,7 @@ requirements remain necessary independently of automated gate results.
 The active `Protect main` ruleset requires protected pull request
 integration.
 
-The established requirements include:
+Established requirements include:
 
 - Integration through a pull request.
 - Successful required Frontend Validation.
@@ -3537,7 +4546,7 @@ Detailed ruleset settings remain in [Technology Stack](./TECH_STACK.md).
 
 ### 11.3. Security Validation
 
-Future functional tests must verify applicable:
+Functional and integration tests must verify applicable:
 
 - Anonymous public content access.
 - Authentication requirements for protected operations.
@@ -3555,24 +4564,69 @@ testing.
 
 Backend authorization remains authoritative.
 
-The current route placeholders do not implement authentication guards,
-administrative authorization, creator ownership verification, protected
-backend retrieval, or protected mutations.
+Current route placeholders do not implement authentication guards,
+administrative authorization, creator ownership verification,
+protected backend retrieval, or protected mutations.
 
 The Management Layout section property establishes presentation context
 rather than authorization.
 
-The shared UI components establish presentation and interaction contracts.
+Shared UI disabled states, loading states, hidden actions, and contextual
+messages do not establish authorization, concurrency protection, or
+mutation safety.
 
-Their disabled states, loading states, hidden actions, and contextual
-messages do not establish backend authorization, ownership, concurrency
-protection, or mutation safety.
+The shared HTTP client's relative path validation is not a backend
+security boundary.
 
-Sensitive backend diagnostic information must not be exposed through
-component error message properties.
+Sensitive diagnostic information must not be exposed through component
+error messages.
 
-Future consumers must translate failures into appropriate user-facing
-feedback.
+#### Known Backend Security Response Defect
+
+Initial real backend integration identified an HTTP status inconsistency
+when submitting login without valid CSRF information.
+
+Backend logs established an initial HTTP 403 rejection followed by
+internal `/error` processing.
+
+The final response received by the anonymous client was HTTP 401.
+
+The investigated request remained rejected.
+
+The frontend preserved the actual response status.
+
+The proposed backend correction is:
+
+```text
+fix/security-error-responses
+```
+
+The regression strategy should verify:
+
+- Missing CSRF information results in the intended rejection.
+- Invalid CSRF information results in the intended rejection.
+- CSRF-related HTTP 403 responses retain their status.
+- Unauthenticated protected requests retain appropriate HTTP 401 behavior.
+- Invalid credentials with valid CSRF retain appropriate HTTP 401 behavior.
+- Authenticated users without required authorization receive the intended denial.
+- Protected operations remain inaccessible after security rejection.
+- Internal error processing does not incorrectly replace security statuses.
+- Problem Details accurately represent the applicable security response.
+- Valid authenticated operations continue to succeed.
+
+The correction should include applicable backend security tests and
+regression coverage through a real HTTP server.
+
+MockMvc-only validation may not reproduce all Servlet container error
+dispatch behavior.
+
+The backend correction must not weaken authentication, authorization,
+or CSRF protection.
+
+The frontend must not introduce a status rewriting workaround.
+
+The preferred implementation order is to complete the correction before
+permanent frontend session authentication implementation.
 
 ### 11.4. Dependency and Presentation State Security
 
@@ -3591,7 +4645,7 @@ Advisory information may change independently of the dependency tree.
 The recorded Application Shell audit reported zero known vulnerabilities
 at the time of execution.
 
-The Design Tokens and Shared UI implementations introduce no additional
+Design Tokens, Shared UI, and HTTP Client introduce no additional
 production or development dependencies.
 
 The established direct dependency inventory contains:
@@ -3600,7 +4654,8 @@ The established direct dependency inventory contains:
 - Twenty-one development dependencies.
 - Twenty-four total direct dependencies.
 
-No new audit result is established by the latest consolidated validation.
+No new audit result is established by the latest consolidated HTTP
+Client validation.
 
 The current browser storage entry is:
 
@@ -3611,29 +4666,28 @@ metopa.theme
 Accepted values are `system`, `light`, and `dark`.
 
 The theme infrastructure must not persist credentials, session identifiers,
-user identity, access permissions, CSRF information, or private backend
-resources.
+identity, permissions, CSRF information, or private backend resources.
 
 Browser storage and document attributes remain client-controlled.
 
 Theme state is not trusted authentication or authorization information.
 
-The initial shared UI components introduce no additional persistence
-mechanism.
+The shared HTTP infrastructure introduces no token persistence or
+independent authentication storage mechanism.
 
 ### 11.5. Definition of Done
 
-The following checklist applies according to the actual nature and
-scope of the change.
+The following checklist applies according to the nature and scope
+of the change.
 
 #### Functional and Interface Completion
 
-- [ ] Approved requirements and corresponding user journeys are supported.
+- [ ] Approved requirements and user journeys are supported.
 - [ ] Backend business rules and resource states are respected.
-- [ ] Loading, success, error, and empty states are handled where applicable.
+- [ ] Applicable loading, success, error, and empty states are handled.
 - [ ] Relevant form validation is implemented.
 - [ ] Consequential actions require confirmation.
-- [ ] Applicable responsive and accessibility behavior has been evaluated.
+- [ ] Applicable responsive and accessibility behavior is evaluated.
 - [ ] The implementation remains within the approved MVP scope.
 
 #### Integration Completion
@@ -3643,6 +4697,9 @@ scope of the change.
 - [ ] CSRF behavior is handled where required.
 - [ ] Successful mutations reconcile authoritative state.
 - [ ] Duplicate and ambiguous mutations are handled appropriately.
+- [ ] Cancellation is distinguished from operational failure.
+- [ ] Relevant real integration behavior is verified.
+- [ ] Backend contract inconsistencies are explicitly recorded.
 
 #### Testing and Technical Completion
 
@@ -3659,14 +4716,14 @@ scope of the change.
 - [ ] No unnecessary dependencies are introduced.
 - [ ] Relevant documentation is updated.
 - [ ] Known validation limitations are recorded.
-- [ ] Temporary validation files are removed where applicable.
+- [ ] Temporary validation files and runtime configuration are removed.
 
 #### Protected Integration
 
 - [ ] Changes are committed and pushed to an appropriate development branch.
-- [ ] A pull request is created with accurate validation information.
+- [ ] A pull request contains accurate validation information.
 - [ ] Pull request changes and known limitations are reviewed.
-- [ ] Required validation applies to the latest applicable revision.
+- [ ] Required validation applies to the latest revision.
 - [ ] The development branch is up to date with `main`.
 - [ ] Outstanding review conversations are resolved.
 - [ ] Applicable repository protection requirements are satisfied.
@@ -3677,11 +4734,11 @@ scope of the change.
 Documentation and infrastructure changes should satisfy applicable
 technical, validation, documentation, and integration criteria.
 
-Functional criteria must not be artificially applied to changes that do
-not implement corresponding functionality.
+Functional criteria must not be artificially applied to changes that
+do not implement the corresponding functionality.
 
-Infrastructure that has not been introduced must not be represented as
-an existing mandatory gate.
+Infrastructure that has not been introduced must not be represented
+as an existing mandatory gate.
 
 ### 11.6. Pull Request Validation
 
@@ -3693,33 +4750,42 @@ The established structure includes:
 - Changes.
 - Validation.
 - Architecture Notes when applicable.
+- Known Limitations when applicable.
 
-Validation information should identify executed tests, results, coverage
-changes, applicable manual checks, build results, backend implications,
-and known limitations.
+Validation information should identify executed tests, results,
+coverage changes, applicable manual checks, build results, backend
+implications, and known limitations.
 
 Planned validation must remain distinguishable from performed validation.
 
 Meaningful, coherent progress should be committed and pushed regularly,
 including intermediate development commits.
 
-Before integration, review the complete intended scope and satisfy the
-required remote validation.
+Manual validation without versioned file changes does not require
+an artificial commit.
+
+Its evidence should be recorded during the corresponding documentation
+increment.
+
+Before integration, review the complete intended scope and satisfy
+the required remote validation.
 
 After integration, review the resulting CI execution on `main`.
 
-Unexpected post-merge failures should be corrected through the established
-development branch and protected pull request workflow.
+Unexpected post-merge failures should be corrected through the
+established development branch and protected pull request workflow.
 
 ## 12. Recorded Testing and Validation History
 
 Historical measurements remain associated with their actual implementation
 stage and execution context.
 
-Detailed production bundle measurements and artifact filenames are
-maintained in [Technology Stack](./TECH_STACK.md).
+Coverage history is maintained in Section 6.
 
-Detailed implementation commit history is maintained in
+Detailed production bundle evolution and dependency information remain
+in [Technology Stack](./TECH_STACK.md).
+
+Implementation branch history and milestone dependencies remain in
 [Frontend Roadmap](./ROADMAP.md).
 
 ### 12.1. Technical Foundation
@@ -3727,15 +4793,22 @@ Detailed implementation commit history is maintained in
 The Technical Foundation established automated component testing,
 coverage reporting, local validation, CI, and protected integration.
 
-The original application tests verified the Metopa heading and platform
-description.
+The original application tests verified the Metopa heading and
+platform description.
 
-They were subsequently relocated from `src/App.test.tsx` to
-`src/app/App.test.tsx`.
+They were subsequently relocated from:
 
-The initial suite contained one file and two passing tests.
+```text
+src/App.test.tsx
+```
 
-Coverage results:
+To:
+
+```text
+src/app/App.test.tsx
+```
+
+The initial suite contained one test file and two passing tests.
 
 | Metric     | Result |
 | ---------- | -----: |
@@ -3744,11 +4817,11 @@ Coverage results:
 | Functions  |   100% |
 | Lines      |    50% |
 
-The original local validation also passed formatting, linting, type
+The original local validation passed formatting, linting, type
 validation, production build generation, and dependency audit review.
 
-The recorded audit reported zero known vulnerabilities at the time of
-execution.
+The recorded audit reported zero known vulnerabilities at the time
+of execution.
 
 ### 12.2. First Remote CI Validation
 
@@ -3765,8 +4838,7 @@ The initial successful remote execution was recorded on December 2, 2026.
 | Workflow duration | 21 seconds               |
 | Job duration      | 17 seconds               |
 
-The first remote execution reproduced the recorded local test and coverage
-results.
+The first remote execution reproduced the recorded local results.
 
 | Metric             | Local macOS | CI Linux |
 | ------------------ | ----------: | -------: |
@@ -3778,19 +4850,19 @@ results.
 | Function coverage  |        100% |     100% |
 | Line coverage      |         50% |      50% |
 
-Clean installation, formatting, linting, TypeScript validation, coverage,
-and production build generation completed successfully.
+Clean installation, formatting, linting, TypeScript validation,
+coverage, and production build generation completed successfully.
 
 The recorded installation reported zero known vulnerabilities.
 
-A Vitest test summary was observed in GitHub Actions without an additional
-reporting action.
+A Vitest test summary was observed in GitHub Actions without an
+additional reporting action.
 
-Subsequent local validation after the CI documentation update also passed,
-with two tests completing in 3.78 seconds.
+Subsequent local validation after the CI documentation update also
+passed, with two tests completing in 3.78 seconds.
 
-The final pull request #4 CI execution and the first resulting main branch
-execution completed successfully.
+The final PR #4 execution and the first resulting main branch execution
+completed successfully.
 
 ### 12.3. Technical Foundation Protected Integration
 
@@ -3803,15 +4875,14 @@ The first practical protected integration was completed through:
 docs/technical-foundation-completion
 ```
 
-The workflow established successful local validation, required remote
-validation, protected pull request integration, main branch
-synchronization, and post-merge CI.
+The workflow established local validation, required remote validation,
+protected integration, main branch synchronization, and post-merge CI.
 
 M01 was formally completed on December 3, 2026.
 
 Successful ordinary protected integration does not independently
-demonstrate that every prohibited operation has been attempted and
-rejected.
+demonstrate that every prohibited operation has been attempted
+and rejected.
 
 No destructive branch operations were required.
 
@@ -3827,7 +4898,7 @@ No destructive branch operations were required.
 | Merge commit        | `3fa7fa5`                   |
 | Status              | Integrated into `main`      |
 
-Recorded local execution:
+Recorded execution:
 
 | Metric                      | Result |
 | --------------------------- | -----: |
@@ -3837,51 +4908,52 @@ Recorded local execution:
 | Ordinary test duration      | 6.99 s |
 | Coverage execution duration | 6.92 s |
 
-All formatting, static analysis, TypeScript, test, coverage, and
-production build responsibilities passed.
+Formatting, static analysis, TypeScript, tests, coverage, and production
+build responsibilities passed.
 
-Historical coverage measurements are maintained in Section 6.
-
-Detailed remote PR #6 execution metrics and a complete manual browser
-validation record are not reproduced here.
-
-The recorded merge establishes integration rather than undocumented
-manual validation observations.
+Detailed remote PR #6 execution metrics and a complete individual
+manual browser record are not reproduced here.
 
 ### 12.5. Test Suite Evolution
 
-| Implementation Stage         | Test Files | Tests Passed |
-| ---------------------------- | ---------: | -----------: |
-| Technical Foundation         |          1 |            2 |
-| Application composition      |          1 |            2 |
-| Main Layout                  |          2 |            6 |
-| Reader Layout                |          3 |           10 |
-| Management Layout            |          5 |           15 |
-| Initial routes               |          5 |           28 |
-| Application accessibility    |          5 |           33 |
-| Shared design tokens         |          5 |           33 |
-| Light and dark themes        |          5 |           33 |
-| Application theme management |          6 |           48 |
-| Theme preference control     |          7 |           55 |
-| Layout token migration       |          7 |           55 |
-| Visual accessibility         |          7 |           55 |
-| Consolidated Design Tokens   |          7 |           55 |
-| Shared Button                |          8 |           64 |
-| Shared Form Controls         |         10 |           80 |
-| Shared LoadingIndicator      |         11 |           84 |
-| Shared Interface States      |         13 |           94 |
-| Consolidated Shared UI       |         13 |           94 |
+| Implementation Stage                  | Test Files | Tests Passed |
+| ------------------------------------- | ---------: | -----------: |
+| Technical Foundation                  |          1 |            2 |
+| Application composition               |          1 |            2 |
+| Main Layout                           |          2 |            6 |
+| Reader Layout                         |          3 |           10 |
+| Management Layout                     |          5 |           15 |
+| Initial routes                        |          5 |           28 |
+| Application accessibility             |          5 |           33 |
+| Shared design tokens                  |          5 |           33 |
+| Light and dark themes                 |          5 |           33 |
+| Application theme management          |          6 |           48 |
+| Theme preference control              |          7 |           55 |
+| Layout token migration                |          7 |           55 |
+| Visual accessibility                  |          7 |           55 |
+| Consolidated Design Tokens            |          7 |           55 |
+| Shared Button                         |          8 |           64 |
+| Shared Form Controls                  |         10 |           80 |
+| Shared LoadingIndicator               |         11 |           84 |
+| Shared Interface States               |         13 |           94 |
+| Consolidated Shared UI                |         13 |           94 |
+| Development API Proxy                 |         13 |           94 |
+| Shared HTTP Request Infrastructure    |         14 |          104 |
+| HTTP Response Handling and Errors     |         15 |          131 |
+| HTTP Request Formats and Cancellation |         16 |          146 |
+| Real Backend Connectivity             |         16 |          146 |
+| Consolidated HTTP Client              |         16 |          146 |
 
-The Design Tokens implementation introduces:
+The Design Tokens implementation introduced:
 
 - Fifteen initial ThemeProvider tests.
 - One additional invalid-context-access test.
 - Five ThemeSelector tests.
 - One additional application integration test.
 
-Existing routing and layout assertions have also been extended.
+Existing routing and layout assertions were also extended.
 
-The Shared UI implementation introduces:
+The Shared UI implementation introduced:
 
 | Component        | New Test Files | New Tests |
 | ---------------- | -------------: | --------: |
@@ -3893,11 +4965,19 @@ The Shared UI implementation introduces:
 | EmptyState       |              1 |         5 |
 | **Total**        |          **6** |    **39** |
 
-The Shared UI implementation preserves all 55 previously established
-automated tests.
+The HTTP Client implementation introduced:
 
-Neither implementation introduces an additional testing framework,
-execution configuration, or coverage exclusion.
+| Test File                    | New Test Files |  Tests |
+| ---------------------------- | -------------: | -----: |
+| `httpClient.test.ts`         |              1 |     29 |
+| `httpError.test.ts`          |              1 |      8 |
+| `httpRequestOptions.test.ts` |              1 |     15 |
+| **Total**                    |          **3** | **52** |
+
+All previously established tests remain passing.
+
+No additional testing framework, coverage exclusion, or shared
+test setup change was required.
 
 ### 12.6. Recorded Test Execution Durations
 
@@ -3911,9 +4991,6 @@ execution configuration, or coverage exclusion.
 | Consolidated Design Tokens — December 7 |         9.46 s |   8.91 s |
 | Consolidated Design Tokens — December 8 |        10.24 s |   8.73 s |
 
-A dash indicates that an execution duration is not reproduced in this
-table.
-
 #### Shared UI Focused Executions
 
 | Component Scope           | Test Files | Passing Tests | Duration |
@@ -3923,7 +5000,7 @@ table.
 | LoadingIndicator          |          1 |             4 |   1.45 s |
 | ErrorState and EmptyState |          2 |            10 |   4.31 s |
 
-The Button and Input/Select measurements correspond to their successful
+The Button and Input/Select measurements correspond to successful
 focused executions following assertion corrections.
 
 #### Shared UI Consolidated Executions
@@ -3939,16 +5016,36 @@ focused executions following assertion corrections.
 The final Shared UI execution followed removal of the temporary
 development preview.
 
-The number of tests and coverage percentages remained unchanged
-relative to the Shared Interface States increment.
+#### HTTP Client Focused Executions
 
-These measurements are individual execution observations rather than
-controlled performance benchmarks.
+| Implementation Stage                  | Test Files | Passing Tests | Duration |
+| ------------------------------------- | ---------: | ------------: | -------: |
+| Shared HTTP Request Infrastructure    |          1 |            10 |   5.16 s |
+| HTTP Response Handling and Errors     |          2 |            37 |   5.27 s |
+| HTTP Request Formats and Cancellation |          3 |            52 |   4.34 s |
+
+The Response Handling measurement corresponds to the successful
+execution following the asynchronous cancellation assertion correction.
+
+#### HTTP Client Consolidated Executions
+
+| Implementation Stage                  | Ordinary Tests | Coverage |
+| ------------------------------------- | -------------: | -------: |
+| Shared HTTP Request Infrastructure    |        14.99 s |  16.01 s |
+| HTTP Response Handling and Errors     |        15.73 s |  17.36 s |
+| HTTP Request Formats and Cancellation |        16.79 s |  17.88 s |
+| Final real integration validation     |        20.74 s |  25.41 s |
+
+A dash indicates that a corresponding execution duration is not
+reproduced in the record.
+
+These measurements are individual observations rather than controlled
+performance benchmarks.
 
 Execution duration can vary according to local environment conditions,
-worker scheduling, resource availability, and test initialization cost.
+worker scheduling, resource availability, and initialization cost.
 
-The recorded results do not independently establish a reproducible
+The recorded differences do not independently establish a reproducible
 performance regression.
 
 ### 12.7. Test Environment Diagnostics
@@ -3977,7 +5074,7 @@ of tracked time.
 
 #### Shared UI Ordinary Test Diagnostics
 
-| Implementation Stage       | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| Stage                      | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
 | -------------------------- | ------: | -----------: | -----------------------------: | ------------: |
 | Shared Button              |  9.85 s |            8 |                        15.02 s |           59% |
 | Shared Form Controls       | 10.85 s |           10 |                        16.13 s |           59% |
@@ -3987,7 +5084,7 @@ of tracked time.
 
 #### Shared UI Coverage Diagnostics
 
-| Implementation Stage       | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| Stage                      | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
 | -------------------------- | ------: | -----------: | -----------------------------: | ------------: |
 | Shared Button              |  9.58 s |            8 |                        12.54 s |           54% |
 | Shared Form Controls       | 12.01 s |           10 |                        16.07 s |           56% |
@@ -3995,25 +5092,33 @@ of tracked time.
 | Shared Interface States    | 17.04 s |           13 |                        24.12 s |           57% |
 | Final Shared UI validation | 23.71 s |           13 |                        33.32 s |           58% |
 
+#### HTTP Client Diagnostics
+
+| Execution                    | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| ---------------------------- | ------: | -----------: | -----------------------------: | ------------: |
+| Response handling — Tests    | 15.73 s |           15 |                        26.11 s |           62% |
+| Response handling — Coverage | 17.36 s |           15 |                        26.46 s |           59% |
+| Request formats — Tests      | 16.79 s |           16 |                        26.94 s |           62% |
+| Request formats — Coverage   | 17.88 s |           16 |                        25.59 s |           58% |
+| Final integration — Tests    | 20.74 s |           16 |                        33.02 s |           62% |
+| Final integration — Coverage | 25.41 s |           16 |                        39.75 s |           62% |
+
 Aggregate environment durations may exceed elapsed execution duration
 because work can occur across multiple workers.
 
 The tracked environment share is a diagnostic measurement rather
-than a direct percentage of the total wall-clock duration.
+than a direct percentage of total wall-clock duration.
 
-The increase in test file inventory also increases the number of
-recorded jsdom environment initializations.
+The increasing test file inventory also increases the recorded
+number of jsdom initializations.
 
 These diagnostics did not represent failed tests.
 
-All test files passed during the corresponding successful consolidated
-executions.
-
 Vitest suggests alternative worker pools or shared environments
-when environment initialization becomes a significant execution cost.
+when initialization becomes a significant execution cost.
 
-No test isolation or worker configuration change is currently required
-by the recorded results.
+No test isolation or worker configuration change is currently
+required by the recorded results.
 
 Any future optimization should address a reproducible limitation
 while preserving meaningful test isolation.
@@ -4030,231 +5135,116 @@ while preserving meaningful test isolation.
 | Integration date    | December 8, 2026        |
 | Status              | Integrated into `main`  |
 
-All six code increments and the documentation increment have been
-completed, pushed, and integrated.
+All six code increments and the documentation increment were completed,
+pushed, and integrated.
 
-#### December 7, 2026 — Consolidated Validation
+#### Consolidated Executions
 
-The consolidated validation included the code implementation and the
-documentation revision available at the time of execution.
+| Metric                 | December 7 | December 8 |
+| ---------------------- | ---------: | ---------: |
+| Test files passed      |          7 |          7 |
+| Automated tests passed |         55 |         55 |
+| Automated tests failed |          0 |          0 |
+| Statements             |     98.36% |     98.36% |
+| Branches               |     95.65% |     95.65% |
+| Functions              |       100% |       100% |
+| Lines                  |     98.33% |     98.33% |
+| Ordinary tests         |     9.46 s |    10.24 s |
+| Coverage execution     |     8.91 s |     8.73 s |
+| Transformed modules    |        106 |        106 |
+| Production build       |     419 ms |     410 ms |
 
-Executed commands:
+Formatting, linting, TypeScript, automated tests, coverage generation,
+production build, and Git whitespace verification passed.
 
-```bash
-npm run format
-npm run check
-npm run test:coverage
-
-git status --short --branch
-git --no-pager diff --check
-git --no-pager diff --stat
-```
-
-Recorded results:
-
-| Validation Responsibility | Result |
-| ------------------------- | ------ |
-| Prettier                  | Passed |
-| ESLint                    | Passed |
-| TypeScript                | Passed |
-| Automated tests           | Passed |
-| V8 coverage generation    | Passed |
-| Production build          | Passed |
-| Git diff whitespace check | Passed |
-
-Automated execution:
-
-| Metric                      | Result |
-| --------------------------- | -----: |
-| Test files passed           |      7 |
-| Automated tests passed      |     55 |
-| Automated tests failed      |      0 |
-| Pass rate                   |   100% |
-| Ordinary test duration      | 9.46 s |
-| Coverage execution duration | 8.91 s |
-| Statement coverage          | 98.36% |
-| Branch coverage             | 95.65% |
-| Function coverage           |   100% |
-| Line coverage               | 98.33% |
-
-The production build successfully transformed 106 modules and completed
-in 419 ms.
-
-The output remained consistent with the previously recorded sixth code
-increment.
-
-Detailed asset sizes and historical bundle evolution are maintained in
-[Technology Stack](./TECH_STACK.md).
-
-This execution confirms a fresh consolidated coverage measurement.
-
-It does not establish successful validation of documentation changes
-introduced afterward.
-
-#### December 8, 2026 — Final Documentation and Browser Validation
-
-A subsequent consolidated local validation was successfully executed on
-December 8, 2026, following the simplification of the six affected
-documentation files and the reconciliation of the direct dependency
-inventory.
+The December 8 execution followed documentation refinement and
+reconciliation of the direct dependency inventory.
 
 The validated code reference remained `1898b74`.
 
-Executed commands:
-
-```bash
-npm run format
-npm run check
-npm run test:coverage
-
-git --no-pager diff --check
-git --no-pager diff --stat
-git status --short --branch
-```
-
-| Validation Responsibility | Result |
-| ------------------------- | ------ |
-| Formatting                | Passed |
-| ESLint                    | Passed |
-| TypeScript                | Passed |
-| Automated tests           | Passed |
-| Coverage generation       | Passed |
-| Production build          | Passed |
-| Git diff whitespace check | Passed |
-
-| Metric                      |  Result |
-| --------------------------- | ------: |
-| Test files passed           |       7 |
-| Automated tests passed      |      55 |
-| Automated tests failed      |       0 |
-| Statement coverage          |  98.36% |
-| Branch coverage             |  95.65% |
-| Function coverage           |    100% |
-| Line coverage               |  98.33% |
-| Ordinary test duration      | 10.24 s |
-| Coverage execution duration |  8.73 s |
-| Transformed modules         |     106 |
-| Production build duration   |  410 ms |
-
-The coverage percentages, reported production asset sizes, and artifact
-filenames remained unchanged relative to the previous validation.
-
-The recorded dependency inventory was confirmed against `package.json`:
-
-- Three direct production dependencies.
-- Twenty-one direct development dependencies.
-- Twenty-four total direct dependencies.
-
-The direct dependency verification was recorded on December 7, 2026.
+The direct dependency inventory contained three production and
+twenty-one development dependencies.
 
 No dependency changes were introduced.
 
-##### Browser Validation Observations
+#### Browser Validation Observations
 
-The local browser review included Chrome DevTools inspection in the
-development environment and the production build preview.
-
-The following observations were recorded:
-
-| Observation                                 | Result                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------ |
-| Development server connection               | Vite connection established.                                             |
-| Development WebSocket diagnostic            | Disconnection associated with entry into the browser Back-Forward Cache. |
-| Production preview console                  | No visible errors or warnings in the provided inspection.                |
-| Development WebSocket diagnostic in preview | Not observed.                                                            |
-| Chrome DevTools Issues                      | Only third-party cookie issues detected.                                 |
+| Observation                                 | Recorded Result                                           |
+| ------------------------------------------- | --------------------------------------------------------- |
+| Development server                          | Vite connection established.                              |
+| Development WebSocket                       | Disconnection associated with Back-Forward Cache entry.   |
+| Production preview console                  | No visible errors or warnings in the provided inspection. |
+| Development WebSocket diagnostic in preview | Not observed.                                             |
+| Chrome DevTools Issues                      | Only third-party cookie issues detected.                  |
 
 The specific origin of the third-party cookie issues was not established.
 
-No application defect requiring a code correction was identified through
-these observations.
+No application defect requiring a code correction was identified
+through these observations.
 
-The production preview does not constitute a deployed production environment.
+Complete responsive, keyboard, theme, forced-colors, and accessibility
+validation was not independently confirmed.
 
-Complete manual responsive, keyboard, theme, forced-colors, and
-accessibility validation was not independently confirmed.
+The production preview does not constitute a deployed production
+environment.
 
-Unverified scenarios remain distinct from successfully executed checks.
+#### Documentation and Integration
 
-These observations do not establish complete browser compatibility or
-WCAG 2.2 Level AA conformance.
-
-The later Shared UI manual review does not retroactively establish
-successful execution of every individual Design Tokens browser scenario.
-
-##### Documentation Closure and Integration
-
-The final documentation revision preserved the existing application
-implementation, dependency declarations, testing configuration, and
-continuous integration workflow.
-
-Final documentation formatting and Git diff verification completed.
-
-The documentation changes were committed as:
+Documentation commit:
 
 ```text
 e07d273 docs: document design tokens and theme foundations
 ```
 
-The branch was integrated through:
+Integrated through:
 
 [Pull Request #7](https://github.com/WardAndre/metopa-frontend/pull/7).
 
-Required remote validation and protected integration completed successfully.
+Required remote validation and protected integration completed
+successfully.
 
-The resulting merge commit is:
-
-```text
-f8ee835
-```
-
-Local main synchronization and post-merge continuous integration were
-confirmed.
+Local main synchronization and post-merge CI were confirmed.
 
 Detailed remote execution durations and individual remote coverage
-measurements are not reproduced in this document.
+measurements are not reproduced here.
 
 ### 12.9. Design Tokens Completion Status
 
-| Responsibility                         | Status                   |
-| -------------------------------------- | ------------------------ |
-| Six code increments                    | Completed and integrated |
-| Shared visual foundation               | Implemented              |
-| Theme provider and selector tests      | Implemented              |
-| Existing layout and routing regression | Preserved                |
-| Consolidated automated validation      | Passed locally           |
-| Consolidated coverage measurement      | Confirmed                |
-| Dependency additions                   | None                     |
-| Testing configuration changes          | None                     |
-| CI workflow changes                    | None                     |
-| Complete manual browser review         | Partially confirmed      |
-| Documentation refinement               | Completed                |
-| Final documentation validation         | Completed                |
-| Documentation commit and push          | Completed                |
-| Required remote validation             | Passed                   |
-| Protected integration                  | Completed — PR #7        |
-| Local main synchronization             | Confirmed                |
-| Post-merge CI review                   | Passed                   |
+| Responsibility                            | Status                   |
+| ----------------------------------------- | ------------------------ |
+| Six code increments                       | Completed and integrated |
+| Shared visual foundation                  | Implemented              |
+| Theme provider and selector tests         | Implemented              |
+| Existing layout and routing regression    | Preserved                |
+| Consolidated automated validation         | Passed                   |
+| Consolidated coverage measurement         | Confirmed                |
+| Dependency additions                      | None                     |
+| Testing configuration changes             | None                     |
+| CI workflow changes                       | None                     |
+| Complete individual manual browser review | Partially confirmed      |
+| Documentation refinement                  | Completed                |
+| Final documentation validation            | Completed                |
+| Documentation commit and push             | Completed                |
+| Required remote validation                | Passed                   |
+| Protected integration                     | Completed — PR #7        |
+| Local main synchronization                | Confirmed                |
+| Post-merge CI review                      | Passed                   |
 
-The successful protected integration establishes completion of the
-Design Tokens development branch.
-
-Complete individual manual browser scenario evidence and formal
-accessibility conformance remain unestablished.
-
-No additional HTTP integration, authentication implementation, backend
-services, or Playwright infrastructure was required to complete this
-branch.
+Complete individual browser scenario evidence and formal accessibility
+conformance remain unestablished.
 
 ### 12.10. Shared UI Implementation Validation
 
-| Reference       | Value                 |
-| --------------- | --------------------- |
-| Branch          | `feature/shared-ui`   |
-| Code reference  | `8095882`             |
-| Validation date | December 8, 2026      |
-| Current phase   | Documentation closure |
-| Status          | Locally validated     |
+| Reference           | Value                  |
+| ------------------- | ---------------------- |
+| Branch              | `feature/shared-ui`    |
+| Code reference      | `8095882`              |
+| Local validation    | December 8, 2026       |
+| Final branch commit | `94b9657`              |
+| Pull request        | #8                     |
+| Merge commit        | `a76394f`              |
+| Integration date    | December 9, 2026       |
+| Status              | Integrated into `main` |
 
 The Shared UI implementation contains four completed code increments.
 
@@ -4265,297 +5255,64 @@ The Shared UI implementation contains four completed code increments.
 |         3 | `658d573` | `feat: introduce shared loading indicator` |
 |         4 | `8095882` | `feat: introduce shared interface states`  |
 
-All four code increments have been committed and pushed.
-
-The implementation introduces six reusable components, six test files,
+The implementation introduced six reusable components, six test files,
 and four CSS Modules.
 
-It preserves the established application composition, shared layouts,
-routing configuration, design tokens, technology baseline, testing
-infrastructure, and continuous integration workflow.
+#### Initial Focused Failures
 
-#### Increment 1 — Shared Button
+| Increment            | Initial Result      | Cause                              | Corrected Result |
+| -------------------- | ------------------- | ---------------------------------- | ---------------- |
+| Shared Button        | 8 passed, 1 failed  | Accessible name expectation        | 9 passed         |
+| Shared Form Controls | 15 passed, 1 failed | Unsupported `toBeSelected` matcher | 16 passed        |
 
-Code reference:
+Initial unsuccessful execution durations:
 
-```text
-6dbbc8c
-```
+| Scope            | Duration |
+| ---------------- | -------: |
+| Button           |   4.91 s |
+| Input and Select |   2.25 s |
 
-Initial focused validation identified one failing assertion in the
-loading feedback test.
+Successful corrected focused executions are maintained in Section 12.6.
 
-Initial focused result:
+No additional assertion library or production component redesign
+was required to resolve these recorded failures.
 
-| Metric             | Result |
-| ------------------ | -----: |
-| Test files         |      1 |
-| Passing tests      |      8 |
-| Failed tests       |      1 |
-| Execution duration | 4.91 s |
+#### Increment Validation Summary
 
-The failure concerned the accessible name query.
+| Increment               | Test Files | Tests Passed | Build Duration |
+| ----------------------- | ---------: | -----------: | -------------: |
+| Shared Button           |          8 |           64 |         421 ms |
+| Shared Form Controls    |         10 |           80 |         383 ms |
+| Shared LoadingIndicator |         11 |           84 |         429 ms |
+| Shared Interface States |         13 |           94 |         494 ms |
 
-The test expected a space between the ordinary action content and
-the loading feedback.
+All four increments passed applicable formatting, linting, TypeScript,
+automated testing, coverage, and production build validation.
 
-The test environment computed the accessible name without that
-intermediate space.
+Each newly introduced component implementation achieved 100% coverage
+across the four reported V8 metrics.
 
-The test expectation was corrected while preserving the relevant
-loading and interaction requirements.
+Detailed coverage history is maintained in Section 6.
 
-Successful focused validation:
-
-| Metric             | Result |
-| ------------------ | -----: |
-| Test files passed  |      1 |
-| Tests passed       |      9 |
-| Tests failed       |      0 |
-| Execution duration | 4.39 s |
-
-Consolidated validation:
-
-| Metric                         | Result |
-| ------------------------------ | -----: |
-| Test files passed              |      8 |
-| Automated tests passed         |     64 |
-| Automated tests failed         |      0 |
-| Ordinary test duration         | 9.85 s |
-| Coverage execution duration    | 9.58 s |
-| Statement coverage             | 98.41% |
-| Branch coverage                | 96.96% |
-| Function coverage              |   100% |
-| Line coverage                  | 98.38% |
-| Transformed production modules |    106 |
-| Production build duration      | 421 ms |
-
-Button achieved 100% coverage across all four reported V8 metrics.
-
-Formatting, linting, TypeScript validation, automated tests,
-coverage generation, and production build generation passed.
-
-#### Increment 2 — Shared Form Controls
-
-Code reference:
-
-```text
-e6f86b5
-```
-
-The increment introduced Input, Select, and their shared form control
-stylesheet.
-
-Initial focused validation identified one unsupported matcher in
-the Select suite.
-
-Initial focused result:
-
-| Metric             | Result |
-| ------------------ | -----: |
-| Test files passed  |      1 |
-| Test files failed  |      1 |
-| Tests passed       |     15 |
-| Tests failed       |      1 |
-| Execution duration | 2.25 s |
-
-The failure was:
-
-```text
-Invalid Chai property: toBeSelected
-```
-
-The matcher was unavailable in the established assertion environment.
-
-The test was corrected to use a supported selection-state assertion.
-
-No additional testing dependency or configuration change was required.
-
-Successful focused validation:
-
-| Metric             | Result |
-| ------------------ | -----: |
-| Test files passed  |      2 |
-| Tests passed       |     16 |
-| Tests failed       |      0 |
-| Execution duration | 2.20 s |
-
-Consolidated validation:
-
-| Metric                         |  Result |
-| ------------------------------ | ------: |
-| Test files passed              |      10 |
-| Automated tests passed         |      80 |
-| Automated tests failed         |       0 |
-| Ordinary test duration         | 10.85 s |
-| Coverage execution duration    | 12.01 s |
-| Statement coverage             |  98.70% |
-| Branch coverage                |  98.52% |
-| Function coverage              |    100% |
-| Line coverage                  |  98.68% |
-| Transformed production modules |     106 |
-| Production build duration      |  383 ms |
-
-Input and Select achieved 100% coverage across all four reported
-V8 metrics.
-
-The previously established Button and application tests remained
-passing.
-
-Formatting, linting, TypeScript validation, automated tests,
-coverage generation, and production build generation passed.
-
-#### Increment 3 — Shared LoadingIndicator
-
-Code reference:
-
-```text
-658d573
-```
-
-The increment introduced the shared loading message component,
-decorative CSS spinner, reduced-motion adaptation, and four tests.
-
-Focused validation:
-
-| Metric             | Result |
-| ------------------ | -----: |
-| Test files passed  |      1 |
-| Tests passed       |      4 |
-| Tests failed       |      0 |
-| Execution duration | 1.45 s |
-
-Consolidated validation:
-
-| Metric                         |  Result |
-| ------------------------------ | ------: |
-| Test files passed              |      11 |
-| Automated tests passed         |      84 |
-| Automated tests failed         |       0 |
-| Ordinary test duration         | 11.22 s |
-| Coverage execution duration    | 12.55 s |
-| Statement coverage             |  98.71% |
-| Branch coverage                |  98.55% |
-| Function coverage              |    100% |
-| Line coverage                  |  98.70% |
-| Transformed production modules |     106 |
-| Production build duration      |  429 ms |
-
-LoadingIndicator achieved 100% coverage across all four reported
-V8 metrics.
-
-Formatting, linting, TypeScript validation, automated tests,
-coverage generation, and production build generation passed.
-
-Actual CSS spinner animation remains distinct from the automated
-DOM-based testing responsibilities.
-
-#### Increment 4 — Shared Interface States
-
-Code reference:
-
-```text
-8095882
-```
-
-The increment introduced ErrorState, EmptyState, their shared
-presentation stylesheet, and ten additional tests.
-
-Focused validation:
-
-| Metric             | Result |
-| ------------------ | -----: |
-| Test files passed  |      2 |
-| Tests passed       |     10 |
-| Tests failed       |      0 |
-| Execution duration | 4.31 s |
-
-Consolidated validation:
-
-| Metric                         |  Result |
-| ------------------------------ | ------: |
-| Test files passed              |      13 |
-| Automated tests passed         |      94 |
-| Automated tests failed         |       0 |
-| Ordinary test duration         | 13.80 s |
-| Coverage execution duration    | 17.04 s |
-| Statement coverage             |  98.75% |
-| Branch coverage                |  98.66% |
-| Function coverage              |    100% |
-| Line coverage                  |  98.73% |
-| Transformed production modules |     106 |
-| Production build duration      |  494 ms |
-
-ErrorState and EmptyState achieved 100% coverage across all four
-reported V8 metrics.
-
-All previously established tests remained passing.
-
-Formatting, linting, TypeScript validation, automated tests,
-coverage generation, and production build generation passed.
-
-#### Shared UI Implementation Summary
-
-| Increment               | New Tests | Total Tests | Test Files |
-| ----------------------- | --------: | ----------: | ---------: |
-| Design Tokens baseline  |         — |          55 |          7 |
-| Shared Button           |         9 |          64 |          8 |
-| Shared Form Controls    |        16 |          80 |         10 |
-| Shared LoadingIndicator |         4 |          84 |         11 |
-| Shared Interface States |        10 |          94 |         13 |
-
-The Shared UI implementation contributes 39 additional tests.
-
-All four code increments passed their applicable consolidated
-automated validation before commit and push.
-
-The initial focused assertion failures were resolved.
-
-No unresolved automated test failure remains in the recorded
-Shared UI code baseline.
+The Shared UI implementation contributed 39 tests while preserving
+all 55 previously established automated tests.
 
 ### 12.11. Final Consolidated Shared UI Validation
 
-Validation date: December 8, 2026.
+Validation date:
 
-Validated code reference:
+```text
+December 8, 2026
+```
+
+Code reference:
 
 ```text
 8095882
 ```
 
-The final consolidated execution was performed following the
-confirmed manual browser review and removal of the temporary
-Shared UI development preview.
-
-The clean development branch state was:
-
-```text
-## feature/shared-ui...origin/feature/shared-ui
-```
-
-The recorded commit history was:
-
-```text
-8095882 feat: introduce shared interface states
-658d573 feat: introduce shared loading indicator
-e6f86b5 feat: introduce shared form controls
-6dbbc8c feat: introduce shared button component
-f8ee835 Merge pull request #7 from WardAndre/feature/design-tokens
-```
-
-Executed commands:
-
-```bash
-git status --short --branch
-git --no-pager diff --check
-git --no-pager log --oneline -5
-
-npm run check
-npm run test:coverage
-```
-
-#### Validation Results
+The final execution followed confirmed manual browser review and removal
+of the temporary development preview.
 
 | Validation Responsibility     | Result    |
 | ----------------------------- | --------- |
@@ -4565,61 +5322,40 @@ npm run test:coverage
 | Automated tests               | Passed    |
 | Coverage generation           | Passed    |
 | Production build              | Passed    |
-| Git diff whitespace check     | Passed    |
+| Git whitespace verification   | Passed    |
 | Working tree                  | Clean     |
 | Remote branch synchronization | Confirmed |
 
 The clean working tree result applies to the validated code reference
-before the subsequent documentation updates.
-
-#### Automated Test Results
+before subsequent documentation changes.
 
 | Metric                      |  Result |
 | --------------------------- | ------: |
 | Test files passed           |      13 |
-| Test files failed           |       0 |
 | Automated tests passed      |      94 |
 | Automated tests failed      |       0 |
-| Pass rate                   |    100% |
 | New Shared UI tests         |      39 |
 | Preserved previous tests    |      55 |
 | Ordinary test duration      | 24.82 s |
 | Coverage execution duration | 23.71 s |
+| Statements                  |  98.75% |
+| Branches                    |  98.66% |
+| Functions                   |    100% |
+| Lines                       |  98.73% |
 
-All thirteen test files passed during both ordinary and
-coverage-enabled execution.
-
-#### Consolidated Coverage
-
-| Metric     | Result |
-| ---------- | -----: |
-| Statements | 98.75% |
-| Branches   | 98.66% |
-| Functions  |   100% |
-| Lines      | 98.73% |
-
-All six initial shared UI components achieved complete coverage
-across the four reported V8 metrics.
-
-The remaining application entry point and Management Layout coverage
-findings remained unchanged.
-
-Detailed source-level coverage is maintained in Section 6.5.
-
-#### Production Build
-
-The production build completed successfully using Vite 8.4.0.
+Production build:
 
 | Metric              |    Result |
 | ------------------- | --------: |
+| Vite version        |     8.4.0 |
 | Transformed modules |       106 |
-| HTML                |   0.39 kB |
-| HTML (gzip)         |   0.26 kB |
-| CSS                 |   5.82 kB |
-| CSS (gzip)          |   1.48 kB |
-| JavaScript          | 263.75 kB |
-| JavaScript (gzip)   |  83.47 kB |
 | Build duration      |    626 ms |
+| HTML                |   0.39 kB |
+| HTML gzip           |   0.26 kB |
+| CSS                 |   5.82 kB |
+| CSS gzip            |   1.48 kB |
+| JavaScript          | 263.75 kB |
+| JavaScript gzip     |  83.47 kB |
 
 Recorded artifacts:
 
@@ -4629,128 +5365,561 @@ dist/assets/index-C8SN_HGi.css
 dist/assets/index-DSUWApYd.js
 ```
 
-The reported production asset sizes and filenames remain unchanged
-relative to the Design Tokens baseline.
+The reported asset sizes and filenames remained unchanged relative
+to the Design Tokens baseline.
 
-The six initial shared UI components are not yet consumed by the
-production application tree.
+The six Shared UI components were not yet consumed by the production
+application tree.
 
-Their source implementations and tests are covered by the existing
-TypeScript and automated testing infrastructure.
+Their unchanged production bundle does not establish their future
+runtime or bundle impact.
 
-The unchanged production bundle does not establish that their
-future functional integration will have no runtime or bundle cost.
+The confirmed manual review included Light, Dark, and System
+presentation and availability of 21 queried CSS custom properties.
 
-The corresponding production impact should be evaluated when the
-components are imported into functional application screens.
+Detailed observations and limitations are maintained in Section 8.13.
 
-Detailed build evolution remains in
-[Technology Stack](./TECH_STACK.md).
+No dependency, test configuration, coverage exclusion, test isolation,
+CI workflow, or repository protection change was required.
 
-#### Manual Browser Review
+### 12.12. Shared UI Completion Status
 
-The developer confirmed successful local manual browser review.
+Documentation commit:
 
-Component presentation was explicitly confirmed in Light, Dark,
-and System theme modes.
+```text
+94b9657 docs: document shared UI foundations
+```
 
-All 21 queried CSS custom properties were available.
+Integrated through:
 
-The temporary preview produced an autocomplete-related browser
-issue associated with the preview itself.
+[Pull Request #8](https://github.com/WardAndre/metopa-frontend/pull/8).
 
-The shared Input component supports the relevant native
-`autoComplete` property.
+Integration date:
 
-The temporary preview files were removed without being committed.
+```text
+December 9, 2026
+```
 
-The final consolidated automated execution passed after their removal.
+Merge commit:
 
-Detailed manual observations, validation scope, and limitations are
-maintained in Section 8.13.
+```text
+a76394f
+```
+
+Recorded remote validation:
+
+| Execution                      | Result  | Recorded Duration |
+| ------------------------------ | ------- | ----------------: |
+| Frontend CI — PR #8            | Success |              29 s |
+| Frontend CI — Main after merge | Success |              40 s |
+
+These durations are the recorded workflow execution observations.
+
+Separate remote job duration and detailed remote source coverage
+measurements are not reproduced here.
+
+| Responsibility                           | Status                   |
+| ---------------------------------------- | ------------------------ |
+| Four code increments                     | Completed and integrated |
+| Six shared components                    | Implemented              |
+| Six component test files                 | Implemented              |
+| Thirty-nine new tests                    | Passed                   |
+| Previous fifty-five tests                | Preserved                |
+| Consolidated automated validation        | Passed                   |
+| Component coverage                       | 100% in all four metrics |
+| Local manual browser review              | Confirmed                |
+| Light, Dark, and System presentation     | Confirmed                |
+| Queried CSS custom property availability | Confirmed — 21 of 21     |
+| Temporary preview removal                | Completed                |
+| Documentation closure                    | Completed                |
+| Documentation commit and push            | Completed                |
+| Required remote validation               | Passed                   |
+| Protected integration                    | Completed — PR #8        |
+| Local main synchronization               | Confirmed                |
+| Post-merge CI review                     | Passed                   |
+
+The initial Shared UI branch is complete.
+
+Known browser and accessibility validation limitations remain
+applicable to subsequent functional integration.
+
+### 12.13. M02 Validation Closure
+
+M02 — Visual Foundation and Navigation was formally completed on
+December 9, 2026.
+
+| Branch                      | Integration       |
+| --------------------------- | ----------------- |
+| `feature/application-shell` | Completed — PR #6 |
+| `feature/design-tokens`     | Completed — PR #7 |
+| `feature/shared-ui`         | Completed — PR #8 |
+
+The completed M02 baseline established:
+
+- Thirteen test files.
+- Ninety-four passing automated tests.
+- Thirty-nine Shared UI component tests.
+- Complete reported coverage of the six shared component implementations.
+- Shared layouts, routing, navigation, and theme validation.
+- Confirmed local Shared UI browser review.
+- Successful protected integration and post-merge CI.
+
+M02 completion does not establish complete functional application
+behavior, real backend integration, or formal accessibility conformance.
+
+No additional standalone M02 closure branch was required.
+
+The next milestone is M03 — HTTP and Authentication.
+
+### 12.14. HTTP Client Implementation Validation
+
+| Reference                       | Value                         |
+| ------------------------------- | ----------------------------- |
+| Branch                          | `feature/http-client`         |
+| Base merge reference            | `a76394f`                     |
+| Latest validated code reference | `dd04184`                     |
+| Current milestone               | M03 — HTTP and Authentication |
+| Consolidated validation         | December 11, 2026             |
+| Current phase                   | Documentation closure         |
+
+The branch contains six planned increments.
+
+| Increment | Responsibility                            | Code Reference            |
+| --------: | ----------------------------------------- | ------------------------- |
+|         1 | HTTP Contracts and Development Proxy      | `1c317cf`                 |
+|         2 | Shared HTTP Request Infrastructure        | `b7dc226`                 |
+|         3 | Response Handling and Error Normalization | `f695011`                 |
+|         4 | Request Formats, Cancellation and CSRF    | `dd04184`                 |
+|         5 | Real Backend Connectivity                 | No versioned code changes |
+|         6 | Documentation Closure                     | Pending final commit      |
+
+#### Increment 1 — HTTP Contracts and Development Proxy
+
+Commit:
+
+```text
+1c317cf chore: configure development API proxy
+```
+
+The increment established the Vite development proxy and inspected
+the principal backend HTTP and security contracts.
+
+The existing `/api` prefix is forwarded to the backend without
+path rewriting.
+
+The integrated local check passed all 94 existing tests across
+13 test files.
+
+| Metric                    | Result |
+| ------------------------- | -----: |
+| Test files passed         |     13 |
+| Tests passed              |     94 |
+| Tests failed              |      0 |
+| Production build duration | 575 ms |
+
+No new automated test file was introduced.
+
+A separate fresh coverage execution was not recorded for this increment.
+
+Actual backend connectivity remained pending until Increment 5.
+
+#### Increment 2 — Shared HTTP Request Infrastructure
+
+Commit:
+
+```text
+b7dc226 feat: introduce shared HTTP request infrastructure
+```
+
+The increment established the shared request infrastructure using
+native Fetch, relative API paths, default headers, same-origin
+credentials, redirect handling, and transport failure classification.
+
+| Metric                      |  Result |
+| --------------------------- | ------: |
+| New automated tests         |      10 |
+| Test files passed           |      14 |
+| Consolidated tests passed   |     104 |
+| Failed tests                |       0 |
+| Focused duration            |  5.16 s |
+| Ordinary test duration      | 14.99 s |
+| Coverage execution duration | 16.01 s |
+| Statements                  |  98.88% |
+| Branches                    |  98.80% |
+| Functions                   |    100% |
+| Lines                       |  98.87% |
+| Production build duration   |  579 ms |
+
+The HTTP client implementation achieved complete reported coverage
+at this stage.
+
+All 94 previously established tests remained passing.
+
+#### Increment 3 — Response Handling and Error Normalization
+
+Commit:
+
+```text
+f695011 feat: implement HTTP response handling and error normalization
+```
+
+The increment introduced JSON and empty response handling,
+normalized HTTP error representations, Problem Details handling,
+and response-body failure classification.
+
+It also established relevant cancellation behavior during response
+body reading.
+
+The initial focused execution identified one asynchronous cancellation
+assertion failure.
+
+The assertion and subsequent test source delimiter issue were corrected
+without requiring a production HTTP behavior change.
+
+Detailed correction history is maintained in Section 5.13.
+
+| Metric                      |  Result |
+| --------------------------- | ------: |
+| Additional automated tests  |      27 |
+| Shared HTTP tests           |      37 |
+| Test files passed           |      15 |
+| Consolidated tests passed   |     131 |
+| Failed tests                |       0 |
+| Successful focused duration |  5.27 s |
+| Ordinary test duration      | 15.73 s |
+| Coverage execution duration | 17.36 s |
+| Statements                  |  99.31% |
+| Branches                    |  96.85% |
+| Functions                   |    100% |
+| Lines                       |  99.31% |
+| Production build duration   |  545 ms |
+
+The introduction of additional response handling branches temporarily
+reduced aggregate branch coverage.
+
+The remaining shared HTTP branch findings were addressed through
+subsequent meaningful request and cancellation scenarios.
+
+#### Increment 4 — Request Formats, Cancellation and CSRF
+
+Commit:
+
+```text
+dd04184 feat: support HTTP request formats and cancellation
+```
+
+The increment established JSON request serialization, native request
+body support, additional request option validation, dynamic CSRF
+headers, and additional cancellation-related coverage.
+
+It introduced:
+
+```text
+src/shared/api/httpRequestOptions.test.ts
+```
+
+Focused execution:
+
+| Metric                   | Result |
+| ------------------------ | -----: |
+| Test files passed        |      3 |
+| Shared HTTP tests passed |     52 |
+| Failed tests             |      0 |
+| Execution duration       | 4.34 s |
+
+Consolidated validation:
+
+| Metric                         |  Result |
+| ------------------------------ | ------: |
+| Additional automated tests     |      15 |
+| Test files passed              |      16 |
+| Automated tests passed         |     146 |
+| Automated tests failed         |       0 |
+| Ordinary test duration         | 16.79 s |
+| Coverage execution duration    | 17.88 s |
+| Statements                     |  99.37% |
+| Branches                       |  99.25% |
+| Functions                      |    100% |
+| Lines                          |  99.37% |
+| Transformed production modules |     106 |
+| Production build duration      |  508 ms |
+
+Both shared HTTP implementation files achieved 100% coverage across
+all four reported metrics.
+
+The previously established 94 tests remained passing.
+
+The branch was committed, pushed, and confirmed synchronized with
+its remote counterpart.
+
+#### Increment 5 — Real Backend Connectivity
+
+This increment validated the actual shared HTTP client against the
+backend MVP.
+
+The validation used curl, the Vite proxy, Chrome DevTools, and the
+native browser Fetch API.
+
+It established real backend connectivity, registration, session
+authentication, CSRF retrieval and transmission, logout, cancellation,
+error classification, and connectivity recovery.
+
+It also identified and diagnosed the backend security response
+inconsistency.
+
+No permanent source code, dependency, or configuration change was
+required during this increment.
+
+Consequently, no artificial Git commit was introduced.
+
+The validated frontend code reference remained `dd04184`.
+
+The backend reference remained `4bfc47e`.
+
+Detailed manual validation evidence is maintained in Section 8.14.
+
+The increment completed after development server shutdown,
+repository verification, and consolidated automated validation.
+
+### 12.15. Final Consolidated HTTP Client Validation
+
+Validation date:
+
+```text
+December 11, 2026
+```
+
+Validated code reference:
+
+```text
+dd04184
+```
+
+The consolidated execution followed completion of the initial real
+backend integration.
+
+The frontend development server and Spring Boot process had been
+stopped.
+
+Executed frontend commands:
+
+```bash
+npm run check
+npm run test:coverage
+
+git --no-pager diff --check
+git status --short --branch
+git --no-pager log --oneline -6
+```
+
+#### Validation Results
+
+| Responsibility                | Result    |
+| ----------------------------- | --------- |
+| Formatting                    | Passed    |
+| ESLint                        | Passed    |
+| TypeScript                    | Passed    |
+| Automated tests               | Passed    |
+| Coverage generation           | Passed    |
+| Production build              | Passed    |
+| Git whitespace verification   | Passed    |
+| Working tree                  | Clean     |
+| Remote branch synchronization | Confirmed |
+
+#### Automated Test Results
+
+| Metric                      |  Result |
+| --------------------------- | ------: |
+| Test files passed           |      16 |
+| Test files failed           |       0 |
+| Automated tests passed      |     146 |
+| Automated tests failed      |       0 |
+| Shared HTTP tests           |      52 |
+| Preserved previous tests    |      94 |
+| Pass rate                   |    100% |
+| Ordinary test duration      | 20.74 s |
+| Coverage execution duration | 25.41 s |
+
+All sixteen test files passed during both ordinary and coverage-enabled
+execution.
+
+#### Consolidated Coverage
+
+| Metric     | Overall | Shared API |
+| ---------- | ------: | ---------: |
+| Statements |  99.37% |       100% |
+| Branches   |  99.25% |       100% |
+| Functions  |    100% |       100% |
+| Lines      |  99.37% |       100% |
+
+Coverage remained unchanged relative to the Request Formats,
+Cancellation and CSRF increment.
+
+The two existing source-level coverage findings remained:
+
+```text
+src/main.tsx:6
+src/app/layouts/ManagementLayout.tsx:32
+```
+
+Detailed source-level coverage is maintained in Section 6.
+
+#### Production Build
+
+The final production build completed successfully using Vite 8.4.0.
+
+| Metric              |    Result |
+| ------------------- | --------: |
+| Transformed modules |       106 |
+| HTML                |   0.39 kB |
+| HTML gzip           |   0.26 kB |
+| CSS                 |   5.82 kB |
+| CSS gzip            |   1.48 kB |
+| JavaScript          | 263.75 kB |
+| JavaScript gzip     |  83.47 kB |
+| Build duration      |    523 ms |
+
+Recorded artifacts:
+
+```text
+dist/index.html
+dist/assets/index-C8SN_HGi.css
+dist/assets/index-DSUWApYd.js
+```
+
+The reported asset sizes and filenames remained unchanged relative
+to the Shared UI baseline.
+
+The shared HTTP client is not yet imported into the permanent
+functional application tree.
+
+The unchanged production bundle does not establish that future HTTP
+feature integration will have no runtime or bundle cost.
+
+#### Repository Verification
+
+Frontend:
+
+```text
+## feature/http-client...origin/feature/http-client
+
+dd04184 feat: support HTTP request formats and cancellation
+f695011 feat: implement HTTP response handling and error normalization
+b7dc226 feat: introduce shared HTTP request infrastructure
+1c317cf chore: configure development API proxy
+a76394f Merge pull request #8 from WardAndre/feature/shared-ui
+```
+
+Backend:
+
+```text
+## main...origin/main
+
+4bfc47e
+backend-mvp-v0.1.0
+```
+
+Both repositories were confirmed clean and synchronized with their
+recorded remote references.
+
+The backend MVP tag remained unchanged.
+
+No running containers were listed by the backend project's final
+Docker Compose status.
+
+The clean working tree records apply to the validated code baseline
+before the documentation increment.
 
 #### Infrastructure Preservation
 
-The Shared UI implementation introduces:
+The HTTP Client implementation introduces:
 
-- No additional production dependencies.
-- No additional development dependencies.
-- No dependency version updates.
-- No dependency removals.
-- No runtime migration.
-- No package manifest changes.
-- No lockfile changes.
-- No additional npm scripts.
-- No Vite configuration changes.
-- No Vitest configuration changes.
-- No coverage configuration changes.
-- No coverage exclusions.
-- No test isolation changes.
-- No ESLint configuration changes.
-- No CI workflow changes.
-- No repository protection changes.
+- One Vite development API proxy configuration.
+- Two shared HTTP production implementation files.
+- Three shared HTTP automated test files.
+- Fifty-two additional automated tests.
 
-The established direct dependency inventory remains at 24 packages.
+It introduces no:
 
-The established design token inventory remains at 33 tokens.
+- Additional production dependencies.
+- Additional development dependencies.
+- Dependency version changes.
+- Package manifest changes.
+- Lockfile changes.
+- Additional npm scripts.
+- Vitest test configuration changes.
+- Shared test setup changes.
+- Coverage configuration changes.
+- Additional coverage exclusions.
+- Test isolation changes.
+- ESLint configuration changes.
+- CI workflow changes.
+- Repository protection changes.
+- Permanent diagnostic application routes.
+
+The Vite configuration changed to establish the development proxy.
+
+The existing test configuration within that file remains preserved.
 
 No new dependency audit result was recorded.
 
 #### Validation Limitations
 
-The final consolidated execution establishes successful local
-automated validation of code reference `8095882`.
+The final execution establishes successful local automated validation
+of code reference `dd04184`.
 
-It does not independently establish successful validation of
-documentation changes introduced afterward.
+It does not establish successful validation of documentation changes
+introduced afterward.
 
-The recorded local manual review does not establish every
-individual accessibility, responsive, reduced-motion, forced-colors,
-or cross-browser validation scenario.
+The manual integration remains limited to the scenarios actually
+recorded in Section 8.14.
 
-The current implementation does not establish functional shared
-component integration with backend-dependent application screens.
+The backend security response correction remains pending.
 
-Required remote validation, protected integration, and post-merge
-continuous integration remain pending.
+Permanent frontend authentication, protected navigation, functional
+feature integration, and automated E2E validation remain planned.
 
-### 12.12. Shared UI Completion Status
+### 12.16. HTTP Client Completion Status
 
-| Responsibility                           | Status                   |
-| ---------------------------------------- | ------------------------ |
-| Four code increments                     | Completed and pushed     |
-| Shared Button                            | Implemented              |
-| Shared Input and Select                  | Implemented              |
-| Shared LoadingIndicator                  | Implemented              |
-| Shared ErrorState and EmptyState         | Implemented              |
-| Six component test files                 | Implemented              |
-| Thirty-nine new component tests          | Passed                   |
-| Existing fifty-five tests                | Preserved and passing    |
-| Consolidated automated validation        | Passed locally           |
-| Consolidated coverage measurement        | Confirmed                |
-| Six component coverage results           | 100% in all four metrics |
-| Local manual browser review              | Confirmed                |
-| Light, Dark, and System presentation     | Confirmed                |
-| Queried CSS custom property availability | Confirmed — 21 of 21     |
-| Temporary preview issue                  | Identified               |
-| Temporary preview removal                | Completed                |
-| Validation after preview removal         | Passed                   |
-| Dependency additions                     | None                     |
-| Testing configuration changes            | None                     |
-| CI workflow changes                      | None                     |
-| Documentation closure                    | In progress              |
-| Final documentation validation           | Pending                  |
-| Final Git diff review                    | Pending                  |
-| Documentation commit and push            | Pending                  |
-| Pull request creation and review         | Pending                  |
-| Required remote validation               | Pending                  |
-| Protected integration                    | Pending                  |
-| Post-merge CI review                     | Pending                  |
+| Responsibility                            | Status                                  |
+| ----------------------------------------- | --------------------------------------- |
+| Development API proxy                     | Implemented and validated               |
+| Shared HTTP request infrastructure        | Implemented and validated               |
+| JSON and empty responses                  | Implemented and validated               |
+| HTTP error normalization                  | Implemented and validated               |
+| Transport failure classification          | Implemented and validated               |
+| Unexpected response handling              | Implemented and validated               |
+| JSON request serialization                | Implemented and validated               |
+| Native form-encoded requests              | Automated and real validation completed |
+| Native multipart support                  | Automated body preservation validated   |
+| Dynamic CSRF headers                      | Automated and real validation completed |
+| Request cancellation                      | Automated and real validation completed |
+| Fifty-two HTTP tests                      | Passed                                  |
+| Existing ninety-four tests                | Preserved and passing                   |
+| Shared HTTP coverage                      | 100% in all four metrics                |
+| Real backend connectivity                 | Validated                               |
+| Registration and authentication contracts | Manually validated                      |
+| Logout and loss of authenticated access   | Manually validated                      |
+| Browser network failure and recovery      | Validated                               |
+| Backend unavailability and recovery       | Validated                               |
+| Security response inconsistency           | Diagnosed                               |
+| Backend correction                        | Proposed; not implemented               |
+| Backend MVP reference                     | Preserved                               |
+| Temporary security logging                | Removed with process shutdown           |
+| Consolidated local code validation        | Passed                                  |
+| Documentation closure                     | In progress                             |
+| Final documentation validation            | Pending                                 |
+| Final Git diff review                     | Pending                                 |
+| Documentation commit and push             | Pending                                 |
+| Pull request creation and review          | Pending                                 |
+| Required remote validation                | Pending                                 |
+| Protected integration                     | Pending                                 |
+| Post-merge CI review                      | Pending                                 |
 
-The planned final documentation increment is:
+Planned documentation commit:
 
 ```text
-docs: document shared UI foundations
+docs: document HTTP client and backend integration
 ```
 
 The remaining branch closure responsibilities are:
@@ -4758,71 +5927,22 @@ The remaining branch closure responsibilities are:
 1. Complete the six affected documentation updates.
 2. Review cross-document consistency.
 3. Preserve confirmed validation evidence and known limitations.
-4. Validate the final documentation formatting.
-5. Review the final Git diff.
-6. Confirm preservation of source, dependency, and configuration
-   boundaries during the documentation increment.
-7. Commit and push the documentation changes.
-8. Create and review the pull request.
-9. Confirm required remote validation.
-10. Satisfy protected integration requirements.
-11. Merge into `main`.
-12. Synchronize local main and review post-merge CI.
+4. Validate final documentation formatting.
+5. Execute the applicable consolidated local validation.
+6. Review the final Git diff.
+7. Confirm preservation of source and dependency boundaries.
+8. Commit and push the documentation changes.
+9. Create and review the pull request.
+10. Confirm required remote validation.
+11. Satisfy protected integration requirements.
+12. Merge into `main`.
+13. Synchronize local main and review post-merge CI.
 
-No additional HTTP integration, authentication implementation, backend
-services, browser automation infrastructure, or shared component
-implementation is required solely to complete the current branch.
+The independent backend security correction should not be introduced
+into the frontend repository.
 
-The confirmed Shared UI integration references may be recorded during
-the next relevant documentation update.
-
-### 12.13. M02 Validation Closure
-
-M02 — Visual Foundation and Navigation contains three planned
-implementation branches.
-
-| Branch                      | Validation and Integration Status      |
-| --------------------------- | -------------------------------------- |
-| `feature/application-shell` | Completed and integrated               |
-| `feature/design-tokens`     | Completed and integrated               |
-| `feature/shared-ui`         | Locally validated; integration pending |
-
-All planned M02 code implementation responsibilities have been delivered.
-
-The existing automated baseline contains:
-
-- Thirteen test files.
-- Ninety-four passing tests.
-- Zero recorded failing tests in the latest consolidated execution.
-- Thirty-nine shared UI component tests.
-- Complete V8 coverage of the six initial shared UI components.
-
-The established visual, navigation, theme, and component testing
-foundations are operational.
-
-Local Shared UI manual browser review has been confirmed.
-
-The temporary component preview has been removed.
-
-Known browser and accessibility validation limitations remain
-documented.
-
-M02 remains in progress until the applicable Shared UI documentation,
-protected integration, and post-merge validation responsibilities
-have been satisfied.
-
-The milestone does not establish complete functional application
-behavior, backend integration, or formal accessibility conformance.
-
-No additional standalone M02 documentation closure branch is
-currently planned.
-
-Following successful protected integration and review of the resulting
-main branch CI execution, the applicable milestone completion criteria
-should be reviewed.
-
-Formal M02 completion may then be recorded during the next relevant
-documentation update.
+Its preferred implementation point is after completion of the HTTP
+Client branch and before permanent frontend session authentication.
 
 ## 13. Regression Strategy and Testing Evolution
 
@@ -4831,15 +5951,15 @@ documentation update.
 When a defect reveals missing behavioral coverage:
 
 1. Identify the observed incorrect behavior.
-2. Determine the affected responsibility.
+2. Determine the affected responsibility and owning repository.
 3. Introduce a reproducing test where practical.
-4. Implement the correction.
+4. Implement the appropriate correction.
 5. Verify corrected behavior.
 6. Execute relevant existing tests.
 7. Document the change through the pull request workflow.
 
-Regression tests should remain unless their underlying functionality is
-intentionally removed.
+Regression tests should remain unless their underlying functionality
+is intentionally removed.
 
 Existing expectations may evolve when intended behavior changes.
 
@@ -4849,16 +5969,25 @@ pass.
 Temporary placeholder content should not be preserved solely to avoid
 updating tests.
 
-The initial Shared UI assertion corrections demonstrate the importance
-of distinguishing an actual component defect from an incorrect
-expectation or unsupported assertion mechanism.
+The Shared UI assertion corrections demonstrate the importance of
+distinguishing actual component defects from incorrect expectations
+or unsupported assertion mechanisms.
 
-A test failure should be investigated according to the observed
-behavior and relevant public contract.
+The HTTP cancellation assertion correction demonstrates the importance
+of accounting for asynchronous state changes.
+
+The diagnosed backend security response inconsistency demonstrates
+the importance of testing actual runtime integration in addition
+to controlled frontend and backend tests.
+
+A frontend workaround must not conceal a backend-owned contract defect.
 
 ### 13.2. Existing Regression Responsibilities
 
-Subsequent development should preserve:
+Subsequent development should preserve the following established
+behavior.
+
+#### Application and Navigation
 
 - Application composition and supported routes.
 - Correct layout selection and unknown route recovery.
@@ -4868,7 +5997,10 @@ Subsequent development should preserve:
 - Keyboard-accessible skip links.
 - Navigation focus transfer.
 - Search parameter focus preservation.
-- System, light, and dark theme preferences.
+
+#### Theme and Presentation
+
+- System, light, and dark preferences.
 - Explicit preference priority.
 - System theme subscription behavior.
 - Preference persistence and storage failure handling.
@@ -4876,13 +6008,16 @@ Subsequent development should preserve:
 - Accessible native theme selection.
 - Theme continuity between layouts.
 - Dedicated reader presentation.
+
+#### Shared UI
+
 - Native Button semantics and default non-submit behavior.
 - Explicit Button form submission.
 - Disabled and loading interaction prevention.
 - Native Input and Select behavior.
 - Accessible label and identifier associations.
 - Relevant native control properties and references.
-- Accessible field descriptions and invalid-state representation.
+- Accessible descriptions and invalid-state representation.
 - Controlled and uncontrolled control behavior.
 - LoadingIndicator message semantics.
 - Decorative spinner accessibility behavior.
@@ -4890,37 +6025,59 @@ Subsequent development should preserve:
 - EmptyState status presentation.
 - Optional contextual component actions.
 
-Shared token and CSS changes require relevant automated regression checks
-and applicable browser validation.
+#### Shared HTTP
 
-A CSS-only change can introduce a visual regression while preserving all
-existing TypeScript and React test results.
+- Relative API path validation.
+- Default and explicitly supplied request options.
+- Same-origin credential behavior.
+- Redirect rejection configuration.
+- Caller-provided header preservation.
+- Native Response return behavior.
+- JSON request serialization.
+- Native request body preservation.
+- JSON response interpretation.
+- Successful empty response handling.
+- Actual HTTP status preservation.
+- Problem Details normalization.
+- Underlying error cause preservation.
+- Distinction between HTTP and transport failures.
+- Unexpected response classification.
+- Native cancellation support.
+- Preservation of original cancellation reasons.
+- Dynamic CSRF header support.
+- Absence of unconditional automatic mutation retries.
+- Independence from React presentation and session providers.
 
-The shared component tests should remain focused on their established
-public contracts.
+Shared token and CSS changes require relevant automated regression
+checks and applicable browser validation.
 
-Functional feature tests should verify the additional behavior
-introduced by their consumers.
+A CSS-only change can introduce a visual regression while preserving
+all existing TypeScript and React test results.
+
+A backend security or infrastructure change can alter real HTTP
+behavior while preserving all mocked frontend test results.
+
+Feature-level tests must verify behavior introduced by their consumers.
 
 ### 13.3. Test-Driven Development
 
 Test-Driven Development may be applied when it improves implementation
 clarity.
 
-It is particularly appropriate for independently testable logic, request
-construction, error normalization, session state transitions, reading
-navigation, page ordering, progress coordination, form validation, and
-URL state transformations.
+It is particularly appropriate for independently testable logic,
+request construction, error normalization, session state transitions,
+reading navigation, page ordering, progress coordination, form validation,
+and URL state transformations.
 
 Strict test-first development is not mandatory for every interface
 change.
 
-Meaningful tests should still be introduced alongside implementation
-rather than postponed until the entire MVP is complete.
+Meaningful tests should be introduced alongside implementation rather
+than postponed until the entire MVP is complete.
 
-The existing incremental development workflow permits focused
-implementation and test commits whenever a coherent responsibility
-has been completed and validated.
+The incremental development workflow permits focused implementation
+and test commits whenever a coherent responsibility has been completed
+and validated.
 
 ### 13.4. Performance Validation
 
@@ -4931,6 +6088,7 @@ Relevant responsibilities include:
 - Production bundle size.
 - Unnecessary API requests.
 - Discovery response coordination.
+- Cancellation of obsolete requests.
 - Image loading and selective preloading.
 - Reader responsiveness.
 - Sequential upload behavior.
@@ -4942,17 +6100,17 @@ Relevant responsibilities include:
 Build duration and bundle size are not complete measures of end-user
 performance.
 
-The historical Shared UI build measurements remain unchanged in
-reported asset sizes because the new components are not yet consumed
-by the production application tree.
+Historical Shared UI and HTTP Client production assets remain unchanged
+because those new implementations are not yet consumed by permanent
+functional application screens.
 
-Future functional integration must evaluate their actual production
-impact.
+Their actual production impact must be evaluated when consumers are
+introduced.
 
-The consolidated local test execution durations varied across
-Shared UI increments and subsequent validation.
+Consolidated local execution durations vary between development
+increments and subsequent validation.
 
-The reported jsdom initialization diagnostics remain informational.
+The recorded jsdom initialization diagnostics remain informational.
 
 An isolated slower execution does not establish a reproducible
 performance regression.
@@ -4966,68 +6124,63 @@ meaningful validation.
 
 ### 13.5. Testing Roadmap
 
-| Milestone                                   | Testing Responsibility                                       |
-| ------------------------------------------- | ------------------------------------------------------------ |
-| M01 — Technical Foundation                  | Component tests, coverage, local validation, CI, protection. |
-| M02 — Visual Foundation and Navigation      | Layouts, routing, navigation, themes, and shared components. |
-| M03 — HTTP and Authentication               | HTTP, sessions, authentication, and initial E2E.             |
-| M04 — Public Discovery                      | Search, filtering, pagination, and work details.             |
-| M05 — Reading Experience                    | Navigation, presentation modes, and reader behavior.         |
-| M06 — Personal Library and Reading Progress | Membership, progress persistence, and resumption.            |
-| M07 — Creator Work Management               | Work forms, metadata, covers, and deletion.                  |
-| M08 — Creator Publication                   | Drafts, uploads, ordering, preview, and publication.         |
-| M09 — Reporting and Moderation              | Reporting, moderation decisions, and restoration.            |
-| M10 — MVP Stabilization                     | Complete applicable regression and integration review.       |
+| Milestone                                   | Testing Responsibility                                         | Current Status |
+| ------------------------------------------- | -------------------------------------------------------------- | -------------- |
+| M01 — Technical Foundation                  | Component tests, coverage, local validation, CI, protection.   | Completed      |
+| M02 — Visual Foundation and Navigation      | Layouts, routing, navigation, themes, shared components.       | Completed      |
+| M03 — HTTP and Authentication               | HTTP, sessions, authentication, protected access, initial E2E. | In progress    |
+| M04 — Public Discovery                      | Search, filtering, pagination, work details.                   | Planned        |
+| M05 — Reading Experience                    | Navigation, presentation modes, reader behavior.               | Planned        |
+| M06 — Personal Library and Reading Progress | Membership, progress persistence, resumption.                  | Planned        |
+| M07 — Creator Work Management               | Work forms, metadata, covers, deletion.                        | Planned        |
+| M08 — Creator Publication                   | Drafts, uploads, ordering, preview, publication.               | Planned        |
+| M09 — Reporting and Moderation              | Reporting, moderation decisions, restoration.                  | Planned        |
+| M10 — MVP Stabilization                     | Complete applicable regression and integration review.         | Planned        |
 
-M01 is complete.
+The initial shared HTTP infrastructure has been implemented and locally
+validated.
 
-M02 implementation and local validation are complete.
-
-Shared UI documentation closure, protected integration, and post-merge
-validation remain pending.
-
-Following successful integration of `feature/shared-ui` and formal
-completion of M02, development will proceed with:
+The current frontend branch remains:
 
 ```text
 feature/http-client
 ```
 
-The next branch belongs to M03 — HTTP and Authentication.
+Its remaining responsibilities are documentation closure, protected
+pull request integration, and post-merge validation.
 
-Its initial testing responsibilities include:
+The identified backend security response defect requires an independent
+correction.
 
-- Shared HTTP request construction.
-- Relative API path handling.
-- JSON request and response behavior.
-- Empty response handling.
-- Form-encoded request handling.
-- Multipart request handling.
-- HTTP error normalization.
-- Network failure handling.
-- Request cancellation.
-- Applicable CSRF-related request configuration.
-- Preservation of transport and presentation boundaries.
-- Actual local frontend and backend connectivity.
+Proposed backend branch:
+
+```text
+fix/security-error-responses
+```
+
+The preferred sequence is:
+
+1. Complete the frontend HTTP Client branch.
+2. Implement and validate the independent backend security correction.
+3. Preserve the original backend MVP tag.
+4. Establish an updated integration reference after successful correction.
+5. Continue permanent frontend session authentication implementation.
+
+Remaining M03 frontend branches:
+
+| Branch                           | Primary Testing Responsibility                                                |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| `feature/session-authentication` | Session state, login, logout, CSRF lifecycle, contextual recovery.            |
+| `feature/user-registration`      | Registration validation, request construction, success and conflict feedback. |
+| `feature/protected-navigation`   | Session-aware navigation, protected routes, authorization representation.     |
+| `ci/e2e-foundation`              | Isolated browser-based integration infrastructure.                            |
 
 The existing Vitest infrastructure should be reused whenever sufficient.
 
-Mocked HTTP tests must remain distinguishable from actual backend
-integration validation.
+Mocked HTTP tests, manual backend validation, and future automated E2E
+execution must remain distinguishable.
 
-The HTTP client should not require rendering shared UI components
-or application-level providers.
-
-Subsequent authentication and registration branches will introduce
-functional interfaces that consume the established shared UI foundation.
-
-Their tests must verify actual validation rules, session behavior,
-submission orchestration, contextual feedback, and backend responses.
-
-The initial Playwright infrastructure remains planned for
-`ci/e2e-foundation`.
-
-Detailed M03 implementation responsibilities remain in
+Detailed milestone responsibilities remain in
 [Frontend Roadmap](./ROADMAP.md).
 
 ### 13.6. Testing Infrastructure Boundaries
@@ -5037,19 +6190,22 @@ The current MVP does not require:
 - Artificial 100% code coverage.
 - A separate test file for every production source file.
 - A fixed testing pyramid ratio.
-- Artificial tests for unsupported application configurations.
+- Artificial tests for unsupported configurations.
 - Multiple competing test frameworks.
 - Mandatory paid testing services.
 - Comprehensive automated visual snapshot coverage.
 - A mandatory external coverage platform.
 - Persistent coverage artifacts.
 - A permanent standalone component documentation application.
+- An additional HTTP mocking library without demonstrated need.
+- A global HTTP testing provider.
 - A mandatory E2E status check before the infrastructure is established.
 - An automated replacement for manual accessibility evaluation.
 
-The initial Shared UI implementation demonstrates that the established
-testing infrastructure supports reusable native controls and contextual
-interface states without additional dependencies or configuration changes.
+The Shared UI and HTTP Client implementations demonstrate that the
+existing testing infrastructure supports reusable native controls,
+contextual interface states, and shared HTTP contracts without additional
+dependencies.
 
 Additional quality gates should only become mandatory when corresponding
 infrastructure is operational, reliable, and justified by actual
@@ -5057,10 +6213,10 @@ requirements.
 
 ### 13.7. Testing Strategy Maintenance
 
-Changes to testing infrastructure should document the implementation
-problem, limitations of the existing approach, selected solution,
-dependency and runtime implications, CI impact, repository protection
-implications, maintenance cost, and expected quality benefit.
+Testing infrastructure changes should document the implementation problem,
+limitations of the existing approach, selected solution, dependency
+and runtime implications, CI impact, repository protection implications,
+maintenance cost, and expected quality benefit.
 
 Validation records must distinguish:
 
@@ -5070,6 +6226,8 @@ Validation records must distinguish:
 - Successful consolidated local execution.
 - Coverage measurements.
 - Manual browser observations.
+- Actual backend integration.
+- Identified defects and unimplemented corrections.
 - Successful remote execution.
 - Protected integration.
 - Post-merge validation.
@@ -5082,13 +6240,15 @@ Historical coverage measurements must remain distinguishable from
 current results.
 
 A new successful local execution must not retroactively establish
-unrecorded browser validation or remote execution results.
+unrecorded browser or remote validation outcomes.
 
 Manual checklists define validation responsibilities rather than
 automatically completed scenarios.
 
 Temporary validation infrastructure must remain distinguishable
 from permanent application capabilities.
+
+Sensitive integration data must not be retained in documentation.
 
 Documentation should preserve significant implementation evidence
 without creating unnecessary repetitive administrative work.
@@ -5097,5 +6257,5 @@ The objective is not to maximize test quantity, coverage percentages,
 or validation tools.
 
 The objective is to provide meaningful confidence that Metopa remains
-reliable, maintainable, accessible, and functionally correct throughout
-incremental development.
+reliable, maintainable, accessible, secure, and functionally correct
+throughout incremental development.

@@ -14,6 +14,10 @@ Detailed functional requirements, visual specifications, HTTP contracts,
 validation evidence, and implementation planning are maintained in their
 corresponding documents.
 
+Architectural descriptions distinguish implemented responsibilities,
+validated integration behavior, planned functionality, deferred decisions,
+and known limitations.
+
 Related documentation:
 
 - [Frontend MVP Requirements](./REQUIREMENTS.md).
@@ -48,9 +52,14 @@ Their integration boundary is the backend REST API.
 The frontend does not depend directly on backend Java classes, repositories,
 database schemas, or internal module implementations.
 
+The selected polyrepo organization remains unchanged.
+
+Backend contract changes must be implemented, validated, and reviewed in
+the backend repository independently of frontend changes.
+
 ### 2.2. Backend Reference
 
-The frontend MVP targets the following backend reference:
+The frontend MVP initially targets the following backend reference:
 
 | Reference  | Value                |
 | ---------- | -------------------- |
@@ -71,9 +80,20 @@ and data persistence.
 
 Frontend presentation and validation must respect these responsibilities.
 
+The shared HTTP infrastructure and initial real backend integration were
+validated against this reference during `feature/http-client`.
+
+The initial integration required no backend source code or versioned
+configuration changes.
+
+The original backend MVP tag remains preserved as a historical reference.
+
+Future backend corrections or contract extensions must establish an explicit
+updated integration reference after implementation, review, and validation.
+
 ### 2.3. System Context
 
-The intended integrated system follows this relationship:
+The integrated system follows this relationship:
 
 ```mermaid
 flowchart LR
@@ -89,32 +109,44 @@ The frontend must not access PostgreSQL or backend file storage directly.
 Backend resource access must follow the applicable HTTP contracts and
 security requirements.
 
-The current frontend operates independently of the backend. HTTP integration
-remains planned for subsequent implementation milestones.
+The frontend application remains independently executable.
+
+Shared HTTP communication is now implemented, and initial connectivity
+with the actual backend has been validated.
+
+Permanent functional screens do not yet consume the shared HTTP client.
+
+The current architecture therefore establishes the integration foundation
+without claiming complete functional frontend and backend integration.
 
 ### 2.4. Current Implementation Context
 
 M01 — Technical Foundation was completed on December 3, 2026.
 
-Development is currently progressing through M02 — Visual Foundation and
-Navigation.
+M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
-| Branch                      | Status                                        |
-| --------------------------- | --------------------------------------------- |
-| `feature/application-shell` | Completed and integrated — PR #6              |
-| `feature/design-tokens`     | Completed and integrated — PR #7              |
-| `feature/shared-ui`         | Implementation validated; integration pending |
+Development is currently progressing through M03 — HTTP and Authentication.
+
+| Branch                      | Status                                          |
+| --------------------------- | ----------------------------------------------- |
+| `feature/application-shell` | Completed and integrated — PR #6                |
+| `feature/design-tokens`     | Completed and integrated — PR #7                |
+| `feature/shared-ui`         | Completed and integrated — PR #8                |
+| `feature/http-client`       | Implementation validated; documentation closure |
 
 The Application Shell was integrated through pull request #6, with merge
 commit `3fa7fa5`.
 
-The Design Tokens branch was integrated through pull request #7 on
+The Design Tokens implementation was integrated through pull request #7 on
 December 8, 2026, with merge commit `f8ee835`.
 
-Both pull request validation and post-merge continuous integration
-completed successfully.
+The Shared UI implementation was integrated through pull request #8 on
+December 9, 2026, with merge commit `a76394f`.
 
-The latest validated Shared UI code reference is `8095882`.
+Pull request validation and post-merge continuous integration completed
+successfully for the integrated M02 branches.
+
+The latest validated HTTP client implementation reference is `dd04184`.
 
 The current implementation establishes:
 
@@ -130,30 +162,42 @@ The current implementation establishes:
 - Six reusable shared UI components.
 - Native form controls with accessible field feedback.
 - Reusable loading, error, and empty interface states.
-- Automated layout, routing, provider, and component tests.
+- Shared HTTP request infrastructure.
+- JSON and empty response contracts.
+- Structured HTTP error representations.
+- Native request body support.
+- Request cancellation.
+- Dynamic CSRF header support.
+- Vite development API proxy.
+- Initial real backend connectivity.
+- Automated layout, routing, provider, component, and HTTP client tests.
 
-Consolidated local automated validation was successfully executed on
-December 8, 2026, following manual browser review and removal of the
-temporary Shared UI development preview.
+The HTTP infrastructure was validated through automated tests and real
+browser requests against the backend MVP.
 
-The Shared UI implementation introduces no changes to application
-composition, routing, architectural dependency boundaries, or the
-established technology stack.
+The consolidated local validation completed successfully on December 11, 2026.
 
-Documentation closure, protected pull request integration, and post-merge
-validation remain pending for Shared UI.
+The current test suite contains 146 passing automated tests across
+16 test files, including 52 tests dedicated to the shared HTTP infrastructure.
 
 Detailed validation evidence and limitations are maintained in the
 [Testing Strategy](./TESTING.md).
 
-Functional features, HTTP communication, authentication, route protection,
-and browser-based end-to-end testing remain planned.
+The HTTP client implementation introduces no changes to application
+composition, route definitions, shared UI contracts, or the established
+technology stack.
 
-The initial shared UI components are implemented but are not yet consumed
-by functional application screens.
+No additional production or development dependencies were required.
 
-The current application represents an architectural foundation rather than
-a completed functional frontend MVP.
+The initial real integration confirmed the principal backend authentication
+contracts but did not introduce permanent frontend authentication forms,
+session state, or route guards.
+
+Functional feature integration, shared session management, protected navigation,
+and browser-based automated end-to-end testing remain planned.
+
+The current application represents an architectural and integration
+foundation rather than a completed functional frontend MVP.
 
 ## 3. Architectural Principles
 
@@ -174,6 +218,11 @@ The current application does not require:
 - Microfrontend infrastructure.
 - A backend-for-frontend service.
 - A centralized application state management framework.
+- An additional HTTP client library.
+- A general-purpose HTTP interceptor framework.
+
+The existence of shared infrastructure does not justify introducing a
+universal abstraction for every consuming feature.
 
 ### 3.2. Separation of Responsibilities
 
@@ -189,6 +238,15 @@ application-level provider implementation.
 
 General-purpose shared UI components consume visual tokens through CSS
 rather than directly depending on application-level theme state.
+
+The shared HTTP client owns transport behavior rather than feature-specific
+operation semantics.
+
+HTTP error classification, session reconciliation, user-facing error
+presentation, and navigation remain distinct responsibilities.
+
+Shared HTTP infrastructure must not depend on the future session provider
+or independently modify authentication state.
 
 ### 3.3. High Cohesion and Low Coupling
 
@@ -209,6 +267,9 @@ responsibilities are genuinely common.
 Shared presentation does not necessarily require a shared React component,
 hook, or generic behavioral abstraction.
 
+HTTP-specific types and error representations should remain within
+`shared/api` rather than be moved into unrelated general-purpose directories.
+
 ### 3.4. Backend Authority
 
 Frontend validation and access handling improve usability but do not replace
@@ -219,6 +280,15 @@ available, or belongs to the current user.
 
 Frontend business constraints must remain consistent with verified backend
 contracts.
+
+HTTP status codes must preserve the actual responses received from the
+backend or an intermediary server.
+
+The frontend must not silently reinterpret a known backend defect as
+correct behavior by rewriting response status codes.
+
+Backend contract inconsistencies should be investigated and corrected at
+their owning architectural boundary.
 
 ### 3.5. Testability
 
@@ -233,6 +303,13 @@ be testable without unnecessary application composition.
 General-purpose shared UI components should be testable independently of
 application routing, providers, backend communication, and feature state.
 
+Shared HTTP infrastructure should be testable independently of React
+components, application routing, and authenticated session state.
+
+Controlled request and response scenarios establish transport behavior,
+while real integration validates assumptions about the actual backend,
+browser, and network environment.
+
 ### 3.6. Accessibility
 
 Accessibility is a cross-cutting architectural responsibility.
@@ -246,6 +323,12 @@ interaction requirements.
 
 Shared components provide reusable accessibility foundations, while their
 consumers remain responsible for contextual interaction behavior.
+
+The shared HTTP infrastructure does not directly determine accessibility
+announcements or presentation.
+
+Consuming features translate asynchronous operation states into appropriate
+interface feedback.
 
 The established accessibility foundations do not constitute complete WCAG
 conformance.
@@ -278,19 +361,24 @@ flowchart TD
     App["app"] --> Features["features"]
     App --> Shared["shared"]
     Features --> Shared
-    Shared --> Backend["Metopa REST API"]
+    Shared --> HTTP["shared/api"]
+    HTTP <-->|REST API| Backend["Metopa Backend"]
 ```
 
-The backend communication relationship will be established through shared
-HTTP infrastructure.
+The backend communication relationship is established through the
+implemented shared HTTP infrastructure.
 
 General-purpose shared UI components remain independent of this transport
 relationship.
 
+The shared HTTP client is a technical capability available to future feature
+operations rather than a centralized implementation of all application
+behavior.
+
 ### 4.2. Current Source Structure
 
-The following source organization represents the Shared UI implementation
-associated with commit `8095882`.
+The following source organization represents the validated HTTP client
+implementation associated with commit `dd04184`.
 
 ```text
 src/
@@ -316,6 +404,12 @@ src/
 │   ├── App.test.tsx
 │   └── App.tsx
 ├── shared/
+│   ├── api/
+│   │   ├── httpClient.ts
+│   │   ├── httpClient.test.ts
+│   │   ├── httpError.ts
+│   │   ├── httpError.test.ts
+│   │   └── httpRequestOptions.test.ts
 │   ├── styles/
 │   │   ├── global.css
 │   │   ├── themes.css
@@ -356,7 +450,7 @@ src/
 
 The application currently implements the `app` and `shared` architectural areas.
 
-The Shared UI implementation introduces sixteen files:
+The Shared UI infrastructure contains sixteen files:
 
 - Six component implementation files.
 - Six component test files.
@@ -366,11 +460,32 @@ Input and Select reuse `FormControl.module.css`.
 
 ErrorState and EmptyState reuse `InterfaceState.module.css`.
 
+The shared HTTP infrastructure contains five files:
+
+- Two implementation files.
+- Three automated test files.
+
+`httpClient.ts` owns request execution and response interpretation.
+
+`httpError.ts` owns shared HTTP error representations and Problem Details
+normalization.
+
+`httpRequestOptions.test.ts` isolates additional request format and
+configuration scenarios from the primary HTTP client test file.
+
 The `features` area has not yet been introduced because functional feature
 responsibilities remain planned.
 
+The `shared/session` area also remains planned.
+
 The temporary Shared UI development preview is not part of the permanent
 source structure.
+
+Real HTTP integration was performed by importing the shared HTTP module
+through the Vite development server in the browser console.
+
+No permanent development preview routes or HTTP diagnostic components
+were introduced.
 
 ### 4.3. Target Source Organization
 
@@ -414,6 +529,9 @@ emerge.
 
 Empty directories and placeholder infrastructure modules are not required.
 
+The implemented `shared/api` area establishes the transport foundation
+required by future session infrastructure and feature API operations.
+
 ### 4.4. Dependency Boundaries
 
 The following dependency rules apply:
@@ -453,6 +571,38 @@ has a clear responsibility and does not introduce circular relationships.
 
 For example, ErrorState and EmptyState compose the shared Button component.
 
+The HTTP infrastructure follows a similarly focused dependency direction:
+
+```mermaid
+flowchart TD
+    Client["shared/api/httpClient.ts"] --> Errors["shared/api/httpError.ts"]
+    Client --> Browser["Native Browser APIs"]
+```
+
+The error module does not depend on the HTTP request implementation.
+
+The HTTP client does not depend on React, application providers,
+feature implementations, routing, or visual components.
+
+Future shared session infrastructure may consume the shared HTTP client.
+
+The shared HTTP client must not depend on the session infrastructure.
+
+The intended relationship is:
+
+```mermaid
+flowchart TD
+    App["Application Composition"] --> Session["Shared Session"]
+    Features["Functional Features"] --> Session
+    Features --> API["Shared HTTP Client"]
+    Session --> API
+    API --> Errors["Shared HTTP Errors"]
+```
+
+This diagram includes planned session and feature responsibilities.
+
+It does not imply that those modules already exist.
+
 Circular dependencies must be avoided.
 
 Potential resolutions include:
@@ -478,6 +628,9 @@ introduced.
 Additional enforcement should be considered when actual application complexity
 justifies it.
 
+Automated behavioral tests complement architectural review but do not
+independently enforce every dependency boundary.
+
 ## 5. Application Composition
 
 ### 5.1. Application Entry Point
@@ -493,6 +646,9 @@ Its responsibilities are limited to:
 
 Individual route definitions, providers, layouts, and functional components
 belong to the corresponding application areas.
+
+The shared HTTP client does not require application entry-point
+initialization.
 
 ### 5.2. Composition Root
 
@@ -541,8 +697,11 @@ The two management contexts reuse the same layout component.
 The application composition root should not contain feature-specific business
 behavior.
 
-The Shared UI implementation does not require an additional provider or
-changes to the existing composition root.
+Neither the Shared UI implementation nor the shared HTTP infrastructure
+requires an additional provider or changes to the existing composition root.
+
+A future session provider will be introduced only when its lifecycle
+responsibilities are implemented.
 
 ### 5.3. Routing
 
@@ -563,8 +722,8 @@ Reader and Management layout groups remain independent of the Main Layout.
 All thirteen planned MVP URL patterns are established, together with a
 wildcard fallback.
 
-The Shared UI implementation introduces no permanent routes or modifications
-to existing URL patterns.
+The Shared UI and HTTP client implementations introduce no permanent routes
+or modifications to existing URL patterns.
 
 The complete route inventory is maintained in the
 [Screen Mapping](./SCREEN_MAPPING.md).
@@ -594,6 +753,10 @@ placeholders.
 
 AppRouter must not become a centralized implementation of feature behavior.
 
+The availability of shared HTTP infrastructure does not require placeholder
+pages to initiate backend requests before their functional responsibilities
+are implemented.
+
 ### 5.5. Unknown Routes
 
 Unknown URLs are handled by a wildcard route within the Main Layout.
@@ -610,6 +773,9 @@ Feature-specific resource errors must be handled within their corresponding
 functional context.
 
 Production hosting must support direct navigation to valid SPA routes.
+
+The production SPA fallback must not intercept backend `/api` requests or
+replace backend error responses with frontend HTML.
 
 ### 5.6. Application Layouts
 
@@ -715,6 +881,9 @@ The ThemeProvider must remain independent of authentication session state.
 
 General-purpose shared UI components do not require their own provider.
 
+The shared HTTP client does not require a React provider, context,
+initialization hook, or global mutable client configuration.
+
 ### 5.8. Navigation Accessibility
 
 Each layout owns one primary semantic content region.
@@ -792,6 +961,9 @@ These features remain planned and will be introduced incrementally.
 
 Frontend features do not need to correspond directly to backend modules.
 
+The shared UI and HTTP infrastructure provide reusable foundations for
+these features without implementing their business responsibilities.
+
 ### 6.1. Internal Feature Organization
 
 A feature may contain:
@@ -820,6 +992,10 @@ Tests and component-specific styles remain colocated.
 Features should consume existing shared UI components when their contracts
 satisfy the applicable presentation requirements.
 
+Feature API operations should consume the implemented shared HTTP client
+instead of duplicating common Fetch configuration, response parsing, and
+error normalization.
+
 ### 6.2. Authentication
 
 The `auth` feature owns:
@@ -835,6 +1011,11 @@ independent authenticated identity.
 
 Other features must be able to access session capabilities without importing
 authentication forms.
+
+The backend registration, login, identity, logout, and CSRF contracts were
+inspected and exercised during initial real integration.
+
+Their permanent frontend implementation remains part of the M03 milestone.
 
 ### 6.3. Discovery
 
@@ -853,6 +1034,12 @@ and moderation features.
 
 Discovery must not independently implement library mutations, reading
 progress persistence, or work reporting.
+
+The default public work collection was successfully retrieved through the
+shared HTTP client during manual integration.
+
+Permanent discovery operations, transport models, search behavior, and
+screen presentation remain planned.
 
 ### 6.4. Reader
 
@@ -931,7 +1118,7 @@ of application composition and feature implementations.
 
 | Location         | Responsibility                         | Status      |
 | ---------------- | -------------------------------------- | ----------- |
-| `shared/api`     | Shared HTTP transport                  | Planned     |
+| `shared/api`     | Shared HTTP transport                  | Implemented |
 | `shared/hooks`   | General-purpose reusable hooks         | Planned     |
 | `shared/session` | Shared authentication session          | Planned     |
 | `shared/styles`  | Design tokens and global styling       | Implemented |
@@ -948,11 +1135,32 @@ represent an architectural inconsistency.
 Shared HTTP infrastructure centralizes transport behavior rather than
 feature-specific API operations.
 
-Shared session infrastructure provides authentication state and related
-operations across application areas.
+The implemented infrastructure is maintained in:
+
+```text
+src/shared/api/httpClient.ts
+src/shared/api/httpError.ts
+```
+
+The HTTP client provides reusable request execution and response
+interpretation functions.
+
+The error module provides HTTP, transport, and unexpected response error
+representations.
+
+The HTTP infrastructure has no dependency on React, application composition,
+routing, presentation components, or feature-specific state.
+
+The future shared session infrastructure will provide authentication
+state and related operations across application areas.
 
 Session infrastructure must remain independent of login and registration
 page presentation.
+
+Its responsibilities will include coordinating backend session operations,
+current identity, CSRF information, and authentication transitions.
+
+The HTTP client must not independently own this lifecycle.
 
 The corresponding architectural contracts are defined in Sections 10 and 11.
 
@@ -1057,6 +1265,12 @@ ThemeProvider or the shared theme context to determine visual colors.
 Form state, validation, asynchronous orchestration, navigation, and
 operation recovery remain responsibilities of consuming components.
 
+Shared UI components must not import HTTP error classes solely to determine
+which contextual message or recovery action should be presented.
+
+The consuming feature translates HTTP operation outcomes into the
+appropriate presentation contract.
+
 #### Existing Specialized Components
 
 The existing SkipLink remains within `app/layouts` because it depends on the
@@ -1090,8 +1304,13 @@ and accessibility behavior are maintained in the
 Hooks, types, and utilities should remain within their owning feature or
 infrastructure area unless they represent genuinely shared responsibilities.
 
-Potential shared types include pagination structures, common API errors,
-and cross-feature values when justified.
+Potential shared types include pagination structures and cross-feature
+values when justified.
+
+The implemented HTTP error types remain within `shared/api/httpError.ts`.
+
+HTTP-specific types do not require a separate general-purpose `shared/types`
+directory.
 
 Feature-specific request and response types belong to their corresponding
 features.
@@ -1105,6 +1324,12 @@ corresponding components.
 
 The current form control implementation does not require a generic
 form control hook or separately maintained shared field contract.
+
+The HTTP infrastructure does not require a general-purpose data retrieval
+hook.
+
+Feature-level request coordination may be extracted into hooks when actual
+reuse or lifecycle complexity justifies them.
 
 General-purpose shared directories must not become collections of unrelated
 application code.
@@ -1140,8 +1365,8 @@ within their owning infrastructure area.
 Component-specific and shared component CSS Modules must not duplicate
 application-wide token definitions or create competing theme systems.
 
-The initial Shared UI implementation preserves the existing inventory
-of thirty-three design tokens.
+The current implementation preserves the existing inventory of thirty-three
+design tokens.
 
 Detailed token values and visual conventions are maintained in the
 [Design System](./DESIGN_SYSTEM.md).
@@ -1218,6 +1443,9 @@ custom properties.
 This distinction preserves component independence while maintaining
 consistent theme-aware presentation.
 
+The theme infrastructure remains independent of HTTP communication and
+authentication session management.
+
 ## 8. Component and Form Architecture
 
 ### 8.1. Route-Level Components
@@ -1274,6 +1502,11 @@ the asynchronous operations they represent.
 An ErrorState recovery callback does not establish a retry policy.
 The consumer remains responsible for determining whether and how an
 operation may be repeated.
+
+The shared HTTP infrastructure classifies transport and response failures.
+
+It does not decide which visual component, message, navigation action, or
+recovery mechanism should be used.
 
 ### 8.4. Component Interfaces and Reuse
 
@@ -1380,9 +1613,21 @@ at the control level.
 
 They do not replace operation-level duplicate submission protection.
 
-Forms must prevent uncontrolled duplicate submissions, preserve valid user
-input after recoverable failures, and report success only after confirmed
-operation completion.
+Forms must prevent uncontrolled duplicate submissions, preserve appropriate
+user input after recoverable failures, and report success only after
+confirmed operation completion.
+
+Sensitive authentication inputs require explicit lifecycle handling and
+must not be persisted in browser storage.
+
+The backend registration validation constraints were inspected during
+initial real integration.
+
+The future registration form must reflect those constraints without moving
+account-specific validation into general-purpose shared controls.
+
+The registration contract and validation limits are maintained in
+[API Integration](./API_INTEGRATION.md).
 
 Form-specific focus management should remain independent of general
 pathname-based navigation where appropriate.
@@ -1398,8 +1643,11 @@ interactions, loading states, and contextual presentation preferences.
 
 State should remain as close as possible to its owning responsibility.
 
-The initial shared UI components do not introduce an independent
-application state store.
+The shared UI components do not introduce an independent application
+state store.
+
+The shared HTTP client does not maintain application resource state or
+request lifecycle state on behalf of consuming features.
 
 ### 9.2. Shared State
 
@@ -1412,6 +1660,9 @@ preference.
 Authentication session state remains planned.
 
 Context must not become a centralized store for all backend resources.
+
+The availability of shared HTTP functions does not require an HTTP context
+or provider.
 
 ### 9.3. URL State
 
@@ -1427,6 +1678,12 @@ Avoid maintaining unnecessary independent copies of URL-controlled state.
 
 The established navigation focus policy preserves focus during search
 parameter changes.
+
+The shared HTTP client supports relative API paths containing query
+parameters.
+
+Feature-specific URL state and API query construction remain feature
+responsibilities.
 
 ### 9.4. Derived State and References
 
@@ -1474,8 +1731,28 @@ presentation for loading, operational failure, and empty content.
 They do not own the underlying resource state, request lifecycle,
 or state transition logic.
 
-Prevent uncontrolled duplicate mutations and stale responses replacing
-newer state.
+The shared HTTP client provides request execution, error classification,
+response interpretation, and cancellation support.
+
+Consuming features remain responsible for:
+
+- Initiating operations.
+- Representing request lifecycle state.
+- Determining whether an operation remains relevant.
+- Cancelling obsolete requests when appropriate.
+- Preventing stale responses from overwriting newer state.
+- Preventing uncontrolled duplicate mutations.
+- Reconciling backend resource state.
+- Translating outcomes into contextual interface feedback.
+
+Cancellation alone does not establish a complete response coordination
+mechanism.
+
+A failed request does not necessarily establish that a backend mutation
+was never processed.
+
+The shared client does not maintain a global resource cache, request
+deduplication registry, or automatic retry policy.
 
 ### 9.6. Theme State Architecture
 
@@ -1585,20 +1862,26 @@ without introducing additional theme state.
 Redux, Zustand, and TanStack Query are not required for the initial MVP.
 
 The selected approach uses React local state, Context where justified, URL
-state, native browser subscriptions, feature hooks, and shared HTTP
-infrastructure when implemented.
+state, native browser subscriptions, feature hooks, and the implemented
+shared HTTP infrastructure.
 
-External state management libraries may be reconsidered when actual
-application complexity justifies them.
+External state management or server-state libraries may be reconsidered
+when actual application complexity justifies them.
+
+The initial HTTP integration does not establish a need for an external
+state management or resource caching library.
 
 ## 10. HTTP Communication Architecture
 
-**Status:** Planned.
+**Status:** Shared transport implemented and locally validated.
 
-HTTP integration will be introduced during M03 and subsequent feature
-implementation.
+Feature-specific API operations and permanent authentication integration
+remain planned.
 
-The initial Shared UI components remain independent of HTTP transport
+The shared HTTP implementation was introduced during `feature/http-client`
+as the initial infrastructure branch of M03.
+
+The established Shared UI components remain independent of HTTP transport
 and request orchestration.
 
 ### 10.1. Communication Flow
@@ -1611,37 +1894,201 @@ flowchart TD
     Orchestration["Feature Orchestration"]
     Operation["Feature API Operation"]
     Client["Shared HTTP Client"]
+    Fetch["Native Fetch API"]
     Backend["Metopa REST API"]
 
     Screen --> Orchestration
     Orchestration --> Operation
     Operation --> Client
-    Client <--> Backend
+    Client --> Fetch
+    Fetch <--> Backend
 ```
+
+The shared HTTP client and Fetch communication are implemented.
+
+Feature orchestration and feature-specific API operations remain subject
+to their corresponding implementation milestones.
 
 A feature-specific hook is not mandatory for every operation.
 
 Simple components may directly coordinate appropriate feature API operations.
 
+#### Local Integration
+
+The Vite development proxy forwards relative `/api/` requests to the
+backend application on port 8080.
+
+```mermaid
+flowchart LR
+    Browser["Browser: 5173"]
+    Client["Shared HTTP Client"]
+    Vite["Vite Development Proxy"]
+    Backend["Spring Boot: 8080"]
+    Database[("PostgreSQL: 5432")]
+    Storage["Backend File Storage"]
+
+    Browser --> Client
+    Client <--> Vite
+    Vite <--> Backend
+    Backend --> Database
+    Backend --> Storage
+```
+
+The frontend and backend remain independently maintained and executed.
+
+The proxy does not introduce a separate application service or backend-for-
+frontend architecture.
+
+It preserves the `/api` prefix and supports same-origin browser requests.
+
+Initial real integration confirmed public discovery, JSON requests,
+form-encoded login, session cookies, CSRF headers, logout, and error
+response handling through this arrangement.
+
+No additional CORS configuration was required for the validated local
+same-origin integration.
+
+#### Production Integration
+
+The preferred production arrangement serves static frontend assets and
+the backend API through the same public HTTPS origin where practical.
+
+The Vite development proxy is not the production reverse proxy.
+
+Production routing, HTTPS termination, cookie configuration, deployment,
+and infrastructure security remain separate implementation responsibilities.
+
 ### 10.2. Shared HTTP Client
 
-The shared client will use the native Fetch API.
+The shared client uses the native Fetch API.
 
 Its responsibilities include:
 
-- API path resolution.
-- Request configuration.
-- Session-compatible requests.
-- JSON and empty response handling.
-- HTTP error representation.
-- CSRF-related request configuration.
-- Request cancellation where appropriate.
+- Relative API path validation.
+- Common request configuration.
+- Same-origin credential handling.
+- Explicit redirect behavior.
+- Default and caller-provided headers.
+- JSON request serialization.
+- Native request body preservation.
+- JSON response interpretation.
+- Empty response handling.
+- Native Response access.
+- HTTP error normalization.
+- Transport error normalization.
+- Unexpected response error normalization.
+- Caller-provided CSRF header support.
+- Native request cancellation.
 
-The client must remain independent of feature-specific business decisions
-and application route configuration.
+The client is implemented in:
+
+```text
+src/shared/api/httpClient.ts
+```
+
+The associated error contracts are implemented in:
+
+```text
+src/shared/api/httpError.ts
+```
+
+#### Public Function Responsibilities
+
+| Function        | Responsibility                         |
+| --------------- | -------------------------------------- |
+| `httpRequest()` | Execute a request and return Response. |
+| `httpJson<T>()` | Interpret a successful JSON response.  |
+| `httpVoid()`    | Require a successful empty response.   |
+
+`httpRequest()` is the underlying transport operation.
+
+It returns the native Response, including unsuccessful HTTP responses,
+without automatically interpreting the response body.
+
+`httpJson<T>()` and `httpVoid()` apply their respective response contracts
+and normalize unsuccessful HTTP responses into `HttpError`.
+
+These functions provide focused response handling without introducing a
+general-purpose API service abstraction.
+
+The generic JSON response type does not establish runtime schema validation.
+
+#### Request Configuration
+
+The shared HTTP client accepts relative paths within `/api/`.
+
+It validates the original path and normalized pathname before execution.
+
+The request configuration establishes:
+
+| Responsibility | Selected Behavior                            |
+| -------------- | -------------------------------------------- |
+| Method         | GET unless explicitly supplied               |
+| Credentials    | `same-origin`                                |
+| Redirect       | `error`                                      |
+| Default Accept | `application/json, application/problem+json` |
+| JSON bodies    | Explicit `json` request option               |
+| Native bodies  | Standard Fetch request body                  |
+| Cancellation   | Native AbortSignal                           |
+
+Caller-provided Accept headers are preserved.
+
+Headers are constructed without mutating the caller's original header
+representation.
+
+JSON request serialization remains distinct from native request bodies.
+
+The client rejects conflicting body configurations rather than silently
+choosing between multiple request representations.
+
+Native `URLSearchParams` and `FormData` remain available for form-encoded
+and multipart operations.
+
+The browser remains responsible for generating the appropriate multipart
+boundary.
+
+Detailed request option semantics are maintained in
+[API Integration](./API_INTEGRATION.md).
+
+#### Architectural Independence
+
+The shared HTTP infrastructure does not require:
+
+- React rendering.
+- A React provider.
+- A global HTTP context.
+- Application route configuration.
+- Shared UI components.
+- Feature implementations.
+- A session store.
+- An additional HTTP client dependency.
 
 It must not directly render interface components or determine the
 presentation of operational errors.
+
+It must not own feature-specific business decisions, application navigation,
+or authenticated identity state.
+
+#### Explicit Non-Responsibilities
+
+The shared HTTP client does not implement:
+
+- Feature endpoint inventories as executable operations.
+- Automatic authentication redirects.
+- Global session invalidation.
+- Automatic CSRF token retrieval.
+- CSRF token persistence.
+- Automatic CSRF retry behavior.
+- Automatic mutation retries.
+- General-purpose response caching.
+- Request deduplication.
+- Runtime validation of arbitrary response schemas.
+- User-facing notifications.
+- Global loading state.
+- Business resource persistence.
+
+These responsibilities must remain with their appropriate consumers or
+future specialized infrastructure.
 
 ### 10.3. Feature API Operations
 
@@ -1662,14 +2109,54 @@ validation should be introduced where justified.
 Backend contracts must be verified before dependent functionality is
 implemented.
 
+An illustrative future discovery operation is:
+
+```ts
+async function getPublishedWorks(
+  query: URLSearchParams,
+  signal?: AbortSignal,
+): Promise<PublishedWorksPageResponse> {
+  return httpJson<PublishedWorksPageResponse>(`/api/works?${query}`, {
+    signal,
+  })
+}
+```
+
+This example illustrates the intended responsibility boundary.
+
+It is not an existing feature implementation or a finalized discovery
+operation contract.
+
+The shared HTTP client does not need to understand discovery-specific
+pagination, filtering, or presentation state.
+
+Likewise, authentication, library, reader, creator, and moderation
+operations must remain within their owning architectural responsibilities.
+
 ### 10.4. Cancellation and Mutations
 
 Resource retrieval should support cancellation where appropriate, particularly
 during search, filtering, pagination, route transitions, resource selection
 changes, and component unmounting.
 
+The implemented HTTP infrastructure accepts native AbortSignal values.
+
+It preserves cancellation reasons rather than converting cancellation into
+an ordinary transport or response failure.
+
+Cancellation behavior was validated through automated tests and real browser
+requests before request execution and after request initiation.
+
 Stale responses must not overwrite more recent user selections or resource
 information.
+
+The consuming feature remains responsible for creating and cancelling
+appropriate AbortController instances.
+
+The client does not maintain a global cancellation registry.
+
+Cancellation of a browser request does not guarantee that backend processing
+has stopped.
 
 Mutations require explicit user intent.
 
@@ -1680,14 +2167,55 @@ state when appropriate.
 Failed or ambiguous mutations must not be automatically repeated without
 considering their consequences and the corresponding API contract.
 
+The shared HTTP infrastructure does not automatically retry failed requests.
+
 Success feedback requires confirmed operation completion.
 
 ### 10.5. HTTP Error Handling
 
-Shared infrastructure provides a consistent representation of transport
-and HTTP failures.
+Shared infrastructure provides a consistent representation of HTTP,
+transport, and response interpretation failures.
+
+The implemented error representations are:
+
+| Error                | Responsibility                       |
+| -------------------- | ------------------------------------ |
+| `HttpError`          | Unsuccessful HTTP response.          |
+| `HttpTransportError` | Failure to complete a Fetch request. |
+| `HttpResponseError`  | Unexpected successful HTTP response. |
+
+Cancellation remains distinct and preserves its original reason.
+
+#### HTTP Error Ownership
+
+`HttpError` preserves the actual response status and normalized Problem
+Details information when available.
+
+`HttpTransportError` preserves the underlying request failure through
+its cause.
+
+`HttpResponseError` preserves the status of a successful HTTP response
+whose body cannot satisfy the expected response contract.
+
+The shared error module does not depend on feature-specific exceptions
+or application state.
+
+The actual HTTP status remains authoritative even when structured error
+content is incomplete, malformed, or inconsistent.
+
+#### Contextual Interpretation
 
 Features remain responsible for contextual presentation and recovery.
+
+For example:
+
+- An unauthenticated identity response may require session reconciliation.
+- Invalid credentials require authentication form feedback.
+- A missing reading progress record may represent an empty reading state.
+- An unavailable resource may require return navigation.
+- A business conflict may require resource state reconciliation.
+- A transport failure may require recovery feedback.
+- A cancelled obsolete request may require no user-facing error message.
 
 The shared ErrorState component may present a contextual message and
 recovery action supplied by the consuming feature.
@@ -1697,13 +2225,39 @@ or automatically retry operations.
 
 Internal backend exception information must not be directly exposed to users.
 
+#### Transport Failure and Backend Unavailability
+
+Real integration confirmed two distinct failure conditions.
+
+When the browser could not establish network communication, the client
+produced `HttpTransportError`.
+
+When the backend was stopped but the Vite proxy remained available, the
+proxy returned an HTTP 502 response.
+
+The client correctly represented the latter condition as `HttpError`.
+
+The browser had received an actual HTTP response even though the backend
+was unavailable.
+
+The client resumed normal operation after network connectivity and backend
+availability were restored.
+
+No shared HTTP initialization or reset mechanism was required.
+
+This distinction must be preserved by consuming features.
+
+A backend or intermediary failure must not be interpreted automatically as
+session expiration or invalid authentication.
+
 Detailed endpoint contracts, request configuration, authentication flows,
 CSRF behavior, and status handling are maintained in
 [API Integration](./API_INTEGRATION.md).
 
 ## 11. Authentication, Route Access, and Security
 
-**Status:** Authentication and protected route handling remain planned.
+**Status:** Backend session contracts manually validated; permanent frontend
+authentication and protected route handling remain planned.
 
 ### 11.1. Session Ownership
 
@@ -1717,6 +2271,29 @@ purposes.
 
 It does not independently authenticate users or generate trusted
 authorization information.
+
+Initial real integration confirmed:
+
+- Successful backend session authentication.
+- Browser-managed `JSESSIONID` cookie handling.
+- Authenticated identity retrieval.
+- Session loss represented by an unauthenticated response.
+- Successful reauthentication.
+- Logout and subsequent loss of authenticated access.
+
+The cause of the observed spontaneous session loss was not independently
+confirmed.
+
+It must not be treated as a measured or verified session timeout.
+
+The shared HTTP infrastructure uses same-origin credentials.
+
+It does not manually read, construct, persist, or attach session identifiers.
+
+The observed local session cookie was HttpOnly.
+
+Production cookie security configuration remains subject to separate
+deployment validation.
 
 ### 11.2. Shared Session State
 
@@ -1737,14 +2314,36 @@ The checking state prevents premature protected content rendering.
 A future session provider will expose shared session capabilities to the
 application and features.
 
+The provider and its supporting infrastructure may consume shared HTTP
+functions to coordinate backend session operations.
+
+The shared HTTP client must remain independent of the provider.
+
 Public discovery and public reading must remain usable when authentication
 is not required.
 
 The ThemeProvider must remain independent of session initialization.
 
+The future session infrastructure will establish:
+
+- Current identity retrieval.
+- Authentication state transitions.
+- Login and logout coordination.
+- Session reconciliation.
+- CSRF retrieval and lifecycle coordination.
+- Cleanup of session-dependent frontend state.
+
+The exact provider composition, public session contract, and request
+coordination strategy remain subject to implementation.
+
 ### 11.3. Authentication Lifecycle
 
 Authentication follows the backend contract.
+
+The principal backend authentication operations have been exercised manually
+using the implemented shared HTTP client.
+
+Permanent frontend session orchestration remains planned.
 
 The intended interaction is:
 
@@ -1758,23 +2357,45 @@ sequenceDiagram
 
     User->>Auth: Submit credentials
     Auth->>Session: Request authentication
-    Session->>HTTP: Prepare authentication request
-    HTTP->>Backend: Retrieve required CSRF information
+
+    Session->>HTTP: Request CSRF information
+    HTTP->>Backend: GET /api/auth/csrf
     Backend-->>HTTP: CSRF information
-    HTTP->>Backend: Submit credentials
+    HTTP-->>Session: CSRF information
+
+    Session->>HTTP: Submit credentials with CSRF
+    HTTP->>Backend: POST /api/auth/login
     Backend-->>HTTP: Authentication response
-    HTTP->>Backend: Retrieve current identity
+    HTTP-->>Session: Operation result
+
+    Session->>HTTP: Retrieve updated CSRF information
+    HTTP->>Backend: GET /api/auth/csrf
+    Backend-->>HTTP: CSRF information
+    HTTP-->>Session: CSRF information
+
+    Session->>HTTP: Retrieve current identity
+    HTTP->>Backend: GET /api/auth/me
     Backend-->>HTTP: Authenticated identity
-    HTTP-->>Session: Confirmed session information
+    HTTP-->>Session: Current identity
+
     Session-->>Auth: Updated session state
     Auth-->>User: Continue authorized navigation
 ```
 
-This diagram represents architectural interaction rather than the complete
-HTTP contract.
+This diagram represents the intended architectural interaction.
+
+It does not prescribe that the shared HTTP client independently initiate
+the complete authentication sequence.
+
+The session infrastructure coordinates the operations.
+
+The HTTP client executes individual requests.
 
 CSRF information must be refreshed according to the backend authentication
 lifecycle.
+
+Explicit validation of obsolete token rejection remains a further
+integration responsibility.
 
 Shared HTTP and session infrastructure must avoid circular dependencies.
 
@@ -1785,7 +2406,7 @@ and returns the user to an accessible location.
 Failed or ambiguous logout must not be reported as successfully completed
 without appropriate confirmation.
 
-Expired sessions may require renewed authentication.
+Expired or otherwise invalidated sessions may require renewed authentication.
 
 Previously requested mutations must not be automatically replayed after
 reauthentication.
@@ -1820,6 +2441,14 @@ operations, not inferred from URL parameters.
 Administrative authorization must follow verified backend identity and
 authorization information.
 
+The initial real integration confirmed that the current identity endpoint
+returns only the authenticated username.
+
+The current contract does not expose administrative roles or authorities.
+
+An appropriate authorization representation must be evaluated during
+`feature/protected-navigation`.
+
 Usernames, email addresses, client-side flags, or management layout context
 must not establish administrative access.
 
@@ -1842,15 +2471,15 @@ The following requirements apply throughout the architecture:
 - Resource identifiers do not establish ownership.
 - Session cookies remain browser-managed.
 - CSRF protection follows the backend contract.
-- Authentication credentials must not be duplicated into local storage.
+- Authentication credentials must not be duplicated into browser storage.
 - Client-side environment variables must be treated as public.
 - External data must be treated as untrusted.
 - User-generated content must be rendered safely.
 - Administrative data must only be retrieved within authorized contexts.
 
-Passwords, session identifiers, authentication credentials, backend secrets,
-and sensitive backend information must not be unnecessarily persisted or
-logged.
+Passwords, session identifiers, CSRF tokens, authentication credentials,
+backend secrets, and sensitive backend information must not be unnecessarily
+persisted or logged.
 
 React's ordinary escaped text rendering should be preferred for user-generated
 text.
@@ -1873,11 +2502,73 @@ authorization, or ownership.
 
 Browser storage remains client-controlled.
 
+The HTTP client's relative API path validation establishes an expected
+transport boundary.
+
+It does not replace backend authorization, resource ownership checks,
+or production infrastructure security.
+
+The development proxy is also not an authorization boundary.
+
+Production session cookie configuration must evaluate HTTPS, Secure,
+SameSite, and appropriate session expiration behavior.
+
 Dependency security, backend authorization, deployment configuration, and
 safe resource access remain distinct responsibilities.
 
 Frontend architecture alone cannot guarantee the security of the complete
 system.
+
+### 11.6. Known Backend Security Response Inconsistency
+
+The initial real backend integration identified an inconsistency in the
+response to login requests without valid CSRF information.
+
+Spring Security DEBUG logs confirmed that the CSRF filter rejected the
+request and the access-denied handler determined an HTTP 403 response.
+
+Internal error processing subsequently reached `/error`, which was
+processed by the security filter chain.
+
+The final response received by the unauthenticated client was HTTP 401.
+
+The behavior was reproduced directly against the backend and through the
+frontend development proxy.
+
+The investigated request was rejected by CSRF protection.
+
+No CSRF bypass was identified in that scenario.
+
+The identified defect concerns preservation of the original HTTP status
+and accurate security error representation.
+
+This is a backend contract responsibility rather than a defect in the
+shared HTTP transport.
+
+The frontend must preserve the actual HTTP response received and must not
+introduce a status translation workaround.
+
+A separate backend correction is proposed:
+
+```text
+fix/security-error-responses
+```
+
+The preferred correction order is before implementation of permanent
+frontend session authentication behavior.
+
+The backend correction must preserve existing authentication,
+authorization, and CSRF protection.
+
+It should include appropriate regression testing and validation through a
+real HTTP server.
+
+The original backend MVP tag must remain unchanged.
+
+Detailed diagnostic evidence and the proposed contract correction are
+maintained in [API Integration](./API_INTEGRATION.md).
+
+The correction has not yet been implemented.
 
 ## 12. Reader Architecture
 
@@ -2011,13 +2702,24 @@ prevent older updates from replacing newer reading positions.
 Exact update timing and request coordination will be determined during
 implementation.
 
+The shared HTTP client supplies the transport foundation but does not
+implement reading progress coordination or persistence.
+
 Library membership and reading progress remain independent responsibilities.
 
 ### 12.6. Artwork Loading
 
 Artwork should be retrieved through appropriate content endpoints.
 
+Direct resource URLs should be preferred for ordinary image rendering
+when the backend contract and access context permit them.
+
 Avoid unnecessarily storing complete image data in application state.
+
+The shared HTTP client exposes native Response access when explicit binary
+response handling is justified.
+
+It does not establish a universal image retrieval or storage abstraction.
 
 Potential loading techniques include progressive loading, lazy loading,
 selective adjacent content preloading, and contextual failure handling.
@@ -2025,6 +2727,9 @@ selective adjacent content preloading, and contextual failure handling.
 Artwork colors, proportions, and page ordering must remain preserved.
 
 Application themes must not recolor or invert artwork.
+
+Real binary content integration remains subject to the corresponding
+reader and creator feature validation.
 
 ### 12.7. Dedicated Reader Presentation
 
@@ -2096,6 +2801,12 @@ upload, replacement, removal, and operation feedback.
 Cover state must be synchronized with authoritative backend state after
 relevant successful mutations.
 
+The shared HTTP client supports native JSON and multipart request bodies
+required by these operations.
+
+Feature-specific request construction, file validation, operation feedback,
+and resource reconciliation remain Creator Studio responsibilities.
+
 ### 13.3. Installment and Page Management
 
 Installment management coordinates draft creation, metadata editing, page
@@ -2113,6 +2824,20 @@ The initial upload implementation may coordinate selected files through
 sequential backend requests.
 
 Successful uploads must remain preserved when a later upload fails.
+
+Native `FormData` should be used for multipart upload requests.
+
+The browser must generate the corresponding multipart boundaries.
+
+The shared HTTP infrastructure preserves native multipart request bodies,
+but real upload transmission and backend file processing remain subject
+to creator feature validation.
+
+The initial Fetch-based architecture does not establish portable byte-level
+upload progress reporting.
+
+File-level operation status must remain distinct from measured byte-level
+progress.
 
 Page ordering must reflect authoritative backend state.
 
@@ -2137,6 +2862,12 @@ installments.
 
 Frontend controls may reflect known resource constraints but cannot replace
 backend validation.
+
+Transport failures and cancelled mutation requests must not be treated as
+proof that a consequential operation was never processed.
+
+The consuming feature must reconcile ambiguous mutation outcomes before
+allowing inappropriate repetition.
 
 ## 14. Moderation Architecture
 
@@ -2171,6 +2902,12 @@ A dedicated report detail endpoint must not be assumed.
 Administrative information must only be retrieved after corresponding
 access requirements have been satisfied.
 
+The current identity contract does not independently establish administrative
+capability.
+
+Administrative navigation and frontend session representation must use an
+appropriate verified backend authorization contract.
+
 ### 14.3. Moderation State and Restoration
 
 The frontend represents backend-defined moderation states and available
@@ -2187,6 +2924,9 @@ approved MVP scope.
 
 Restoration does not independently guarantee public visibility when other
 publication requirements are not satisfied.
+
+Moderation operations must preserve explicit user intent and reconcile
+authoritative state following successful or ambiguous mutations.
 
 ## 15. Styling, Accessibility, and Interface States
 
@@ -2223,6 +2963,9 @@ remain local presentation decisions rather than global design tokens.
 
 The exact design token inventory, typography, spacing, palettes, and visual
 conventions belong to the [Design System](./DESIGN_SYSTEM.md).
+
+The shared HTTP implementation introduces no visual tokens, component
+styles, or changes to the styling architecture.
 
 ### 15.2. Document Theme Integration
 
@@ -2370,6 +3113,7 @@ flowchart TD
     Error["ErrorState"]
     Empty["EmptyState"]
     Content["Feature Content"]
+    Cancelled["Cancelled or Obsolete Operation"]
 
     Operation --> Loading
     Loading --> Result
@@ -2377,6 +3121,7 @@ flowchart TD
     Result -->|Failure| Error
     Result -->|Empty result| Empty
     Result -->|Available content| Content
+    Result -->|Cancellation| Cancelled
 ```
 
 The consuming feature determines the actual state transitions.
@@ -2396,6 +3141,9 @@ legitimate absence of content.
 An empty collection must not automatically be treated as an operational
 failure.
 
+An intentionally cancelled obsolete request must not automatically produce
+a user-facing failure announcement.
+
 Shared presentation must remain independent of feature-specific business
 behavior.
 
@@ -2409,6 +3157,11 @@ Recovery actions are supplied explicitly by consumers.
 
 The shared components do not implement automatic retry policies,
 backend error classification, navigation, or state persistence.
+
+The shared HTTP error representations provide a technical foundation for
+contextual error handling.
+
+They must not be coupled directly to visual presentation components.
 
 Confirmation and specialized unavailable-content or access-related
 interfaces remain subject to functional implementation requirements.
@@ -2436,8 +3189,17 @@ The explicit error produced by `useTheme()` outside its provider represents
 invalid application composition rather than an ordinary recoverable resource
 failure.
 
+Invalid HTTP request configuration also remains distinct from ordinary
+backend resource errors.
+
+HTTP transport and response errors must be handled within the consuming
+operation context.
+
 Development diagnostics should avoid unnecessary exposure of private or
 sensitive information.
+
+The shared HTTP infrastructure preserves underlying causes when applicable
+but does not automatically log them or display their internal details.
 
 The initial MVP does not require an external paid frontend monitoring service.
 
@@ -2477,13 +3239,26 @@ Each of the six shared UI components has a dedicated colocated test file.
 The shared component implementation does not require additional test
 providers or a specialized testing framework.
 
+The shared HTTP infrastructure uses three colocated test files:
+
+```text
+src/shared/api/httpClient.test.ts
+src/shared/api/httpError.test.ts
+src/shared/api/httpRequestOptions.test.ts
+```
+
+The HTTP tests remain within the owning infrastructure directory rather
+than introducing a separate application-wide HTTP test area.
+
 ### 16.2. Unit and Component Testing
 
 Pure logic should remain independently testable when practical.
 
-Relevant future examples include reader navigation, page ordering,
-URL handling, form validation, request construction, and HTTP error
-normalization.
+Relevant implemented examples include HTTP request path handling,
+request configuration, response interpretation, and error normalization.
+
+Future examples include reader navigation, page ordering, URL state
+handling, and feature-specific form validation.
 
 Component tests prioritize observable behavior, semantic rendering,
 accessible controls, user interaction, and contextual state.
@@ -2539,6 +3314,10 @@ theme contexts.
 Tests rendering App should not unnecessarily introduce another provider
 or router around its existing composition.
 
+Future session-aware routing tests must provide the appropriate session
+contract without unnecessarily coupling all route tests to real network
+communication.
+
 ### 16.4. Theme Infrastructure Testing
 
 ThemeProvider tests exercise the actual provider through the shared
@@ -2564,40 +3343,102 @@ Modified browser state and mocks must be restored between tests.
 
 ### 16.5. HTTP and End-to-End Testing
 
-Future HTTP infrastructure and feature API operations should be tested
-using controlled request and response scenarios.
+The shared HTTP infrastructure is tested using Vitest and controlled Fetch
+behavior.
 
-The initial implementation may mock Fetch directly.
+The HTTP tests do not require React component rendering, application
+routing, session providers, or a running backend.
+
+The implemented tests exercise responsibilities including:
+
+- Relative API path validation.
+- Common request configuration.
+- Default and explicit headers.
+- Same-origin credentials.
+- Redirect configuration.
+- JSON request serialization.
+- Conflicting request body configuration.
+- Native form-encoded bodies.
+- Native multipart bodies.
+- Dynamic CSRF headers.
+- JSON and empty response handling.
+- Native Response access.
+- HTTP error normalization.
+- Problem Details normalization.
+- Transport failures.
+- Unexpected response bodies.
+- Response-body reading failures.
+- Request cancellation.
+
+Controlled Fetch mocks are restored between test scenarios.
+
+The HTTP client tests establish isolated transport behavior.
+
+They do not independently establish real browser cookie handling,
+network behavior, proxy behavior, or backend endpoint correctness.
+
+#### Future Feature Integration Tests
+
+Feature API operations should be tested using controlled request and
+response scenarios.
+
+Tests should focus on feature-specific paths, methods, data representation,
+operation semantics, contextual recovery, and state reconciliation.
+
+Existing HTTP client tests establish common transport behavior.
+
+Feature tests should not unnecessarily duplicate the entire shared HTTP
+test suite.
 
 Additional request interception infrastructure should only be introduced
 when testing complexity justifies it.
 
+#### End-to-End Testing
+
 Browser-based end-to-end testing will use Playwright and remain separate
 from colocated unit and component tests.
 
-End-to-end scenarios will exercise the actual frontend and backend.
+End-to-end scenarios will exercise the actual frontend and backend
+applications.
+
+The future E2E environment should provide an explicit backend reference,
+isolated database and file storage, controlled test data, and reproducible
+application startup.
+
+The existing development database must not be assumed to provide isolated
+or deterministic automated test fixtures.
+
+Initial E2E infrastructure remains planned under `ci/e2e-foundation`.
 
 ### 16.6. Validation Boundaries
 
-The consolidated Shared UI validation recorded on December 8, 2026,
-against code reference `8095882`, passed 94 automated tests across
+The completed M02 foundation established 94 passing automated tests across
 13 test files.
 
-The implementation contributes 39 shared UI component tests.
+The Shared UI implementation contributed 39 component tests.
 
-All 55 previously established tests remain passing.
+The shared HTTP infrastructure subsequently introduced 52 automated tests
+across three test files.
+
+The consolidated validation recorded on December 11, 2026, against code
+reference `dd04184`, passed 146 automated tests across 16 test files.
+
+All previously established automated tests remained passing.
 
 The existing test configuration, shared setup, coverage exclusions, and
 test isolation strategy remain unchanged.
 
+The development proxy was added to the existing Vite configuration without
+introducing a separate testing framework.
+
 The jsdom-based test suite establishes selected structural, interaction,
-routing, theme state, and shared component behavior.
+routing, theme state, shared component, and HTTP infrastructure behavior.
 
 It does not independently establish actual CSS rendering, visual contrast,
 responsive geometry, forced-colors presentation, complete browser
 compatibility, assistive technology behavior, or WCAG conformance.
 
-#### Local Browser Review
+#### Local Shared UI Browser Review
 
 The six shared UI components were inspected using a temporary independent
 Vite development preview.
@@ -2623,17 +3464,79 @@ Subsequent consolidated automated validation completed successfully.
 No permanent application changes were required as a result of the
 manual inspection.
 
+#### Initial Real HTTP Integration
+
+The HTTP infrastructure was manually exercised against the actual backend
+MVP on December 10–11, 2026.
+
+The validation used the existing PostgreSQL environment, Spring Boot,
+the Vite development server, curl, Chrome DevTools, and the actual shared
+HTTP client.
+
+The client was imported directly through the Vite development server
+in the browser console.
+
+This approach avoided introducing temporary routes, development-only
+React components, or permanent diagnostic interfaces.
+
+Real integration established:
+
+- Direct and proxied backend communication.
+- Native HTTP response access.
+- JSON request and response handling.
+- Default public discovery pagination.
+- Account registration.
+- Form-encoded authentication.
+- Session cookie continuity.
+- CSRF retrieval and dynamic header transmission.
+- Logout and subsequent unauthenticated identity retrieval.
+- HTTP error normalization.
+- Unexpected response classification.
+- Native request cancellation.
+- Browser transport failure handling.
+- Proxy error handling during backend unavailability.
+- Recovery after network and backend availability were restored.
+
+The integration also identified the backend security response inconsistency
+described in Section 11.6.
+
+This finding demonstrates why controlled HTTP tests and backend integration
+tests must be complemented by real server and browser validation.
+
+No permanent frontend or backend source code changes were required during
+the manual integration.
+
+A regular development account was created through the backend registration
+API.
+
+Its existence does not establish a reproducible automated test fixture.
+
+Temporary backend security DEBUG logging was enabled through runtime
+arguments and removed when the backend process was stopped.
+
 #### Validation Scope
 
-The shared UI components are not yet consumed by functional application
-screens.
+The shared UI components and HTTP client are not yet consumed by permanent
+functional application screens.
 
-Their integration with actual resource retrieval, authentication,
-feature-specific validation, and asynchronous operation behavior remains
-subject to subsequent functional implementation and testing.
+The current validation does not establish:
 
-Manual browser validation and future browser-based automated testing
-complement the current suite.
+- Complete frontend authentication implementation.
+- Protected navigation behavior.
+- Automated browser end-to-end coverage.
+- Real integration of every backend endpoint.
+- Comprehensive administrative authorization validation.
+- Exhaustive CSRF token invalidation behavior.
+- Complete session expiration behavior.
+- Real multipart upload transmission.
+- Complete binary resource integration.
+- Production deployment behavior.
+
+Explicit evidence of logout rejection without CSRF and immediate cookie
+removal behavior after logout remains incomplete.
+
+These responsibilities must be addressed during the corresponding
+implementation and validation milestones.
 
 Coverage measurements, execution history, browser observations, and
 remaining validation limitations are maintained in the Testing Strategy
@@ -2653,6 +3556,7 @@ Initial considerations include:
 - Avoid duplicated backend requests.
 - Respect backend pagination.
 - Prevent stale asynchronous responses.
+- Cancel obsolete requests where appropriate.
 - Load artwork progressively.
 - Avoid unnecessary image transformations.
 - Keep feature responsibilities focused.
@@ -2674,19 +3578,28 @@ memoization or a dedicated external theme store.
 The shared UI components use ordinary React rendering, native HTML
 controls, and CSS Modules.
 
-No additional state management, styling, animation, or component library
-runtime has been introduced.
+The shared HTTP client uses native Fetch, Headers, URL, request body
+representations, and cancellation mechanisms.
+
+No additional HTTP client, state management, styling, animation, or
+component library runtime has been introduced.
 
 The production build reports unchanged asset sizes and filenames relative
-to the Design Tokens baseline.
+to the preceding visual foundation baseline.
 
-The six shared UI components are not yet consumed by the production
-application tree.
+The six shared UI components and the shared HTTP client are not yet
+consumed by the production application tree.
 
 The unchanged production bundle therefore does not establish that their
 future functional integration will have no runtime or bundle cost.
 
 Their effective impact should be evaluated when consumers are introduced.
+
+The initial real integration did not establish a controlled performance
+benchmark.
+
+Local test execution times and backend startup measurements must not be
+treated as production performance guarantees.
 
 Potential future optimizations include selective memoization, lazy loading,
 request deduplication, caching, and virtualization.
@@ -2711,14 +3624,17 @@ MVP scope.
 | ----------------------- | --------------------------------- | ------------------------ |
 | React component         | PascalCase                        | `ThemeProvider`          |
 | React hook              | camelCase with `use` prefix       | `useTheme`               |
-| Function                | Descriptive camelCase             | `readThemePreference`    |
+| Function                | Descriptive camelCase             | `httpRequest`            |
 | Type or interface       | PascalCase                        | `ThemePreference`        |
-| Architectural directory | Lowercase naming                  | `shared/theme`           |
+| Error class             | PascalCase                        | `HttpTransportError`     |
+| Architectural directory | Lowercase naming                  | `shared/api`             |
 | Component directory     | PascalCase matching the component | `shared/ui/Button`       |
+| Infrastructure module   | Descriptive camelCase             | `httpClient.ts`          |
 | CSS Custom Property     | Descriptive kebab-case            | `--color-text-primary`   |
 | Component CSS Module    | Component name and suffix         | `Button.module.css`      |
 | Shared CSS Module       | Shared responsibility and suffix  | `FormControl.module.css` |
 | Component test          | Component name and suffix         | `Button.test.tsx`        |
+| Infrastructure test     | Responsibility name and suffix    | `httpError.test.ts`      |
 
 Architectural directories represent application areas, infrastructure
 responsibilities, or functional features.
@@ -2776,8 +3692,23 @@ shared components.
 
 For example, ErrorState imports Button through its component directory.
 
-A universal `shared/ui` barrel file is not required by the current
-implementation.
+The shared HTTP infrastructure follows direct module imports and
+responsibility-based test colocation.
+
+```text
+shared/api/
+├── httpClient.ts
+├── httpClient.test.ts
+├── httpError.ts
+├── httpError.test.ts
+└── httpRequestOptions.test.ts
+```
+
+Focused test files may be separated according to distinct behavioral
+responsibilities without requiring additional production modules.
+
+A universal `shared/ui` or `shared/api` barrel file is not required by the
+current implementation.
 
 Public entry points may be introduced when they provide a meaningful
 consumer-facing boundary.
@@ -2810,34 +3741,59 @@ its current implementation status.
 | Form controls        | Native controls with typed properties         | Established |
 | Interface states     | Reusable loading, error, and empty states     | Established |
 | Component reuse      | Focused composition and shared CSS Modules    | Established |
-| HTTP communication   | Native Fetch API                              | Planned     |
-| Authentication       | Existing backend session model                | Planned     |
+| HTTP communication   | Native Fetch API                              | Implemented |
+| HTTP ownership       | Shared transport and feature operations       | Partial     |
+| API paths            | Relative paths within `/api/`                 | Implemented |
+| Local integration    | Vite development proxy                        | Implemented |
+| Request credentials  | Same-origin browser credentials               | Implemented |
+| Redirect policy      | Reject unexpected redirects                   | Implemented |
+| Request formats      | JSON and native Fetch request bodies          | Implemented |
+| Response contracts   | Native, JSON, and empty responses             | Implemented |
+| HTTP errors          | Focused shared error representations          | Implemented |
+| Cancellation         | Native AbortSignal                            | Implemented |
+| CSRF headers         | Dynamic backend-provided header support       | Implemented |
+| CSRF lifecycle       | Shared session coordination                   | Planned     |
+| Backend connectivity | Real local backend integration                | Validated   |
+| Authentication model | Existing backend HTTP session                 | Validated   |
+| Session management   | Shared frontend session infrastructure        | Planned     |
 | Route protection     | Application-level access handling             | Planned     |
 | Reader behavior      | Separate presentation, navigation, progress   | Planned     |
 | Creator preview      | Shared reader with protected content          | Planned     |
 | Automated testing    | Colocated unit and component tests            | Established |
+| HTTP testing         | Controlled Fetch request and response tests   | Implemented |
 | End-to-end testing   | Separate Playwright infrastructure            | Planned     |
 | Boundary enforcement | Import conventions and review                 | Established |
 
-An established decision does not imply completion of every associated
-functional capability or protected integration responsibility.
+An established or implemented decision does not imply completion of every
+associated functional capability or protected integration responsibility.
 
-The established Reader Layout, for example, does not imply that functional
-reading behavior has been implemented.
+The established Reader Layout does not imply that functional reading
+behavior has been implemented.
 
 Similarly, the established shared UI components do not imply that
 authentication forms, public discovery, or other functional interfaces
 are operational.
 
-The initial Shared UI architecture is implemented and locally validated.
-Its protected integration remains pending.
+The implemented shared HTTP client does not establish permanent
+feature-specific API operations or frontend session orchestration.
+
+The validated backend authentication model represents real backend
+contract verification rather than a completed frontend authentication
+feature.
+
+The HTTP client implementation is locally validated.
+
+Documentation closure, protected pull request integration, and post-merge
+validation remain pending for the current branch.
 
 ### 18.2. Deferred Decisions
 
 The current foundation does not require final implementation decisions for:
 
 - Session provider composition.
-- Detailed shared HTTP client implementation.
+- Shared session public contracts.
+- CSRF token lifecycle coordination.
+- Administrative identity or authorization representation.
 - Runtime API response validation.
 - Feature-level request coordination.
 - General-purpose dialog and confirmation infrastructure.
@@ -2846,10 +3802,13 @@ The current foundation does not require final implementation decisions for:
 - Reader scroll restoration.
 - Route-level lazy loading.
 - Advanced client-side caching.
+- Request deduplication.
 - Automated feature-boundary enforcement.
 - Cross-tab theme synchronization.
 - Additional legacy browser theme fallbacks.
 - Separate pre-render theme initialization.
+- Production session cookie configuration.
+- Production reverse proxy and deployment configuration.
 
 These decisions will be evaluated when corresponding requirements or
 observed limitations justify them.
@@ -2857,15 +3816,32 @@ observed limitations justify them.
 Deferring an implementation decision does not remove approved functional
 or architectural requirements.
 
+The shared HTTP client implementation itself is no longer a deferred
+architectural decision.
+
+Future changes to the infrastructure must be justified by actual
+consuming requirements or identified defects.
+
 ### 18.3. Architectural Anti-Patterns
 
 Avoid the following patterns:
 
 - Centralized application components containing unrelated feature behavior.
 - A single API module containing every feature-specific operation.
+- Duplicating common Fetch configuration across functional features.
+- Shared HTTP infrastructure importing application or session providers.
 - Shared infrastructure importing application or feature implementations.
 - Circular feature dependencies and access to private feature internals.
 - Competing authentication, theme, or backend resource state.
+- Global authentication redirects embedded in transport functions.
+- Global session invalidation triggered by every HTTP error.
+- Automatically treating network failures as logout.
+- Rewriting actual HTTP statuses to conceal backend contract defects.
+- Treating cancellation as an ordinary network failure.
+- Treating TypeScript response types as runtime schema validation.
+- Unconditionally assigning JSON content types to native request bodies.
+- Manually constructing multipart boundaries without a justified requirement.
+- Automatically replaying all CSRF-rejected requests.
 - Frontend-only authorization enforcement.
 - Business rules that contradict backend validation.
 - Unnecessary abstractions or empty architecture directories.
@@ -2894,6 +3870,7 @@ Avoid the following patterns:
 - Introducing automatic announcements without contextual justification.
 - Artificial tests introduced solely to increase coverage.
 - Treating automated coverage as proof of visual correctness.
+- Treating mocked HTTP tests as proof of complete real backend integration.
 - Dependencies introduced without demonstrated implementation need.
 
 ### 18.4. Incremental Evolution
@@ -2906,44 +3883,63 @@ integration environment.
 The Application Shell established composition, routing, layouts, and
 navigation accessibility.
 
-The integrated Design Tokens implementation establishes shared visual
-infrastructure, theme lifecycle management, and reusable theme contracts.
+The Design Tokens implementation established shared visual infrastructure,
+theme lifecycle management, and reusable theme contracts.
 
-The Shared UI implementation establishes six reusable application-owned
+The Shared UI implementation established six reusable application-owned
 components with native controls, accessible field feedback, loading
 presentation, and contextual interface states.
 
-Both implementations preserve the established architectural boundaries,
-technology stack, and approved functional scope.
+M02 — Visual Foundation and Navigation was completed on December 9, 2026.
+
+M03 — HTTP and Authentication is currently in progress.
+
+The current development branch is:
+
+```text
+feature/http-client
+```
+
+The branch establishes shared HTTP communication using native Fetch and
+verified backend API contracts.
+
+Its implementation and initial real backend integration are locally validated.
+
+The HTTP infrastructure preserves separation between transport behavior,
+feature operations, interface presentation, and authentication state.
 
 No additional dependencies were introduced.
 
-The current development branch is `feature/shared-ui`, the final planned
-implementation branch of M02 — Visual Foundation and Navigation.
+The initial integration identified a backend security response inconsistency
+requiring an independent correction.
 
-Its component implementation and local validation are complete.
+The proposed backend branch is:
 
-Documentation closure, protected pull request integration, and post-merge
-validation remain pending.
+```text
+fix/security-error-responses
+```
 
-Following successful completion of M02, development will proceed with
-M03 — HTTP and Authentication.
+The preferred implementation order is to complete the HTTP client branch,
+perform the separate backend correction, establish the updated integration
+reference, and continue with frontend session authentication.
 
-The next planned development branch is:
+The remaining planned M03 frontend branches are:
 
-`feature/http-client`
+| Branch                           | Architectural Responsibility        |
+| -------------------------------- | ----------------------------------- |
+| `feature/session-authentication` | Shared session lifecycle            |
+| `feature/user-registration`      | Registration feature integration    |
+| `feature/protected-navigation`   | Session-aware navigation and access |
+| `ci/e2e-foundation`              | Browser-based E2E infrastructure    |
 
-This branch will establish shared HTTP communication using the native
-Fetch API and verified backend API contracts.
+These responsibilities will be introduced incrementally without
+unnecessarily modifying the established shared transport architecture.
 
-The HTTP infrastructure must preserve separation between transport behavior,
-feature operations, interface presentation, and authentication state.
+Subsequent milestones will introduce discovery, reading, library,
+creator management, publication, moderation, and MVP stabilization.
 
-Subsequent branches will introduce session management, protected navigation,
-and functional features.
-
-Detailed branch history, milestone status, implementation dependencies, and
-completion criteria are maintained in the
+Detailed branch history, milestone status, implementation dependencies,
+and completion criteria are maintained in the
 [Frontend Roadmap](./ROADMAP.md).
 
 ### 18.5. Architectural Change Management
@@ -2965,6 +3961,11 @@ be reviewed through the protected pull request workflow.
 Documentation should distinguish approved direction, implemented
 responsibilities, validation evidence, integrated changes, deferred
 decisions, and known limitations.
+
+Backend contract changes must remain independent of frontend source changes.
+
+An updated backend integration reference must only be established after
+the corresponding implementation has been reviewed and validated.
 
 Historical implementation and validation details should remain in their
 corresponding reference documents.

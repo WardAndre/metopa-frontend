@@ -17,45 +17,67 @@ The Metopa frontend MVP is currently under development.
 The backend MVP was completed on November 29, 2026, and is available in a
 [separate repository](https://github.com/WardAndre/metopa).
 
-The current frontend milestone is **M02 — Visual Foundation and Navigation**.
+The current frontend milestone is **M03 — HTTP and Authentication**.
 
-| Development Branch          | Status                                        |
-| --------------------------- | --------------------------------------------- |
-| `feature/application-shell` | Completed — PR #6                             |
-| `feature/design-tokens`     | Completed — PR #7                             |
-| `feature/shared-ui`         | Implementation validated; integration pending |
+| Milestone                              | Status      |
+| -------------------------------------- | ----------- |
+| M01 — Technical Foundation             | Completed   |
+| M02 — Visual Foundation and Navigation | Completed   |
+| M03 — HTTP and Authentication          | In progress |
 
 M01 — Technical Foundation was completed on December 3, 2026.
 
-The Design Tokens branch was successfully integrated into `main` on
-December 8, 2026, through pull request #7.
+M02 — Visual Foundation and Navigation was completed on December 9, 2026,
+following the successful integration of the Shared UI branch through
+[Pull Request #8](https://github.com/WardAndre/metopa-frontend/pull/8),
+with merge commit `a76394f`.
 
-The merge commit is `f8ee835`.
-
-Both pull request validation and post-merge continuous integration completed
+Pull request validation and post-merge continuous integration completed
 successfully.
 
-The four code increments of `feature/shared-ui` have been implemented,
-locally validated, committed, and pushed.
+The current development branch is `feature/http-client`, the first
+implementation branch of M03.
 
-The latest validated code reference is `8095882`.
+| Reference                  | Current Status        |
+| -------------------------- | --------------------- |
+| Development branch         | `feature/http-client` |
+| Validated code reference   | `dd04184`             |
+| Code implementation        | Completed             |
+| Local automated validation | Passed                |
+| Real backend connectivity  | Validated             |
+| Documentation              | Closure in progress   |
+| Protected integration      | Pending               |
+| Backend integration target | `backend-mvp-v0.1.0`  |
 
-Consolidated automated validation was successfully executed on December 8,
-2026, following manual browser review and removal of the temporary Shared UI
-development preview.
+The four planned code increments have been implemented, locally validated,
+committed, and pushed.
 
-Six reusable UI components are now available.
+The shared HTTP infrastructure is operational and has been exercised against
+the actual backend.
 
-Documentation closure, protected pull request integration, and post-merge
-validation remain pending.
+Permanent frontend authentication, session management, and feature-specific
+API operations remain planned.
 
-Detailed validation evidence is maintained in the
-[Testing Strategy](docs/TESTING.md).
+A backend security error response inconsistency was identified during
+integration and requires an independent backend correction.
+
+Detailed implementation progress is maintained in the
+[Frontend MVP Roadmap](docs/ROADMAP.md).
 
 ### Implemented Capabilities
 
+#### Technical Foundation
+
 - React, TypeScript, and Vite application foundation.
 - Reproducible dependency management.
+- ESLint, Prettier, and EditorConfig configuration.
+- Automated testing and coverage reporting.
+- Integrated local validation workflow.
+- GitHub Actions continuous integration.
+- Protected pull request integration.
+
+#### Visual Foundation and Navigation
+
 - Declarative client-side routing through React Router.
 - Main, Reader, and Management layouts.
 - All thirteen planned MVP URL patterns.
@@ -71,14 +93,29 @@ Detailed validation evidence is maintained in the
 - Shared focus and interactive target sizing conventions.
 - Initial forced-colors adaptations.
 - Six reusable shared UI components.
-- Native form controls with accessible labels, descriptions, and validation feedback.
-- Reusable loading, error, and empty interface states.
-- CSS-based loading animation with reduced-motion support.
-- Automated testing and coverage reporting.
-- GitHub Actions continuous integration.
-- Protected pull request integration.
 
-The initial shared UI component inventory consists of:
+#### HTTP Foundation
+
+- Shared HTTP infrastructure using the native Fetch API.
+- Relative API path validation.
+- Vite development API proxy.
+- Same-origin request credentials.
+- Explicit redirect handling.
+- Typed request options and custom headers.
+- JSON request and response handling.
+- Empty response handling.
+- Native form-encoded and multipart request support.
+- HTTP, transport, and unexpected response error normalization.
+- Problem Details normalization.
+- Native request cancellation.
+- Dynamic CSRF header support.
+- Automated HTTP infrastructure tests.
+- Actual local backend connectivity and contract verification.
+
+The HTTP infrastructure remains independent of React application composition,
+shared UI components, session management, and feature-specific business logic.
+
+### Shared UI Components
 
 | Component        | Responsibility                                           |
 | ---------------- | -------------------------------------------------------- |
@@ -89,27 +126,37 @@ The initial shared UI component inventory consists of:
 | ErrorState       | Operational failure feedback and recovery actions.       |
 | EmptyState       | Empty content feedback and contextual actions.           |
 
-These components consume the established design tokens and preserve native
-HTML semantics without introducing additional dependencies.
+These components consume the established design tokens, preserve native
+HTML semantics, and require no additional dependencies.
 
-Detailed component contracts and presentation conventions are maintained in
-the [Frontend Design System](docs/DESIGN_SYSTEM.md).
+Detailed component contracts, styling conventions, and accessibility
+considerations are maintained in the
+[Frontend Design System](docs/DESIGN_SYSTEM.md).
 
 ### Current Limitations
 
 Feature-specific routes currently render temporary placeholders.
 
-The initial shared UI components are implemented and locally validated but
-are not yet consumed by functional application screens.
+The shared UI components and HTTP infrastructure are implemented and
+validated but are not yet consumed by functional feature screens.
 
-Backend communication, authentication, public discovery, functional reading,
-personal library management, creator work management, creator publication,
-and administrative moderation remain planned.
+The following responsibilities remain planned:
 
-Routes intended for authenticated users and administrators do not yet retrieve
-private resources or execute protected business operations.
+- Authentication, registration, and session management.
+- CSRF token lifecycle management.
+- Session-aware navigation and protected routes.
+- Public discovery and work details.
+- Functional reading.
+- Personal library and reading progress.
+- Creator work management and publication.
+- Reporting and administrative moderation.
+- Browser-based end-to-end testing.
 
-Browser-based end-to-end testing infrastructure has not yet been introduced.
+Actual backend contract verification does not establish complete
+functional frontend integration.
+
+Routes intended for authenticated users and administrators do not yet
+retrieve private resources or execute protected business operations.
 
 The project has not established complete browser compatibility, assistive
 technology compatibility, WCAG conformance, or production readiness.
@@ -126,6 +173,7 @@ technology compatibility, WCAG conformance, or production readiness.
 | TypeScript            | 6.0.3                |
 | Vite                  | 8.4.0                |
 | CSS Modules           | Vite integration     |
+| Fetch API             | Native browser API   |
 | ESLint                | 10.16.0              |
 | Prettier              | 3.10.1               |
 | Vitest                | 5.1.2                |
@@ -136,33 +184,31 @@ technology compatibility, WCAG conformance, or production readiness.
 The application uses native CSS Custom Properties, `color-scheme`,
 `light-dark()`, React Context, and browser APIs for theme management.
 
-Shared UI components are implemented using React, TypeScript, CSS Modules,
-native HTML controls, and established browser accessibility capabilities.
+HTTP communication uses native browser capabilities, including Fetch,
+Headers, AbortController, URLSearchParams, and FormData.
 
-The Design Tokens and Shared UI implementations introduce no additional
-npm dependencies.
-
-The project currently maintains three direct production dependencies and
+The project maintains three direct production dependencies and
 twenty-one direct development dependencies.
 
-No external UI library, form management library, CSS framework, animation
-library, or icon library has been introduced.
+The Design Tokens, Shared UI, and HTTP infrastructure implementations
+introduce no additional npm dependencies.
+
+No external UI library, CSS framework, form management library, animation
+library, icon library, or HTTP client library has been introduced.
 
 Dependency declarations are maintained in `package.json`, exact dependency
 resolutions in `package-lock.json`, and the required Node.js version in `.nvmrc`.
 
-The Fetch API, Vite development proxy, session management, and Playwright
-end-to-end testing will be introduced during subsequent implementation milestones.
+Playwright remains planned for browser-based end-to-end testing during M03.
 
 For detailed technology decisions and dependency information, see the
 [Technology Stack](docs/TECH_STACK.md).
 
 ## Architecture
 
-The frontend follows a simplified feature-based architecture.
-
-Its main responsibilities are separated into application composition,
-feature-specific functionality, and reusable shared infrastructure.
+The frontend follows a simplified feature-based architecture, separating
+application composition, feature-specific functionality, and reusable
+shared infrastructure.
 
 The current high-level source organization is:
 
@@ -175,50 +221,47 @@ src/
 │   ├── App.test.tsx
 │   └── App.tsx
 ├── shared/
+│   ├── api/
+│   │   ├── httpClient.ts
+│   │   ├── httpClient.test.ts
+│   │   ├── httpError.ts
+│   │   ├── httpError.test.ts
+│   │   └── httpRequestOptions.test.ts
 │   ├── styles/
 │   ├── theme/
 │   └── ui/
-│       ├── Button/
-│       ├── Input/
-│       ├── Select/
-│       ├── LoadingIndicator/
-│       ├── ErrorState/
-│       ├── EmptyState/
-│       ├── FormControl.module.css
-│       └── InterfaceState.module.css
 ├── test/
 │   └── setup.ts
 ├── index.css
 └── main.tsx
 ```
 
-- `app/`: application composition, routing, layouts, and providers.
-- `shared/`: reusable styles, theme contracts, and interface infrastructure.
-- `shared/ui/`: reusable presentation and interaction components.
-- `test/`: shared automated test initialization.
+| Location         | Responsibility                                 |
+| ---------------- | ---------------------------------------------- |
+| `app/`           | Application composition, routing, and layouts. |
+| `shared/api/`    | Shared HTTP communication and error handling.  |
+| `shared/styles/` | Global styling and design tokens.              |
+| `shared/theme/`  | Shared theme contracts and behavior.           |
+| `shared/ui/`     | Reusable interface components.                 |
+| `test/`          | Shared automated test initialization.          |
 
-Shared UI components are organized into dedicated directories with colocated
-implementation and automated tests.
+Implementation files, component-specific styles, and automated tests remain
+colocated according to their owning responsibilities.
 
-Input and Select share their form control styles through
-`FormControl.module.css`.
+The planned `features/` area will be introduced incrementally and will
+contain the primary functional areas:
 
-ErrorState and EmptyState share their interface state styles through
-`InterfaceState.module.css` and compose the existing Button component.
+- `auth`
+- `discovery`
+- `reader`
+- `library`
+- `studio`
+- `moderation`
 
-Shared components remain independent of application composition,
-feature-specific business logic, HTTP communication, and authentication.
+Directories, dependencies, and abstractions are introduced only when
+justified by actual implementation requirements.
 
-The planned `features/` area will be introduced incrementally as functional
-implementation begins.
-
-The six primary planned features are `auth`, `discovery`, `reader`, `library`,
-`studio`, and `moderation`.
-
-Directories and abstractions are introduced only when justified by actual
-implementation requirements.
-
-The current application composition is:
+### Application Composition
 
 ```text
 App
@@ -230,31 +273,87 @@ App
             └── ManagementLayout
 ```
 
-The Shared UI implementation does not modify this application composition
-or the established routing structure.
+The Shared UI and HTTP infrastructure implementations preserve the
+established application composition and routing structure.
 
-The frontend is responsible for presentation, interaction, navigation, and API
-communication.
+The shared HTTP client does not require a React provider.
+
+Session-related application composition will be introduced during the
+authentication implementation.
+
+### Shared HTTP Infrastructure
+
+The shared HTTP client is maintained in `src/shared/api/httpClient.ts`.
+
+It provides three public request functions:
+
+| Function        | Responsibility                         |
+| --------------- | -------------------------------------- |
+| `httpRequest()` | Execute a request and return Response. |
+| `httpJson<T>()` | Interpret a successful JSON response.  |
+| `httpVoid()`    | Require a successful empty response.   |
+
+Shared error representations are maintained in
+`src/shared/api/httpError.ts`.
+
+| Error                | Responsibility                       |
+| -------------------- | ------------------------------------ |
+| `HttpError`          | Unsuccessful HTTP response.          |
+| `HttpTransportError` | Failure to complete a Fetch request. |
+| `HttpResponseError`  | Unexpected successful HTTP response. |
+
+Cancellation preserves its original reason rather than being normalized
+into an ordinary HTTP or transport failure.
+
+The HTTP infrastructure owns transport behavior rather than application
+state, session lifecycle, navigation, or user-facing feedback.
+
+Feature-specific API operations, business rules, and response models
+remain within their corresponding feature boundaries.
+
+The client does not introduce automatic retries, global interceptors,
+response caching, or automatic session invalidation.
+
+Shared UI components remain independent of HTTP communication.
+
+Detailed request options and response contracts are maintained in
+[API Integration](docs/API_INTEGRATION.md).
+
+### Backend Boundary
+
+The frontend is responsible for presentation, interaction, navigation,
+client-side coordination, and API communication.
 
 The backend remains authoritative for business rules, authentication,
 authorization, resource ownership, and data persistence.
 
-For detailed architectural responsibilities and dependency boundaries, see the
-[Frontend Architecture](docs/ARCHITECTURE.md).
+Frontend route protection does not replace backend authorization.
+
+The frontend does not access PostgreSQL or backend file storage directly.
+
+For detailed architectural responsibilities and dependency boundaries,
+see the [Frontend Architecture](docs/ARCHITECTURE.md).
 
 ## Prerequisites
 
 - Git.
 - Node.js, as specified in `.nvmrc`.
 - npm.
-- A modern browser supporting the implemented native CSS capabilities.
+- A modern browser supporting the implemented CSS and browser capabilities.
 
 A Node.js version manager such as NVM is recommended.
 
 The established development environments include macOS Monterey on Intel
 architecture and Linux-based continuous integration.
 
-The current frontend runs independently of the backend and PostgreSQL.
+Frontend development, automated tests, and production builds can run
+independently of the backend.
+
+Actual API integration additionally requires an operational Metopa backend
+and its corresponding infrastructure.
+
+Backend prerequisites are documented in the
+[backend repository](https://github.com/WardAndre/metopa).
 
 ## Getting Started
 
@@ -290,6 +389,60 @@ http://localhost:5173
 
 The actual development server address is reported in the Vite terminal output.
 
+### Local Backend Integration
+
+The established backend integration reference is:
+
+```text
+backend-mvp-v0.1.0
+```
+
+The default local environment consists of:
+
+| Service                     | Default Address         |
+| --------------------------- | ----------------------- |
+| Frontend development server | `http://localhost:5173` |
+| Backend application         | `http://localhost:8080` |
+| PostgreSQL                  | `localhost:5432`        |
+
+Ensure Docker is operational when the backend uses its Spring Boot
+Docker Compose integration to start PostgreSQL.
+
+From the backend repository, start the backend according to its documented
+local development configuration:
+
+```bash
+./mvnw spring-boot:run
+```
+
+From the frontend repository, start Vite using the expected development port:
+
+```bash
+nvm use
+npm run dev -- --port 5173 --strictPort
+```
+
+The Vite development proxy forwards `/api` requests to
+`http://localhost:8080` without rewriting the API prefix.
+
+Verify connectivity through the proxy:
+
+```bash
+curl -i http://localhost:5173/api/works
+```
+
+A successful HTTP 200 response confirms connectivity through the
+development proxy.
+
+This verification does not establish complete functional frontend
+integration.
+
+The frontend development proxy is intended for local development and
+does not constitute a production deployment configuration.
+
+For additional integration instructions, see
+[API Integration](docs/API_INTEGRATION.md).
+
 ### Inspecting the Application
 
 Representative local routes:
@@ -304,23 +457,18 @@ Representative local routes:
 | Administrative Moderation | `/admin/moderation` |
 | Unknown Route             | `/unknown`          |
 
-The public reader and creator preview can be inspected directly through:
+The public reader and creator preview can be inspected through:
 
 ```text
 http://localhost:5173/works/example-work/read/example-installment
 http://localhost:5173/studio/works/example-work/installments/example-installment/preview
 ```
 
-These illustrative resource identifiers demonstrate frontend route matching
-rather than retrieval of existing backend resources.
+These illustrative identifiers demonstrate frontend route matching rather
+than retrieval of existing backend resources.
 
-The shared UI components are available in the source code but are not yet
-integrated into the existing application screens.
-
-The temporary development preview used for Shared UI manual validation was
-removed after inspection and is not part of the application.
-
-For the complete route reference, see the [Screen Mapping](docs/SCREEN_MAPPING.md).
+For the complete route reference, see
+[Screen Mapping](docs/SCREEN_MAPPING.md).
 
 ### Production Build
 
@@ -338,8 +486,8 @@ Preview the production build locally:
 npm run preview
 ```
 
-The preview server is intended for local validation rather than production
-hosting.
+The preview server is intended for local validation rather than
+production hosting.
 
 ## Available Scripts
 
@@ -359,16 +507,13 @@ hosting.
 
 ## Code Quality and Testing
 
-The project uses ESLint, Prettier, EditorConfig, TypeScript, Vitest, React Testing
-Library, jsdom, and V8 coverage reporting.
+The project uses ESLint, Prettier, EditorConfig, TypeScript, Vitest,
+React Testing Library, jsdom, and V8 coverage reporting.
 
 Tests are colocated with their corresponding source files and prioritize
 observable behavior.
 
 Shared test initialization is maintained in `src/test/setup.ts`.
-
-The Shared UI implementation preserves the established testing infrastructure,
-test isolation strategy, and coverage configuration.
 
 ### Local Validation
 
@@ -379,93 +524,83 @@ npm run check
 npm run test:coverage
 ```
 
-The integrated validation workflow includes formatting, linting, TypeScript
-validation, automated tests, and the production build.
+The integrated validation workflow includes formatting, linting,
+TypeScript validation, automated tests, and the production build.
 
-Coverage reports are generated in `coverage/` and excluded from version control.
+Coverage reports are generated in `coverage/` and excluded from
+version control.
 
 No mandatory minimum coverage percentage is currently enforced.
 
 ### Current Validation Baseline
 
-The consolidated local validation recorded on December 8, 2026, was
-successfully executed against code reference `8095882`, following removal
-of the temporary Shared UI development preview.
+The consolidated local HTTP infrastructure validation was successfully
+executed on December 11, 2026, against code reference `dd04184`.
 
-| Metric                    | Result |
-| ------------------------- | -----: |
-| Test files passed         |     13 |
-| Tests passed              |     94 |
-| Tests failed              |      0 |
-| Shared UI component tests |     39 |
-| Statement coverage        | 98.75% |
-| Branch coverage           | 98.66% |
-| Function coverage         |   100% |
-| Line coverage             | 98.73% |
+| Metric             | Result |
+| ------------------ | -----: |
+| Test files passed  |     16 |
+| Tests passed       |    146 |
+| Tests failed       |      0 |
+| HTTP tests         |     52 |
+| Statement coverage | 99.37% |
+| Branch coverage    | 99.25% |
+| Function coverage  |   100% |
+| Line coverage      | 99.37% |
 
-Formatting, linting, TypeScript validation, coverage generation, and the
-production build completed successfully.
+Formatting, linting, TypeScript validation, automated tests, coverage
+generation, and the production build completed successfully.
 
-All 55 previously established automated tests remain passing.
+All 94 previously established automated tests remain passing.
 
-All six shared UI components achieved 100% coverage across the four
+The shared HTTP infrastructure introduced 52 additional automated tests.
+
+Both HTTP implementation files achieved 100% coverage across the four
 reported V8 metrics.
 
-The automated test suite covers:
+These results represent the validated code reference before subsequent
+documentation changes.
 
-- Application composition.
-- Shared layouts.
-- Routing and navigation.
-- Theme management and preference persistence.
-- Selected accessibility-related interactions.
-- Native button behavior.
-- Controlled and uncontrolled form controls.
-- Accessible field descriptions and validation feedback.
-- Loading, error, and empty interface states.
-- Optional interface state actions and form submission safety.
+The automated test suite covers application composition, layouts, routing,
+navigation, theme management, shared UI components, accessibility-related
+interactions, and shared HTTP behavior.
 
-The production build reports unchanged asset sizes and filenames relative
-to the Design Tokens baseline.
+Coverage measurements do not establish complete functional correctness,
+security, accessibility conformance, or production readiness.
 
-The shared UI components are not yet consumed by the production application
-tree. Their effective bundle impact will be evaluated during functional
-integration.
+### Manual Integration Validation
 
-### Manual Browser Validation
+Real frontend and backend connectivity was validated during
+December 10–11, 2026, against the established backend MVP reference.
 
-The six shared UI components were inspected using a temporary,
-independent Vite development preview.
+The validation included:
 
-Manual browser review was confirmed, including successful component
-presentation in Light, Dark, and System theme modes.
+- Direct backend requests and requests through the Vite development proxy.
+- Real browser execution of the shared HTTP client.
+- Public discovery retrieval.
+- Account registration.
+- Authentication and authenticated identity retrieval.
+- Browser-managed session cookies.
+- CSRF retrieval and header handling.
+- Logout.
+- Structured and unstructured error responses.
+- Request cancellation.
+- Browser network failure and recovery.
+- Backend unavailability and recovery.
 
-All 21 queried CSS custom properties were available.
+The backend security error response inconsistency identified during
+this validation remains pending.
 
-Chrome DevTools reported an autocomplete-related issue associated with
-the temporary preview.
+Manual integration evidence is distinct from mocked automated tests
+and browser-based end-to-end testing.
 
-The shared Input component already supports the native autocomplete
-attribute. Appropriate autocomplete values remain a responsibility of
-consuming forms.
+The Shared UI manual browser validation remains documented in the
+established testing history.
 
-The temporary preview files were removed without being committed.
+Playwright-based end-to-end testing remains planned for M03.
 
-Subsequent consolidated automated validation passed successfully, and no
-permanent application changes were required following the manual review.
-
-Individual manual scenario results were not recorded separately.
-
-The recorded validation does not establish complete browser rendering
-correctness, cross-browser compatibility, assistive technology compatibility,
-accessibility conformance, or backend integration.
-
-Manual browser validation remains necessary as functional interfaces
-are introduced.
-
-Playwright-based end-to-end testing is planned for M03.
-
-For detailed test scenarios, coverage findings, historical validation
-baselines, browser observations, and testing conventions, see the
+For detailed scenarios, historical baselines, coverage measurements,
+manual validation evidence, and known limitations, see the
 [Testing Strategy](docs/TESTING.md).
 
 ### Continuous Integration
@@ -473,8 +608,8 @@ baselines, browser observations, and testing conventions, see the
 The GitHub Actions workflow is maintained in
 [`.github/workflows/frontend-ci.yml`](.github/workflows/frontend-ci.yml).
 
-The `Frontend CI` workflow executes on pull requests targeting `main`, pushes
-to `main`, and manual workflow dispatch.
+The `Frontend CI` workflow executes on pull requests targeting `main`,
+pushes to `main`, and manual workflow dispatch.
 
 The `Frontend Validation` job executes:
 
@@ -487,23 +622,20 @@ npm run test:coverage
 npm run build
 ```
 
-The workflow uses an Ubuntu runner and the Node.js version defined in `.nvmrc`.
+The workflow uses an Ubuntu runner and the Node.js version defined
+in `.nvmrc`.
 
 The current workflow does not require backend services or browser-based
 end-to-end testing infrastructure.
 
-The existing continuous integration workflow remains unchanged by the
-Shared UI implementation.
+The shared HTTP tests reuse the established CI configuration.
 
-The latest completed protected integration is pull request #7,
-corresponding to the Design Tokens branch.
-
-Shared UI remote validation remains pending until its pull request
-is created.
+Remote validation of `feature/http-client` remains pending.
 
 ### Editor Configuration
 
-Shared VS Code settings and recommended extensions are maintained in `.vscode/`.
+Shared VS Code settings and recommended extensions are maintained
+in `.vscode/`.
 
 The recommended extensions are ESLint, Prettier, and GitHub Actions.
 
@@ -520,29 +652,94 @@ The frontend and backend are maintained in independent repositories.
 | Reference commit   | `4bfc47e`                                               |
 | API prefix         | `/api`                                                  |
 | Authentication     | HTTP session                                            |
+| HTTP client        | Native Fetch API                                        |
+| Local integration  | Vite development proxy                                  |
 
-The frontend will use the native Fetch API and shared HTTP infrastructure.
+The established local communication flow is:
 
-The existing backend session-based authentication and CSRF protection
-mechanisms will be preserved.
+```text
+Browser
+    |
+    v
+Shared HTTP Client
+    |
+    v
+Vite Development Proxy
+    |
+    v
+Metopa REST API
+    |
+    +-- PostgreSQL
+    |
+    +-- Backend-managed file storage
+```
 
-The planned local integration environment is:
+The shared HTTP client uses relative API paths and same-origin request
+credentials.
 
-| Service                     | Default Address         |
-| --------------------------- | ----------------------- |
-| Frontend development server | `http://localhost:5173` |
-| Backend application         | `http://localhost:8080` |
-| PostgreSQL                  | `localhost:5432`        |
+The browser and backend remain responsible for session cookie handling.
 
-The frontend does not access PostgreSQL or backend file storage directly.
+The frontend does not independently implement authentication services,
+bearer token management, or authorization claims.
 
-The initial Shared UI implementation remains independent of backend
-communication and does not modify the established integration boundaries.
+### Verified Backend Operations
 
-Shared HTTP communication will be introduced during M03, beginning with
-the `feature/http-client` branch.
+The following operations were exercised during initial real integration:
 
-Relevant integration references:
+| HTTP Operation          | Responsibility                  |
+| ----------------------- | ------------------------------- |
+| `GET /api/works`        | Public discovery.               |
+| `GET /api/auth/csrf`    | CSRF token retrieval.           |
+| `POST /api/users`       | Account registration.           |
+| `POST /api/auth/login`  | Session authentication.         |
+| `GET /api/auth/me`      | Current authenticated identity. |
+| `POST /api/auth/logout` | Session termination.            |
+
+These operations were validated through controlled HTTP requests and real
+browser communication.
+
+Their permanent frontend feature implementations remain planned.
+
+The shared HTTP client supports caller-provided CSRF headers but does not
+independently retrieve, refresh, or persist CSRF tokens.
+
+Session lifecycle management will be introduced during
+`feature/session-authentication`.
+
+### Known Backend Contract Issue
+
+Manual integration identified an inconsistency in the response returned
+by a login request without valid CSRF information.
+
+The backend rejected the request, but internal error processing converted
+the initial HTTP 403 rejection into a final HTTP 401 response.
+
+No CSRF bypass was identified in the investigated scenario.
+
+The proposed independent backend maintenance branch is:
+
+```text
+fix/security-error-responses
+```
+
+The correction must preserve the existing security mechanisms while
+establishing consistent error status and response representations.
+
+The frontend HTTP client must preserve actual received HTTP statuses
+rather than introduce artificial status rewriting.
+
+The backend correction should be completed and validated before
+permanent frontend session authentication implementation.
+
+The original `backend-mvp-v0.1.0` tag must remain preserved.
+
+Any resulting backend contract change must establish an explicitly
+verified integration reference.
+
+Detailed contracts, diagnostic evidence, and remaining verification
+requirements are maintained in [API Integration](docs/API_INTEGRATION.md).
+
+### Integration References
 
 - [Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.0).
 - [Backend API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/API.md).
@@ -566,22 +763,28 @@ The detailed frontend MVP documentation is maintained in `docs/`.
 
 Each document is the primary reference for its corresponding responsibility.
 
-The README provides a project-level overview rather than duplicating detailed
-technical specifications, historical measurements, or implementation checklists.
+The README provides a project-level overview rather than duplicating
+detailed technical specifications, historical measurements, or
+implementation checklists.
 
-Documentation must distinguish planned capabilities from implemented, validated,
-and integrated behavior.
+Documentation updates should:
 
-Documentation updates should remain proportional to implementation changes
-and preserve relevant historical evidence.
+- Remain proportional to implementation changes.
+- Preserve relevant architectural decisions and historical evidence.
+- Distinguish planned, implemented, validated, and integrated behavior.
+- Record confirmed limitations and pending responsibilities.
+- Reference specialized documents instead of duplicating their contents.
+
+Backend contract corrections must not be described as completed until
+their implementation and validation have been confirmed.
 
 ## Frontend MVP Roadmap
 
 | Milestone                                   | Status      |
 | ------------------------------------------- | ----------- |
 | M01 — Technical Foundation                  | Completed   |
-| M02 — Visual Foundation and Navigation      | In progress |
-| M03 — HTTP and Authentication               | Planned     |
+| M02 — Visual Foundation and Navigation      | Completed   |
+| M03 — HTTP and Authentication               | In progress |
 | M04 — Public Discovery                      | Planned     |
 | M05 — Reading Experience                    | Planned     |
 | M06 — Personal Library and Reading Progress | Planned     |
@@ -590,33 +793,46 @@ and preserve relevant historical evidence.
 | M09 — Reporting and Moderation              | Planned     |
 | M10 — MVP Stabilization                     | Planned     |
 
-The current development branch is `feature/shared-ui`, the final planned
-implementation branch of M02.
+### Current Milestone
 
-The Application Shell and Design Tokens branches have been successfully
-integrated into `main`.
+M03 — HTTP and Authentication introduces reliable backend communication,
+session authentication, account registration, protected navigation, and
+initial browser-based end-to-end testing.
 
-Shared UI implementation and local validation are complete.
+| Development Branch               | Status                                        |
+| -------------------------------- | --------------------------------------------- |
+| `feature/http-client`            | Implementation validated; integration pending |
+| `feature/session-authentication` | Planned                                       |
+| `feature/user-registration`      | Planned                                       |
+| `feature/protected-navigation`   | Planned                                       |
+| `ci/e2e-foundation`              | Planned                                       |
 
-The remaining M02 responsibilities are documentation closure, protected
-pull request integration, and post-merge validation.
+The shared HTTP infrastructure implementation and initial real backend
+integration are complete.
 
-M02 will be formally completed after all applicable implementation,
-validation, documentation, and integration responsibilities have been
-satisfied.
+Documentation closure, consolidated validation following documentation
+updates, protected pull request integration, and post-merge validation
+remain pending.
 
-Following successful M02 completion, development will proceed with
-M03 — HTTP and Authentication.
+### Next Development Activities
 
-The next planned development branch is:
+Following successful integration of `feature/http-client`:
 
-`feature/http-client`
+1. Address the identified backend security response inconsistency through
+   `fix/security-error-responses` in the backend repository.
+2. Validate the backend correction and establish the updated integration
+   reference.
+3. Begin `feature/session-authentication` in the frontend repository.
 
-This branch will establish shared HTTP communication using the native
-Fetch API and verified backend API contracts.
+The backend maintenance branch is independent of the planned frontend
+development branch inventory and does not modify the approved MVP scope.
 
-For detailed branch planning, implementation history, dependencies, and
-completion criteria, see the [Frontend MVP Roadmap](docs/ROADMAP.md).
+M03 remains in progress until all applicable milestone completion criteria
+have been satisfied.
+
+For detailed implementation planning, dependencies, historical progress,
+and completion criteria, see the
+[Frontend MVP Roadmap](docs/ROADMAP.md).
 
 ## Development Workflow
 
@@ -627,7 +843,7 @@ meaningful commits, pull requests, and automated validation.
 - Implement changes alongside relevant automated tests.
 - Validate and review each coherent implementation increment.
 - Commit and push meaningful progress regularly.
-- Update affected documentation.
+- Update affected documentation proportionally.
 - Complete local validation before integration.
 - Review pull requests and satisfy required remote validation.
 - Merge through the protected pull request workflow.
@@ -655,8 +871,23 @@ Pull request descriptions use English Markdown and generally include:
 - Validation.
 - Architecture Notes, when applicable.
 
-Known limitations should be recorded when relevant, distinguishing confirmed
-validation results from unverified behavior.
+Known limitations should be recorded when relevant.
+
+### Cross-Repository Integration
+
+Frontend and backend changes follow independent development workflows.
+
+Backend changes must be justified by verified integration requirements
+or identified backend defects.
+
+Required backend corrections must be implemented, tested, documented,
+reviewed, and integrated in the backend repository.
+
+The frontend must not assume backend behavior that has not been
+implemented or validated.
+
+Backend contract changes require an explicitly documented integration
+reference.
 
 ### Main Branch Protection
 
@@ -672,15 +903,15 @@ The established integration requirements include:
 - Merge commit integration.
 - Protection against force pushes and branch deletion.
 
-The initial solo-development configuration does not require approval from an
-additional reviewer.
+The initial solo-development configuration does not require approval
+from an additional reviewer.
 
 Meaningful review remains necessary before integration.
 
 Local validation does not replace the required remote status check.
 
-Detailed repository protection and validation responsibilities are documented
-in the [Testing Strategy](docs/TESTING.md) and [Roadmap](docs/ROADMAP.md).
+Detailed protection and validation responsibilities are maintained in
+the [Testing Strategy](docs/TESTING.md) and [Roadmap](docs/ROADMAP.md).
 
 ## Design Principles
 
@@ -699,46 +930,38 @@ The design prioritizes:
 - Minimal reading distractions.
 - Preservation of original artwork colors and proportions.
 
-The application supports system, light, and dark theme preferences through
-the native theme selector available in Main and Management layouts.
+The application supports system, light, and dark theme preferences.
 
 Theme preferences are stored locally using `metopa.theme`.
 
 The Reader Layout maintains a dedicated dark color-scheme context without
 overwriting the selected application preference.
 
-The theme implementation does not require backend communication.
+Account-synchronized preferences and live cross-tab synchronization
+are not currently implemented.
 
-Account-synchronized preferences and live cross-tab synchronization are not
-currently implemented.
+Shared UI components consume semantic design tokens and adapt to the
+active color scheme without requiring a direct ThemeProvider dependency.
 
-The initial Shared UI components consume the existing structural and
-semantic design tokens.
+Native HTML controls are preferred when they satisfy the applicable
+interaction requirements.
 
-Their presentation adapts to the active color scheme through CSS without
-requiring direct dependencies on the application-level ThemeProvider.
+Loading, error, and empty states provide explicit textual feedback.
 
-Native HTML controls are preferred over custom interaction implementations
-when they satisfy the applicable requirements.
+CSS-based loading animation respects reduced-motion preferences.
 
-Loading, error, and empty states provide explicit textual feedback rather
-than depending exclusively on color, animation, or decorative elements.
+Technical HTTP errors must be translated into appropriate contextual
+interface feedback by the consuming feature.
 
-The LoadingIndicator uses native CSS animation and preserves a static
-presentation when reduced motion is requested.
-
-Additional components, visual variants, and abstractions should be
-introduced only when justified by concrete functional requirements.
-
-The frontend targets WCAG 2.2 Level AA. This is an implementation and
-validation objective, not a claim of complete accessibility conformance.
+The frontend targets WCAG 2.2 Level AA as an implementation and
+validation objective, not as a claim of complete accessibility conformance.
 
 The application relies on modern native CSS capabilities. Initial theme
-presentation differences may occur before React applies a persisted explicit
-preference.
+presentation differences may occur before React applies a persisted
+explicit preference.
 
-For detailed visual conventions, token values, component contracts, theme
-behavior, and accessibility considerations, see the
+For detailed visual conventions, component contracts, theme behavior,
+and accessibility considerations, see the
 [Frontend Design System](docs/DESIGN_SYSTEM.md).
 
 ## Language Conventions
@@ -748,21 +971,33 @@ Brazilian Portuguese (`pt-BR`) is used for user-facing interface content.
 English is used for source code identifiers, routes, technical documentation,
 automated test descriptions, commit messages, and pull request descriptions.
 
-Complete internationalization infrastructure is outside the initial MVP scope.
+Backend response details and technical errors must be interpreted before
+being presented to users.
+
+Complete internationalization infrastructure is outside the initial
+MVP scope.
 
 ## Versioning and Release Strategy
 
 The frontend and backend maintain independent version references.
 
-| Release Reference | Tag                   |
-| ----------------- | --------------------- |
-| Backend MVP       | `backend-mvp-v0.1.0`  |
-| Frontend MVP      | `frontend-mvp-v0.1.0` |
+| Release Reference | Tag                   | Status  |
+| ----------------- | --------------------- | ------- |
+| Backend MVP       | `backend-mvp-v0.1.0`  | Created |
+| Frontend MVP      | `frontend-mvp-v0.1.0` | Planned |
+
+The backend MVP tag remains preserved as the original historical
+backend release reference.
+
+The compatible backend integration reference must be documented
+whenever relevant contract changes are introduced.
 
 The frontend MVP tag will be created after the approved requirements,
-integration responsibilities, and applicable quality criteria have been satisfied.
+integration responsibilities, and applicable quality criteria have
+been satisfied.
 
-The compatible backend reference must be documented with the frontend release.
+The compatible backend reference must be documented with the frontend
+release.
 
 MVP completion does not automatically establish production launch readiness.
 
