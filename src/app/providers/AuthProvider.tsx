@@ -12,6 +12,30 @@ type AuthProviderProps = {
   children: ReactNode
 }
 
+type SessionCheckResult = Exclude<AuthState, { status: 'checking' }>
+
+async function readSession(signal: AbortSignal): Promise<SessionCheckResult> {
+  try {
+    const user = await getCurrentUser(signal)
+
+    return {
+      status: 'authenticated',
+      user,
+    }
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 401) {
+      return {
+        status: 'unauthenticated',
+      }
+    }
+
+    return {
+      status: 'error',
+      error,
+    }
+  }
+}
+
 export default function AuthProvider({ children }: AuthProviderProps) {
   const [state, setState] = useState<AuthState>({
     status: 'checking',
@@ -34,34 +58,10 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     mountedRef.current = true
 
     async function initializeSession(): Promise<void> {
-      try {
-        const user = await getCurrentUser(controller.signal)
+      const nextState = await readSession(controller.signal)
 
-        if (controller.signal.aborted) {
-          return
-        }
-
-        updateState({
-          status: 'authenticated',
-          user,
-        })
-      } catch (error) {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        if (error instanceof HttpError && error.status === 401) {
-          updateState({
-            status: 'unauthenticated',
-          })
-
-          return
-        }
-
-        updateState({
-          status: 'error',
-          error,
-        })
+      if (!controller.signal.aborted) {
+        updateState(nextState)
       }
     }
 
@@ -76,39 +76,42 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [updateState])
 
-  function startOperation(
-    nextOperation: Exclude<AuthOperation, 'idle'>,
-    expectedStatus: 'authenticated' | 'unauthenticated',
-  ): AbortController {
-    if (!mountedRef.current) {
-      throw new Error('Authentication provider is not active')
-    }
+  const startOperation = useCallback(
+    (
+      nextOperation: Exclude<AuthOperation, 'idle'>,
+      allowedStatuses: readonly AuthState['status'][],
+    ): AbortController => {
+      if (!mountedRef.current) {
+        throw new Error('Authentication provider is not active')
+      }
 
-    if (activeOperation.current !== null) {
-      throw new Error('An authentication operation is already in progress')
-    }
+      if (activeOperation.current !== null) {
+        throw new Error('An authentication operation is already in progress')
+      }
 
-    if (stateRef.current.status !== expectedStatus) {
-      throw new Error('Authentication operation is not allowed in the current state')
-    }
+      if (!allowedStatuses.includes(stateRef.current.status)) {
+        throw new Error('Authentication operation is not allowed in the current state')
+      }
 
-    const controller = new AbortController()
+      const controller = new AbortController()
 
-    activeOperation.current = controller
-    setOperation(nextOperation)
+      activeOperation.current = controller
+      setOperation(nextOperation)
 
-    return controller
-  }
+      return controller
+    },
+    [],
+  )
 
-  function finishOperation(controller: AbortController): void {
+  const finishOperation = useCallback((controller: AbortController): void => {
     if (activeOperation.current === controller) {
       activeOperation.current = null
       setOperation('idle')
     }
-  }
+  }, [])
 
   async function login(credentials: LoginCredentials): Promise<void> {
-    const controller = startOperation('logging-in', 'unauthenticated')
+    const controller = startOperation('logging-in', ['unauthenticated'])
     const { signal } = controller
 
     let loginAccepted = false
@@ -149,7 +152,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   }
 
   async function logout(): Promise<void> {
-    const controller = startOperation('logging-out', 'authenticated')
+    const controller = startOperation('logging-out', ['authenticated'])
     const { signal } = controller
 
     try {
@@ -174,8 +177,26 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  const refreshSession = useCallback(async (): Promise<void> => {
+    const controller = startOperation('refreshing', ['authenticated', 'unauthenticated', 'error'])
+
+    try {
+      const nextState = await readSession(controller.signal)
+
+      controller.signal.throwIfAborted()
+
+      updateState(nextState)
+
+      if (nextState.status === 'error') {
+        throw nextState.error
+      }
+    } finally {
+      finishOperation(controller)
+    }
+  }, [finishOperation, startOperation, updateState])
+
   return (
-    <AuthContext.Provider value={{ state, operation, login, logout }}>
+    <AuthContext.Provider value={{ state, operation, login, logout, refreshSession }}>
       {children}
     </AuthContext.Provider>
   )

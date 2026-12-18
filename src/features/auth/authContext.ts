@@ -17,13 +17,14 @@ export type AuthState =
       error: unknown
     }
 
-export type AuthOperation = 'idle' | 'logging-in' | 'logging-out'
+export type AuthOperation = 'idle' | 'logging-in' | 'logging-out' | 'refreshing'
 
 export type AuthContextValue = {
   state: AuthState
   operation: AuthOperation
   login: (credentials: LoginCredentials) => Promise<void>
   logout: () => Promise<void>
+  refreshSession: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

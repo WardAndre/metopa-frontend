@@ -21,6 +21,7 @@ export default function AuthContextFixture({
         operation: 'idle',
         login: unsupportedOperation,
         logout: unsupportedOperation,
+        refreshSession: unsupportedOperation,
       }}
     >
       {children}
