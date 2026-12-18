@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router'
 import MainLayout from '../layouts/MainLayout'
 import ManagementLayout from '../layouts/ManagementLayout'
 import ReaderLayout from '../layouts/ReaderLayout'
+import LoginPage from '../../features/auth/pages/LoginPage'
 
 type PageHeadingProps = {
   title: string
@@ -76,15 +77,7 @@ export default function AppRouter() {
           }
         />
 
-        <Route
-          path="login"
-          element={
-            <PlaceholderPage
-              title="Entrar"
-              description="A autenticação será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
+        <Route path="login" element={<LoginPage />} />
 
         <Route
           path="register"
