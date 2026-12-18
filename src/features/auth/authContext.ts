@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { CurrentUser } from './api/authApi'
+import type { CurrentUser, LoginCredentials } from './api/authApi'
 
 export type AuthState =
   | {
@@ -17,8 +17,13 @@ export type AuthState =
       error: unknown
     }
 
+export type AuthOperation = 'idle' | 'logging-in' | 'logging-out'
+
 export type AuthContextValue = {
   state: AuthState
+  operation: AuthOperation
+  login: (credentials: LoginCredentials) => Promise<void>
+  logout: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

@@ -7,6 +7,8 @@ import { HttpError, HttpResponseError, HttpTransportError } from '../../shared/a
 
 vi.mock('../../features/auth/api/authApi', () => ({
   getCurrentUser: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
 }))
 
 function createDeferred<T>() {
