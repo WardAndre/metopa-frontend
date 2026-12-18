@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useMatch } from 'react-router'
 import { useAuth, type AuthOperation } from '../authContext'
 import Button from '../../../shared/ui/Button/Button'
 import styles from './AuthControls.module.css'
@@ -54,7 +54,24 @@ function AuthenticatedControls({ username, operation, logout }: AuthenticatedCon
 }
 
 export default function AuthControls({ showRegistration = false }: AuthControlsProps) {
-  const { state, operation, logout } = useAuth()
+  const { state, operation, logout, refreshSession } = useAuth()
+  const isLoginPage = useMatch('/login') !== null
+
+  async function handleRetrySession(): Promise<void> {
+    if (operation !== 'idle') {
+      return
+    }
+
+    try {
+      await refreshSession()
+    } catch {
+      // The authentication provider preserves the indeterminate session state.
+    }
+  }
+
+  if (state.status === 'error' && isLoginPage) {
+    return null
+  }
 
   return (
     <div className={styles.controls} role="group" aria-label="Autenticação">
@@ -82,9 +99,20 @@ export default function AuthControls({ showRegistration = false }: AuthControlsP
       )}
 
       {state.status === 'error' && (
-        <span className={styles.status} role="status">
-          Não foi possível verificar a sessão. Atualize a página.
-        </span>
+        <>
+          <span className={styles.status} role="status">
+            Não foi possível verificar a sessão.
+          </span>
+
+          <Button
+            variant="secondary"
+            disabled={operation !== 'idle'}
+            isLoading={operation === 'refreshing'}
+            onClick={handleRetrySession}
+          >
+            Tentar novamente
+          </Button>
+        </>
       )}
     </div>
   )

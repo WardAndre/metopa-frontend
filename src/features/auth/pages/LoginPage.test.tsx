@@ -244,8 +244,10 @@ describe('LoginPage', () => {
     renderLoginPage()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Atualize a página para tentar novamente.',
+      'Verifique a conexão e tente novamente.',
     )
+
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeEnabled()
 
     expect(screen.queryByRole('form', { name: 'Entrar' })).not.toBeInTheDocument()
     expect(loginMock).not.toHaveBeenCalled()
@@ -267,6 +269,19 @@ describe('LoginPage', () => {
     ).toBeInTheDocument()
 
     expect(screen.queryByRole('form', { name: 'Entrar' })).not.toBeInTheDocument()
+
+    getCurrentUserMock.mockRejectedValueOnce(new HttpError(401))
+
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+
+    expect(await screen.findByRole('form', { name: 'Entrar' })).toBeInTheDocument()
+
+    expect(screen.getByRole('textbox', { name: 'Nome de usuário' })).toHaveValue(
+      credentials.username,
+    )
+
+    expect(screen.getByLabelText(/^Senha/)).toHaveValue('')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('redirects already authenticated users to the home page', async () => {
@@ -277,6 +292,69 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('heading', { name: 'Metopa' })).toBeInTheDocument()
 
     expect(screen.queryByRole('form', { name: 'Entrar' })).not.toBeInTheDocument()
+    expect(loginMock).not.toHaveBeenCalled()
+  })
+
+  it('disables session recovery while pending and redirects when authentication is confirmed', async () => {
+    const user = userEvent.setup()
+    const pending = createDeferred<typeof authenticatedUser>()
+
+    getCurrentUserMock
+      .mockRejectedValueOnce(new HttpError(500))
+      .mockReturnValueOnce(pending.promise)
+
+    renderLoginPage()
+
+    const retryButton = await screen.findByRole('button', {
+      name: 'Tentar novamente',
+    })
+
+    await user.click(retryButton)
+
+    expect(retryButton).toBeDisabled()
+    expect(retryButton).toHaveAttribute('aria-busy', 'true')
+
+    expect(screen.queryByRole('form', { name: 'Entrar' })).not.toBeInTheDocument()
+
+    await user.click(retryButton)
+
+    expect(getCurrentUserMock).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      pending.resolve(authenticatedUser)
+    })
+
+    expect(await screen.findByRole('heading', { name: 'Metopa' })).toBeInTheDocument()
+    expect(loginMock).not.toHaveBeenCalled()
+  })
+
+  it('allows another recovery attempt after session revalidation fails', async () => {
+    const user = userEvent.setup()
+
+    getCurrentUserMock
+      .mockRejectedValueOnce(new HttpError(500))
+      .mockRejectedValueOnce(new HttpError(403))
+      .mockRejectedValueOnce(new HttpError(401))
+
+    renderLoginPage()
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Tentar novamente',
+      }),
+    )
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeEnabled()
+
+    expect(screen.queryByRole('form', { name: 'Entrar' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+
+    expect(await screen.findByRole('form', { name: 'Entrar' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    expect(getCurrentUserMock).toHaveBeenCalledTimes(3)
     expect(loginMock).not.toHaveBeenCalled()
   })
 })

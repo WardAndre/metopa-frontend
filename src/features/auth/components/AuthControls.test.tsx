@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -168,13 +168,12 @@ describe('AuthControls', () => {
 
     renderControls()
 
-    const message = await screen.findByText(
-      'Não foi possível verificar a sessão. Atualize a página.',
-    )
+    const message = await screen.findByText('Não foi possível verificar a sessão.')
 
     expect(message).toHaveAttribute('role', 'status')
     expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeEnabled()
   })
 
   it('displays an indeterminate session after a logout transport failure', async () => {
@@ -188,12 +187,92 @@ describe('AuthControls', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Sair' }))
 
-    expect(
-      await screen.findByText('Não foi possível verificar a sessão. Atualize a página.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Não foi possível verificar a sessão.')).toBeInTheDocument()
 
     expect(screen.queryByText('reader')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
+    getCurrentUserMock.mockResolvedValueOnce(authenticatedUser)
+
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+
+    expect(await screen.findByText('reader')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled()
+    expect(logoutMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('disables recovery while pending and restores the authenticated identity', async () => {
+    const user = userEvent.setup()
+    const pending = createDeferred<typeof authenticatedUser>()
+
+    getCurrentUserMock
+      .mockRejectedValueOnce(new HttpError(500))
+      .mockReturnValueOnce(pending.promise)
+
+    renderControls(true)
+
+    const retryButton = await screen.findByRole('button', {
+      name: 'Tentar novamente',
+    })
+
+    await user.click(retryButton)
+
+    expect(retryButton).toBeDisabled()
+    expect(retryButton).toHaveAttribute('aria-busy', 'true')
+
+    await user.click(retryButton)
+
+    expect(getCurrentUserMock).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      pending.resolve(authenticatedUser)
+    })
+
+    expect(await screen.findByText('reader')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled()
+
+    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument()
+  })
+
+  it('allows another recovery attempt after a previous revalidation failure', async () => {
+    const user = userEvent.setup()
+
+    getCurrentUserMock
+      .mockRejectedValueOnce(new HttpError(500))
+      .mockRejectedValueOnce(new HttpError(403))
+      .mockRejectedValueOnce(new HttpError(401))
+
+    renderControls(true)
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Tentar novamente',
+      }),
+    )
+
+    expect(screen.getByText('Não foi possível verificar a sessão.')).toBeInTheDocument()
+
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeEnabled()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+
+    expect(await screen.findByRole('link', { name: 'Entrar' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cadastrar' })).toBeInTheDocument()
+
+    expect(getCurrentUserMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('leaves session recovery to the login page when the login route is active', async () => {
+    getCurrentUserMock.mockRejectedValueOnce(new HttpError(500))
+
+    renderControls(true, '/login')
+
+    await waitFor(() => {
+      expect(screen.queryByRole('group', { name: 'Autenticação' })).not.toBeInTheDocument()
+    })
+
+    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument()
+
+    expect(screen.getByLabelText('Current path')).toHaveTextContent('/login')
   })
 })

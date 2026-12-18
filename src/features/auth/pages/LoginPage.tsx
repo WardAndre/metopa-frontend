@@ -27,7 +27,7 @@ function getLoginErrorMessage(error: unknown): string {
 }
 
 export default function LoginPage() {
-  const { state, operation, login } = useAuth()
+  const { state, operation, login, refreshSession } = useAuth()
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -90,6 +90,21 @@ export default function LoginPage() {
     }
   }
 
+  async function handleRetrySession(): Promise<void> {
+    if (isDisabled) {
+      return
+    }
+
+    setFieldErrors({})
+    setSubmissionError(null)
+
+    try {
+      await refreshSession()
+    } catch {
+      // The authentication provider preserves the indeterminate session state.
+    }
+  }
+
   if (state.status === 'authenticated') {
     return <Navigate to="/" replace />
   }
@@ -103,10 +118,20 @@ export default function LoginPage() {
       {state.status === 'checking' && <p role="status">Verificando sessão…</p>}
 
       {state.status === 'error' && (
-        <ErrorState
-          title="Não foi possível verificar a sessão"
-          message="Atualize a página para tentar novamente."
-        />
+        <>
+          <ErrorState
+            title="Não foi possível verificar a sessão"
+            message="Verifique a conexão e tente novamente."
+          />
+
+          <Button
+            disabled={isDisabled}
+            isLoading={operation === 'refreshing'}
+            onClick={handleRetrySession}
+          >
+            Tentar novamente
+          </Button>
+        </>
       )}
 
       {state.status === 'unauthenticated' && (
