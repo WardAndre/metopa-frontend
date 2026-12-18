@@ -102,4 +102,48 @@ describe('App', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
+  it('integrates the authenticated header with the session logout API', async () => {
+    const user = userEvent.setup()
+
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ username: 'reader' }), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            headerName: 'X-CSRF-TOKEN',
+            token: 'example-csrf-token',
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+
+    await renderApp()
+
+    expect(screen.getByText('reader')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Sair' }))
+
+    expect(await screen.findByRole('link', { name: 'Entrar' })).toBeInTheDocument()
+    expect(screen.queryByText('reader')).not.toBeInTheDocument()
+
+    expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
+      '/api/auth/me',
+      '/api/auth/csrf',
+      '/api/auth/logout',
+    ])
+  })
 })

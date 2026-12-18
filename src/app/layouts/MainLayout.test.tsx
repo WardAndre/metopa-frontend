@@ -4,17 +4,21 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import ThemeProvider from '../providers/ThemeProvider'
 import MainLayout from './MainLayout'
+import type { AuthState } from '../../features/auth/authContext'
+import AuthContextFixture from '../../test/AuthContextFixture'
 
-function renderLayout(initialPath = '/') {
+function renderLayout(initialPath = '/', state?: AuthState) {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
-      <Routes>
-        <Route element={<MainLayout />}>
-          <Route index element={<h1>Home content</h1>} />
-          <Route path="example" element={<h1>Example content</h1>} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <AuthContextFixture state={state}>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route index element={<h1>Home content</h1>} />
+            <Route path="example" element={<h1>Example content</h1>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </AuthContextFixture>,
     { wrapper: ThemeProvider },
   )
 }
@@ -37,6 +41,16 @@ describe('MainLayout', () => {
     expect(within(navigation).getByRole('link', { name: 'Início' })).toHaveAttribute('href', '/')
 
     expect(within(header).getByRole('combobox', { name: 'Tema' })).toBeInTheDocument()
+
+    expect(within(navigation).getByRole('link', { name: 'Entrar' })).toHaveAttribute(
+      'href',
+      '/login',
+    )
+
+    expect(within(navigation).getByRole('link', { name: 'Cadastrar' })).toHaveAttribute(
+      'href',
+      '/register',
+    )
   })
 
   it('renders the matched child route inside the main content', () => {
@@ -69,5 +83,24 @@ describe('MainLayout', () => {
     expect(homeLink).toHaveAttribute('aria-current', 'page')
 
     expect(screen.queryByRole('heading', { name: 'Example content' })).not.toBeInTheDocument()
+  })
+
+  it('displays authentication controls for an authenticated user', () => {
+    renderLayout('/', {
+      status: 'authenticated',
+      user: {
+        username: 'reader',
+      },
+    })
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+
+    expect(within(navigation).getByText('reader')).toBeInTheDocument()
+    expect(within(navigation).getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+
+    expect(within(navigation).queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
+    expect(within(navigation).queryByRole('link', { name: 'Cadastrar' })).not.toBeInTheDocument()
   })
 })

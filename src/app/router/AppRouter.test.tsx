@@ -5,23 +5,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import ThemeProvider from '../providers/ThemeProvider'
 import AppRouter from './AppRouter'
 import type { ReactNode } from 'react'
-import { AuthContext } from '../../features/auth/authContext'
+import AuthContextFixture from '../../test/AuthContextFixture'
 
 function RouterProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
-      <AuthContext.Provider
-        value={{
-          state: {
-            status: 'unauthenticated',
-          },
-          operation: 'idle',
-          login: async () => undefined,
-          logout: async () => undefined,
-        }}
-      >
-        {children}
-      </AuthContext.Provider>
+      <AuthContextFixture>{children}</AuthContextFixture>
     </ThemeProvider>
   )
 }
