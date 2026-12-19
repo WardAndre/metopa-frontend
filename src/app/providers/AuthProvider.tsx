@@ -195,6 +195,28 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [finishOperation, startOperation, updateState])
 
+  useEffect(() => {
+    function handleVisibilityChange(): void {
+      if (
+        document.visibilityState !== 'visible' ||
+        stateRef.current.status !== 'authenticated' ||
+        activeOperation.current !== null
+      ) {
+        return
+      }
+
+      void refreshSession().catch(() => {
+        // The authentication provider preserves the indeterminate session state.
+      })
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [refreshSession])
+
   return (
     <AuthContext.Provider value={{ state, operation, login, logout, refreshSession }}>
       {children}
