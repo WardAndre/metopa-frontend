@@ -59,19 +59,21 @@ the backend repository independently of frontend changes.
 
 ### 2.2. Backend Reference
 
-The frontend MVP initially targets the following backend reference:
+The frontend MVP uses the following validated backend reference:
 
-| Reference  | Value                |
-| ---------- | -------------------- |
-| Repository | `WardAndre/metopa`   |
-| MVP tag    | `backend-mvp-v0.1.0` |
-| Commit     | `4bfc47e`            |
+| Reference                | Value                |
+| ------------------------ | -------------------- |
+| Repository               | `WardAndre/metopa`   |
+| Current reference tag    | `backend-mvp-v0.1.1` |
+| Current reference commit | `2c9134e`            |
+| Historical MVP tag       | `backend-mvp-v0.1.0` |
+| Historical commit        | `4bfc47e`            |
 
 Backend documentation:
 
 - [Backend repository](https://github.com/WardAndre/metopa).
-- [Backend architecture](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/ARCHITECTURE.md).
-- [Backend API documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.0/docs/API.md).
+- [Backend architecture](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.1/docs/ARCHITECTURE.md).
+- [Backend API documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.1/docs/API.md).
 
 The backend remains authoritative for authentication, authorization, resource
 ownership, business validation, work and installment lifecycle, publication,
@@ -81,12 +83,22 @@ and data persistence.
 Frontend presentation and validation must respect these responsibilities.
 
 The shared HTTP infrastructure and initial real backend integration were
-validated against this reference during `feature/http-client`.
-
+validated against `backend-mvp-v0.1.0` during `feature/http-client`.
 The initial integration required no backend source code or versioned
 configuration changes.
 
+An independently implemented backend security response correction was
+integrated on December 15, 2026, through backend PR #41, merge commit
+`2c9134e`. The published `backend-mvp-v0.1.1` tag establishes the
+corrected baseline for permanent frontend session authentication. The
+backend validation included 504 passing tests, successful pre-merge
+and post-merge CI, and real HTTP verification using the executable JAR.
+
 The original backend MVP tag remains preserved as a historical reference.
+
+The frontend session authentication implementation was validated
+against the corrected backend reference without any additional backend
+source or versioned configuration change.
 
 Future backend corrections or contract extensions must establish an explicit
 updated integration reference after implementation, review, and validation.
@@ -114,10 +126,15 @@ The frontend application remains independently executable.
 Shared HTTP communication is now implemented, and initial connectivity
 with the actual backend has been validated.
 
-Permanent functional screens do not yet consume the shared HTTP client.
+The permanent login screen and shared authentication controls now consume
+the authentication API through the application-level session provider.
+The provider establishes the current authenticated identity and coordinates
+session operations through the existing shared HTTP infrastructure.
 
-The current architecture therefore establishes the integration foundation
-without claiming complete functional frontend and backend integration.
+Other resource-specific screens remain placeholders or planned.
+The current architecture establishes the integration foundation and
+functional session authentication without claiming complete frontend
+and backend feature integration.
 
 ### 2.4. Current Implementation Context
 
@@ -127,12 +144,13 @@ M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
 Development is currently progressing through M03 — HTTP and Authentication.
 
-| Branch                      | Status                                          |
-| --------------------------- | ----------------------------------------------- |
-| `feature/application-shell` | Completed and integrated — PR #6                |
-| `feature/design-tokens`     | Completed and integrated — PR #7                |
-| `feature/shared-ui`         | Completed and integrated — PR #8                |
-| `feature/http-client`       | Implementation validated; documentation closure |
+| Branch                           | Status                                          |
+| -------------------------------- | ----------------------------------------------- |
+| `feature/application-shell`      | Completed and integrated — PR #6                |
+| `feature/design-tokens`          | Completed and integrated — PR #7                |
+| `feature/shared-ui`              | Completed and integrated — PR #8                |
+| `feature/http-client`            | Completed and integrated — PR #9                |
+| `feature/session-authentication` | Implementation validated; documentation closure |
 
 The Application Shell was integrated through pull request #6, with merge
 commit `3fa7fa5`.
@@ -146,7 +164,13 @@ December 9, 2026, with merge commit `a76394f`.
 Pull request validation and post-merge continuous integration completed
 successfully for the integrated M02 branches.
 
-The latest validated HTTP client implementation reference is `dd04184`.
+The HTTP client was integrated through pull request #9 on December 12,
+2026, with merge commit `28a8fba`. Its initial implementation validation
+at commit `dd04184` established the shared transport foundation against
+the original backend MVP.
+
+The latest validated session authentication implementation reference is
+`078cd5e` on `feature/session-authentication`.
 
 The current implementation establishes:
 
@@ -169,35 +193,52 @@ The current implementation establishes:
 - Request cancellation.
 - Dynamic CSRF header support.
 - Vite development API proxy.
-- Initial real backend connectivity.
-- Automated layout, routing, provider, component, and HTTP client tests.
+- Shared on-demand CSRF retrieval and response validation.
+- Authentication-specific API operations and identity validation.
+- Application-level AuthProvider and feature-owned authentication context.
+- Session initialization, login, identity confirmation, and logout.
+- Coordinated authentication operations and cancellation.
+- Session-aware main and management authentication controls.
+- Explicit session revalidation and error recovery.
+- Visibility-based revalidation of authenticated idle sessions.
+- Real integration against the corrected backend baseline.
+- Automated layout, routing, provider, component, authentication,
+  and shared API tests.
 
-The HTTP infrastructure was validated through automated tests and real
-browser requests against the backend MVP.
+The initial HTTP client branch passed 146 automated tests across 16 test
+files, including 52 tests dedicated to shared HTTP client infrastructure.
 
-The consolidated local validation completed successfully on December 11, 2026.
+The session authentication branch passed 267 automated tests across
+24 test files, with successful formatting, lint, type checking,
+coverage execution, and production build validation.
 
-The current test suite contains 146 passing automated tests across
-16 test files, including 52 tests dedicated to the shared HTTP infrastructure.
+Real browser validation against the backend JAR at
+`backend-mvp-v0.1.1` established login, logout, session persistence
+across reloads, session invalidation detection on returning to another
+tab, and recovery from backend unavailability.
 
-Detailed validation evidence and limitations are maintained in the
+Detailed validation evidence and limitations are maintained in
+[API Integration](./API_INTEGRATION.md) and the
 [Testing Strategy](./TESTING.md).
 
-The HTTP client implementation introduces no changes to application
-composition, route definitions, shared UI contracts, or the established
-technology stack.
+The authentication implementation extends application composition with
+AuthProvider, introduces a functional login route, and adds session-aware
+authentication controls to the Main and Management layouts.
+
+It preserves the existing shared HTTP client, shared UI contracts,
+theme architecture, reader layout, and established technology stack.
 
 No additional production or development dependencies were required.
 
-The initial real integration confirmed the principal backend authentication
-contracts but did not introduce permanent frontend authentication forms,
-session state, or route guards.
+Account registration, protected navigation, other feature API integration,
+and automated browser end-to-end infrastructure remain planned.
 
-Functional feature integration, shared session management, protected navigation,
-and browser-based automated end-to-end testing remain planned.
+The session authentication implementation has passed local validation.
+Its documentation closure, protected pull request integration, and
+post-merge validation are not yet recorded as complete.
 
-The current application represents an architectural and integration
-foundation rather than a completed functional frontend MVP.
+The current application represents an architectural foundation with
+functional session authentication rather than a completed frontend MVP.
 
 ## 3. Architectural Principles
 
@@ -245,8 +286,12 @@ operation semantics.
 HTTP error classification, session reconciliation, user-facing error
 presentation, and navigation remain distinct responsibilities.
 
-Shared HTTP infrastructure must not depend on the future session provider
+Shared HTTP infrastructure must not depend on the session provider
 or independently modify authentication state.
+
+The authentication feature owns its context contract and API operations.
+The application provider owns their shared lifecycle; interface components
+consume the context rather than importing the provider implementation.
 
 ### 3.3. High Cohesion and Low Coupling
 
@@ -371,14 +416,14 @@ implemented shared HTTP infrastructure.
 General-purpose shared UI components remain independent of this transport
 relationship.
 
-The shared HTTP client is a technical capability available to future feature
-operations rather than a centralized implementation of all application
-behavior.
+The shared HTTP client is a technical capability consumed by the
+authentication feature and available to future feature operations, rather
+than a centralized implementation of all application behavior.
 
 ### 4.2. Current Source Structure
 
-The following source organization represents the validated HTTP client
-implementation associated with commit `dd04184`.
+The following source organization represents the validated session
+authentication implementation associated with commit `078cd5e`.
 
 ```text
 src/
@@ -396,6 +441,11 @@ src/
 │   │   ├── SkipLink.module.css
 │   │   └── SkipLink.tsx
 │   ├── providers/
+│   │   ├── AuthProvider.operations.test.tsx
+│   │   ├── AuthProvider.refresh.test.tsx
+│   │   ├── AuthProvider.test.tsx
+│   │   ├── AuthProvider.tsx
+│   │   ├── AuthProvider.visibility.test.tsx
 │   │   ├── ThemeProvider.test.tsx
 │   │   └── ThemeProvider.tsx
 │   ├── router/
@@ -403,8 +453,24 @@ src/
 │   │   └── AppRouter.tsx
 │   ├── App.test.tsx
 │   └── App.tsx
+├── features/
+│   └── auth/
+│       ├── api/
+│       │   ├── authApi.test.ts
+│       │   └── authApi.ts
+│       ├── components/
+│       │   ├── AuthControls.module.css
+│       │   ├── AuthControls.test.tsx
+│       │   └── AuthControls.tsx
+│       ├── pages/
+│       │   ├── LoginPage.module.css
+│       │   ├── LoginPage.test.tsx
+│       │   └── LoginPage.tsx
+│       └── authContext.ts
 ├── shared/
 │   ├── api/
+│   │   ├── csrf.ts
+│   │   ├── csrf.test.ts
 │   │   ├── httpClient.ts
 │   │   ├── httpClient.test.ts
 │   │   ├── httpError.ts
@@ -443,12 +509,14 @@ src/
 │       ├── FormControl.module.css
 │       └── InterfaceState.module.css
 ├── test/
+│   ├── AuthContextFixture.tsx
 │   └── setup.ts
 ├── index.css
 └── main.tsx
 ```
 
-The application currently implements the `app` and `shared` architectural areas.
+The application now implements all three architectural areas:
+`app`, `features`, and `shared`.
 
 The Shared UI infrastructure contains sixteen files:
 
@@ -460,10 +528,10 @@ Input and Select reuse `FormControl.module.css`.
 
 ErrorState and EmptyState reuse `InterfaceState.module.css`.
 
-The shared HTTP infrastructure contains five files:
+The shared API infrastructure contains seven files:
 
-- Two implementation files.
-- Three automated test files.
+- Three implementation files.
+- Four automated test files.
 
 `httpClient.ts` owns request execution and response interpretation.
 
@@ -473,10 +541,24 @@ normalization.
 `httpRequestOptions.test.ts` isolates additional request format and
 configuration scenarios from the primary HTTP client test file.
 
-The `features` area has not yet been introduced because functional feature
-responsibilities remain planned.
+`csrf.ts` owns explicit retrieval and runtime validation of backend-provided
+CSRF information. Its helper uses the shared HTTP client without owning
+session state or storing a token.
 
-The `shared/session` area also remains planned.
+The `features/auth` area owns the authentication API, context contract,
+login page, shared authentication controls, their styles, and focused tests.
+
+The application-level AuthProvider owns lifecycle orchestration and
+implements the feature-owned context contract. Its tests are colocated
+with the provider and separated by lifecycle responsibility.
+
+`src/test/AuthContextFixture.tsx` supplies controlled authentication
+context values for focused rendering tests.
+
+The previously proposed `shared/session` directory was not introduced.
+Keeping the context within the authentication feature and mounting its
+provider within application composition satisfies the existing dependency
+rules without an additional session abstraction.
 
 The temporary Shared UI development preview is not part of the permanent
 source structure.
@@ -509,7 +591,6 @@ src/
 ├── shared/
 │   ├── api/
 │   ├── hooks/
-│   ├── session/
 │   ├── styles/
 │   ├── theme/
 │   ├── types/
@@ -529,8 +610,13 @@ emerge.
 
 Empty directories and placeholder infrastructure modules are not required.
 
-The implemented `shared/api` area establishes the transport foundation
-required by future session infrastructure and feature API operations.
+The implemented `shared/api` area supplies transport and reusable CSRF
+retrieval. Authentication state and its consumer contract remain in
+`features/auth`, coordinated by the provider in `app/providers`.
+
+Other feature directories and general-purpose shared directories will be
+introduced as their responsibilities emerge. A separate `shared/session`
+layer is not required by the current implementation.
 
 ### 4.4. Dependency Boundaries
 
@@ -584,24 +670,34 @@ The error module does not depend on the HTTP request implementation.
 The HTTP client does not depend on React, application providers,
 feature implementations, routing, or visual components.
 
-Future shared session infrastructure may consume the shared HTTP client.
-
-The shared HTTP client must not depend on the session infrastructure.
-
-The intended relationship is:
+The implemented authentication dependency direction follows the same
+principles:
 
 ```mermaid
 flowchart TD
-    App["Application Composition"] --> Session["Shared Session"]
-    Features["Functional Features"] --> Session
-    Features --> API["Shared HTTP Client"]
-    Session --> API
-    API --> Errors["Shared HTTP Errors"]
+    App["Application Composition"] --> Provider["app/providers/AuthProvider"]
+    Provider --> Context["features/auth/authContext"]
+    Provider --> AuthAPI["features/auth/api/authApi"]
+    Layouts["app/layouts"] --> Controls["features/auth/components/AuthControls"]
+    Login["features/auth/pages/LoginPage"] --> Context
+    Controls --> Context
+    AuthAPI --> CSRF["shared/api/csrf"]
+    AuthAPI --> API["shared/api/httpClient"]
+    CSRF --> API
+    API --> Errors["shared/api/httpError"]
 ```
 
-This diagram includes planned session and feature responsibilities.
+The diagram describes source-code dependencies. Context consumers require
+a provided value at runtime, but they do not import AuthProvider.
 
-It does not imply that those modules already exist.
+Future features may use the authentication context through its intentional
+consumer contract when they require session state. They must not import
+another feature's private API implementation or independently maintain
+a competing authenticated identity.
+
+The shared HTTP client and CSRF helper remain independent of the
+authentication feature and provider. The provider does not depend on
+route definitions or visual components.
 
 Circular dependencies must be avoided.
 
@@ -658,23 +754,30 @@ The current implementation is:
 
 ```tsx
 import { BrowserRouter } from 'react-router'
+import AuthProvider from './providers/AuthProvider'
 import ThemeProvider from './providers/ThemeProvider'
 import AppRouter from './router/AppRouter'
 
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <AppRouter />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
   )
 }
 ```
 
-The ThemeProvider is positioned above BrowserRouter because it does not
-depend on routing and its lifecycle should remain independent of individual
-route and layout changes.
+ThemeProvider and AuthProvider are positioned above BrowserRouter because
+neither requires routing. Their lifecycles remain independent of
+individual route and layout changes.
+
+AuthProvider is nested inside ThemeProvider without introducing a dependency
+between their state contracts. Session initialization does not block
+rendering of the public application shell.
 
 The established application composition is:
 
@@ -683,7 +786,8 @@ flowchart TD
     Entry["main.tsx"] --> StrictMode["StrictMode"]
     StrictMode --> App["App"]
     App --> ThemeProvider["ThemeProvider"]
-    ThemeProvider --> BrowserRouter["BrowserRouter"]
+    ThemeProvider --> AuthProvider["AuthProvider"]
+    AuthProvider --> BrowserRouter["BrowserRouter"]
     BrowserRouter --> AppRouter["AppRouter"]
 
     AppRouter --> Main["MainLayout"]
@@ -697,11 +801,12 @@ The two management contexts reuse the same layout component.
 The application composition root should not contain feature-specific business
 behavior.
 
-Neither the Shared UI implementation nor the shared HTTP infrastructure
-requires an additional provider or changes to the existing composition root.
+The Shared UI implementation and shared HTTP infrastructure remain
+independent of React providers. AuthProvider exists to coordinate
+application-wide session state and lifecycle, not to configure the
+HTTP client.
 
-A future session provider will be introduced only when its lifecycle
-responsibilities are implemented.
+The entry point continues to render App within StrictMode.
 
 ### 5.3. Routing
 
@@ -711,7 +816,8 @@ The application uses React Router in Declarative Mode through the
 `react-router` package.
 
 The current implementation uses BrowserRouter, Routes, Route, Outlet, Link,
-NavLink, `useLocation`, and `useMatch`.
+NavLink, `useLocation`, and `useMatch`. Authentication presentation also
+uses Navigate for the login page's authenticated redirect.
 
 Shared layout route groups do not introduce unnecessary URL segments.
 
@@ -722,8 +828,13 @@ Reader and Management layout groups remain independent of the Main Layout.
 All thirteen planned MVP URL patterns are established, together with a
 wildcard fallback.
 
-The Shared UI and HTTP client implementations introduce no permanent routes
+The Shared UI and HTTP client implementations introduced no permanent routes
 or modifications to existing URL patterns.
+
+The session authentication implementation replaces the existing login
+placeholder with the functional LoginPage at `/login` without changing the
+URL inventory. Other placeholder pages remain unchanged. This redirect
+from the login page does not establish general protected navigation.
 
 The complete route inventory is maintained in the
 [Screen Mapping](./SCREEN_MAPPING.md).
@@ -746,7 +857,10 @@ The current AppRouter contains temporary route representations, including:
 - `NotFoundPage`.
 
 These components establish route matching, layout selection, document titles,
-and navigation behavior before functional feature pages are introduced.
+and navigation behavior before their functional feature pages are introduced.
+
+The login route now renders the authentication feature's LoginPage.
+Other temporary route representations remain in AppRouter.
 
 Feature-specific pages should progressively replace the corresponding
 placeholders.
@@ -802,11 +916,21 @@ The Main Layout provides:
 - Keyboard-accessible skip link.
 - Primary content region.
 
-Current primary navigation connects home, personal library, Creator Studio,
-login, and registration.
+Current primary navigation connects home, personal library, and Creator
+Studio. It composes the feature-owned AuthControls with registration
+entry-point support.
 
-The navigation is not yet session-aware and does not expose a direct
-administrative moderation link.
+AuthControls presents login and registration links for an unauthenticated
+session, the confirmed username and logout action for an authenticated
+session, and appropriate pending or recovery feedback when session state
+requires it.
+
+MainLayout does not perform authentication HTTP requests or maintain
+identity state. The layout continues to omit a direct administrative
+moderation link.
+
+The session-aware controls do not restrict access to placeholder library
+or management routes. Route protection remains planned.
 
 #### Reader Layout
 
@@ -849,6 +973,11 @@ without exposing each other's links.
 
 The section property represents presentation context, not authorization.
 
+The header also composes AuthControls without the Main Layout's registration
+entry point. Authentication state and operations are supplied by the same
+application-level provider across both layout contexts. The reader layout
+does not gain shared header authentication controls.
+
 The workspace uses a mobile-first layout with navigation above the content
 on smaller viewports and alongside the content on larger viewports.
 
@@ -856,28 +985,30 @@ on smaller viewports and alongside the content on larger viewports.
 
 Application providers compose cross-cutting state and lifecycle responsibilities.
 
-The current provider is:
+The implemented providers are:
 
-```text
-src/app/providers/ThemeProvider.tsx
-```
+| Provider                          | Responsibility                                 |
+| --------------------------------- | ---------------------------------------------- |
+| `app/providers/ThemeProvider.tsx` | Theme preference, system theme, persistence.   |
+| `app/providers/AuthProvider.tsx`  | Backend session state and operation lifecycle. |
 
-Its implementation supplies the shared theme context and coordinates browser
+ThemeProvider supplies the shared theme context and coordinates browser
 theme state, document synchronization, and persistence.
 
-The provider remains mounted during ordinary navigation between application
-layouts.
+AuthProvider supplies the authentication context declared in
+`features/auth/authContext.ts`, retrieves the current backend identity,
+and coordinates login, logout, and session revalidation.
 
-Future providers should be introduced only when their shared state or lifecycle
-responsibilities justify them.
+Both providers remain mounted during ordinary navigation between
+application layouts. Theme and authentication state remain independent.
+Neither provider imports the other's context or relies on routing.
 
-Providers that require routing must be composed within the appropriate router
-context.
+The authentication provider exposes session capabilities without performing
+navigation or rendering the login form, logout controls, or error feedback.
 
-The exact placement of future session infrastructure will be determined
-during authentication implementation.
-
-The ThemeProvider must remain independent of authentication session state.
+Providers that require routing in future must be composed within the
+appropriate router context. New providers should only be introduced when
+their shared state or lifecycle responsibilities justify them.
 
 General-purpose shared UI components do not require their own provider.
 
@@ -928,9 +1059,11 @@ establish specialized scroll restoration.
 Dialogs, forms, asynchronous content, reader controls, and reading position
 restoration require their own appropriate focus behavior.
 
-The temporary PageHeading component updates the document title.
+The temporary PageHeading component updates the document title for
+placeholder pages. LoginPage owns its functional page title.
 
-The home page uses `Metopa`. Other pages use `Page title | Metopa`.
+The home page uses `Metopa`, and the login page uses
+`Entrar | Metopa`. Other pages use `Page title | Metopa`.
 
 Future functional pages may introduce resource-specific document titles.
 
@@ -948,7 +1081,10 @@ page as the current page.
 
 The following six primary features define the intended functional architecture.
 
-These features remain planned and will be introduced incrementally.
+Authentication has been introduced through `feature/session-authentication`.
+Its login and session-management responsibilities are functional.
+Registration and the remaining five features remain planned and will be
+introduced incrementally.
 
 | Feature      | Responsibility                                               |
 | ------------ | ------------------------------------------------------------ |
@@ -998,24 +1134,53 @@ error normalization.
 
 ### 6.2. Authentication
 
-The `auth` feature owns:
+**Status:** Session authentication implemented and validated; account
+registration and protected navigation remain planned.
 
-- Login and registration pages.
-- Authentication and registration forms.
-- Input validation and operation feedback.
-- Account registration operations.
-- Login and logout interaction flows.
+The `auth` feature owns the authentication consumer contract, backend
+authentication API operations, authentication-specific presentation,
+form validation, and interaction feedback.
 
-It consumes shared session infrastructure rather than maintaining an
-independent authenticated identity.
+| Module                        | Responsibility                               |
+| ----------------------------- | -------------------------------------------- |
+| `api/authApi.ts`              | Identity, login, and logout HTTP operations. |
+| `authContext.ts`              | AuthState, AuthOperation, context, useAuth.  |
+| `pages/LoginPage.tsx`         | Login form, validation, feedback, redirect.  |
+| `components/AuthControls.tsx` | Session-aware header controls and recovery.  |
 
-Other features must be able to access session capabilities without importing
-authentication forms.
+`AuthProvider` resides in `app/providers` because application composition
+owns the shared session lifecycle. The authentication feature defines the
+contract that the provider implements.
+
+The context exposes state, operation status, and login, logout, and
+refreshSession actions. Consumers use `useAuth()` rather than importing
+a provider implementation or calling the underlying authentication API
+to maintain independent session state.
+
+The authentication-specific API relies on `shared/api/httpClient.ts`
+and `shared/api/csrf.ts`, preserving the transport boundary.
+
+LoginPage coordinates local form state and contextual feedback, delegates
+session operations to the provider, and navigates to the home route only
+when an authenticated identity has been established.
+
+AuthControls consumes the same context in MainLayout and ManagementLayout.
+The controls do not duplicate session lifecycle management or determine
+authorization.
+
+Other features may consume the session context without importing the
+authentication form. Shared infrastructure remains independent of the
+authentication feature.
 
 The backend registration, login, identity, logout, and CSRF contracts were
-inspected and exercised during initial real integration.
+inspected and exercised during initial real integration. Permanent session
+authentication was implemented and validated against the corrected backend
+reference, `backend-mvp-v0.1.1`.
 
-Their permanent frontend implementation remains part of the M03 milestone.
+A functional registration page and registration API operation remain the
+responsibility of `feature/user-registration`. Protected navigation and
+authorization-aware route access remain the responsibility of
+`feature/protected-navigation`.
 
 ### 6.3. Discovery
 
@@ -1116,16 +1281,15 @@ of application composition and feature implementations.
 
 ### 7.1. Infrastructure Overview
 
-| Location         | Responsibility                         | Status      |
-| ---------------- | -------------------------------------- | ----------- |
-| `shared/api`     | Shared HTTP transport                  | Implemented |
-| `shared/hooks`   | General-purpose reusable hooks         | Planned     |
-| `shared/session` | Shared authentication session          | Planned     |
-| `shared/styles`  | Design tokens and global styling       | Implemented |
-| `shared/theme`   | Theme contracts and preference control | Implemented |
-| `shared/types`   | Genuinely shared types                 | Planned     |
-| `shared/ui`      | General-purpose UI components          | Implemented |
-| `shared/utils`   | Feature-independent utilities          | Planned     |
+| Location        | Responsibility                           | Status      |
+| --------------- | ---------------------------------------- | ----------- |
+| `shared/api`    | Shared HTTP transport and CSRF retrieval | Implemented |
+| `shared/hooks`  | General-purpose reusable hooks           | Planned     |
+| `shared/styles` | Design tokens and global styling         | Implemented |
+| `shared/theme`  | Theme contracts and preference control   | Implemented |
+| `shared/types`  | Genuinely shared types                   | Planned     |
+| `shared/ui`     | General-purpose UI components            | Implemented |
+| `shared/utils`  | Feature-independent utilities            | Planned     |
 
 The absence of planned directories from the current source tree does not
 represent an architectural inconsistency.
@@ -1140,6 +1304,7 @@ The implemented infrastructure is maintained in:
 ```text
 src/shared/api/httpClient.ts
 src/shared/api/httpError.ts
+src/shared/api/csrf.ts
 ```
 
 The HTTP client provides reusable request execution and response
@@ -1148,19 +1313,24 @@ interpretation functions.
 The error module provides HTTP, transport, and unexpected response error
 representations.
 
-The HTTP infrastructure has no dependency on React, application composition,
+The CSRF helper explicitly retrieves fresh backend-provided CSRF
+information and constructs native request headers after runtime validation.
+It does not persist CSRF tokens or automatically intercept and replay
+mutations.
+
+These modules have no dependency on React, application composition,
 routing, presentation components, or feature-specific state.
 
-The future shared session infrastructure will provide authentication
-state and related operations across application areas.
+The authentication feature defines the context contract and API operations.
+The application-level AuthProvider coordinates the current identity and
+authentication transitions independently of login and registration page
+presentation.
 
-Session infrastructure must remain independent of login and registration
-page presentation.
+Session lifecycle is shared by consumers through the authentication feature
+contract, not by introducing a separate `shared/session` directory.
 
-Its responsibilities will include coordinating backend session operations,
-current identity, CSRF information, and authentication transitions.
-
-The HTTP client must not independently own this lifecycle.
+The shared HTTP client does not independently own session lifecycle.
+The shared CSRF helper does not interpret authentication state.
 
 The corresponding architectural contracts are defined in Sections 10 and 11.
 
@@ -1316,6 +1486,11 @@ Feature-specific request and response types belong to their corresponding
 features.
 
 The `useTheme()` hook remains colocated with the theme context contract.
+
+The `useAuth()` hook and authentication state types remain colocated with
+the feature-owned authentication context contract. AuthProvider imports
+the contract and authentication API rather than exposing its own private
+state implementation to consumers.
 
 Navigation focus management remains within AppRouter.
 
@@ -1499,6 +1674,11 @@ LoadingIndicator, ErrorState, and EmptyState are additional examples of
 presentation components that receive contextual information without owning
 the asynchronous operations they represent.
 
+LoginPage and AuthControls are additional examples of feature presentation
+that use an application provider for lifecycle orchestration through a
+feature-owned context. They determine form feedback and user interaction
+without owning the underlying authenticated identity.
+
 An ErrorState recovery callback does not establish a retry policy.
 The consumer remains responsible for determining whether and how an
 operation may be repeated.
@@ -1620,6 +1800,22 @@ confirmed operation completion.
 Sensitive authentication inputs require explicit lifecycle handling and
 must not be persisted in browser storage.
 
+The implemented login form keeps username, password, field errors,
+and submission feedback local to LoginPage. It uses accessible native
+Input controls with `username` and `current-password` autocomplete
+purposes and a shared Button for submission.
+
+The form validates presence, focuses the appropriate invalid field,
+preserves the entered username, does not silently normalize submitted
+credentials, and clears the password after submission. It disables
+interactions while an authentication operation is active and delegates
+the operation to AuthProvider.
+
+Contextual authentication errors are presented without exposing raw
+backend or transport exceptions. If the current session is indeterminate,
+the page offers explicit session recovery instead of treating the user as
+necessarily unauthenticated.
+
 The backend registration validation constraints were inspected during
 initial real integration.
 
@@ -1654,10 +1850,20 @@ request lifecycle state on behalf of consuming features.
 React Context may be used for state that genuinely needs to be accessed
 across application areas.
 
-The current implemented shared state responsibility is application theme
-preference.
+The implemented shared state responsibilities are application theme
+preference and authentication session state.
 
-Authentication session state remains planned.
+ThemeProvider owns the theme contract in `shared/theme`. AuthProvider
+owns the lifecycle of the authentication contract declared in
+`features/auth`. These providers remain independent.
+
+The session contract distinguishes confirmed identity, unauthenticated
+state, pending initialization, and an indeterminate session. It also
+represents the active authentication operation independently of identity
+state. Section 11 describes its lifecycle and coordination.
+
+Unlike the non-sensitive theme preference, authentication state is not
+persisted in browser storage.
 
 Context must not become a centralized store for all backend resources.
 
@@ -1705,6 +1911,11 @@ The ThemeProvider derives effective theme from preference and system theme.
 React refs may retain non-rendering values, such as the previous pathname
 used by AppRouter.
 
+AuthProvider uses refs for the current session snapshot, active operation
+controller, and mounted lifecycle. These support synchronous concurrency
+guards and obsolete-result protection while React state remains responsible
+for the rendered authentication state and operation status.
+
 Refs should not replace state when a value affects rendered output.
 
 Shared form controls preserve native references for consumer-controlled
@@ -1747,6 +1958,11 @@ Consuming features remain responsible for:
 
 Cancellation alone does not establish a complete response coordination
 mechanism.
+
+AuthProvider combines native cancellation with current-state checks,
+operation identity, and lifecycle cleanup. An operation must still be
+relevant before it can update application state. The interface's disabled
+controls complement rather than replace provider-level operation guards.
 
 A failed request does not necessarily establish that a backend mutation
 was never processed.
@@ -1868,15 +2084,16 @@ shared HTTP infrastructure.
 External state management or server-state libraries may be reconsidered
 when actual application complexity justifies them.
 
-The initial HTTP integration does not establish a need for an external
-state management or resource caching library.
+The initial HTTP integration and permanent authentication implementation
+do not establish a need for an external state management or resource
+caching library.
 
 ## 10. HTTP Communication Architecture
 
-**Status:** Shared transport implemented and locally validated.
+**Status:** Shared transport, CSRF retrieval, and authentication-specific
+API operations implemented and validated.
 
-Feature-specific API operations and permanent authentication integration
-remain planned.
+Other resource-specific API operations remain planned.
 
 The shared HTTP implementation was introduced during `feature/http-client`
 as the initial infrastructure branch of M03.
@@ -1906,8 +2123,13 @@ flowchart TD
 
 The shared HTTP client and Fetch communication are implemented.
 
-Feature orchestration and feature-specific API operations remain subject
-to their corresponding implementation milestones.
+Authentication orchestration is implemented by AuthProvider. It calls
+the authentication feature API, which uses the shared CSRF helper for
+authentication mutations and the shared HTTP client for individual
+requests.
+
+Other feature orchestration and API operations remain subject to their
+corresponding implementation milestones.
 
 A feature-specific hook is not mandatory for every operation.
 
@@ -1947,6 +2169,11 @@ response handling through this arrangement.
 
 No additional CORS configuration was required for the validated local
 same-origin integration.
+
+The permanent session authentication browser validation used this
+unchanged proxy with both HTTP servers bound to loopback, the corrected
+backend JAR, the `metopa_test` database, and temporary file storage.
+The browser used `http://127.0.0.1:5173` consistently.
 
 #### Production Integration
 
@@ -2012,6 +2239,9 @@ These functions provide focused response handling without introducing a
 general-purpose API service abstraction.
 
 The generic JSON response type does not establish runtime schema validation.
+The authentication identity operation and CSRF helper perform focused
+additional validation of their respective contracts without introducing
+a general-purpose validation library.
 
 #### Request Configuration
 
@@ -2088,7 +2318,12 @@ The shared HTTP client does not implement:
 - Business resource persistence.
 
 These responsibilities must remain with their appropriate consumers or
-future specialized infrastructure.
+specialized infrastructure.
+
+The explicit shared CSRF helper and authentication API coordinate token
+retrieval before applicable authentication mutations. AuthProvider
+coordinates session reconciliation. Neither changes the shared HTTP
+client into an automatic interceptor or global state manager.
 
 ### 10.3. Feature API Operations
 
@@ -2108,6 +2343,21 @@ validation should be introduced where justified.
 
 Backend contracts must be verified before dependent functionality is
 implemented.
+
+The implemented authentication API in `features/auth/api/authApi.ts`
+defines `CurrentUser` and `LoginCredentials` and exposes
+`getCurrentUser()`, `login()`, and `logout()`.
+
+Identity is retrieved as unknown JSON and validated before returning
+the username-only representation. Both login and logout request fresh
+CSRF headers through the shared helper, use the appropriate endpoint
+and body contract, and propagate an optional AbortSignal through
+the operation sequence.
+
+The API layer preserves failures and cancellation. AuthProvider interprets
+their relevance to session state, while LoginPage and AuthControls present
+contextual feedback. The API layer has no React, provider, or routing
+dependency.
 
 An illustrative future discovery operation is:
 
@@ -2132,6 +2382,8 @@ pagination, filtering, or presentation state.
 
 Likewise, authentication, library, reader, creator, and moderation
 operations must remain within their owning architectural responsibilities.
+The authentication implementation establishes this boundary for the
+remaining feature APIs.
 
 ### 10.4. Cancellation and Mutations
 
@@ -2154,6 +2406,14 @@ The consuming feature remains responsible for creating and cancelling
 appropriate AbortController instances.
 
 The client does not maintain a global cancellation registry.
+
+AuthProvider owns its active AbortController and cancels it during cleanup.
+It prevents overlapping authentication operations and rejects obsolete
+results independently of whether cancellation stops the underlying work.
+
+The authentication API forwards the same signal to the CSRF retrieval
+and associated mutation; the provider also coordinates identity
+confirmation within the login operation.
 
 Cancellation of a browser request does not guarantee that backend processing
 has stopped.
@@ -2227,7 +2487,8 @@ Internal backend exception information must not be directly exposed to users.
 
 #### Transport Failure and Backend Unavailability
 
-Real integration confirmed two distinct failure conditions.
+Initial integration against `backend-mvp-v0.1.0` confirmed two distinct
+failure conditions.
 
 When the browser could not establish network communication, the client
 produced `HttpTransportError`.
@@ -2250,14 +2511,25 @@ This distinction must be preserved by consuming features.
 A backend or intermediary failure must not be interpreted automatically as
 session expiration or invalid authentication.
 
+The authentication provider applies this rule to current identity
+retrieval and revalidation. A non-401 identity failure establishes an
+indeterminate state and allows an explicit retry, rather than claiming
+logout or forcing a credential submission.
+
+The later real authentication validation confirmed this recovery path
+when the corrected backend became unavailable and was subsequently
+restarted. No exact intermediary status was recorded during that later
+scenario.
+
 Detailed endpoint contracts, request configuration, authentication flows,
 CSRF behavior, and status handling are maintained in
 [API Integration](./API_INTEGRATION.md).
 
 ## 11. Authentication, Route Access, and Security
 
-**Status:** Backend session contracts manually validated; permanent frontend
-authentication and protected route handling remain planned.
+**Status:** Permanent session authentication implemented and validated.
+Protected route access and administrative authorization-aware navigation
+remain planned.
 
 ### 11.1. Session Ownership
 
@@ -2281,138 +2553,329 @@ Initial real integration confirmed:
 - Successful reauthentication.
 - Logout and subsequent loss of authenticated access.
 
-The cause of the observed spontaneous session loss was not independently
-confirmed.
+The cause of the spontaneous session loss observed during initial HTTP
+integration was not independently confirmed.
 
-It must not be treated as a measured or verified session timeout.
+Subsequent browser validation confirmed session invalidation through
+logout in another tab sharing the same session context, detected after
+returning to the previously authenticated tab.
+
+Neither observation establishes a measured inactivity timeout.
 
 The shared HTTP infrastructure uses same-origin credentials.
 
 It does not manually read, construct, persist, or attach session identifiers.
 
-The observed local session cookie was HttpOnly.
+The session cookie was observed to be HttpOnly during initial local
+integration against the historical backend baseline. The browser and
+backend continue to manage the session cookie.
+
+Frontend identity and operation state are held in React state rather
+than restored from browser storage. Passwords, session identifiers,
+and CSRF tokens are not persisted by the frontend. Startup always
+determines the current identity through the backend.
 
 Production cookie security configuration remains subject to separate
 deployment validation.
 
 ### 11.2. Shared Session State
 
-Shared session infrastructure should distinguish at least:
+The implemented context contract resides in
+`src/features/auth/authContext.ts`.
 
-| State           | Meaning                                            |
-| --------------- | -------------------------------------------------- |
-| Checking        | Authentication state is being determined.          |
-| Authenticated   | A valid authenticated identity has been retrieved. |
-| Unauthenticated | No valid authenticated session is available.       |
-| Error           | Session state could not be determined.             |
+The discriminated `AuthState` representation distinguishes:
+
+| State             | Meaning                                      |
+| ----------------- | -------------------------------------------- |
+| `checking`        | Authentication state is being determined.    |
+| `authenticated`   | A valid current identity has been retrieved. |
+| `unauthenticated` | No valid authenticated session is available. |
+| `error`           | Session state could not be determined.       |
+
+The authenticated state contains the current user representation;
+the error state retains the underlying failure for contextual handling.
+Unauthenticated and checking states do not contain an assumed user.
+
+The backend identity contract contains only the username. The
+authentication state does not invent user identifiers, roles, authorities,
+or trusted authorization claims.
+
+The context separately exposes an `AuthOperation` discriminator:
+
+| Operation     | Meaning                              |
+| ------------- | ------------------------------------ |
+| `idle`        | No interactive operation is active.  |
+| `logging-in`  | Login and identity confirmation.     |
+| `logging-out` | Logout is in progress.               |
+| `refreshing`  | Session revalidation is in progress. |
+
+Separating session state from operation state avoids treating every
+pending operation as a new or lost identity.
+
+The consumer contract exposes:
+
+- `state`: the current authentication state.
+- `operation`: the current authentication operation.
+- `login(credentials)`: request login and establish current identity.
+- `logout()`: request termination of the authenticated session.
+- `refreshSession()`: explicitly reconcile the current session.
+
+The `useAuth()` hook consumes the context and fails explicitly when used
+outside its provider. It does not establish independent fallback session
+state.
+
+AuthProvider in `src/app/providers/AuthProvider.tsx` implements this contract,
+coordinates the authentication API, and publishes state changes. It remains
+mounted across layout navigation and does not require a router.
+
+```mermaid
+flowchart TD
+    Provider["AuthProvider"]
+    Context["Auth Context Contract"]
+    Login["LoginPage"]
+    Controls["AuthControls"]
+    AuthAPI["Authentication API"]
+    CSRF["Shared CSRF Helper"]
+    HTTP["Shared HTTP Client"]
+    Backend["Backend Session"]
+
+    Provider --> Context
+    Login --> Context
+    Controls --> Context
+    Provider --> AuthAPI
+    AuthAPI --> CSRF
+    AuthAPI --> HTTP
+    CSRF --> HTTP
+    HTTP <-->|REST API| Backend
+```
+
+The provider is responsible for coordinating operations and state
+transitions, not for displaying errors or performing navigation.
 
 Unexpected network or server failures must not automatically be interpreted
 as an unauthenticated session.
 
-The checking state prevents premature protected content rendering.
-
-A future session provider will expose shared session capabilities to the
-application and features.
-
-The provider and its supporting infrastructure may consume shared HTTP
-functions to coordinate backend session operations.
-
-The shared HTTP client must remain independent of the provider.
+The public application shell remains available while the session is being
+checked or is indeterminate. Future protected functional interfaces must
+respect these states before displaying sensitive data.
 
 Public discovery and public reading must remain usable when authentication
 is not required.
 
-The ThemeProvider must remain independent of session initialization.
-
-The future session infrastructure will establish:
-
-- Current identity retrieval.
-- Authentication state transitions.
-- Login and logout coordination.
-- Session reconciliation.
-- CSRF retrieval and lifecycle coordination.
-- Cleanup of session-dependent frontend state.
-
-The exact provider composition, public session contract, and request
-coordination strategy remain subject to implementation.
+ThemeProvider remains independent of session initialization.
+The shared HTTP client remains independent of AuthProvider.
 
 ### 11.3. Authentication Lifecycle
 
-Authentication follows the backend contract.
+Authentication follows the backend session contract and the explicit
+ownership boundaries described in Sections 6, 7, and 10.
 
-The principal backend authentication operations have been exercised manually
-using the implemented shared HTTP client.
+#### Session Initialization
 
-Permanent frontend session orchestration remains planned.
+On application startup, AuthProvider begins with the checking state and
+retrieves `GET /api/auth/me` through the authentication API. The response
+is not restored from browser storage.
 
-The intended interaction is:
+A valid username response establishes authentication. An HTTP 401 identity
+response establishes the unauthenticated state. Other HTTP errors,
+transport failures, unexpected response formats, and malformed identity
+data establish an indeterminate state.
+
+```mermaid
+flowchart TD
+    Init["Application Startup"] --> Checking["checking"]
+    Checking --> Identity["GET /api/auth/me"]
+    Identity -->|Valid HTTP 200 identity| Authenticated["authenticated"]
+    Identity -->|HTTP 401| Unauthenticated["unauthenticated"]
+    Identity -->|Other failure| Error["error"]
+    Identity -->|Cancelled or obsolete| Ignore["Do not apply obsolete result"]
+```
+
+The provider cancels outstanding initialization when unmounted or cleaned
+up during StrictMode. It verifies that operation results remain relevant
+before publishing state changes.
+
+Navigation among layouts does not recreate the application provider or
+independently initiate a new initialization request.
+
+#### Login
+
+Login follows the successful sequence:
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Auth as Authentication Feature
-    participant Session as Shared Session
+    participant UI as LoginPage
+    participant Provider as AuthProvider
+    participant API as Authentication API
+    participant CSRF as Shared CSRF Helper
     participant HTTP as Shared HTTP Client
     participant Backend
 
-    User->>Auth: Submit credentials
-    Auth->>Session: Request authentication
-
-    Session->>HTTP: Request CSRF information
-    HTTP->>Backend: GET /api/auth/csrf
-    Backend-->>HTTP: CSRF information
-    HTTP-->>Session: CSRF information
-
-    Session->>HTTP: Submit credentials with CSRF
-    HTTP->>Backend: POST /api/auth/login
-    Backend-->>HTTP: Authentication response
-    HTTP-->>Session: Operation result
-
-    Session->>HTTP: Retrieve updated CSRF information
-    HTTP->>Backend: GET /api/auth/csrf
-    Backend-->>HTTP: CSRF information
-    HTTP-->>Session: CSRF information
-
-    Session->>HTTP: Retrieve current identity
-    HTTP->>Backend: GET /api/auth/me
-    Backend-->>HTTP: Authenticated identity
-    HTTP-->>Session: Current identity
-
-    Session-->>Auth: Updated session state
-    Auth-->>User: Continue authorized navigation
+    User->>UI: Submit credentials
+    UI->>Provider: login(credentials)
+    Provider->>API: login(credentials, signal)
+    API->>CSRF: fetchCsrfHeaders(signal)
+    CSRF->>HTTP: GET /api/auth/csrf
+    HTTP->>Backend: Retrieve CSRF information
+    Backend-->>HTTP: CSRF response
+    HTTP-->>CSRF: JSON
+    CSRF-->>API: Validated dynamic headers
+    API->>HTTP: POST /api/auth/login
+    HTTP->>Backend: Form-encoded credentials and CSRF header
+    Backend-->>HTTP: HTTP 200 empty response and session cookie
+    HTTP-->>API: Successful empty response
+    API-->>Provider: Login request completed
+    Provider->>API: getCurrentUser(signal)
+    API->>HTTP: GET /api/auth/me
+    HTTP->>Backend: Retrieve current identity
+    Backend-->>HTTP: HTTP 200 username
+    HTTP-->>API: JSON
+    API-->>Provider: Validated identity
+    Provider-->>UI: Authenticated state
+    UI-->>User: Navigate to home
 ```
 
-This diagram represents the intended architectural interaction.
+The backend establishes the actual session. The provider does not
+establish the authenticated state solely because the login request
+succeeded; the current identity must also be confirmed.
 
-It does not prescribe that the shared HTTP client independently initiate
-the complete authentication sequence.
+Login is available to an unauthenticated session. An HTTP 401 or HTTP 403
+rejection before identity confirmation does not establish authentication.
+An HTTP 401 during identity confirmation establishes the unauthenticated
+state. Other ambiguous failures require session reconciliation.
 
-The session infrastructure coordinates the operations.
+LoginPage owns form validation, submission feedback, and navigation.
+It redirects to the home route when authentication is confirmed,
+including when an authenticated user visits the login route.
+The provider has no routing dependency.
 
-The HTTP client executes individual requests.
+#### Logout
 
-CSRF information must be refreshed according to the backend authentication
-lifecycle.
+Logout is available to an authenticated session.
+
+The authentication API obtains fresh CSRF headers, submits
+`POST /api/auth/logout`, and requires the successful empty response
+contract.
+
+Confirmed logout clears the authenticated identity and establishes the
+unauthenticated state. AuthControls updates through the shared context.
+
+An HTTP 403 rejection does not establish that logout succeeded; the
+provider preserves authenticated state for that outcome. Other uncertain
+failures establish an indeterminate state requiring reconciliation.
+Failed or ambiguous logout must not be presented as successfully completed.
+
+The current provider does not introduce a generic logout redirect or
+a private-resource cache. Future protected features must invalidate
+session-dependent resource data and coordinate return navigation through
+the appropriate route access boundary.
+
+#### CSRF Ownership
+
+The shared CSRF helper retrieves fresh CSRF information immediately
+before each applicable login or logout mutation. It validates the
+header name and token and returns native Headers.
+
+The authentication API coordinates this prerequisite and the mutation.
+An unsuccessful or cancelled token request prevents mutation submission.
+
+A new CSRF request is not required between successful login and
+the read-only identity confirmation. Fresh CSRF information is obtained
+when the next applicable mutation requires it.
+
+No global CSRF token cache, background refresh timer, automatic status
+rewriting, or blanket CSRF retry policy is introduced.
 
 Explicit validation of obsolete token rejection remains a further
 integration responsibility.
 
-Shared HTTP and session infrastructure must avoid circular dependencies.
+#### Operation Coordination and Cancellation
 
-Confirmed logout clears frontend authenticated identity and relevant
-session-dependent state, prevents continued access to protected interfaces,
-and returns the user to an accessible location.
+AuthProvider keeps React state for the rendered session and operation
+status. Refs track the latest session snapshot, the active
+AbortController, and the mounted lifecycle.
 
-Failed or ambiguous logout must not be reported as successfully completed
-without appropriate confirmation.
+An operation starts only when:
 
-Expired or otherwise invalidated sessions may require renewed authentication.
+- The provider is active.
+- No other authentication operation is active.
+- The current session state permits the requested operation.
 
-Previously requested mutations must not be automatically replayed after
-reauthentication.
+These checks are independent of whether UI controls are disabled.
+They establish a single active authentication operation within each
+provider instance.
 
-Non-sensitive theme preferences remain independent of login, logout, and
-session expiration.
+The provider supplies the same cancellation signal to related API
+requests and verifies operation identity before clearing or updating
+active state. Cleanup aborts outstanding work and prevents obsolete
+initialization or operation results from affecting subsequent state.
+
+A cancelled request does not prove that the backend did not process
+a mutation. Previously requested mutations must not automatically be
+replayed after reauthentication.
+
+#### Explicit Session Revalidation
+
+The context exposes `refreshSession()` for an idle authenticated,
+unauthenticated, or indeterminate session after initialization.
+
+The current representation is retained while the refresh is pending.
+A successful identity response establishes authentication, HTTP 401
+establishes the unauthenticated state, and other unexpected outcomes
+establish the error state.
+
+The provider supports a later explicit refresh after a failure.
+LoginPage and AuthControls display contextual recovery feedback;
+they supply a retry action to recheck the backend session rather than
+automatically replaying a failed login or logout.
+
+Header error recovery is suppressed on the login route when LoginPage
+already presents the recovery interface, avoiding redundant actions.
+
+#### Revalidation on Document Visibility
+
+The provider registers a document `visibilitychange` listener and
+removes it during cleanup.
+
+Automatic revalidation is restricted to an authenticated session with
+no active authentication operation when the document becomes visible.
+
+The listener does not initiate an additional request on initialization,
+for a hidden document, or when the state is checking, unauthenticated,
+or indeterminate. It does not overlap a pending login, logout, or
+refresh.
+
+The implementation does not introduce periodic polling, independent focus
+listeners, cross-tab messaging, or instant synchronization among browser
+tabs.
+
+The observed cross-tab logout scenario establishes that a previously
+authenticated tab can detect invalidation when it becomes visible
+and revalidates successfully. It does not guarantee immediate detection
+of every backend session change while the tab remains visible.
+
+Session requests may contribute to server-side session activity;
+the exact expiration behavior remains a backend and deployment
+responsibility.
+
+#### Authentication State Transition Summary
+
+| Event or Result                          | State or Outcome                              |
+| ---------------------------------------- | --------------------------------------------- |
+| Application startup                      | Checking, then reconcile current identity.    |
+| Valid identity response                  | Authenticated with validated username.        |
+| Identity returns HTTP 401                | Unauthenticated.                              |
+| Identity returns HTTP 403, 5xx, or fails | Error; allow explicit revalidation.           |
+| Login rejected with HTTP 401 or HTTP 403 | Unauthenticated before identity confirmation. |
+| Login and identity confirmation succeed  | Authenticated.                                |
+| Logout succeeds                          | Unauthenticated.                              |
+| Logout rejected with HTTP 403            | Preserve authenticated state.                 |
+| Ambiguous authentication failure         | Reconcile rather than assume success.         |
+| Cancelled or obsolete initialization     | Do not publish obsolete state.                |
+
+Non-sensitive theme preference remains independent of login, logout,
+revalidation, and session expiration.
 
 ### 11.4. Route Access
 
@@ -2452,12 +2915,16 @@ An appropriate authorization representation must be evaluated during
 Usernames, email addresses, client-side flags, or management layout context
 must not establish administrative access.
 
-The current route representations contain placeholders only.
+The existing login route now renders the functional LoginPage, which
+redirects an already-authenticated user to the home route.
 
-Authentication guards and authorization checks have not yet been implemented.
+The remaining protected route representations are placeholders.
+General authentication guards and authorization-aware navigation
+have not yet been implemented.
 
-These placeholders do not retrieve private resources or execute protected
-business operations.
+The placeholders do not retrieve private resources or execute protected
+business operations. Main and Management headers reflect session state
+without treating the presence or absence of a control as authorization.
 
 Protected functional pages must not become operational before corresponding
 authentication and authorization integration is established.
@@ -2513,16 +2980,26 @@ The development proxy is also not an authorization boundary.
 Production session cookie configuration must evaluate HTTPS, Secure,
 SameSite, and appropriate session expiration behavior.
 
+The current implementation does not store user credentials, session
+identifiers, or CSRF tokens in local or session storage. The session
+provider is a UI representation of backend-owned state, not a new
+authentication authority.
+
+Authentication failures are interpreted contextually; HTTP 403 and
+transport failures do not unconditionally clear the current identity.
+The backend API remains the enforcement boundary for protected operations.
+
 Dependency security, backend authorization, deployment configuration, and
 safe resource access remain distinct responsibilities.
 
 Frontend architecture alone cannot guarantee the security of the complete
 system.
 
-### 11.6. Known Backend Security Response Inconsistency
+### 11.6. Backend Security Response Correction
 
-The initial real backend integration identified an inconsistency in the
-response to login requests without valid CSRF information.
+The initial real backend integration against `backend-mvp-v0.1.0`
+identified an inconsistency in the response to login requests without
+valid CSRF information.
 
 Spring Security DEBUG logs confirmed that the CSRF filter rejected the
 request and the access-denied handler determined an HTTP 403 response.
@@ -2536,39 +3013,34 @@ The behavior was reproduced directly against the backend and through the
 frontend development proxy.
 
 The investigated request was rejected by CSRF protection.
-
 No CSRF bypass was identified in that scenario.
 
-The identified defect concerns preservation of the original HTTP status
-and accurate security error representation.
+The identified defect concerned preservation of the original HTTP status
+and accurate security error representation. It was a backend contract
+responsibility rather than a defect in the shared HTTP transport.
 
-This is a backend contract responsibility rather than a defect in the
-shared HTTP transport.
+The independent backend branch `fix/security-error-responses` was
+completed on December 15, 2026, through backend PR #41, merge commit
+`2c9134e`.
 
-The frontend must preserve the actual HTTP response received and must not
-introduce a status translation workaround.
+The correction was validated through 504 passing backend tests, pre-
+and post-merge CI, and real HTTP requests against the executable JAR.
+It preserves CSRF, session authentication, and existing authorization
+rules while correcting the distinction between HTTP 401 and HTTP 403.
 
-A separate backend correction is proposed:
+The published `backend-mvp-v0.1.1` tag is the current frontend integration
+reference. The original backend MVP tag remains unchanged as a historical
+reference.
 
-```text
-fix/security-error-responses
-```
+The frontend preserves actual HTTP responses without introducing a status
+translation workaround.
 
-The preferred correction order is before implementation of permanent
-frontend session authentication behavior.
+The authentication provider interprets HTTP 401 and HTTP 403 according to
+the operation that produced them. The transport layer neither redirects
+nor automatically changes session state.
 
-The backend correction must preserve existing authentication,
-authorization, and CSRF protection.
-
-It should include appropriate regression testing and validation through a
-real HTTP server.
-
-The original backend MVP tag must remain unchanged.
-
-Detailed diagnostic evidence and the proposed contract correction are
-maintained in [API Integration](./API_INTEGRATION.md).
-
-The correction has not yet been implemented.
+Detailed historical diagnostics and corrected contracts are maintained
+in [API Integration](./API_INTEGRATION.md).
 
 ## 12. Reader Architecture
 
@@ -2967,6 +3439,14 @@ conventions belong to the [Design System](./DESIGN_SYSTEM.md).
 The shared HTTP implementation introduces no visual tokens, component
 styles, or changes to the styling architecture.
 
+LoginPage and AuthControls introduce their own colocated CSS Modules.
+They consume the existing semantic and structural tokens, shared form
+controls, and feedback components rather than creating a separate design
+system or global authentication stylesheet.
+
+The authentication page constrains form width and uses shared spacing.
+Header controls support wrapping and long username presentation.
+
 ### 15.2. Document Theme Integration
 
 The root document's `data-theme` attribute represents the effective
@@ -3163,6 +3643,16 @@ contextual error handling.
 
 They must not be coupled directly to visual presentation components.
 
+LoginPage and AuthControls distinguish initial session checking,
+authentication operation progress, confirmed identity, unauthenticated
+interaction, and indeterminate session feedback. They allow explicit
+revalidation rather than assuming that a server failure represents logout.
+
+A failed logout with preserved authenticated state is presented as an
+operation failure. The user may explicitly retry where appropriate.
+Session recovery is represented separately from invalid credential
+feedback.
+
 Confirmation and specialized unavailable-content or access-related
 interfaces remain subject to functional implementation requirements.
 
@@ -3185,9 +3675,9 @@ a React rendering error boundary.
 The unknown route fallback does not replace resource-specific or rendering
 error handling.
 
-The explicit error produced by `useTheme()` outside its provider represents
-invalid application composition rather than an ordinary recoverable resource
-failure.
+The explicit errors produced by `useTheme()` or `useAuth()` outside
+their corresponding providers represent invalid application composition
+rather than ordinary recoverable resource failures.
 
 Invalid HTTP request configuration also remains distinct from ordinary
 backend resource errors.
@@ -3250,15 +3740,36 @@ src/shared/api/httpRequestOptions.test.ts
 The HTTP tests remain within the owning infrastructure directory rather
 than introducing a separate application-wide HTTP test area.
 
+The CSRF helper adds `src/shared/api/csrf.test.ts`, and the authentication
+feature API has its own colocated `authApi.test.ts`.
+
+AuthProvider tests are colocated in `app/providers` and split by behavior:
+
+- `AuthProvider.test.tsx`: context and initialization lifecycle.
+- `AuthProvider.operations.test.tsx`: login and logout coordination.
+- `AuthProvider.refresh.test.tsx`: explicit revalidation.
+- `AuthProvider.visibility.test.tsx`: automatic visibility revalidation.
+
+LoginPage and AuthControls each have a colocated component test file.
+Focused rendering tests use the reusable `src/test/AuthContextFixture.tsx`
+when controlled session state is more appropriate than the real provider.
+
+The fixture supplies context state and operation behavior explicitly and
+does not establish a real backend session.
+
 ### 16.2. Unit and Component Testing
 
 Pure logic should remain independently testable when practical.
 
 Relevant implemented examples include HTTP request path handling,
-request configuration, response interpretation, and error normalization.
+request configuration, response interpretation, error normalization,
+CSRF response validation, and current identity validation.
+
+Authentication form tests exercise input validation, pending interactions,
+contextual errors, recovery controls, and confirmed identity navigation.
 
 Future examples include reader navigation, page ordering, URL state
-handling, and feature-specific form validation.
+handling, and other feature-specific form validation.
 
 Component tests prioritize observable behavior, semantic rendering,
 accessible controls, user interaction, and contextual state.
@@ -3296,27 +3807,32 @@ location independently of actual browser history.
 flowchart TD
     Test["Routing Integration Test"]
     Provider["ThemeProvider"]
+    Session["Controlled AuthContextFixture"]
     MemoryRouter["MemoryRouter"]
     Router["AppRouter"]
     Layout["Matched Layout"]
     Content["Matched Route Content"]
 
     Test --> Provider
-    Provider --> MemoryRouter
+    Provider --> Session
+    Session --> MemoryRouter
     MemoryRouter --> Router
     Router --> Layout
     Layout --> Content
 ```
 
-Tests rendering AppRouter directly must provide the required router and
-theme contexts.
+Tests rendering AppRouter directly provide the required router, theme,
+and authentication contexts. A controlled AuthContextFixture keeps
+focused layout and route tests independent of network communication.
 
 Tests rendering App should not unnecessarily introduce another provider
-or router around its existing composition.
+or router around its existing composition. Application-level tests
+exercise the real authentication provider and shared HTTP client using
+controlled Fetch behavior.
 
-Future session-aware routing tests must provide the appropriate session
-contract without unnecessarily coupling all route tests to real network
-communication.
+Session-aware tests cover the login route, shared authentication controls,
+preserved theme and session lifecycle across layout navigation, and
+logout behavior. Protected-route tests remain a future responsibility.
 
 ### 16.4. Theme Infrastructure Testing
 
@@ -3377,7 +3893,7 @@ The HTTP client tests establish isolated transport behavior.
 They do not independently establish real browser cookie handling,
 network behavior, proxy behavior, or backend endpoint correctness.
 
-#### Future Feature Integration Tests
+#### Feature Integration Tests
 
 Feature API operations should be tested using controlled request and
 response scenarios.
@@ -3389,6 +3905,19 @@ Existing HTTP client tests establish common transport behavior.
 
 Feature tests should not unnecessarily duplicate the entire shared HTTP
 test suite.
+
+The implemented authentication feature API tests exercise the actual
+shared HTTP client and CSRF helper using controlled Fetch responses.
+
+Provider tests exercise the context contract and controlled API outcomes,
+including initialization, operation ordering, cancellation, obsolete
+StrictMode results, HTTP 401 and 403 interpretation, recovery,
+and visibility-listener lifecycle.
+
+Component tests exercise the login form and authentication controls
+with controlled context values. Application-level integration tests
+use the real provider with controlled Fetch behavior to verify that
+composition and navigation preserve the intended session state.
 
 Additional request interception infrastructure should only be introduced
 when testing complexity justifies it.
@@ -3425,8 +3954,13 @@ reference `dd04184`, passed 146 automated tests across 16 test files.
 
 All previously established automated tests remained passing.
 
+The session authentication implementation subsequently passed 267
+automated tests across 24 test files, an increase of 121 tests and
+eight test files over the HTTP client baseline.
+
 The existing test configuration, shared setup, coverage exclusions, and
-test isolation strategy remain unchanged.
+test isolation strategy remain unchanged. The new authentication context
+fixture supports focused tests without changing production composition.
 
 The development proxy was added to the existing Vite configuration without
 introducing a separate testing framework.
@@ -3514,20 +4048,61 @@ Its existence does not establish a reproducible automated test fixture.
 Temporary backend security DEBUG logging was enabled through runtime
 arguments and removed when the backend process was stopped.
 
+#### Real Session Authentication Integration
+
+Operational validation against `backend-mvp-v0.1.1` was performed on
+December 18–20, 2026, using the backend executable JAR, PostgreSQL
+through Docker Compose, the `metopa_test` database, temporary backend
+file storage, the Vite proxy, and the actual frontend browser interface.
+
+The frontend implementation reference was `078cd5e`.
+
+The validation confirmed:
+
+- Successful anonymous identity and CSRF requests through the proxy.
+- Invalid-credential feedback from the login form.
+- Login with backend-provided CSRF information and subsequent identity
+  confirmation.
+- Session-aware username and logout presentation.
+- Preserved session state across navigation and successful session
+  retrieval after reload.
+- Confirmed logout and subsequent unauthenticated identity response.
+- No periodic identity polling during unchanged visible-tab operation.
+- Detection of logout in another same-session tab when returning to
+  the previously authenticated tab.
+- Indeterminate session feedback when the backend became unavailable.
+- Explicit recovery and renewed authentication after backend restart,
+  without requiring a frontend page reload.
+
+No frontend implementation or backend code change was required during
+this operational validation.
+
+The corrected backend reference was verified against the published
+tag. The JAR was built for operational integration without rerunning
+the already validated backend test suite.
+
+A disposable local test account was created through the backend
+registration API. The existing test database was not treated as a
+deterministic automated E2E fixture.
+
+Detailed setup and observed HTTP results are maintained in
+[API Integration](./API_INTEGRATION.md).
+
 #### Validation Scope
 
-The shared UI components and HTTP client are not yet consumed by permanent
-functional application screens.
+The implemented authentication feature now consumes the shared UI
+components and HTTP infrastructure through permanent application
+composition and the login route.
 
 The current validation does not establish:
 
-- Complete frontend authentication implementation.
+- A functional frontend account registration interface.
 - Protected navigation behavior.
 - Automated browser end-to-end coverage.
 - Real integration of every backend endpoint.
 - Comprehensive administrative authorization validation.
 - Exhaustive CSRF token invalidation behavior.
-- Complete session expiration behavior.
+- Exact inactivity timeout behavior or immediate cross-tab synchronization.
 - Real multipart upload transmission.
 - Complete binary resource integration.
 - Production deployment behavior.
@@ -3584,16 +4159,25 @@ representations, and cancellation mechanisms.
 No additional HTTP client, state management, styling, animation, or
 component library runtime has been introduced.
 
-The production build reports unchanged asset sizes and filenames relative
-to the preceding visual foundation baseline.
+The HTTP client branch reported unchanged asset sizes and filenames
+relative to the preceding visual foundation baseline because the new
+shared HTTP client was not yet consumed by functional production screens.
 
-The six shared UI components and the shared HTTP client are not yet
-consumed by the production application tree.
+The session authentication implementation now consumes the shared HTTP
+client and appropriate Shared UI components from the production tree.
 
-The unchanged production bundle therefore does not establish that their
-future functional integration will have no runtime or bundle cost.
+The validated production build increased from 106 to 122 transformed
+modules. JavaScript increased from 263.75 kB to 275.95 kB
+(83.47 kB to 87.05 kB gzip), and CSS increased from 5.82 kB to
+9.40 kB (1.48 kB to 1.97 kB gzip).
 
-Their effective impact should be evaluated when consumers are introduced.
+No new dependencies were introduced. These local build measurements
+represent bundle growth, not runtime performance benchmarks.
+
+The authentication provider avoids duplicate initialization caused solely
+by route navigation, prevents overlapping session operations, and limits
+automatic revalidation to authenticated idle sessions when the tab
+becomes visible. It does not introduce background polling.
 
 The initial real integration did not establish a controlled performance
 benchmark.
@@ -3692,17 +4276,23 @@ shared components.
 
 For example, ErrorState imports Button through its component directory.
 
-The shared HTTP infrastructure follows direct module imports and
+The shared API infrastructure follows direct module imports and
 responsibility-based test colocation.
 
 ```text
 shared/api/
+├── csrf.ts
+├── csrf.test.ts
 ├── httpClient.ts
 ├── httpClient.test.ts
 ├── httpError.ts
 ├── httpError.test.ts
 └── httpRequestOptions.test.ts
 ```
+
+The authentication API and context follow the same direct import
+conventions within the owning feature. AuthProvider tests are separated
+by initialization, mutation, refresh, and visibility behavior.
 
 Focused test files may be separated according to distinct behavioral
 responsibilities without requiring additional production modules.
@@ -3723,46 +4313,51 @@ appropriately exercises its observable behavior.
 The following table summarizes the approved architectural direction and
 its current implementation status.
 
-| Responsibility       | Selected Approach                             | Status      |
-| -------------------- | --------------------------------------------- | ----------- |
-| Repository structure | Independent frontend and backend              | Established |
-| Rendering            | Client-side rendered SPA                      | Established |
-| Architecture         | Simplified feature-based organization         | Partial     |
-| Composition          | Explicit application root and providers       | Established |
-| Routing              | Declarative React Router                      | Established |
-| Layouts              | Main, Reader, and Management                  | Established |
-| State management     | Local state, Context, URL state               | Partial     |
-| Styling              | Native CSS and CSS Modules                    | Established |
-| Design tokens        | CSS Custom Properties                         | Established |
-| Theme management     | Application provider and shared context       | Established |
-| Theme subscription   | Native media query and `useSyncExternalStore` | Established |
-| Theme persistence    | Non-sensitive local storage                   | Established |
-| Shared UI            | Incremental application-owned components      | Established |
-| Form controls        | Native controls with typed properties         | Established |
-| Interface states     | Reusable loading, error, and empty states     | Established |
-| Component reuse      | Focused composition and shared CSS Modules    | Established |
-| HTTP communication   | Native Fetch API                              | Implemented |
-| HTTP ownership       | Shared transport and feature operations       | Partial     |
-| API paths            | Relative paths within `/api/`                 | Implemented |
-| Local integration    | Vite development proxy                        | Implemented |
-| Request credentials  | Same-origin browser credentials               | Implemented |
-| Redirect policy      | Reject unexpected redirects                   | Implemented |
-| Request formats      | JSON and native Fetch request bodies          | Implemented |
-| Response contracts   | Native, JSON, and empty responses             | Implemented |
-| HTTP errors          | Focused shared error representations          | Implemented |
-| Cancellation         | Native AbortSignal                            | Implemented |
-| CSRF headers         | Dynamic backend-provided header support       | Implemented |
-| CSRF lifecycle       | Shared session coordination                   | Planned     |
-| Backend connectivity | Real local backend integration                | Validated   |
-| Authentication model | Existing backend HTTP session                 | Validated   |
-| Session management   | Shared frontend session infrastructure        | Planned     |
-| Route protection     | Application-level access handling             | Planned     |
-| Reader behavior      | Separate presentation, navigation, progress   | Planned     |
-| Creator preview      | Shared reader with protected content          | Planned     |
-| Automated testing    | Colocated unit and component tests            | Established |
-| HTTP testing         | Controlled Fetch request and response tests   | Implemented |
-| End-to-end testing   | Separate Playwright infrastructure            | Planned     |
-| Boundary enforcement | Import conventions and review                 | Established |
+| Responsibility       | Selected Approach                               | Status      |
+| -------------------- | ----------------------------------------------- | ----------- |
+| Repository structure | Independent frontend and backend                | Established |
+| Rendering            | Client-side rendered SPA                        | Established |
+| Architecture         | Simplified feature-based organization           | Partial     |
+| Composition          | Explicit application root and providers         | Established |
+| Routing              | Declarative React Router                        | Established |
+| Layouts              | Main, Reader, and Management                    | Established |
+| State management     | Local state, Context, URL state                 | Partial     |
+| Styling              | Native CSS and CSS Modules                      | Established |
+| Design tokens        | CSS Custom Properties                           | Established |
+| Theme management     | Application provider and shared context         | Established |
+| Theme subscription   | Native media query and `useSyncExternalStore`   | Established |
+| Theme persistence    | Non-sensitive local storage                     | Established |
+| Shared UI            | Incremental application-owned components        | Established |
+| Form controls        | Native controls with typed properties           | Established |
+| Interface states     | Reusable loading, error, and empty states       | Established |
+| Component reuse      | Focused composition and shared CSS Modules      | Established |
+| HTTP communication   | Native Fetch API                                | Implemented |
+| HTTP ownership       | Shared transport and feature operations         | Partial     |
+| API paths            | Relative paths within `/api/`                   | Implemented |
+| Local integration    | Vite development proxy                          | Implemented |
+| Request credentials  | Same-origin browser credentials                 | Implemented |
+| Redirect policy      | Reject unexpected redirects                     | Implemented |
+| Request formats      | JSON and native Fetch request bodies            | Implemented |
+| Response contracts   | Native, JSON, and empty responses               | Implemented |
+| HTTP errors          | Focused shared error representations            | Implemented |
+| Cancellation         | Native AbortSignal                              | Implemented |
+| CSRF headers         | Dynamic backend-provided header support         | Implemented |
+| CSRF lifecycle       | Fresh token per applicable mutation             | Implemented |
+| Backend connectivity | Real local backend integration                  | Validated   |
+| Authentication model | Existing backend HTTP session                   | Validated   |
+| Session management   | Application AuthProvider and feature context    | Implemented |
+| Authentication API   | Feature-owned operations and runtime validation | Implemented |
+| Login and logout UI  | LoginPage and shared layout AuthControls        | Implemented |
+| Session coordination | Active controller and state-aware guards        | Implemented |
+| Session revalidation | Explicit retry and visible authenticated tab    | Implemented |
+| Account registration | Dedicated future authentication interaction     | Planned     |
+| Route protection     | Application-level access handling               | Planned     |
+| Reader behavior      | Separate presentation, navigation, progress     | Planned     |
+| Creator preview      | Shared reader with protected content            | Planned     |
+| Automated testing    | Colocated unit and component tests              | Established |
+| HTTP testing         | Controlled Fetch request and response tests     | Implemented |
+| End-to-end testing   | Separate Playwright infrastructure              | Planned     |
+| Boundary enforcement | Import conventions and review                   | Established |
 
 An established or implemented decision does not imply completion of every
 associated functional capability or protected integration responsibility.
@@ -3770,32 +4365,30 @@ associated functional capability or protected integration responsibility.
 The established Reader Layout does not imply that functional reading
 behavior has been implemented.
 
-Similarly, the established shared UI components do not imply that
-authentication forms, public discovery, or other functional interfaces
-are operational.
+The shared UI components and shared HTTP client are now consumed by the
+implemented session authentication capability. Their availability does
+not imply that registration, public discovery, protected routes, or
+other functional interfaces are already operational.
 
-The implemented shared HTTP client does not establish permanent
-feature-specific API operations or frontend session orchestration.
+The original HTTP client implementation has been integrated through
+frontend PR #9. The backend security correction has been integrated
+through backend PR #41 and establishes the current
+`backend-mvp-v0.1.1` integration reference.
 
-The validated backend authentication model represents real backend
-contract verification rather than a completed frontend authentication
-feature.
-
-The HTTP client implementation is locally validated.
-
-Documentation closure, protected pull request integration, and post-merge
-validation remain pending for the current branch.
+The session authentication implementation has passed local automated
+and operational validation. Documentation closure, protected frontend
+pull request integration, and post-merge validation remain pending
+for `feature/session-authentication`.
 
 ### 18.2. Deferred Decisions
 
 The current foundation does not require final implementation decisions for:
 
-- Session provider composition.
-- Shared session public contracts.
-- CSRF token lifecycle coordination.
 - Administrative identity or authorization representation.
-- Runtime API response validation.
-- Feature-level request coordination.
+- General-purpose runtime API response validation for future features.
+- Resource-specific request coordination beyond authentication.
+- Exact inactivity timeout and additional cross-tab session synchronization
+  requirements.
 - General-purpose dialog and confirmation infrastructure.
 - Additional form control abstractions.
 - Additional shared UI variants and components.
@@ -3816,8 +4409,14 @@ observed limitations justify them.
 Deferring an implementation decision does not remove approved functional
 or architectural requirements.
 
-The shared HTTP client implementation itself is no longer a deferred
-architectural decision.
+The shared HTTP client, authentication provider composition, feature-owned
+context contract, and on-demand CSRF integration are no longer deferred
+architectural decisions.
+
+Runtime validation of current identity and CSRF response fields is
+implemented without a general-purpose schema library. Authentication
+operation coordination is implemented without an additional state
+management dependency.
 
 Future changes to the infrastructure must be justified by actual
 consuming requirements or identified defects.
@@ -3833,6 +4432,10 @@ Avoid the following patterns:
 - Shared infrastructure importing application or feature implementations.
 - Circular feature dependencies and access to private feature internals.
 - Competing authentication, theme, or backend resource state.
+- Persisting authentication credentials or session state in browser storage.
+- Polling the current identity without a demonstrated requirement.
+- Treating every HTTP 403 as an expired session.
+- Treating layout navigation as a reason to reinitialize session state.
 - Global authentication redirects embedded in transport functions.
 - Global session invalidation triggered by every HTTP error.
 - Automatically treating network failures as logout.
@@ -3894,46 +4497,52 @@ M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
 M03 — HTTP and Authentication is currently in progress.
 
-The current development branch is:
+The HTTP client branch established shared HTTP communication using native
+Fetch and verified backend API contracts. It was integrated by frontend
+PR #9 on December 12, 2026, merge commit `28a8fba`.
+
+The initial integration identified a backend security response inconsistency.
+The independent backend branch `fix/security-error-responses` corrected
+that defect and was integrated through backend PR #41 on December 15,
+2026, merge commit `2c9134e`.
+
+The resulting published reference is `backend-mvp-v0.1.1`. The original
+backend MVP tag was preserved.
+
+The current frontend development branch is:
 
 ```text
-feature/http-client
+feature/session-authentication
 ```
 
-The branch establishes shared HTTP communication using native Fetch and
-verified backend API contracts.
+The branch establishes the first functional feature integration,
+including the shared CSRF helper, authentication API, feature-owned
+session context, application-level provider, login page, session-aware
+controls, explicit session recovery, and authenticated-tab visibility
+revalidation.
 
-Its implementation and initial real backend integration are locally validated.
+The implementation preserves the existing shared transport, theme,
+shared UI, and dependency boundaries. No additional production
+or development dependencies were introduced.
 
-The HTTP infrastructure preserves separation between transport behavior,
-feature operations, interface presentation, and authentication state.
+The implementation was validated through 267 automated tests,
+the production build, and real browser integration against the
+corrected backend reference.
 
-No additional dependencies were introduced.
+Documentation closure and protected frontend integration remain pending.
 
-The initial integration identified a backend security response inconsistency
-requiring an independent correction.
+After the current branch is integrated, the remaining planned M03
+frontend branches are:
 
-The proposed backend branch is:
-
-```text
-fix/security-error-responses
-```
-
-The preferred implementation order is to complete the HTTP client branch,
-perform the separate backend correction, establish the updated integration
-reference, and continue with frontend session authentication.
-
-The remaining planned M03 frontend branches are:
-
-| Branch                           | Architectural Responsibility        |
-| -------------------------------- | ----------------------------------- |
-| `feature/session-authentication` | Shared session lifecycle            |
-| `feature/user-registration`      | Registration feature integration    |
-| `feature/protected-navigation`   | Session-aware navigation and access |
-| `ci/e2e-foundation`              | Browser-based E2E infrastructure    |
+| Branch                         | Architectural Responsibility        |
+| ------------------------------ | ----------------------------------- |
+| `feature/user-registration`    | Registration feature integration    |
+| `feature/protected-navigation` | Session-aware navigation and access |
+| `ci/e2e-foundation`            | Browser-based E2E infrastructure    |
 
 These responsibilities will be introduced incrementally without
-unnecessarily modifying the established shared transport architecture.
+unnecessarily modifying the established shared transport and session
+architecture.
 
 Subsequent milestones will introduce discovery, reading, library,
 creator management, publication, moderation, and MVP stabilization.

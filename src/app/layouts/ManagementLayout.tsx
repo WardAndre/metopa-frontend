@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useMatch } from 'react-router'
+import AuthControls from '../../features/auth/components/AuthControls'
 import ThemeSelector from '../../shared/theme/ThemeSelector'
 import SkipLink from './SkipLink'
 import styles from './ManagementLayout.module.css'
@@ -20,6 +21,8 @@ export default function ManagementLayout({ section }: ManagementLayoutProps) {
         <span className={styles.brand}>Metopa</span>
 
         <Link to="/">Voltar ao início</Link>
+
+        <AuthControls />
 
         <ThemeSelector />
       </header>

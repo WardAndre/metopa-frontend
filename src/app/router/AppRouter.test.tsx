@@ -4,13 +4,23 @@ import { Link, MemoryRouter, useLocation } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import ThemeProvider from '../providers/ThemeProvider'
 import AppRouter from './AppRouter'
+import type { ReactNode } from 'react'
+import AuthContextFixture from '../../test/AuthContextFixture'
+
+function RouterProviders({ children }: { children: ReactNode }) {
+  return (
+    <ThemeProvider>
+      <AuthContextFixture>{children}</AuthContextFixture>
+    </ThemeProvider>
+  )
+}
 
 function renderRouter(initialPath: string) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AppRouter />
     </MemoryRouter>,
-    { wrapper: ThemeProvider },
+    { wrapper: RouterProviders },
   )
 }
 
@@ -265,7 +275,7 @@ describe('AppRouter', () => {
           <SearchParametersProbe />
           <AppRouter />
         </MemoryRouter>,
-        { wrapper: ThemeProvider },
+        { wrapper: RouterProviders },
       )
 
       const link = screen.getByRole('link', {
@@ -307,6 +317,22 @@ describe('AppRouter', () => {
 
       expect(screen.getByRole('main')).toHaveFocus()
       expect(document.title).toBe('Metopa')
+    })
+
+    it('renders the functional login form within the main layout', () => {
+      renderRouter('/login')
+
+      const main = screen.getByRole('main')
+
+      expect(within(main).getByRole('form', { name: 'Entrar' })).toBeInTheDocument()
+
+      expect(within(main).getByRole('textbox', { name: 'Nome de usuário' })).toBeInTheDocument()
+
+      expect(within(main).getByLabelText(/^Senha/)).toBeInTheDocument()
+
+      expect(within(main).getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+
+      expect(document.title).toBe('Entrar | Metopa')
     })
   })
 })

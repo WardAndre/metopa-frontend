@@ -1,13 +1,16 @@
 import { BrowserRouter } from 'react-router'
+import AuthProvider from './providers/AuthProvider'
 import ThemeProvider from './providers/ThemeProvider'
 import AppRouter from './router/AppRouter'
 
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <AppRouter />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
   )
 }

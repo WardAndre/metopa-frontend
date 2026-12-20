@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import AuthControls from '../../features/auth/components/AuthControls'
 import ThemeSelector from '../../shared/theme/ThemeSelector'
 import SkipLink from './SkipLink'
 import styles from './MainLayout.module.css'
@@ -19,8 +20,8 @@ export default function MainLayout() {
           </NavLink>
           <NavLink to="/library">Biblioteca</NavLink>
           <NavLink to="/studio">Studio</NavLink>
-          <NavLink to="/login">Entrar</NavLink>
-          <NavLink to="/register">Cadastrar</NavLink>
+
+          <AuthControls showRegistration />
         </nav>
 
         <ThemeSelector />
