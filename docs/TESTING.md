@@ -76,74 +76,103 @@ M02 — Visual Foundation and Navigation was completed on December 9, 2026.
 
 Development is currently progressing through M03 — HTTP and Authentication.
 
-| Branch                      | Status                                          |
-| --------------------------- | ----------------------------------------------- |
-| `feature/application-shell` | Completed and integrated — PR #6                |
-| `feature/design-tokens`     | Completed and integrated — PR #7                |
-| `feature/shared-ui`         | Completed and integrated — PR #8                |
-| `feature/http-client`       | Implementation validated; documentation closure |
+| Branch                           | Status                                          |
+| -------------------------------- | ----------------------------------------------- |
+| `feature/application-shell`      | Completed and integrated — PR #6                |
+| `feature/design-tokens`          | Completed and integrated — PR #7                |
+| `feature/shared-ui`              | Completed and integrated — PR #8                |
+| `feature/http-client`            | Completed and integrated — PR #9                |
+| `feature/session-authentication` | Implementation validated; documentation closure |
 
-The integrated M02 branches established the following merge references:
+The integrated frontend branches established the following merge references:
 
 | Pull Request           | Merge Commit |
 | ---------------------- | ------------ |
 | #6 — Application Shell | `3fa7fa5`    |
 | #7 — Design Tokens     | `f8ee835`    |
 | #8 — Shared UI         | `a76394f`    |
+| #9 — HTTP Client       | `28a8fba`    |
 
 The Shared UI branch was integrated on December 9, 2026.
+The HTTP Client branch was integrated on December 12, 2026.
 
 Required pull request validation and post-merge continuous integration
-completed successfully.
+completed successfully for the integrated M02 branches. The HTTP
+Client branch completed protected integration with successful checks.
 
-The latest validated HTTP client code reference is:
+The latest validated session authentication code reference is:
 
 ```text
-dd04184 feat: support HTTP request formats and cancellation
+078cd5e feat: revalidate authenticated sessions on tab visibility changes
 ```
 
-The consolidated local HTTP client validation completed successfully
-on December 11, 2026.
+The consolidated local authentication validation completed successfully
+on December 20, 2026, following real backend integration.
 
 The current automated suite contains:
 
 | Scope                                         | Test Files | Passing Tests |
 | --------------------------------------------- | ---------: | ------------: |
-| Application composition, layouts, and routing |          5 |            34 |
+| Application composition, layouts, and routing |          5 |            40 |
 | Theme infrastructure                          |          2 |            21 |
 | Shared UI                                     |          6 |            39 |
-| Shared HTTP infrastructure                    |          3 |            52 |
-| **Total**                                     |     **16** |       **146** |
+| Shared HTTP and CSRF infrastructure           |          4 |            69 |
+| Authentication API                            |          1 |            20 |
+| Authentication provider                       |          4 |            54 |
+| Authentication feature presentation           |          2 |            24 |
+| **Total**                                     |     **24** |       **267** |
 
-All 94 previously established automated tests remain passing.
+The preceding HTTP Client baseline contained 146 tests across 16
+test files. The session authentication implementation adds 121 tests
+across eight new files and extensions to existing application,
+routing, and layout suites.
 
-The six initial shared UI component implementation files and both shared
-HTTP implementation files achieved 100% coverage across the four
-reported V8 metrics.
+The six initial shared UI files and three shared API implementation
+files continue to report 100% coverage across all four V8 metrics.
+The authentication API and context also report complete coverage.
 
-Initial real backend integration was performed on December 10–11, 2026,
-against backend reference:
+Initial real backend integration was performed on December 10–11,
+2026, against the historical backend reference:
 
 ```text
 backend-mvp-v0.1.0
 4bfc47e
 ```
 
-The integration confirmed real HTTP communication, session authentication,
-CSRF handling, registration, logout, cancellation, transport failure
-classification, and connectivity recovery.
+It established real HTTP communication, session authentication, CSRF
+handling, registration, logout, cancellation, transport failure
+classification, and connectivity recovery. It identified a backend
+security response inconsistency involving HTTP 403 and HTTP 401.
 
-It also identified a backend security response inconsistency involving
-HTTP 403 and HTTP 401.
+The independent backend correction was integrated on December 15,
+2026, through backend PR #41, merge commit `2c9134e`, with 504
+passing tests, successful pre- and post-merge CI, and executable
+JAR/HTTP validation.
 
-No permanent frontend or backend source code correction was required
-during the manual integration itself.
+The published corrected integration reference is:
 
-The backend inconsistency requires a separate corrective implementation.
+```text
+backend-mvp-v0.1.1
+2c9134e
+```
 
-Permanent frontend authentication, shared session state, protected navigation,
-feature-specific API operations, and automated browser-based end-to-end
-testing remain planned.
+The permanent frontend authentication implementation was validated
+against that corrected reference on December 18–20, 2026, using
+the actual browser interface, local PostgreSQL test database,
+temporary backend storage, the backend JAR, and the Vite proxy.
+
+The browser scenarios confirmed initialization, login, logout,
+session persistence and navigation continuity, cross-tab session
+invalidation detected on visibility revalidation, and recovery
+from backend unavailability.
+
+No further frontend implementation or backend source correction
+was required during the operational validation.
+
+Account registration, protected navigation, other resource-specific
+API integration, and automated browser-based E2E infrastructure
+remain planned. The current branch is undergoing documentation
+closure before protected integration.
 
 ## 2. Testing Levels and Technology Stack
 
@@ -151,12 +180,12 @@ testing remain planned.
 
 The frontend testing strategy defines four complementary automated levels.
 
-| Level            | Responsibility                                    | Current Status               |
-| ---------------- | ------------------------------------------------- | ---------------------------- |
-| Unit             | Independently testable logic and transformations. | Implemented                  |
-| Component        | Observable React interface behavior.              | Implemented                  |
-| HTTP integration | Request construction and response interpretation. | Shared transport implemented |
-| End-to-end       | Complete workflows in a real browser environment. | Planned                      |
+| Level            | Responsibility                                    | Current Status                                  |
+| ---------------- | ------------------------------------------------- | ----------------------------------------------- |
+| Unit             | Independently testable logic and transformations. | Implemented                                     |
+| Component        | Observable React interface behavior.              | Implemented                                     |
+| HTTP integration | Request construction and response interpretation. | Shared transport and authentication implemented |
+| End-to-end       | Complete workflows in a real browser environment. | Planned                                         |
 
 Routing, provider, and application composition tests are established
 specializations of component testing.
@@ -233,7 +262,12 @@ Established transport testing responsibilities include:
 - Dynamic CSRF header support.
 - Native request cancellation.
 
-Future feature HTTP integration tests must verify operation-specific
+The CSRF helper and authentication feature API now have dedicated
+HTTP tests using controlled Fetch responses. These verify fresh
+CSRF retrieval, runtime contract validation, form-encoded login,
+empty logout responses, identity retrieval, and failure propagation.
+
+Future resource-specific feature HTTP tests must verify operation-specific
 request construction, state reconciliation, and contextual recovery.
 
 Mocked HTTP tests do not independently establish compatibility with the
@@ -243,7 +277,10 @@ Initial real backend connectivity was therefore validated separately using
 curl, Chrome DevTools, the Vite development proxy, and the actual shared
 HTTP client.
 
-The corresponding evidence is maintained in Section 8.14.
+Permanent authentication was then validated through the actual
+frontend browser interface against the corrected backend tag.
+
+The corresponding evidence is maintained in Sections 8.14 and 8.15.
 
 ### 2.5. End-to-End Testing
 
@@ -289,8 +326,8 @@ Vitest provides spies, mocks, browser global stubs, and lifecycle utilities.
 Native browser and Fetch-compatible objects are used where appropriate
 during HTTP testing.
 
-The Design Tokens, Shared UI, and HTTP Client implementations introduce
-no additional testing dependencies.
+The Design Tokens, Shared UI, HTTP Client, and Session Authentication
+implementations introduce no additional testing dependencies.
 
 The authoritative dependency inventory is maintained in
 [Technology Stack](./TECH_STACK.md).
@@ -334,12 +371,25 @@ src/
 │   │   ├── ManagementLayout.test.tsx
 │   │   └── ReaderLayout.test.tsx
 │   ├── providers/
+│   │   ├── AuthProvider.operations.test.tsx
+│   │   ├── AuthProvider.refresh.test.tsx
+│   │   ├── AuthProvider.test.tsx
+│   │   ├── AuthProvider.visibility.test.tsx
 │   │   └── ThemeProvider.test.tsx
 │   ├── router/
 │   │   └── AppRouter.test.tsx
 │   └── App.test.tsx
+├── features/
+│   └── auth/
+│       ├── api/
+│       │   └── authApi.test.ts
+│       ├── components/
+│       │   └── AuthControls.test.tsx
+│       └── pages/
+│           └── LoginPage.test.tsx
 ├── shared/
 │   ├── api/
+│   │   ├── csrf.test.ts
 │   │   ├── httpClient.test.ts
 │   │   ├── httpError.test.ts
 │   │   └── httpRequestOptions.test.ts
@@ -359,16 +409,19 @@ src/
 │       └── EmptyState/
 │           └── EmptyState.test.tsx
 └── test/
+    ├── AuthContextFixture.tsx
     └── setup.ts
 ```
 
-The current inventory contains sixteen automated test files.
+The current inventory contains twenty-four automated test files.
+AuthContextFixture and setup are supporting test utilities rather
+than independently discovered test files.
 
 Each of the six general-purpose shared UI components has a dedicated
 colocated automated test file.
 
-The shared HTTP infrastructure contains three test files associated
-with two production implementation modules.
+The shared API infrastructure contains four test files associated
+with three production implementation modules.
 
 `httpRequestOptions.test.ts` separates request format and configuration
 scenarios from the primary HTTP client suite.
@@ -376,6 +429,14 @@ scenarios from the primary HTTP client suite.
 SkipLink is exercised through routing integration tests.
 
 The shared theme context is exercised through provider and selector tests.
+
+The authentication context is exercised through provider tests and
+consumer tests. Provider suites separate initialization, operations,
+refresh, and visibility responsibilities.
+
+The feature API and authentication presentation suites remain
+colocated in `src/features/auth`. The controlled context fixture
+is available in `src/test` for focused route and layout tests.
 
 A dedicated test file is not required for every production source file
 when its behavior is appropriately covered by a higher-level test.
@@ -429,12 +490,21 @@ supports uncontrolled selection interactions
 renders an accessible status with the default message
 ```
 
+Implemented authentication examples include:
+
+```text
+establishes the unauthenticated state when the server returns HTTP 401
+cancels session initialization when the provider is unmounted
+serializes session revalidation and detects an expired session
+does not automatically revalidate while login is pending
+disables the form during login and navigates after identity confirmation
+```
+
 Future functional examples include:
 
 ```text
 displays an empty state when no works are available
 prevents duplicate publication submissions
-preserves the session error state when the backend is unavailable
 ```
 
 Test names should remain understandable in terminal and CI reports.
@@ -514,8 +584,13 @@ where practical.
 
 A centralized rendering abstraction has not been introduced.
 
-The Shared UI and HTTP client tests reuse the existing setup without
-modification.
+The Shared UI, HTTP client, and authentication tests reuse the
+existing setup without modification.
+
+AuthContextFixture was introduced as a focused rendering fixture,
+not as global test initialization or a general-purpose rendering
+abstraction. It supplies controlled session state and operation
+behavior without maintaining a real session.
 
 The availability of jest-dom does not imply that every conceivable
 DOM assertion is provided as a registered matcher.
@@ -662,32 +737,37 @@ they are available through jest-dom.
 
 ### 4.3. Routing Test Context
 
-Focused routing tests use MemoryRouter and the actual ThemeProvider.
+Focused routing tests use MemoryRouter, the actual ThemeProvider,
+and a controlled authentication context.
 
-The established rendering helper follows this approach:
+The historical HTTP Client rendering helper provided MemoryRouter and
+ThemeProvider around AppRouter. The authentication implementation adds
+the required authentication context through AuthContextFixture.
 
-```tsx
-function renderRouter(initialPath: string) {
-  return render(
-    <MemoryRouter initialEntries={[initialPath]}>
-      <AppRouter />
-    </MemoryRouter>,
-    {
-      wrapper: ThemeProvider,
-    },
-  )
-}
+The current composition for focused routing tests is conceptually:
+
+```mermaid
+flowchart TD
+    Test["Focused Routing Test"] --> Theme["ThemeProvider"]
+    Theme --> Auth["AuthContextFixture"]
+    Auth --> Router["MemoryRouter"]
+    Router --> AppRouter["AppRouter"]
 ```
 
-Tests rendering AppRouter directly must provide the required router and
-theme contexts.
+Tests rendering AppRouter directly must provide the required router,
+theme, and authentication contexts. The fixture allows deterministic
+session representations without starting the real authentication
+provider or issuing network requests.
 
-Tests rendering App must not introduce another router or ThemeProvider,
-because App already establishes both.
+Tests rendering App should use its existing ThemeProvider, AuthProvider,
+and BrowserRouter composition, without adding duplicate application
+providers or a router. Application integration tests control Fetch
+when exercising the real authentication provider.
 
 ReaderLayout tests may remain focused on the layout itself because its
 dedicated color scheme is provided through CSS rather than shared
-context consumption.
+context consumption. The reader layout does not directly consume
+the authentication controls.
 
 ### 4.4. Provider Test Context
 
@@ -720,6 +800,24 @@ expect(window.localStorage.getItem('metopa.theme')).toBe('dark')
 ```
 
 Private provider functions should not be exposed solely for testing.
+
+AuthProvider tests exercise the provider through `useAuth()`
+and its public state, operation, login, logout, and refreshSession
+contract. Controlled feature API mocks and pending promises establish
+deterministic lifecycle and operation scenarios.
+
+Tests cover invalid context access, initialization, state transitions,
+active-operation restrictions, cancellation, stale results under
+StrictMode, explicit revalidation, and document visibility events.
+
+React state updates are coordinated using Testing Library and React
+act where appropriate. Test assertions should establish observable
+state and operation consequences rather than manipulating provider
+refs or exposing internal implementation details.
+
+Visibility tests simulate the document visibility state and events,
+restore modified browser state and mocks during cleanup, and verify
+the listener lifecycle.
 
 ### 4.5. Shared Theme Component Testing
 
@@ -899,6 +997,12 @@ types, response bodies, and request failure scenarios.
 
 The Fetch mock must not remain active outside its intended test scope.
 
+The CSRF and authentication API suites use the actual shared HTTP
+client with controlled Fetch behavior. AuthProvider tests may mock
+the authentication API module to isolate lifecycle coordination.
+Authentication UI tests use controlled context operations; App tests
+exercise the real provider and HTTP client using Fetch mocks.
+
 A successful mocked request does not establish that the corresponding
 backend operation exists or accepts the provided representation.
 
@@ -1029,6 +1133,16 @@ Response tests should verify:
 The generic type parameter of `httpJson<T>()` does not establish runtime
 schema validation.
 
+The shared CSRF helper and authentication identity operation perform
+additional focused runtime validation. Tests include malformed response
+objects, missing fields, incompatible value types, and blank strings.
+CSRF tests also cover malformed header names and values.
+
+Mutation tests verify that fresh CSRF retrieval precedes the mutation,
+that form-encoded credentials and dynamic headers are transmitted as
+expected, and that unsuccessful or cancelled CSRF retrieval prevents
+mutation submission.
+
 Transport tests must not assume that Fetch rejects solely because a
 response has an unsuccessful HTTP status.
 
@@ -1074,82 +1188,107 @@ of the consuming feature.
 Mutation cancellation must not be treated as proof that a backend
 mutation never executed.
 
+Authentication API tests verify cancellation during the CSRF
+prerequisite and preservation of the resulting cancellation reason.
+Provider tests establish that cleanup cancels initialization or an
+active operation and that obsolete StrictMode results do not overwrite
+current state. The provider independently guards state transitions
+and prevents overlapping authentication operations.
+
 ## 5. Established Automated Test Scenarios
 
 ### 5.1. Current Test Inventory
 
-| Test File                    | Application Shell | Design Tokens | Shared UI | HTTP Client |
-| ---------------------------- | ----------------: | ------------: | --------: | ----------: |
-| `App.test.tsx`               |                 2 |             3 |         3 |           3 |
-| `MainLayout.test.tsx`        |                 4 |             4 |         4 |           4 |
-| `ReaderLayout.test.tsx`      |                 2 |             2 |         2 |           2 |
-| `ManagementLayout.test.tsx`  |                 4 |             4 |         4 |           4 |
-| `AppRouter.test.tsx`         |                21 |            21 |        21 |          21 |
-| `ThemeProvider.test.tsx`     |                 0 |            16 |        16 |          16 |
-| `ThemeSelector.test.tsx`     |                 0 |             5 |         5 |           5 |
-| `Button.test.tsx`            |                 0 |             0 |         9 |           9 |
-| `Input.test.tsx`             |                 0 |             0 |         8 |           8 |
-| `Select.test.tsx`            |                 0 |             0 |         8 |           8 |
-| `LoadingIndicator.test.tsx`  |                 0 |             0 |         4 |           4 |
-| `ErrorState.test.tsx`        |                 0 |             0 |         5 |           5 |
-| `EmptyState.test.tsx`        |                 0 |             0 |         5 |           5 |
-| `httpClient.test.ts`         |                 0 |             0 |         0 |          29 |
-| `httpError.test.ts`          |                 0 |             0 |         0 |           8 |
-| `httpRequestOptions.test.ts` |                 0 |             0 |         0 |          15 |
-| **Total**                    |            **33** |        **55** |    **94** |     **146** |
+| Test File                          | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication |
+| ---------------------------------- | ----------------: | ------------: | --------: | ----------: | ---------------------: |
+| `App.test.tsx`                     |                 2 |             3 |         3 |           3 |                      6 |
+| `MainLayout.test.tsx`              |                 4 |             4 |         4 |           4 |                      5 |
+| `ReaderLayout.test.tsx`            |                 2 |             2 |         2 |           2 |                      2 |
+| `ManagementLayout.test.tsx`        |                 4 |             4 |         4 |           4 |                      5 |
+| `AppRouter.test.tsx`               |                21 |            21 |        21 |          21 |                     22 |
+| `ThemeProvider.test.tsx`           |                 0 |            16 |        16 |          16 |                     16 |
+| `ThemeSelector.test.tsx`           |                 0 |             5 |         5 |           5 |                      5 |
+| `Button.test.tsx`                  |                 0 |             0 |         9 |           9 |                      9 |
+| `Input.test.tsx`                   |                 0 |             0 |         8 |           8 |                      8 |
+| `Select.test.tsx`                  |                 0 |             0 |         8 |           8 |                      8 |
+| `LoadingIndicator.test.tsx`        |                 0 |             0 |         4 |           4 |                      4 |
+| `ErrorState.test.tsx`              |                 0 |             0 |         5 |           5 |                      5 |
+| `EmptyState.test.tsx`              |                 0 |             0 |         5 |           5 |                      5 |
+| `httpClient.test.ts`               |                 0 |             0 |         0 |          29 |                     29 |
+| `httpError.test.ts`                |                 0 |             0 |         0 |           8 |                      8 |
+| `httpRequestOptions.test.ts`       |                 0 |             0 |         0 |          15 |                     15 |
+| `csrf.test.ts`                     |                 0 |             0 |         0 |           0 |                     17 |
+| `authApi.test.ts`                  |                 0 |             0 |         0 |           0 |                     20 |
+| `AuthProvider.test.tsx`            |                 0 |             0 |         0 |           0 |                     12 |
+| `AuthProvider.operations.test.tsx` |                 0 |             0 |         0 |           0 |                     17 |
+| `AuthProvider.refresh.test.tsx`    |                 0 |             0 |         0 |           0 |                     12 |
+| `AuthProvider.visibility.test.tsx` |                 0 |             0 |         0 |           0 |                     13 |
+| `LoginPage.test.tsx`               |                 0 |             0 |         0 |           0 |                     13 |
+| `AuthControls.test.tsx`            |                 0 |             0 |         0 |           0 |                     11 |
+| **Total**                          |            **33** |        **55** |    **94** |     **146** |                **267** |
 
 Implementation baseline:
 
-| Implementation       | Test Files | Passing Tests | Additional Tests |
-| -------------------- | ---------: | ------------: | ---------------: |
-| Technical Foundation |          1 |             2 |                2 |
-| Application Shell    |          5 |            33 |               31 |
-| Design Tokens        |          7 |            55 |               22 |
-| Shared UI            |         13 |            94 |               39 |
-| HTTP Client          |         16 |           146 |               52 |
+| Implementation         | Test Files | Passing Tests | Additional Tests |
+| ---------------------- | ---------: | ------------: | ---------------: |
+| Technical Foundation   |          1 |             2 |                2 |
+| Application Shell      |          5 |            33 |               31 |
+| Design Tokens          |          7 |            55 |               22 |
+| Shared UI              |         13 |            94 |               39 |
+| HTTP Client            |         16 |           146 |               52 |
+| Session Authentication |         24 |           267 |              121 |
 
 An unchanged test count does not imply that the corresponding test file
 remains unchanged.
 
-All sixteen test files passed in the latest consolidated validation.
+All twenty-four test files passed in both ordinary and coverage-enabled
+execution in the latest consolidated session authentication validation.
 
 ### 5.2. Application Composition
 
-The App suite contains three tests.
+The current App suite contains six tests.
 
 The original scenarios verify:
 
 - Rendering the Metopa heading.
 - Rendering the platform description.
 
-The additional theme integration scenario verifies:
+The theme and session integration scenarios verify:
 
-1. Initial system preference.
-2. Explicit dark preference selection.
-3. Effective document theme synchronization.
-4. Preference persistence.
-5. Navigation to Creator Studio.
-6. Continued dark preference selection.
-7. Return navigation to the home route.
-8. Continued theme state consistency.
+- Application rendering and session initialization.
+- Public application availability when session retrieval fails.
+- Theme preference selection, effective document theme, and persistence.
+- Preservation of theme and session initialization across navigation
+  between application layouts.
+- Authentication controls and logout integration through the real provider.
 
-The scenario exercises the actual application composition, including
-ThemeProvider and BrowserRouter.
+The tests exercise actual application composition, including ThemeProvider,
+AuthProvider, BrowserRouter, and the authentication feature API with
+controlled Fetch behavior.
 
-The Shared UI and HTTP Client implementations introduce no additional
-permanent application routes.
+The application provider is not recreated merely because a route or
+layout changes.
+
+The session authentication implementation replaces the existing login
+placeholder with a functional LoginPage without adding a new URL pattern.
+
+The App suite tests the composition boundary rather than duplicating all
+isolated authentication provider and presentation tests.
 
 ### 5.3. Shared Layout Tests
 
-MainLayout contains four tests covering general navigation, semantic
-content structure, matched content, and relevant header behavior.
+MainLayout contains five tests covering general navigation, semantic
+content structure, matched content, relevant header behavior, and
+authentication controls.
 
-ManagementLayout contains four tests covering contextual navigation,
-matched child content, return navigation, and Studio active-section
-behavior.
+ManagementLayout contains five tests covering contextual navigation,
+matched child content, return navigation, Studio active-section
+behavior, and authentication controls.
 
 Main and Management header assertions include the accessible theme
-preference control.
+preference control and relevant session-aware controls. Focused tests
+provide controlled authentication context values without executing
+the session provider's HTTP lifecycle.
 
 ReaderLayout contains two tests covering matched reading and preview
 content within the primary semantic content region.
@@ -1172,7 +1311,8 @@ Actual dark reader rendering remains a browser validation responsibility.
 | Keyboard-accessible skip links       |      3 |
 | Search parameter focus preservation  |      1 |
 | Keyboard recovery from unknown route |      1 |
-| **Total**                            | **21** |
+| Additional login route integration   |      1 |
+| **Total**                            | **22** |
 
 The suite exercises actual route matching and layout composition rather
 than mocked navigation functions.
@@ -1204,8 +1344,10 @@ Representative unknown route scenarios:
 | `/unknown`        | Página não encontrada | Main   |
 | `/studio/unknown` | Página não encontrada | Main   |
 
-Route tests verify structural presentation rather than completed feature
-behavior, authentication, authorization, or backend resource availability.
+Route tests verify structural presentation and the functional login
+route's integration with the appropriate layout and authentication
+context. They do not independently establish backend resource
+availability, protected navigation, or authorization.
 
 Neither the temporary Shared UI preview nor manual HTTP console testing
 constitutes an additional permanent application route.
@@ -1586,6 +1728,11 @@ The current suite establishes confidence in:
 - Response interpretation.
 - Error normalization.
 - Request cancellation.
+- CSRF retrieval and authentication API request construction.
+- Runtime validation of current identity and CSRF information.
+- Session state and operation coordination.
+- Login, logout, and session recovery presentation.
+- Visibility-based revalidation and obsolete-result handling.
 
 It does not independently establish:
 
@@ -1604,17 +1751,20 @@ It does not independently establish:
 - Complete functional user journeys.
 - Production deployment readiness.
 
-The current 146 automated tests are not browser-based E2E tests.
+The current 267 automated tests are not browser-based E2E tests.
 
-The six shared UI components and shared HTTP client are not yet consumed
-by permanent functional application screens.
+The session authentication implementation now consumes appropriate
+Shared UI components, the HTTP client, and the CSRF helper through
+permanent application composition.
 
-Their isolated results do not replace validation of future feature-level
-composition.
+Isolated and composition tests do not replace corresponding real
+browser, backend, future resource feature, or protected navigation
+validation.
 
 ### 5.12. Shared HTTP Automated Test Scenarios
 
-The HTTP Client implementation introduces three focused automated suites.
+The original HTTP Client implementation introduced three focused automated
+suites. The later CSRF helper tests are recorded in Section 5.14.
 
 | Test File                    |  Tests | Latest Result |
 | ---------------------------- | -----: | ------------- |
@@ -1844,6 +1994,185 @@ The final consolidated validation passed all 146 tests.
 This history demonstrates the importance of distinguishing production
 defects from asynchronous assertion errors and source editing mistakes.
 
+### 5.14. Session Authentication Automated Test Scenarios
+
+The following scenarios describe the established authentication tests
+at code reference `078cd5e`. They complement the existing transport
+tests without independently repeating every HTTP client scenario.
+
+| Test File                          |   Tests |
+| ---------------------------------- | ------: |
+| `csrf.test.ts`                     |      17 |
+| `authApi.test.ts`                  |      20 |
+| `AuthProvider.test.tsx`            |      12 |
+| `AuthProvider.operations.test.tsx` |      17 |
+| `AuthProvider.refresh.test.tsx`    |      12 |
+| `AuthProvider.visibility.test.tsx` |      13 |
+| `LoginPage.test.tsx`               |      13 |
+| `AuthControls.test.tsx`            |      11 |
+| **New dedicated suites**           | **115** |
+
+Six additional tests extend App, AppRouter, MainLayout, and
+ManagementLayout. The net suite increase is 121 tests.
+
+#### Shared CSRF Infrastructure
+
+The 17 tests in `src/shared/api/csrf.test.ts` verify:
+
+- Retrieval and construction of the server-defined CSRF header.
+- Support for a custom header name provided by the backend.
+- Fresh token retrieval on every invocation.
+- Rejection of null, primitive, and array payloads.
+- Rejection of missing, non-string, and blank header names.
+- Rejection of missing, non-string, and blank token values.
+- Rejection of invalid native header names and values.
+- Propagation of HTTP and transport failures without retrying.
+- Signal forwarding and preservation of cancellation reasons.
+
+These tests exercise the shared HTTP client through controlled Fetch
+behavior. They do not establish actual backend token invalidation.
+
+#### Authentication Feature API
+
+The 20 tests in `src/features/auth/api/authApi.test.ts` cover:
+
+- Current username retrieval and runtime validation of the representation.
+- Rejection of null, primitive, array, missing, non-string, or
+  blank username responses.
+- Propagation of HTTP 401, HTTP 403, and HTTP 500 identity errors
+  without interpreting application authentication state.
+- Fresh CSRF retrieval preceding form-encoded login.
+- Propagation of login HTTP 401 and HTTP 403 failures.
+- Fresh CSRF retrieval preceding an empty-response logout request.
+- Propagation of logout HTTP 403 without retrying.
+- Prevention of login or logout submission when CSRF retrieval fails
+  or is cancelled.
+- Separate CSRF retrieval for login and logout.
+
+The feature API is responsible for request construction and response
+validation. It does not independently establish authentication state.
+
+#### Provider Initialization
+
+The 12 tests in `src/app/providers/AuthProvider.test.tsx` verify:
+
+- Rejection of authentication context access outside the provider.
+- Checking state while initialization is pending.
+- Valid authenticated identity and unauthenticated HTTP 401 outcomes.
+- Indeterminate state after HTTP 403, HTTP 500, transport failure,
+  invalid HTTP response, or invalid user response.
+- Cancellation when the provider is unmounted.
+- Rejection of obsolete initialization success and failure under
+  StrictMode.
+
+The checking, authenticated, unauthenticated, and error states
+remain distinct. Non-401 identity failures do not establish logout.
+
+#### Login and Logout Operations
+
+The 17 tests in `AuthProvider.operations.test.tsx` exercise the
+provider through its public context operations.
+
+Coverage includes confirmed authentication only after identity
+retrieval, contextual login and logout failure handling, preservation
+of authenticated identity after logout HTTP 403, operation
+serialization, invalid operation states, and lifecycle cancellation.
+
+The provider independently enforces operation restrictions rather
+than relying on disabled UI controls alone.
+
+#### Explicit Session Revalidation
+
+The 12 tests in `AuthProvider.refresh.test.tsx` verify:
+
+- Serialized revalidation and detection of an expired or invalid
+  session through HTTP 401.
+- Recognition of a newly authenticated session after revalidation.
+- Recovery from an indeterminate state as either authenticated or
+  unauthenticated.
+- Indeterminate state after HTTP 403, HTTP 500, or transport failure.
+- A subsequent revalidation after a previous failure.
+- Rejection while initialization, login, or logout is pending.
+- Cancellation during provider unmount.
+
+A mocked HTTP 401 models an invalid session response; it does not
+measure an actual backend inactivity timeout.
+
+#### Document Visibility Revalidation
+
+The 13 tests in `AuthProvider.visibility.test.tsx` verify:
+
+- No additional identity request on initialization or when the
+  document becomes hidden.
+- Identity revalidation when an authenticated tab becomes visible.
+- Detection of an expired or terminated session through HTTP 401.
+- Indeterminate state on automatic revalidation HTTP 403,
+  HTTP 500, or transport failure.
+- No automatic revalidation in unauthenticated, error, or checking
+  states.
+- No overlap with an automatic refresh, login, or logout.
+- Removal of the visibility listener when the provider unmounts.
+
+These tests simulate browser visibility events. They are not
+a real multi-tab browser execution; that behavior was separately
+validated in Section 8.15.
+
+#### Login Page
+
+The 13 tests in `src/features/auth/pages/LoginPage.test.tsx`
+exercise login presentation, field validation and focus, native
+control behavior, operation progress, contextual failure feedback,
+identity confirmation, and the recovery interface.
+
+The form is disabled during login. Navigation occurs after confirmed
+identity, not simply after an empty successful login response.
+
+HTTP 401 and HTTP 403 failures receive contextual user feedback.
+A failed identity confirmation does not produce authenticated
+navigation.
+
+The checking and indeterminate session conditions are distinct
+from the unauthenticated credential form. The recovery action
+delegates session revalidation to the provider.
+
+Tests do not establish real native browser layout or backend
+credential validity.
+
+#### Authentication Controls
+
+The 11 tests in `src/features/auth/components/AuthControls.test.tsx`
+verify session-aware presentation and interaction, including
+unauthenticated links, authenticated identity and logout,
+operation restrictions, failed logout feedback, and explicit
+session recovery.
+
+The controls use the feature context rather than independent
+identity state. Login-page recovery does not duplicate the
+header recovery interface.
+
+MainLayout and ManagementLayout tests establish appropriate
+composition of their authentication controls. The reader layout
+remains unchanged.
+
+### 5.15. Session Authentication Test Correction History
+
+During the explicit session revalidation increment, a partial
+source update introduced the context contract and its tests before
+the provider file had been updated.
+
+TypeScript reported that the required `refreshSession` property was
+missing from the provider value (TS2741).
+
+The complete provider implementation was then saved and type
+checking passed. The focused revalidation suite passed all 12
+tests, followed by successful execution of the directly affected
+existing suites.
+
+This was an incomplete source update during implementation, not
+a reason to weaken the public context contract or remove the tests.
+
+Subsequent visibility and consolidated validation passed.
+
 ## 6. Code Coverage Strategy and Baselines
 
 ### 6.1. Coverage Configuration
@@ -1864,13 +2193,13 @@ files that have not yet been exercised.
 Established exclusions:
 
 - Test files.
-- Shared test initialization.
+- Shared test initialization and supporting utilities in `src/test`.
 - TypeScript declaration files.
 
 CSS files remain outside the current V8 measurement scope.
 
-The shared UI and HTTP implementation files participate in the
-existing coverage configuration.
+The shared UI, HTTP, CSRF, and authentication implementation files
+participate in the existing coverage configuration.
 
 No additional inclusion or exclusion rule was introduced.
 
@@ -1950,6 +2279,8 @@ percentages.
 | HTTP Response Handling and Errors     |     99.31% |   96.85% |      100% | 99.31% |
 | HTTP Request Formats and Cancellation |     99.37% |   99.25% |      100% | 99.37% |
 | Consolidated HTTP Client              |     99.37% |   99.25% |      100% | 99.37% |
+| Shared CSRF Infrastructure            |     99.39% |   99.31% |      100% | 99.39% |
+| Consolidated Session Authentication   |     98.20% |   97.15% |      100% | 98.19% |
 
 Historical code references:
 
@@ -1969,6 +2300,8 @@ Historical code references:
 | HTTP Response Handling and Errors     | `f695011` |
 | HTTP Request Formats and Cancellation | `dd04184` |
 | Consolidated HTTP Client              | `dd04184` |
+| Shared CSRF Infrastructure            | `d1fae85` |
+| Consolidated Session Authentication   | `078cd5e` |
 
 The Development API Proxy increment did not introduce executable
 application source files or new automated tests.
@@ -2016,7 +2349,24 @@ Relative to the Shared UI baseline:
 | Functions  |      100% |        100% | Unchanged |
 | Lines      |    98.73% |      99.37% |  +0.64 pp |
 
+Relative to the HTTP Client baseline:
+
+| Metric     | HTTP Client | Session Authentication |    Change |
+| ---------- | ----------: | ---------------------: | --------: |
+| Statements |      99.37% |                 98.20% |  -1.17 pp |
+| Branches   |      99.25% |                 97.15% |  -2.10 pp |
+| Functions  |        100% |                   100% | Unchanged |
+| Lines      |      99.37% |                 98.19% |  -1.18 pp |
+
 Changes are calculated from the rounded percentages reported by V8.
+
+The session implementation introduces additional executable states,
+operation guards, lifecycle paths, and interface behavior. The
+lower aggregate percentages do not establish a regression in
+previously tested behavior; all existing suites remain passing.
+
+The uncovered authentication implementation lines were reviewed
+against their source responsibilities, as recorded in Section 6.6.
 
 The HTTP Response Handling increment temporarily reduced aggregate
 branch coverage while introducing additional executable branches.
@@ -2035,17 +2385,17 @@ source code and tested behavior at each implementation stage.
 Validation date:
 
 ```text
-December 11, 2026
+December 20, 2026
 ```
 
 Validated frontend code reference:
 
 ```text
-dd04184
+078cd5e
 ```
 
-The execution followed completion of manual backend integration and
-shutdown of the local development servers.
+The execution followed completion of manual session authentication
+integration against `backend-mvp-v0.1.1`.
 
 | File                   | Statements |   Branches | Functions |      Lines |
 | ---------------------- | ---------: | ---------: | --------: | ---------: |
@@ -2055,8 +2405,14 @@ shutdown of the local development servers.
 | `ManagementLayout.tsx` |       100% |        75% |      100% |       100% |
 | `ReaderLayout.tsx`     |       100% |       100% |      100% |       100% |
 | `SkipLink.tsx`         |       100% |       100% |      100% |       100% |
+| `AuthProvider.tsx`     |     98.82% |     97.43% |      100% |     98.82% |
 | `ThemeProvider.tsx`    |       100% |       100% |      100% |       100% |
 | `AppRouter.tsx`        |       100% |       100% |      100% |       100% |
+| `authContext.ts`       |       100% |       100% |      100% |       100% |
+| `authApi.ts`           |       100% |       100% |      100% |       100% |
+| `AuthControls.tsx`     |     88.23% |     90.47% |      100% |     88.23% |
+| `LoginPage.tsx`        |     96.22% |        90% |      100% |     96.07% |
+| `csrf.ts`              |       100% |       100% |      100% |       100% |
 | `httpClient.ts`        |       100% |       100% |      100% |       100% |
 | `httpError.ts`         |       100% |       100% |      100% |       100% |
 | `ThemeSelector.tsx`    |       100% |       100% |      100% |       100% |
@@ -2067,24 +2423,24 @@ shutdown of the local development servers.
 | `LoadingIndicator.tsx` |       100% |       100% |      100% |       100% |
 | `ErrorState.tsx`       |       100% |       100% |      100% |       100% |
 | `EmptyState.tsx`       |       100% |       100% |      100% |       100% |
-| **Overall**            | **99.37%** | **99.25%** |  **100%** | **99.37%** |
+| **Overall**            | **98.20%** | **97.15%** |  **100%** | **98.19%** |
 
+The report includes twenty-four production implementation files.
 Files without applicable branches or functions may report complete
 coverage for those metrics.
 
-The report includes eighteen production implementation files.
+The original HTTP Client baseline included eighteen implementation
+files and achieved 99.37% statements, 99.25% branches, 100%
+functions, and 99.37% lines. Its historical aggregate measurement
+is retained in Sections 6.4 and 12.15.
 
-Shared HTTP coverage:
+Shared API coverage remains 100% across all four metrics,
+including the new CSRF helper. All six initial Shared UI files,
+the authentication API, and the authentication context also
+report complete coverage.
 
-| Metric     | Result |
-| ---------- | -----: |
-| Statements |   100% |
-| Branches   |   100% |
-| Functions  |   100% |
-| Lines      |   100% |
-
-All six initial Shared UI component implementation files continue
-to report complete coverage.
+The authentication provider and interface retain a small number
+of uncovered defensive paths, reviewed below.
 
 ### 6.6. Remaining Coverage Findings
 
@@ -2114,11 +2470,13 @@ unless corresponding instrumentation is deliberately introduced.
 The uncovered conditional path remains reported at:
 
 ```text
-src/app/layouts/ManagementLayout.tsx:32
+src/app/layouts/ManagementLayout.tsx:35
 ```
 
-The historical Application Shell report identified line 29 before
-the theme integration changes.
+The historical Application Shell report identified line 29; the
+HTTP Client baseline identified line 32 before authentication
+layout integration. The remaining branch is reported at line 35
+in the current reference.
 
 The likely uncovered alternative is associated with:
 
@@ -2147,7 +2505,8 @@ browser behavior, or consumer interaction has been evaluated.
 #### Shared HTTP Findings
 
 The latest report identifies no uncovered executable statements, branches,
-functions, or lines in `httpClient.ts` and `httpError.ts`.
+functions, or lines in `httpClient.ts`, `httpError.ts`, and
+`csrf.ts`.
 
 No HTTP-specific coverage exclusion was introduced.
 
@@ -2170,6 +2529,42 @@ failure has been evaluated.
 Additional tests should follow meaningful requirements and discovered
 regressions.
 
+#### Authentication Findings
+
+The session authentication report identifies these source lines:
+
+| File               | Uncovered Lines | Responsibility                                   |
+| ------------------ | --------------: | ------------------------------------------------ |
+| `AuthProvider.tsx` |              85 | Reject operations on an inactive provider.       |
+| `AuthControls.tsx` |          22, 62 | Guard logout and retry while busy.               |
+| `LoginPage.tsx`    |          51, 95 | Guard submission and retry when invalid or busy. |
+
+The source lines were inspected after final coverage execution.
+
+AuthProvider line 85 throws an error when the provider is not
+active. This is a defensive lifecycle guard. Initialization and
+operation cleanup, cancellation, and obsolete-result prevention
+are covered through observable scenarios.
+
+AuthControls lines 22 and 62 return early when the operation state
+is not idle, guarding logout and session retry handlers.
+
+LoginPage line 51 returns early when the session is not
+unauthenticated or the interface is disabled. Line 95 returns
+early when session retry is requested while disabled.
+
+The interface-level guards complement disabled controls and
+the provider's independent operation coordination.
+
+The remaining reported paths were accepted for branch closure
+after reviewing their responsibilities. No artificial event
+dispatch, inactive-provider invocation, exclusion, or source
+refactoring was introduced solely to achieve 100% coverage.
+
+Coverage measurements do not establish that every possible
+interaction or concurrent failure has been exercised. Future
+defects or new requirements may justify additional focused tests.
+
 ### 6.7. Coverage Interpretation
 
 The current results do not demonstrate a need for artificial tests,
@@ -2188,11 +2583,13 @@ correctness of the complete integrated system.
 The shared UI and HTTP coverage results do not establish their production
 bundle impact.
 
-These implementations are not yet consumed by permanent functional
-application screens.
+The original HTTP Client baseline preceded permanent functional
+consumption of that infrastructure. Session authentication now
+uses the relevant shared UI and API code within the production
+application tree.
 
-Their automated tests execute source implementations independently of
-production bundling.
+Automated tests execute source implementations independently of
+production bundling. Actual bundle impact is recorded separately.
 
 Coverage and production asset measurements therefore represent
 different technical responsibilities.
@@ -2202,8 +2599,10 @@ different technical responsibilities.
 The following scenarios define incremental testing responsibilities for
 future frontend milestones.
 
-They remain planned except where an implemented foundation or recorded
-manual integration result is explicitly identified.
+They remain planned except where an implemented feature or recorded
+manual integration result is explicitly identified. Session authentication
+is now implemented and its established automated scenarios are recorded
+in Section 5.14.
 
 Exact request and response assertions must follow verified backend
 contracts.
@@ -2246,20 +2645,20 @@ locally validated.
 
 Its automated scenarios are maintained in Section 5.12.
 
-| Responsibility       | Established Validation                   | Remaining Responsibility                  |
-| -------------------- | ---------------------------------------- | ----------------------------------------- |
-| Native HTTP requests | Automated and real integration           | Feature-specific operations               |
-| JSON responses       | Automated and real integration           | Feature-specific response schemas         |
-| Empty responses      | Automated and real login/logout          | Additional operation contracts            |
-| JSON request bodies  | Automated and real registration          | Feature-specific request validation       |
-| Form-encoded bodies  | Automated and real login                 | Authentication form integration           |
-| Multipart bodies     | Automated body preservation              | Real creator uploads                      |
-| HTTP errors          | Automated and selected real responses    | Feature-specific status handling          |
-| Transport errors     | Automated and browser offline validation | Contextual application recovery           |
-| Cancellation         | Automated and real browser validation    | Prevention of stale application state     |
-| CSRF headers         | Automated and real integration           | Permanent token lifecycle coordination    |
-| Backend availability | Manual interruption and recovery         | Appropriate feature-level feedback        |
-| Mutation safety      | No automatic shared client retries       | Operation coordination and reconciliation |
+| Responsibility       | Established Validation                   | Remaining Responsibility                 |
+| -------------------- | ---------------------------------------- | ---------------------------------------- |
+| Native HTTP requests | Automated and real integration           | Feature-specific operations              |
+| JSON responses       | Automated and real integration           | Feature-specific response schemas        |
+| Empty responses      | Automated and real login/logout          | Additional operation contracts           |
+| JSON request bodies  | Automated and real registration          | Feature-specific request validation      |
+| Form-encoded bodies  | Automated and real login                 | Preserve authenticated form integration  |
+| Multipart bodies     | Automated body preservation              | Real creator uploads                     |
+| HTTP errors          | Automated and selected real responses    | Feature-specific status handling         |
+| Transport errors     | Automated, offline and session recovery  | Other feature recovery                   |
+| Cancellation         | Shared HTTP and authentication tested    | Other feature response coordination      |
+| CSRF headers         | Fresh retrieval before auth mutations    | Other mutations and obsolete-token tests |
+| Backend availability | Manual interruption and session recovery | Other feature-level feedback             |
+| Mutation safety      | Auth operation guards; no auto retries   | Other mutation coordination              |
 
 The shared client remains independently testable without rendering
 shared UI components.
@@ -2274,8 +2673,9 @@ without appropriate justification.
 LoadingIndicator, ErrorState, and EmptyState remain presentation
 responsibilities of consuming features.
 
-The diagnosed backend security status inconsistency must be corrected
-at its owning backend boundary.
+The diagnosed backend security status inconsistency was corrected
+independently at its owning backend boundary in
+`backend-mvp-v0.1.1`.
 
 Frontend tests must preserve the actual response status rather than
 introduce an artificial 401-to-403 translation.
@@ -2285,8 +2685,12 @@ introduce an artificial 401-to-403 translation.
 Initial real integration confirmed the principal backend authentication
 contracts.
 
-Permanent frontend authentication and session implementation remain
-planned.
+Permanent frontend session authentication is implemented and locally
+validated. Registration and protected navigation remain planned.
+
+The established automated authentication scenarios are maintained in
+Section 5.14. The manual session authentication results are recorded
+in Section 8.15.
 
 #### Registration
 
@@ -2316,22 +2720,24 @@ and interaction foundations.
 
 #### Login
 
-Verify username and password fields, form-encoded credentials, required
-CSRF information, successful authentication, identity retrieval,
-invalid credentials, unexpected failures, and duplicate submission
-prevention.
+The implemented login tests verify credential fields, form-encoded
+submission, fresh CSRF retrieval, successful login followed by
+identity confirmation, invalid credentials, operation progress,
+and contextual failure feedback.
 
-Tests should evaluate appropriate native field properties, including
-field names, input types, autocomplete values, and required states.
+The provider independently coordinates requests and prevents overlapping
+operations. The page-level disabled states and guards complement
+that responsibility.
 
-The Button loading state must follow the actual submission lifecycle.
+Native field properties, autocomplete, validation and focus
+remain important regression responsibilities.
 
-A disabled loading button does not independently establish complete
-duplicate request prevention.
+A successful empty login response must not establish authenticated
+navigation without confirmed current identity.
 
 #### Session Initialization
 
-The session representation must distinguish:
+The implemented session representation distinguishes:
 
 - Checking.
 - Authenticated.
@@ -2341,53 +2747,70 @@ The session representation must distinguish:
 An HTTP 401 response from the identity endpoint indicates that the
 corresponding request is unauthenticated.
 
-Unexpected transport failures and backend errors must not automatically
-become unauthenticated states.
+Unexpected transport failures, invalid identity responses, HTTP
+403, and other server errors establish an indeterminate session
+rather than automatically becoming unauthenticated states.
 
-An HTTP 502 response from an intermediary server must not be treated
-as proof of session expiration.
+An intermediary HTTP 502 response must not be treated as proof
+of session expiration.
 
-Protected content must not render prematurely during initialization.
+The provider cancels obsolete initialization and rejects stale
+StrictMode outcomes.
 
-Public discovery and reading should remain accessible where authentication
-is unnecessary.
-
-LoadingIndicator and ErrorState may represent applicable session
-initialization feedback.
+The public application shell remains available during session
+initialization or an identity failure. Protected content access
+will be established separately by the protected navigation feature.
 
 #### CSRF Lifecycle
 
-Verify:
+The implemented frontend tests verify:
 
-- Initial token retrieval.
-- Use of the backend-provided header name.
-- Token transmission for protected mutations.
-- Refresh after successful login.
-- Appropriate invalidation of locally held information.
-- Retrieval after logout.
-- Rejection of missing or invalid tokens.
-- Rejection of obsolete tokens where applicable.
-- Distinction between authorization and CSRF failures.
+- Fresh token retrieval before each login and logout mutation.
+- Use of the server-provided header name.
+- Runtime validation of token metadata and native header syntax.
+- No mutation submission if CSRF retrieval fails or is cancelled.
+- Separate retrieval before later mutations, including after login.
+- Propagation of HTTP 403 and other failures without automatic retries.
 
-The main backend CSRF retrieval transitions were manually validated.
+The existing backend authentication transitions were exercised
+manually, and the permanent login/logout flows were operationally
+validated against the corrected backend.
 
-Explicit obsolete-token rejection remains unverified.
+The architecture intentionally does not retrieve an additional token
+between successful login and the read-only current identity request.
 
-Token string comparison alone must not establish lifecycle correctness
-because token masking may affect the returned representation.
+Explicit obsolete-token rejection remains unverified in the frontend
+browser scenarios. Token string comparison alone must not establish
+lifecycle correctness because token masking may affect the returned
+representation.
 
 #### Logout and Session Expiration
 
-Verify confirmed logout, authenticated identity removal, invalidation
-of session-dependent state, loss of protected access, ambiguous logout
-handling, expired sessions, and appropriate renewed authentication.
+The implemented automated tests verify confirmed logout,
+authenticated identity removal, contextual logout rejection,
+indeterminate state reconciliation, and explicit revalidation.
 
-The initial real integration confirmed successful logout with CSRF
-and subsequent HTTP 401 from the identity endpoint.
+The HTTP 403 logout rejection scenario preserves the previously
+confirmed authenticated identity in frontend state. This does not
+independently prove server-side behavior for every rejected logout.
 
-Remaining complementary scenarios include explicit logout rejection
-without CSRF, preservation of authentication after that rejection,
-and exact browser cookie behavior immediately after logout.
+The actual browser validation confirms logout with fresh CSRF
+information and subsequent HTTP 401 identity retrieval.
+
+The provider automatically revalidates an idle authenticated
+session on document visibility changes. Tests verify that this
+does not initiate polling or overlap other operations. The
+cross-tab browser scenario confirms invalidation detection on
+returning to the previously authenticated tab.
+
+Recovery from backend unavailability was also confirmed using
+explicit session revalidation without reloading the frontend.
+
+Remaining complementary scenarios include explicit operational
+logout rejection without CSRF, server-side session preservation
+after that rejection, immediate cookie removal behavior, measured
+inactivity timeout, and protected-resource data invalidation
+when those features are implemented.
 
 Previously requested mutations must not be automatically replayed.
 
@@ -2729,8 +3152,17 @@ http://localhost:5173/studio/works/example-work/installments/example-installment
 
 The actual Vite terminal output remains authoritative for the address.
 
-The current placeholder-based application can be evaluated without
-starting the backend or PostgreSQL.
+The application shell and its remaining placeholder routes can be
+evaluated without starting the backend or PostgreSQL.
+
+Permanent login, logout, identity retrieval, and session recovery
+require a reachable backend for successful real integration.
+The frontend must preserve public shell availability and present
+indeterminate session feedback if the backend is unavailable.
+
+For session authentication integration, use the corrected backend
+reference and the consistent loopback frontend origin described in
+Section 8.15.
 
 Illustrative resource identifiers establish route matching only.
 
@@ -3743,15 +4175,19 @@ received from the backend.
 
 No frontend status translation was introduced.
 
-The proposed independent backend correction is:
+The finding led to the independent backend correction:
 
 ```text
 fix/security-error-responses
 ```
 
-Regression responsibilities are defined in Section 11.3.
+At the time of this historical validation the correction was pending.
+It was subsequently integrated through backend PR #41 on December 15,
+2026, and published as `backend-mvp-v0.1.1`.
 
-The backend correction has not yet been implemented.
+Regression responsibilities and the corrected backend validation
+are recorded in Section 11.3. The observed historical HTTP 401
+result above is preserved as evidence, not as the corrected contract.
 
 #### Consolidated Error and Recovery Matrix
 
@@ -3806,7 +4242,7 @@ database change rather than a source code change.
 
 #### Manual Integration Limitations
 
-The initial integration does not establish:
+The initial HTTP-client-only integration did not establish:
 
 - Complete permanent frontend authentication behavior.
 - Protected navigation behavior.
@@ -3830,6 +4266,185 @@ environment.
 
 Future E2E infrastructure must establish controlled accounts, isolated
 database resources, and isolated backend file storage.
+
+### 8.15. Recorded Session Authentication Integration
+
+The permanent authentication implementation was operationally validated
+on December 18–20, 2026, during `feature/session-authentication`.
+
+#### Validation References and Environment
+
+| Reference               | Value                            |
+| ----------------------- | -------------------------------- |
+| Frontend branch         | `feature/session-authentication` |
+| Frontend code reference | `078cd5e`                        |
+| Backend branch          | `main`                           |
+| Backend reference tag   | `backend-mvp-v0.1.1`             |
+| Backend commit          | `2c9134e`                        |
+| Backend PR              | #41                              |
+| Backend JVM             | Java 25.0.4.1 LTS                |
+| Backend database        | PostgreSQL 18.6 — `metopa_test`  |
+| Backend file storage    | Temporary directory              |
+| Frontend runtime        | Node.js 22.23.5, npm 10.9.9      |
+| Browser                 | Google Chrome                    |
+| Frontend origin         | `http://127.0.0.1:5173`          |
+| Backend origin          | `http://127.0.0.1:8080`          |
+
+The backend HEAD and tagged commit were verified to be identical:
+
+```text
+2c9134eda8ed9c37f007ae32a0af984dcb7648db
+```
+
+The corrected backend version had passed 504 tests with zero
+failures, errors, or skipped tests, successful pre- and post-merge
+CI, and real HTTP validation on December 15.
+
+The executable JAR was rebuilt successfully for this frontend
+integration using:
+
+```bash
+./mvnw clean package -DskipTests
+```
+
+This was an artifact build rather than a new execution of the
+backend's 504-test validation.
+
+Docker Compose started PostgreSQL and `pg_isready` confirmed
+that it accepted connections.
+
+The JAR used the test database, temporary storage, credentials
+retrieved from the local container without displaying them,
+and a loopback HTTP binding. The normal development database
+and storage were not used for this validation.
+
+The exact reproducible startup commands are maintained in
+[API Integration](./API_INTEGRATION.md). The Vite proxy
+configuration and frontend source code remained unchanged.
+
+A disposable regular test account was created through the backend
+registration API. Credentials, session identifiers, and CSRF token
+values are not retained in this document.
+
+The accumulated local test database was not treated as a deterministic
+fixture or isolated from every other historical backend test entry.
+
+After the computer was restarted, the backend and frontend were
+started again for the remaining browser scenarios.
+
+#### Connectivity and Successful Authentication
+
+Controlled curl requests confirmed:
+
+| Request through frontend origin | HTTP Status |
+| ------------------------------- | ----------: |
+| Frontend root                   |         200 |
+| `GET /api/auth/me` (anonymous)  |         401 |
+| `GET /api/auth/csrf`            |         200 |
+
+Browser interaction with the permanent login form confirmed
+invalid-credential HTTP 401 feedback and successful authentication.
+
+The successful request sequence observed through Chrome DevTools was:
+
+| Request                | HTTP Status |
+| ---------------------- | ----------: |
+| `GET /api/auth/csrf`   |         200 |
+| `POST /api/auth/login` |         200 |
+| `GET /api/auth/me`     |         200 |
+
+The identity appeared in the main application header with the
+logout control after confirmation. The successful login redirected
+to the home page.
+
+The browser account identity was a disposable test account, not a
+production user or a hard-coded frontend identity.
+
+The developer also confirmed successful session persistence after
+reload, navigation continuity across layouts, logout, and an
+unauthenticated identity response after logout.
+
+#### Session Revalidation and Cross-Tab Invalidation
+
+The developer initially questioned whether identity requests
+occurred periodically. Observation with no further visibility
+change or explicit refresh confirmed no additional periodic
+identity requests. No periodic polling is implemented.
+
+Two tabs in the same private browser window were used with the
+same frontend origin and shared browser session context.
+
+The developer confirmed:
+
+1. The two tabs represented the same authenticated session.
+2. Logout in tab B invalidated the corresponding backend session.
+3. Returning to the previously authenticated tab A, without page
+   reload, triggered identity revalidation.
+4. `GET /api/auth/me` returned HTTP 401.
+5. Tab A updated its authentication presentation to the
+   unauthenticated state.
+
+This demonstrates visibility-based detection of a deliberately
+invalidated session. It does not measure time-based inactivity
+expiration or establish instantaneous synchronization while both
+documents remain unchanged.
+
+#### Backend Unavailability and Explicit Recovery
+
+The developer confirmed the described operational recovery scenario:
+
+1. Start with an authenticated tab and move to another tab.
+2. Stop the backend JAR while keeping the frontend server available.
+3. Return to the authenticated tab, triggering revalidation.
+4. Observe indeterminate session feedback and an explicit retry action.
+5. Retry while the backend is still unavailable and confirm that
+   an error remains recoverable rather than becoming confirmed logout.
+6. Restart the backend and retry without reloading the frontend.
+7. Reconcile the current session and authenticate again when required.
+
+The exact proxy or transport status observed during this later
+outage was not separately recorded. The HTTP 502 response in
+Section 8.14 belongs to the historical HTTP Client validation
+and is not assumed for this scenario.
+
+The behavior was confirmed without changing frontend authentication
+implementation or backend code.
+
+#### Recorded Outcomes and Validation Boundaries
+
+| Scenario                                 | Recorded Outcome              |
+| ---------------------------------------- | ----------------------------- |
+| Anonymous startup                        | HTTP 401 identity             |
+| CSRF retrieval                           | HTTP 200                      |
+| Invalid credentials                      | HTTP 401                      |
+| Valid login and identity confirmation    | HTTP 200 sequence             |
+| Session continuity after browser reload  | Confirmed                     |
+| Session continuity across layouts        | Confirmed                     |
+| Logout and subsequent identity retrieval | Unauthenticated, HTTP 401     |
+| Periodic identity polling                | Not observed                  |
+| Cross-tab logout detection on visibility | HTTP 401 and identity cleared |
+| Backend unavailable during revalidation  | Indeterminate state and retry |
+| Explicit retry after backend restart     | Recovery without page reload  |
+| Subsequent login                         | Successful                    |
+
+This manual integration does not establish:
+
+- Automated Playwright E2E coverage.
+- Exact time-based session timeout.
+- Instantaneous cross-tab synchronization.
+- Exhaustive obsolete CSRF token rejection.
+- A separate operational missing-CSRF logout/session-preservation test.
+- Immediate cookie removal or replacement behavior after logout.
+- An implemented frontend registration form.
+- Protected navigation or administrative authorization presentation.
+- All other backend resource operations.
+- Complete cross-browser, visual, or accessibility acceptance.
+- Production deployment and cookie security policies.
+
+The servers can be stopped independently after testing. The
+PostgreSQL container can be stopped with `docker compose stop`
+without removing persisted database volumes. No new final backend
+cleanup transcript is inferred from the frontend regression results.
 
 ## 9. End-to-End Testing Strategy
 
@@ -3878,18 +4493,23 @@ flowchart TD
     Backend --> Storage
 ```
 
-Initial backend reference:
+Current proposed E2E backend reference:
 
 | Reference  | Value                |
 | ---------- | -------------------- |
 | Repository | `WardAndre/metopa`   |
-| Tag        | `backend-mvp-v0.1.0` |
-| Commit     | `4bfc47e`            |
+| Tag        | `backend-mvp-v0.1.1` |
+| Commit     | `2c9134e`            |
 
 The exact backend revision must remain explicit and reproducible.
 
-The proposed backend security correction may establish a newer
-integration reference after implementation, review, and validation.
+The original backend MVP tag `backend-mvp-v0.1.0` remains a
+historical reference. The independent security correction has
+been integrated and the corrected tag `backend-mvp-v0.1.1`
+is the current manual frontend integration baseline.
+
+The automated E2E implementation must explicitly pin and verify
+its selected compatible backend revision when it is introduced.
 
 Tests must not silently follow an unpinned moving backend branch.
 
@@ -3918,8 +4538,9 @@ backend-supported test setup mechanism.
 
 Production authentication bypasses must not be introduced.
 
-The development account created during manual HTTP integration is
-not an approved deterministic E2E fixture.
+The development accounts created during manual HTTP and session
+authentication integration are not approved deterministic E2E
+fixtures.
 
 ### 9.4. Database and File Isolation
 
@@ -4063,8 +4684,15 @@ A registered user can authenticate, access protected functionality,
 retain the session across an appropriate refresh, reach the intended
 protected destination, log out, and lose protected access.
 
-Invalid credentials, session expiration, CSRF lifecycle, and applicable
-failure recovery require additional coverage.
+Invalid credentials, CSRF lifecycle, session invalidation on returning
+to an authenticated tab, and applicable failure recovery have
+automated component/provider coverage and selected manual browser
+validation. They remain candidates for reproducible E2E regression
+scenarios.
+
+Actual inactivity timeout and protected route return destinations
+require additional validation when their corresponding requirements
+and infrastructure are established.
 
 Backend unavailability must not be incorrectly represented as
 confirmed logout.
@@ -4185,6 +4813,7 @@ Representative browser-level regression coverage may include:
 - Contextual error and empty content presentation.
 - Applicable native form behavior.
 - Browser session cookie continuity.
+- Cross-tab session invalidation detected on visibility revalidation.
 - CSRF transitions.
 - Request cancellation during feature navigation.
 - Recovery following backend unavailability.
@@ -4229,7 +4858,7 @@ The current ruleset does not require browser-based E2E validation.
 | `npm run check`         | Execute integrated local validation.           |
 
 No additional npm scripts were introduced during Design Tokens,
-Shared UI, or HTTP Client development.
+Shared UI, HTTP Client, or Session Authentication development.
 
 ### 10.2. Integrated Local Validation
 
@@ -4268,6 +4897,20 @@ validation before their corresponding commits and pushes.
 
 Final consolidated HTTP Client validation was repeated after completion
 of the manual integration and shutdown of the development servers.
+
+For session authentication, the implementation workflow favors the
+new and directly affected tests, TypeScript checking, and targeted
+ESLint during each coherent increment. The full `npm run check`
+and `npm run test:coverage` executions are reserved for branch-closing
+regression validation rather than unnecessarily repeated after
+every individual edit.
+
+Prettier formatting is normally applied through the established
+editor configuration. Explicit formatting may be appropriate for
+documents copied into the repository outside the editor.
+
+The full frontend code suite and coverage execution passed on
+December 20, 2026, after operational authentication validation.
 
 ### 10.3. Focused Validation
 
@@ -4324,6 +4967,31 @@ npm run test:run -- src/shared/api/httpError.test.ts
 npm run test:run -- src/shared/api/httpRequestOptions.test.ts
 ```
 
+Authentication API and CSRF:
+
+```bash
+npm run test:run -- src/shared/api/csrf.test.ts
+npm run test:run -- src/features/auth/api/authApi.test.ts
+```
+
+Authentication provider:
+
+```bash
+npm run test:run -- src/app/providers/AuthProvider.test.tsx
+npm run test:run -- src/app/providers/AuthProvider.operations.test.tsx
+npm run test:run -- src/app/providers/AuthProvider.refresh.test.tsx
+npm run test:run -- src/app/providers/AuthProvider.visibility.test.tsx
+```
+
+Authentication presentation and directly affected composition:
+
+```bash
+npm run test:run -- \
+  src/features/auth/pages/LoginPage.test.tsx \
+  src/features/auth/components/AuthControls.test.tsx \
+  src/app/App.test.tsx
+```
+
 A successful focused execution does not establish that the entire
 suite passes.
 
@@ -4350,17 +5018,22 @@ Do not weaken a test solely to conceal incorrect application behavior.
 Documentation-only work may consolidate validation after affected files
 have been updated.
 
-Typical branch-closing workflow:
+Typical branch-closing documentation validation, after the
+consolidated code checks have passed and only documentation has
+changed:
 
 ```bash
-npm run format
-npm run check
-npm run test:coverage
-
+npm run format:check
 git --no-pager diff --check
 git --no-pager diff --stat
 git status --short --branch
 ```
+
+If source, test, dependency, or configuration changes follow the
+consolidated validation, repeat the relevant code checks and
+full regression validation as appropriate. Coverage-enabled
+execution and production build remain mandatory in the remote
+validation workflow.
 
 Individual documentation revisions may use focused checks.
 
@@ -4448,8 +5121,13 @@ configuration was required.
 Design Tokens and Shared UI pull request validation and post-merge
 continuous integration completed successfully.
 
-Required remote validation for `feature/http-client` remains pending
-until the final pull request revision is submitted.
+The HTTP Client branch was subsequently integrated through PR #9,
+merge commit `28a8fba`, with successful checks.
+
+The session authentication branch introduces no CI workflow or
+test configuration changes. Required remote validation for
+`feature/session-authentication` remains pending until its final
+pull request revision is submitted.
 
 ### 10.6. CI Failure Handling
 
@@ -4564,9 +5242,11 @@ testing.
 
 Backend authorization remains authoritative.
 
-Current route placeholders do not implement authentication guards,
+The current login route and shared authentication controls manage
+actual session authentication. The remaining protected route
+placeholders do not implement authentication guards,
 administrative authorization, creator ownership verification,
-protected backend retrieval, or protected mutations.
+protected resource retrieval, or protected resource mutations.
 
 The Management Layout section property establishes presentation context
 rather than authorization.
@@ -4575,36 +5255,55 @@ Shared UI disabled states, loading states, hidden actions, and contextual
 messages do not establish authorization, concurrency protection, or
 mutation safety.
 
+The authentication provider separately enforces compatible state
+and single-operation coordination. The shared CSRF helper
+retrieves fresh token information and prevents the authentication
+mutation if the prerequisite fails or is cancelled.
+
 The shared HTTP client's relative path validation is not a backend
 security boundary.
 
 Sensitive diagnostic information must not be exposed through component
 error messages.
 
-#### Known Backend Security Response Defect
+#### Historical Backend Security Response Defect and Correction
 
-Initial real backend integration identified an HTTP status inconsistency
-when submitting login without valid CSRF information.
+Initial real backend integration against `backend-mvp-v0.1.0`
+identified an HTTP status inconsistency when submitting login without
+valid CSRF information.
 
 Backend logs established an initial HTTP 403 rejection followed by
-internal `/error` processing.
+internal `/error` processing. The final anonymous-client response
+was HTTP 401.
 
-The final response received by the anonymous client was HTTP 401.
+The investigated request remained rejected. The frontend preserved
+the actual response status.
 
-The investigated request remained rejected.
-
-The frontend preserved the actual response status.
-
-The proposed backend correction is:
+The independent backend correction was implemented as:
 
 ```text
 fix/security-error-responses
 ```
 
-The regression strategy should verify:
+| Reference                 | Result                           |
+| ------------------------- | -------------------------------- |
+| Backend integration date  | December 15, 2026                |
+| Backend pull request      | #41                              |
+| Merge commit              | `2c9134e`                        |
+| Corrected reference tag   | `backend-mvp-v0.1.1`             |
+| Backend automated tests   | 504 passed                       |
+| Failures, errors, skipped | 0                                |
+| CI                        | Pre- and post-merge passed       |
+| Operational validation    | Executable JAR and HTTP requests |
 
-- Missing CSRF information results in the intended rejection.
-- Invalid CSRF information results in the intended rejection.
+The corrected backend was operationally validated to distinguish HTTP
+401 from HTTP 403 while preserving CSRF, session authentication,
+and existing authorization rules. The original backend reference
+remains preserved.
+
+The regression strategy continues to require:
+
+- Missing or invalid CSRF information results in the intended rejection.
 - CSRF-related HTTP 403 responses retain their status.
 - Unauthenticated protected requests retain appropriate HTTP 401 behavior.
 - Invalid credentials with valid CSRF retain appropriate HTTP 401 behavior.
@@ -4614,19 +5313,18 @@ The regression strategy should verify:
 - Problem Details accurately represent the applicable security response.
 - Valid authenticated operations continue to succeed.
 
-The correction should include applicable backend security tests and
-regression coverage through a real HTTP server.
-
 MockMvc-only validation may not reproduce all Servlet container error
-dispatch behavior.
+dispatch behavior. Real HTTP server validation complements automated
+backend tests.
 
-The backend correction must not weaken authentication, authorization,
-or CSRF protection.
+The frontend must not introduce a status rewriting workaround. The
+permanent authentication tests preserve and interpret contextual HTTP
+statuses without weakening CSRF protection or backend authorization.
 
-The frontend must not introduce a status rewriting workaround.
-
-The preferred implementation order is to complete the correction before
-permanent frontend session authentication implementation.
+The corrected backend reference was established before implementing
+permanent frontend session authentication. Its operational validation
+does not automatically establish every future protected route,
+resource, or E2E scenario.
 
 ### 11.4. Dependency and Presentation State Security
 
@@ -4645,8 +5343,8 @@ Advisory information may change independently of the dependency tree.
 The recorded Application Shell audit reported zero known vulnerabilities
 at the time of execution.
 
-Design Tokens, Shared UI, and HTTP Client introduce no additional
-production or development dependencies.
+Design Tokens, Shared UI, HTTP Client, and Session Authentication
+introduce no additional production or development dependencies.
 
 The established direct dependency inventory contains:
 
@@ -4654,8 +5352,12 @@ The established direct dependency inventory contains:
 - Twenty-one development dependencies.
 - Twenty-four total direct dependencies.
 
-No new audit result is established by the latest consolidated HTTP
-Client validation.
+A separate `npm audit` execution on December 12, 2026, reported
+zero vulnerabilities at the time of that execution.
+
+No new dependency audit result is established by the consolidated
+session authentication validation. A historical audit does not
+guarantee the absence of subsequently disclosed vulnerabilities.
 
 The current browser storage entry is:
 
@@ -4674,6 +5376,12 @@ Theme state is not trusted authentication or authorization information.
 
 The shared HTTP infrastructure introduces no token persistence or
 independent authentication storage mechanism.
+
+The implemented frontend session state remains in React memory.
+Browser-managed session cookies are not read or manually persisted by
+the frontend. Fresh CSRF headers are obtained for applicable
+authentication mutations without a token cache. Credentials are not
+persisted in browser storage.
 
 ### 11.5. Definition of Done
 
@@ -4943,6 +5651,8 @@ manual browser record are not reproduced here.
 | HTTP Request Formats and Cancellation |         16 |          146 |
 | Real Backend Connectivity             |         16 |          146 |
 | Consolidated HTTP Client              |         16 |          146 |
+| Shared CSRF Infrastructure            |         17 |          163 |
+| Consolidated Session Authentication   |         24 |          267 |
 
 The Design Tokens implementation introduced:
 
@@ -4974,7 +5684,21 @@ The HTTP Client implementation introduced:
 | `httpRequestOptions.test.ts` |              1 |     15 |
 | **Total**                    |          **3** | **52** |
 
-All previously established tests remain passing.
+Session Authentication introduced eight dedicated test files and
+115 tests, as described in Section 5.14.
+
+The existing suites also received six additional tests:
+
+| Existing Test File          | HTTP Client | Session Authentication | Added |
+| --------------------------- | ----------: | ---------------------: | ----: |
+| `App.test.tsx`              |           3 |                      6 |     3 |
+| `AppRouter.test.tsx`        |          21 |                     22 |     1 |
+| `MainLayout.test.tsx`       |           4 |                      5 |     1 |
+| `ManagementLayout.test.tsx` |           4 |                      5 |     1 |
+| **Total**                   |      **32** |                 **38** | **6** |
+
+The final suite contains 267 passing tests across 24 files.
+All previously established suites remain passing.
 
 No additional testing framework, coverage exclusion, or shared
 test setup change was required.
@@ -5035,6 +5759,40 @@ execution following the asynchronous cancellation assertion correction.
 | HTTP Response Handling and Errors     |        15.73 s |  17.36 s |
 | HTTP Request Formats and Cancellation |        16.79 s |  17.88 s |
 | Final real integration validation     |        20.74 s |  25.41 s |
+
+#### Session Authentication Focused Executions
+
+The following recorded successful executions describe selected
+implementation increments and directly affected regressions. The
+test counts in these rows are the actual selected files at the
+time of execution; overlapping rows must not be added together.
+
+| Scope                                           | Test Files | Passing Tests | Duration |
+| ----------------------------------------------- | ---------: | ------------: | -------: |
+| Shared CSRF helper                              |          1 |            17 |   4.21 s |
+| Authentication feature API                      |          1 |            20 |   3.93 s |
+| Provider initialization                         |          1 |            12 |   4.57 s |
+| Provider and App composition                    |          2 |            17 |   6.04 s |
+| Provider operations and directly affected tests |          3 |            34 |   5.80 s |
+| Login page, router, and App                     |          3 |            38 |   6.35 s |
+| AuthControls, layouts, router, and App          |          5 |            46 |   8.14 s |
+| Explicit session revalidation                   |          1 |            12 |   4.33 s |
+| Direct revalidation regression                  |          5 |            54 |   7.65 s |
+| Login page and AuthControls recovery            |          2 |            24 |   6.78 s |
+| Layout, router, and App regression              |          4 |            38 |   6.16 s |
+| Visibility revalidation                         |          1 |            13 |   5.48 s |
+| Direct visibility regression                    |          6 |            71 |   9.65 s |
+
+#### Session Authentication Consolidated Executions
+
+| Implementation Stage         | Ordinary Tests | Coverage |
+| ---------------------------- | -------------: | -------: |
+| Shared CSRF infrastructure   |        22.51 s |  21.81 s |
+| Final session authentication |        28.68 s |  29.90 s |
+
+The first execution contained 163 tests across 17 test files.
+The final execution on December 20 contained 267 tests across 24
+test files.
 
 A dash indicates that a corresponding execution duration is not
 reproduced in the record.
@@ -5102,6 +5860,15 @@ of tracked time.
 | Request formats — Coverage   | 17.88 s |           16 |                        25.59 s |           58% |
 | Final integration — Tests    | 20.74 s |           16 |                        33.02 s |           62% |
 | Final integration — Coverage | 25.41 s |           16 |                        39.75 s |           62% |
+
+#### Session Authentication Diagnostics
+
+| Execution                       | Elapsed | Environments | Aggregate Environment Duration | Tracked Share |
+| ------------------------------- | ------: | -----------: | -----------------------------: | ------------: |
+| Shared CSRF — Tests             | 22.51 s |           17 |                        37.44 s |           65% |
+| Shared CSRF — Coverage          | 21.81 s |           17 |                        30.56 s |           56% |
+| Final authentication — Tests    | 28.68 s |           24 |                        47.34 s |           61% |
+| Final authentication — Coverage | 29.90 s |           24 |                        44.89 s |           58% |
 
 Aggregate environment durations may exceed elapsed execution duration
 because work can occur across multiple workers.
@@ -5473,14 +6240,14 @@ The next milestone is M03 — HTTP and Authentication.
 
 ### 12.14. HTTP Client Implementation Validation
 
-| Reference                       | Value                         |
-| ------------------------------- | ----------------------------- |
-| Branch                          | `feature/http-client`         |
-| Base merge reference            | `a76394f`                     |
-| Latest validated code reference | `dd04184`                     |
-| Current milestone               | M03 — HTTP and Authentication |
-| Consolidated validation         | December 11, 2026             |
-| Current phase                   | Documentation closure         |
+| Reference                       | Value                             |
+| ------------------------------- | --------------------------------- |
+| Branch                          | `feature/http-client`             |
+| Base merge reference            | `a76394f`                         |
+| Latest validated code reference | `dd04184`                         |
+| Current milestone               | M03 — HTTP and Authentication     |
+| Consolidated validation         | December 11, 2026                 |
+| Final phase                     | Integrated through frontend PR #9 |
 
 The branch contains six planned increments.
 
@@ -5491,7 +6258,7 @@ The branch contains six planned increments.
 |         3 | Response Handling and Error Normalization | `f695011`                 |
 |         4 | Request Formats, Cancellation and CSRF    | `dd04184`                 |
 |         5 | Real Backend Connectivity                 | No versioned code changes |
-|         6 | Documentation Closure                     | Pending final commit      |
+|         6 | Documentation Closure                     | `d7c4cac`                 |
 
 #### Increment 1 — HTTP Contracts and Development Proxy
 
@@ -5790,11 +6557,13 @@ dist/assets/index-DSUWApYd.js
 The reported asset sizes and filenames remained unchanged relative
 to the Shared UI baseline.
 
-The shared HTTP client is not yet imported into the permanent
-functional application tree.
+At this historical implementation reference the shared HTTP client
+was not yet imported into the permanent functional application tree.
 
-The unchanged production bundle does not establish that future HTTP
-feature integration will have no runtime or bundle cost.
+The unchanged production bundle did not establish that future HTTP
+feature integration would have no runtime or bundle cost. The
+session authentication implementation subsequently introduced real
+production consumers; see Section 12.18.
 
 #### Repository Verification
 
@@ -5874,75 +6643,366 @@ introduced afterward.
 The manual integration remains limited to the scenarios actually
 recorded in Section 8.14.
 
-The backend security response correction remains pending.
+At this historical validation reference the backend correction,
+permanent frontend authentication, protected navigation, functional
+feature integration, and automated E2E validation were still planned.
 
-Permanent frontend authentication, protected navigation, functional
-feature integration, and automated E2E validation remain planned.
+The backend correction and the permanent frontend session
+authentication implementation were subsequently completed and
+validated as described in Sections 11.3 and 12.17–12.19. The
+remaining feature and E2E responsibilities are still planned.
 
 ### 12.16. HTTP Client Completion Status
 
-| Responsibility                            | Status                                  |
-| ----------------------------------------- | --------------------------------------- |
-| Development API proxy                     | Implemented and validated               |
-| Shared HTTP request infrastructure        | Implemented and validated               |
-| JSON and empty responses                  | Implemented and validated               |
-| HTTP error normalization                  | Implemented and validated               |
-| Transport failure classification          | Implemented and validated               |
-| Unexpected response handling              | Implemented and validated               |
-| JSON request serialization                | Implemented and validated               |
-| Native form-encoded requests              | Automated and real validation completed |
-| Native multipart support                  | Automated body preservation validated   |
-| Dynamic CSRF headers                      | Automated and real validation completed |
-| Request cancellation                      | Automated and real validation completed |
-| Fifty-two HTTP tests                      | Passed                                  |
-| Existing ninety-four tests                | Preserved and passing                   |
-| Shared HTTP coverage                      | 100% in all four metrics                |
-| Real backend connectivity                 | Validated                               |
-| Registration and authentication contracts | Manually validated                      |
-| Logout and loss of authenticated access   | Manually validated                      |
-| Browser network failure and recovery      | Validated                               |
-| Backend unavailability and recovery       | Validated                               |
-| Security response inconsistency           | Diagnosed                               |
-| Backend correction                        | Proposed; not implemented               |
-| Backend MVP reference                     | Preserved                               |
-| Temporary security logging                | Removed with process shutdown           |
-| Consolidated local code validation        | Passed                                  |
-| Documentation closure                     | In progress                             |
-| Final documentation validation            | Pending                                 |
-| Final Git diff review                     | Pending                                 |
-| Documentation commit and push             | Pending                                 |
-| Pull request creation and review          | Pending                                 |
-| Required remote validation                | Pending                                 |
-| Protected integration                     | Pending                                 |
-| Post-merge CI review                      | Pending                                 |
+| Responsibility                            | Status                                   |
+| ----------------------------------------- | ---------------------------------------- |
+| Development API proxy                     | Implemented and validated                |
+| Shared HTTP request infrastructure        | Implemented and validated                |
+| JSON and empty responses                  | Implemented and validated                |
+| HTTP error normalization                  | Implemented and validated                |
+| Transport failure classification          | Implemented and validated                |
+| Unexpected response handling              | Implemented and validated                |
+| JSON request serialization                | Implemented and validated                |
+| Native form-encoded requests              | Automated and real validation completed  |
+| Native multipart support                  | Automated body preservation validated    |
+| Dynamic CSRF headers                      | Automated and real validation completed  |
+| Request cancellation                      | Automated and real validation completed  |
+| Fifty-two HTTP tests                      | Passed                                   |
+| Existing ninety-four tests                | Preserved and passing                    |
+| Shared HTTP coverage                      | 100% in all four metrics                 |
+| Real backend connectivity                 | Validated                                |
+| Registration and authentication contracts | Manually validated                       |
+| Logout and loss of authenticated access   | Manually validated                       |
+| Browser network failure and recovery      | Validated                                |
+| Backend unavailability and recovery       | Validated                                |
+| Security response inconsistency           | Diagnosed; later corrected independently |
+| Backend correction                        | Integrated separately — backend PR #41   |
+| Historical backend reference              | Preserved                                |
+| Temporary security logging                | Removed with process shutdown            |
+| Consolidated local code validation        | Passed                                   |
+| Documentation closure                     | Completed                                |
+| Final documentation validation            | Passed                                   |
+| Final Git diff review                     | Completed                                |
+| Documentation commit and push             | Completed — `d7c4cac`                    |
+| Pull request integration                  | Completed — frontend PR #9               |
+| Required remote validation                | Successful checks reported               |
+| Protected integration                     | Completed — `28a8fba`                    |
+| Local main synchronization                | Confirmed                                |
 
-Planned documentation commit:
+Recorded documentation commit:
 
 ```text
-docs: document HTTP client and backend integration
+d7c4cac docs: document HTTP client and backend integration validation
 ```
 
-The remaining branch closure responsibilities are:
+The branch was integrated through frontend PR #9 on December 12, 2026. The local main branch was synchronized with the merge commit.
+
+The independent backend security correction was subsequently
+implemented and integrated in the backend repository, preserving
+the original backend MVP tag and establishing
+`backend-mvp-v0.1.1` before permanent frontend session
+authentication.
+
+### 12.17. Session Authentication Implementation Validation
+
+| Reference                       | Value                            |
+| ------------------------------- | -------------------------------- |
+| Branch                          | `feature/session-authentication` |
+| Base merge reference            | `28a8fba`                        |
+| Latest validated code reference | `078cd5e`                        |
+| Backend reference               | `backend-mvp-v0.1.1`             |
+| Backend reference commit        | `2c9134e`                        |
+| Current milestone               | M03 — HTTP and Authentication    |
+| Consolidated validation         | December 20, 2026                |
+| Current phase                   | Documentation closure            |
+
+The implementation was developed incrementally with relevant focused
+tests, type checking, targeted static analysis, and coherent commits
+and pushes.
+
+| Code Reference | Implementation Responsibility                      |
+| -------------- | -------------------------------------------------- |
+| `d1fae85`      | Shared CSRF request infrastructure                 |
+| `c6d650a`      | Session authentication API                         |
+| `2d11a84`      | Session initialization and application composition |
+| `f22d01f`      | Provider login and logout operations               |
+| `95327df`      | Functional login page and route integration        |
+| `eae508b`      | Authentication controls in shared layouts          |
+| `93d5584`      | Explicit session revalidation                      |
+| `a400c97`      | Session recovery in authentication UI              |
+| `078cd5e`      | Authenticated tab visibility revalidation          |
+
+The initial CSRF increment passed all 17 new tests, type checking,
+the complete 163-test suite, and coverage-enabled execution.
+
+Subsequent coherent increments used focused tests and directly
+affected regression suites. The complete suite was deferred until
+the final branch-closing code validation rather than repeated
+after every individual change.
+
+The real backend integration introduced no additional versioned
+code change. The backend JAR and Vite proxy were exercised against
+the corrected backend reference. Browser results and operational
+limitations are recorded in Section 8.15.
+
+The eight new test files and extensions to existing App, AppRouter,
+MainLayout, and ManagementLayout suites are described in Section 5.
+
+Recorded execution durations and environment diagnostics are
+maintained in Sections 12.6 and 12.7.
+
+### 12.18. Final Consolidated Session Authentication Validation
+
+Validation date:
+
+```text
+December 20, 2026
+```
+
+Validated code reference:
+
+```text
+078cd5e
+```
+
+Following operational authentication validation, the frontend was
+validated locally through:
+
+```bash
+npm run check
+npm run test:coverage
+
+git --no-pager diff --check main...HEAD
+git --no-pager diff --stat main...HEAD
+git status --short --branch
+```
+
+#### Validation Results
+
+| Responsibility                | Result    |
+| ----------------------------- | --------- |
+| Formatting                    | Passed    |
+| ESLint                        | Passed    |
+| TypeScript                    | Passed    |
+| Automated tests               | Passed    |
+| Coverage generation           | Passed    |
+| Production build              | Passed    |
+| Git whitespace verification   | Passed    |
+| Code working tree             | Clean     |
+| Remote branch synchronization | Confirmed |
+
+The code validation establishes the implementation baseline before
+the current documentation-only changes. It is not a remote
+pull request or post-merge CI result.
+
+#### Automated Test Results
+
+| Metric                            |  Result |
+| --------------------------------- | ------: |
+| Test files passed                 |      24 |
+| Test files failed                 |       0 |
+| Automated tests passed            |     267 |
+| Automated tests failed            |       0 |
+| Shared HTTP and CSRF tests        |      69 |
+| Authentication API tests          |      20 |
+| Authentication provider tests     |      54 |
+| Authentication presentation tests |      24 |
+| Net additional tests              |     121 |
+| Net additional test files         |       8 |
+| Pass rate                         |    100% |
+| Ordinary test duration            | 28.68 s |
+| Coverage execution duration       | 29.90 s |
+
+Both ordinary and coverage-enabled execution reported all 24
+test files and 267 tests passing.
+
+#### Consolidated Coverage
+
+| Metric     | HTTP Client Baseline | Session Authentication | Shared API |
+| ---------- | -------------------: | ---------------------: | ---------: |
+| Statements |               99.37% |                 98.20% |       100% |
+| Branches   |               99.25% |                 97.15% |       100% |
+| Functions  |                 100% |                   100% |       100% |
+| Lines      |               99.37% |                 98.19% |       100% |
+
+The authentication API, authentication context, shared UI components,
+and shared API implementation files report complete coverage across
+all four metrics.
+
+The uncovered source lines were reviewed before documentation
+closure:
+
+```text
+src/main.tsx:6
+src/app/layouts/ManagementLayout.tsx:35
+src/app/providers/AuthProvider.tsx:85
+src/features/auth/components/AuthControls.tsx:22,62
+src/features/auth/pages/LoginPage.tsx:51,95
+```
+
+The application entry point and layout finding predate session
+authentication. The additional listed lines represent defensive
+lifecycle and operation guards. No new coverage exclusion or
+artificial test was introduced solely to eliminate these findings.
+
+The source-level coverage report and review are maintained in Section 6.
+
+#### Production Build
+
+Vite 8.4.0 completed the production build successfully.
+
+| Metric              | HTTP Client Baseline | Session Authentication |
+| ------------------- | -------------------: | ---------------------: |
+| Transformed modules |                  106 |                    122 |
+| HTML                |              0.39 kB |                0.39 kB |
+| HTML gzip           |              0.26 kB |                0.26 kB |
+| CSS                 |              5.82 kB |                9.40 kB |
+| CSS gzip            |              1.48 kB |                1.97 kB |
+| JavaScript          |            263.75 kB |              275.95 kB |
+| JavaScript gzip     |             83.47 kB |               87.05 kB |
+| Build duration      |               523 ms |                 813 ms |
+
+Recorded artifacts:
+
+```text
+dist/index.html
+dist/assets/index-DbxM_bBb.css
+dist/assets/index-DwpR6A9J.js
+```
+
+The JavaScript increase is 12.20 kB uncompressed and 3.58 kB gzip.
+The CSS increase is 3.58 kB uncompressed and 0.49 kB gzip.
+
+These are recorded local bundle measurements. They are not
+controlled runtime performance benchmarks.
+
+#### Repository Verification
+
+The frontend code branch was confirmed clean and synchronized:
+
+```text
+## feature/session-authentication...origin/feature/session-authentication
+
+078cd5e feat: revalidate authenticated sessions on tab visibility changes
+a400c97 feat: integrate authentication session recovery into user interface
+93d5584 feat: support authentication session revalidation
+eae508b feat: integrate authentication controls into application layouts
+95327df feat: implement session login page
+f22d01f feat: manage login and logout operations in authentication provider
+2d11a84 feat: initialize authentication state at application startup
+c6d650a feat: implement session authentication API
+d1fae85 feat: introduce shared CSRF request infrastructure
+28a8fba Merge pull request #9 from WardAndre/feature/http-client
+```
+
+The code-only comparison against main reported:
+
+```text
+25 files changed, 3389 insertions(+), 44 deletions(-)
+```
+
+The whitespace verification produced no findings.
+
+The backend reference was separately verified before operational
+validation:
+
+```text
+2c9134e
+backend-mvp-v0.1.1
+```
+
+The clean frontend working tree and synchronization records apply
+to the implementation baseline before the documentation increment.
+
+#### Infrastructure Preservation
+
+The session authentication implementation adds:
+
+- One shared CSRF production module and its tests.
+- Authentication feature API, context, components, and page.
+- Application-level authentication provider.
+- Eight dedicated test files.
+- A focused authentication context fixture.
+- Six additional tests in existing application, route, and layout suites.
+
+It preserves:
+
+- Production and development dependency inventory.
+- Package manifest and lockfile.
+- Established npm scripts.
+- Existing Vitest configuration and test discovery.
+- Shared test setup and coverage exclusions.
+- Test isolation and worker configuration.
+- Existing ESLint and CI workflow configuration.
+- Repository protection requirements.
+- Shared HTTP client and error contracts.
+- Theme infrastructure and reader layout.
+
+No additional audit execution is established by this final code
+validation.
+
+#### Validation Limitations
+
+The final execution establishes successful automated validation of
+frontend code reference `078cd5e` before documentation closure.
+
+The real session authentication integration remains limited to the
+browser scenarios recorded in Section 8.15. It does not establish
+a functional frontend registration interface, protected navigation,
+complete resource integration, administrative authorization,
+exact time-based expiry, cross-browser acceptance, production
+readiness, or automated E2E execution.
+
+The session authentication pull request has not yet been recorded
+as integrated. Local results must not be treated as successful
+remote validation.
+
+### 12.19. Session Authentication Completion Status
+
+| Responsibility                        | Status                            |
+| ------------------------------------- | --------------------------------- |
+| Shared CSRF infrastructure            | Implemented and validated         |
+| Authentication API                    | Implemented and validated         |
+| Runtime identity validation           | Implemented and validated         |
+| Session initialization                | Implemented and validated         |
+| Login and logout                      | Implemented and validated         |
+| Provider concurrency and cancellation | Implemented and validated         |
+| LoginPage and authentication controls | Implemented and validated         |
+| Explicit session recovery             | Implemented and validated         |
+| Visible-tab session revalidation      | Implemented and validated         |
+| Cross-tab invalidation detection      | Manually confirmed                |
+| Backend unavailability recovery       | Manually confirmed                |
+| Backend integration baseline          | `backend-mvp-v0.1.1`              |
+| New and affected automated tests      | Passed                            |
+| Full code validation                  | Passed — 267 tests                |
+| Coverage review                       | Completed                         |
+| Production build                      | Passed                            |
+| Code-only Git diff review             | Completed                         |
+| Documentation closure                 | In progress                       |
+| Documentation formatting and review   | Pending final consolidated review |
+| Documentation commit and push         | Pending                           |
+| Frontend pull request and checks      | Pending                           |
+| Protected merge and post-merge CI     | Pending                           |
+
+Remaining branch-closure responsibilities:
 
 1. Complete the six affected documentation updates.
-2. Review cross-document consistency.
-3. Preserve confirmed validation evidence and known limitations.
-4. Validate final documentation formatting.
-5. Execute the applicable consolidated local validation.
-6. Review the final Git diff.
-7. Confirm preservation of source and dependency boundaries.
-8. Commit and push the documentation changes.
-9. Create and review the pull request.
-10. Confirm required remote validation.
-11. Satisfy protected integration requirements.
-12. Merge into `main`.
-13. Synchronize local main and review post-merge CI.
+2. Review cross-document consistency and documented validation limitations.
+3. Validate documentation formatting and the final Git diff.
+4. Confirm that subsequent changes remain documentation-only.
+5. Commit and push the documentation changes.
+6. Create and review the frontend pull request.
+7. Confirm required remote validation against the submitted revision.
+8. Satisfy protected integration requirements and merge into main.
+9. Synchronize local main and review post-merge CI.
 
-The independent backend security correction should not be introduced
-into the frontend repository.
+The complete implementation regression and coverage checks have
+already passed. Repeating the same local code suite after every
+documentation-only revision is not required. Any new executable
+change requires appropriate validation.
 
-Its preferred implementation point is after completion of the HTTP
-Client branch and before permanent frontend session authentication.
+Registration, protected navigation, and initial automated E2E
+infrastructure remain separate M03 responsibilities.
 
 ## 13. Regression Strategy and Testing Evolution
 
@@ -6045,8 +7105,29 @@ behavior.
 - Native cancellation support.
 - Preservation of original cancellation reasons.
 - Dynamic CSRF header support.
+- Fresh validated CSRF headers before applicable authentication mutations.
 - Absence of unconditional automatic mutation retries.
 - Independence from React presentation and session providers.
+
+#### Session Authentication
+
+- Current identity validation and username-only representation.
+- Authentication context access and provider composition.
+- Startup checking, authenticated, unauthenticated, and error states.
+- Distinguishing HTTP 401 from HTTP 403 and other identity failures.
+- CSRF prerequisite failure preventing mutation submission.
+- Login identity confirmation before authenticated navigation.
+- Logout success, contextual rejection, and uncertain-outcome handling.
+- Mutual exclusion of initialization, login, logout, and refresh where applicable.
+- Cancellation and obsolete StrictMode result protection.
+- Explicit session recovery after failed revalidation.
+- Visibility-based checks for authenticated idle sessions only.
+- No periodic polling or uncontrolled duplicate identity requests.
+- Session-aware controls and contextual login/recovery feedback.
+- Session and theme continuity across layout navigation.
+
+Preserve real cross-tab invalidation and backend recovery behavior
+through relevant browser checks and future automated E2E coverage.
 
 Shared token and CSS changes require relevant automated regression
 checks and applicable browser validation.
@@ -6100,12 +7181,14 @@ Relevant responsibilities include:
 Build duration and bundle size are not complete measures of end-user
 performance.
 
-Historical Shared UI and HTTP Client production assets remain unchanged
-because those new implementations are not yet consumed by permanent
-functional application screens.
+Historical Shared UI and HTTP Client production assets remained
+unchanged before the corresponding code was consumed by permanent
+functional screens.
 
-Their actual production impact must be evaluated when consumers are
-introduced.
+Session authentication now consumes Shared UI and shared API
+infrastructure in the production tree. Its measured JavaScript
+and CSS bundle growth is recorded in Section 12.18 without
+interpreting asset sizes as runtime performance guarantees.
 
 Consolidated local execution durations vary between development
 increments and subsequent validation.
@@ -6137,43 +7220,31 @@ meaningful validation.
 | M09 — Reporting and Moderation              | Reporting, moderation decisions, restoration.                  | Planned        |
 | M10 — MVP Stabilization                     | Complete applicable regression and integration review.         | Planned        |
 
-The initial shared HTTP infrastructure has been implemented and locally
-validated.
+The shared HTTP infrastructure was implemented, validated, and
+integrated through frontend PR #9, merge commit `28a8fba`.
 
-The current frontend branch remains:
+The independent backend security correction was integrated through
+backend PR #41, preserving the historical backend tag and establishing
+the corrected `backend-mvp-v0.1.1` integration reference.
 
-```text
-feature/http-client
-```
-
-Its remaining responsibilities are documentation closure, protected
-pull request integration, and post-merge validation.
-
-The identified backend security response defect requires an independent
-correction.
-
-Proposed backend branch:
+The current frontend branch is:
 
 ```text
-fix/security-error-responses
+feature/session-authentication
 ```
 
-The preferred sequence is:
+Its implementation and manual integration have been validated with
+267 passing tests. The remaining current branch responsibilities
+are documentation closure, protected pull request integration, and
+post-merge validation.
 
-1. Complete the frontend HTTP Client branch.
-2. Implement and validate the independent backend security correction.
-3. Preserve the original backend MVP tag.
-4. Establish an updated integration reference after successful correction.
-5. Continue permanent frontend session authentication implementation.
+Remaining M03 frontend branches after integration of the current branch:
 
-Remaining M03 frontend branches:
-
-| Branch                           | Primary Testing Responsibility                                                |
-| -------------------------------- | ----------------------------------------------------------------------------- |
-| `feature/session-authentication` | Session state, login, logout, CSRF lifecycle, contextual recovery.            |
-| `feature/user-registration`      | Registration validation, request construction, success and conflict feedback. |
-| `feature/protected-navigation`   | Session-aware navigation, protected routes, authorization representation.     |
-| `ci/e2e-foundation`              | Isolated browser-based integration infrastructure.                            |
+| Branch                         | Primary Testing Responsibility                                                |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `feature/user-registration`    | Registration validation, request construction, success and conflict feedback. |
+| `feature/protected-navigation` | Session-aware navigation, protected routes, authorization representation.     |
+| `ci/e2e-foundation`            | Isolated browser-based integration infrastructure.                            |
 
 The existing Vitest infrastructure should be reused whenever sufficient.
 
@@ -6202,10 +7273,11 @@ The current MVP does not require:
 - A mandatory E2E status check before the infrastructure is established.
 - An automated replacement for manual accessibility evaluation.
 
-The Shared UI and HTTP Client implementations demonstrate that the
-existing testing infrastructure supports reusable native controls,
-contextual interface states, and shared HTTP contracts without additional
-dependencies.
+The Shared UI, HTTP Client, and Session Authentication implementations
+demonstrate that the existing testing infrastructure supports reusable
+native controls, contextual interface states, shared HTTP contracts,
+runtime validation, and complex session lifecycle coordination without
+additional dependencies.
 
 Additional quality gates should only become mandatory when corresponding
 infrastructure is operational, reliable, and justified by actual

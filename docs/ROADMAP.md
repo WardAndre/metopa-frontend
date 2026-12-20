@@ -54,47 +54,47 @@ combining independent release histories.
 
 The backend MVP was completed on November 29, 2026.
 
-| Reference               | Value                |
-| ----------------------- | -------------------- |
-| Backend reference tag   | `backend-mvp-v0.1.0` |
-| Reference commit        | `4bfc47e`            |
-| Java                    | 25 LTS               |
-| Spring Boot             | 4.1.1                |
-| Spring Modulith         | 2.1.1                |
-| PostgreSQL              | 18.6                 |
-| Backend modules         | 8                    |
-| Flyway migrations       | 18                   |
-| Passing automated tests | 495                  |
+| Reference               | Original MVP         | Current Integration Reference |
+| ----------------------- | -------------------- | ----------------------------- |
+| Backend reference tag   | `backend-mvp-v0.1.0` | `backend-mvp-v0.1.1`          |
+| Reference commit        | `4bfc47e`            | `2c9134e`                     |
+| Reference date          | November 29, 2026    | December 15, 2026             |
+| Java                    | 25 LTS               | 25 LTS                        |
+| Spring Boot             | 4.1.1                | 4.1.1                         |
+| Spring Modulith         | 2.1.1                | 2.1.1                         |
+| PostgreSQL              | 18.6                 | 18.6                          |
+| Backend modules         | 8                    | 8                             |
+| Flyway migrations       | 18                   | 18                            |
+| Passing automated tests | 495                  | 504                           |
 
-This reference establishes the initial frontend integration baseline.
-
-The original backend MVP tag must remain preserved.
-
+The original tag established the initial frontend integration baseline.
 Initial real frontend and backend integration was successfully performed
 against this reference on December 10–11, 2026.
 
-The integration also identified a backend security response inconsistency
+That integration identified a backend security response inconsistency
 involving HTTP 403 and HTTP 401.
 
-An independent backend correction is proposed:
+The independent `fix/security-error-responses` branch was subsequently
+implemented and integrated through backend PR #41 on December 15, 2026,
+at merge commit `2c9134eda8ed9c37f007ae32a0af984dcb7648db`.
 
-```text
-fix/security-error-responses
-```
+The correction was validated with 504 passing backend automated tests,
+zero failures, errors, or skipped tests, successful pre-merge and
+post-merge CI, and actual HTTP requests to the executable JAR.
+The intended distinction between HTTP 401 and HTTP 403 was verified
+while preserving existing session authentication, CSRF protection,
+and authorization.
 
-The correction has not yet been implemented.
-
-Its preferred implementation point is after completion of the frontend
-HTTP Client branch and before permanent frontend session authentication.
+The corrected tag `backend-mvp-v0.1.1` was published and establishes the
+current frontend integration reference. Session Authentication was
+implemented and validated against this reference.
 
 The original backend MVP completion date, tag, commit, and historical
 automated validation results remain unchanged.
 
-A newer compatible backend reference may be established after the
-correction has been implemented, reviewed, and validated.
-
-Backend contract extensions may also be introduced when verified frontend
-integration requirements justify them.
+Backend contract extensions may be introduced when verified frontend
+integration requirements justify them. Any subsequent compatible
+integration reference must be explicit.
 
 ### 1.4. Approved Frontend Scope
 
@@ -119,7 +119,7 @@ The existence of a route, shared layout, design token, reusable component,
 or HTTP client does not establish completion of the corresponding
 functional requirements.
 
-The proposed backend security correction does not introduce an additional
+The completed backend security correction did not introduce an additional
 frontend functional requirement, screen, user journey, or milestone.
 
 ### 1.5. Roadmap Principles
@@ -156,7 +156,7 @@ frontend branch inventory.
 
 ### 2.1. Milestone Status Register
 
-Documentation snapshot: December 11, 2026.
+Documentation snapshot: December 20, 2026.
 
 | ID  | Milestone                             | Status      | Completion Date  |
 | --- | ------------------------------------- | ----------- | ---------------- |
@@ -188,20 +188,21 @@ M01 and M02 have been formally completed.
 
 All three planned M02 branches are integrated into `main`.
 
-M03 is currently progressing through its first frontend development
-branch, `feature/http-client`.
+M03 is currently progressing through its second frontend development
+branch, `feature/session-authentication`.
 
-The shared HTTP implementation and initial real backend connectivity
-validation are complete.
+The first M03 branch, `feature/http-client`, was completed and integrated
+through PR #9 on December 12, 2026. The independent backend correction
+was then integrated through backend PR #41 on December 15, 2026,
+establishing `backend-mvp-v0.1.1` as the current integration reference.
 
-Documentation closure, protected integration, and post-merge validation
-remain pending.
+Session Authentication implementation, focused regression testing,
+real browser and backend integration, and consolidated local automated
+validation are complete. Documentation closure, protected integration,
+and post-merge validation remain pending.
 
-A backend security response inconsistency has been diagnosed.
-
-The finding does not prevent closure of the existing HTTP Client
-implementation, but its correction should precede permanent frontend
-session authentication.
+The subsequent Registration, Protected Navigation, and End-to-End
+Foundation branches have not started. M03 remains in progress.
 
 Milestone progress:
 
@@ -259,11 +260,11 @@ than personal library functionality.
 
 The approved milestone sequence remains unchanged.
 
-The proposed backend security correction represents an integration
-dependency within the implementation context of M03 rather than an
-additional frontend milestone.
+The completed independent backend security correction represented an
+integration dependency within M03 rather than an additional frontend
+milestone.
 
-Its preferred position is described in Sections 5 and 14.
+Its implemented sequence is recorded in Sections 5 and 14.
 
 ### 2.3. Development Branch Inventory
 
@@ -277,26 +278,26 @@ the inventory to 36.
 | --------- | ----------------: | --------: | ----------: | ----------: |
 | M01       |                 5 |         5 |           0 |           0 |
 | M02       |                 3 |         3 |           0 |           0 |
-| M03       |                 5 |         0 |           1 |           4 |
+| M03       |                 5 |         1 |           1 |           3 |
 | M04       |                 3 |         0 |           0 |           3 |
 | M05       |                 4 |         0 |           0 |           4 |
 | M06       |                 3 |         0 |           0 |           3 |
 | M07       |                 5 |         0 |           0 |           5 |
 | M08       |                 5 |         0 |           0 |           5 |
 | M09       |                 3 |         0 |           0 |           3 |
-| **Total** |            **36** |     **8** |       **1** |      **27** |
+| **Total** |            **36** |     **9** |       **1** |      **26** |
 
 Candidate M10 stabilization branches remain conditional and are excluded
 from this fixed planning reference.
 
-The proposed backend branch `fix/security-error-responses` is also
+The completed backend branch `fix/security-error-responses` is also
 excluded because it belongs to the independently versioned backend
 repository.
 
-Approximately 22.22% of the fixed frontend branch inventory has been
-completed and integrated.
+Twenty-five percent of the fixed frontend branch inventory has been
+completed and integrated (9 of 36).
 
-The HTTP Client branch remains classified as in progress until its
+Session Authentication remains classified as in progress until its
 applicable documentation, protected integration, and post-merge
 responsibilities have been satisfied.
 
@@ -307,86 +308,89 @@ The branch inventory may evolve through explicit planning decisions.
 
 ### 2.4. Current Development Reference
 
-| Reference                                   | Value                            |
-| ------------------------------------------- | -------------------------------- |
-| Current milestone                           | M03                              |
-| Development branch                          | `feature/http-client`            |
-| Latest validated code commit                | `dd04184`                        |
-| Integrated main reference                   | `a76394f`                        |
-| Current phase                               | Documentation closure            |
-| Versioned implementation increments         | 4 of 4 completed                 |
-| Total implementation and closure increments | 5 of 6 completed                 |
-| Local automated validation                  | Passed                           |
-| Real backend integration                    | Confirmed                        |
-| Backend security response inconsistency     | Diagnosed                        |
-| Protected integration                       | Pending                          |
-| Proposed next backend branch                | `fix/security-error-responses`   |
-| Next planned frontend branch                | `feature/session-authentication` |
+| Reference                            | Value                            |
+| ------------------------------------ | -------------------------------- |
+| Current milestone                    | M03                              |
+| Development branch                   | `feature/session-authentication` |
+| Latest validated code commit         | `078cd5e`                        |
+| Integrated main reference            | `28a8fba`                        |
+| Current phase                        | Documentation closure            |
+| Versioned implementation increments  | 9 completed and pushed           |
+| Local automated validation           | Passed — 267 tests in 24 files   |
+| Real backend integration             | Confirmed                        |
+| Backend reference                    | `backend-mvp-v0.1.1`             |
+| Backend security response correction | Integrated — backend PR #41      |
+| Protected frontend integration       | Pending                          |
+| Next planned frontend branch         | `feature/user-registration`      |
 
-The completed M02 integration references are:
+Completed integration references:
 
 | Branch                      | Pull Request | Merge Commit |
 | --------------------------- | ------------ | ------------ |
 | `feature/application-shell` | #6           | `3fa7fa5`    |
 | `feature/design-tokens`     | #7           | `f8ee835`    |
 | `feature/shared-ui`         | #8           | `a76394f`    |
+| `feature/http-client`       | #9           | `28a8fba`    |
 
 The Shared UI documentation was committed as `94b9657`.
+The branch was integrated on December 9, 2026, with required validation,
+local main synchronization, and post-merge CI confirmed. M02 was
+formally completed on the same date.
 
-The Shared UI branch was successfully integrated on December 9, 2026.
+HTTP Client documentation was committed as `d7c4cac`, and PR #9 was
+integrated on December 12, 2026, with required checks, local main
+synchronization, and post-merge validation confirmed.
 
-Required pull request validation, local main synchronization, and
-post-merge continuous integration were confirmed.
+The HTTP Client implementation established shared Fetch-based request
+and response handling, error normalization, native request formats,
+cancellation, and the development API proxy. Its final implementation
+baseline contained 146 passing tests across 16 files.
 
-M02 was formally completed on the same date.
+The independent backend correction was integrated on December 15, 2026,
+through backend PR #41 at `2c9134e`. The published corrected tag is the
+reference for subsequent Session Authentication implementation.
 
-The HTTP Client branch introduces shared Fetch-based request and
-response infrastructure, error normalization, request cancellation,
-native request formats, and local development proxy configuration.
+The current branch was created from `28a8fba` and establishes:
 
-All four versioned implementation increments have been committed
-and pushed.
+- Shared, fresh CSRF header retrieval and validation.
+- Feature-owned authentication API operations.
+- Application-level session initialization and shared authentication state.
+- Coordinated login, logout, and explicit session revalidation.
+- A functional login page and authentication controls in the Main and
+  Management layouts.
+- Contextual recovery after unexpected identity or operation failures.
+- Authenticated-session revalidation when the document becomes visible.
 
-The fifth increment established real backend connectivity without
-requiring permanent source code changes.
+All nine implementation commits were pushed. Manual integration used
+the corrected backend JAR and the actual frontend application through
+the development proxy, without requiring additional versioned
+implementation changes.
 
-The consolidated local validation completed successfully on
-December 11, 2026.
+Consolidated local validation on December 20, 2026, passed 267 tests
+across 24 files in both ordinary and coverage executions. This increases
+the integrated HTTP Client baseline by 121 tests and eight test files.
 
-The complete suite contains 146 passing automated tests across
-16 test files.
+The frontend repository was clean and synchronized before documentation
+changes at `078cd5e`. Authentication implementation and local validation
+are complete; the documentation commit, pull request, merge commit, and
+post-merge CI results have not yet been established.
 
-The HTTP Client implementation contributes 52 additional tests.
+No additional dependency, runtime migration, or tooling configuration
+change was required.
 
-All 94 previously established automated tests remain passing.
-
-Both shared HTTP production modules achieved complete reported
-coverage across the four V8 metrics.
-
-The backend repository remained clean at its original MVP reference.
-
-The frontend repository remained clean and synchronized with its
-remote branch before documentation changes.
-
-No permanent frontend correction was required as a result of the
-recorded real backend integration.
-
-The diagnosed backend security response inconsistency requires an
-independent correction.
-
-Detailed implementation and closure responsibilities remain in
+Detailed branch implementation and closure responsibilities remain in
 Section 5.
 
 ### 2.5. Automated Quality Baseline
 
-| Metric             | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client |
-| ------------------ | -------------------: | ----------------: | ------------: | --------: | ----------: |
-| Test files         |                    1 |                 5 |             7 |        13 |          16 |
-| Passing tests      |                    2 |                33 |            55 |        94 |         146 |
-| Statement coverage |                  50% |            95.45% |        98.36% |    98.75% |      99.37% |
-| Branch coverage    |                 100% |            87.50% |        95.65% |    98.66% |      99.25% |
-| Function coverage  |                 100% |              100% |          100% |      100% |        100% |
-| Line coverage      |                  50% |            95.45% |        98.33% |    98.73% |      99.37% |
+| Metric             | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication |
+| ------------------ | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: |
+| Test files         |                    1 |                 5 |             7 |        13 |          16 |                     24 |
+| Passing tests      |                    2 |                33 |            55 |        94 |         146 |                    267 |
+| Statement coverage |                  50% |            95.45% |        98.36% |    98.75% |      99.37% |                 98.20% |
+| Branch coverage    |                 100% |            87.50% |        95.65% |    98.66% |      99.25% |                 97.15% |
+| Function coverage  |                 100% |              100% |          100% |      100% |        100% |                   100% |
+| Line coverage      |                  50% |            95.45% |        98.33% |    98.73% |      99.37% |                 98.19% |
 
 These measurements correspond to distinct implementation baselines.
 
@@ -399,11 +403,19 @@ reference `8095882`.
 The HTTP Client baseline was confirmed on December 11 against code
 reference `dd04184`.
 
-All six initial shared UI components and both shared HTTP implementation
-files achieved 100% coverage across the four reported V8 metrics.
+The Session Authentication baseline was confirmed on December 20
+against code reference `078cd5e`.
+
+All six initial shared UI components, both shared HTTP implementation
+files, the new shared CSRF helper, authentication API, and authentication
+context achieved 100% coverage across the four reported V8 metrics in
+the latest consolidated execution.
 
 The application entry point and Management Layout coverage findings
-remain documented.
+remain documented, alongside additional uncovered defensive paths in
+the authentication provider and presentation. The measured decrease in
+aggregate coverage accompanies the expanded source scope; no
+mandatory coverage threshold was introduced.
 
 Detailed test scenarios, historical measurements, manual integration
 evidence, and coverage findings remain in
@@ -1291,11 +1303,13 @@ No backend modifications were required.
 The reported production asset sizes and filenames remained unchanged
 relative to the Design Tokens baseline.
 
-The initial shared UI components are not yet consumed by permanent
-functional application screens.
+At the Shared UI baseline, the initial shared UI components were not
+yet consumed by permanent functional application screens.
 
-The unchanged bundle does not establish that their future functional
-integration will have no additional runtime or bundle cost.
+The unchanged historical bundle did not establish that subsequent
+functional integration would have no additional runtime or bundle cost.
+Session Authentication now consumes applicable shared UI infrastructure;
+its combined build measurements are recorded separately.
 
 Detailed build measurements remain in
 [Technology Stack](./TECH_STACK.md).
@@ -1497,28 +1511,34 @@ M01 and M02 are complete.
 The principal backend HTTP and authentication contracts have been
 inspected and manually exercised.
 
-The remaining verification responsibilities concern permanent session
-management, complete CSRF lifecycle behavior, administrative identity
-representation, and the diagnosed security response inconsistency.
+HTTP Client is integrated, the independent backend security correction
+is complete, and permanent Session Authentication has been implemented
+and locally validated against `backend-mvp-v0.1.1`.
+
+Remaining responsibilities include Session Authentication protected
+integration, functional registration, protected navigation, evaluation
+of administrative identity and authorization contracts, outstanding
+CSRF validation boundaries, and initial automated browser E2E
+infrastructure.
 
 ### 5.2. Development Branches
 
-| Branch                           | Responsibility                                     | Status                              |
-| -------------------------------- | -------------------------------------------------- | ----------------------------------- |
-| `feature/http-client`            | Shared HTTP infrastructure and local connectivity. | In progress — documentation closure |
-| `feature/session-authentication` | Session initialization, login, logout, and CSRF.   | Planned                             |
-| `feature/user-registration`      | Account registration.                              | Planned                             |
-| `feature/protected-navigation`   | Session-aware navigation and protected routes.     | Planned                             |
-| `ci/e2e-foundation`              | Initial Playwright integration environment.        | Planned                             |
+| Branch                           | Responsibility                                          | Status                              |
+| -------------------------------- | ------------------------------------------------------- | ----------------------------------- |
+| `feature/http-client`            | Shared HTTP infrastructure and local connectivity.      | Completed and integrated — PR #9    |
+| `feature/session-authentication` | Session lifecycle, authentication interfaces, and CSRF. | In progress — documentation closure |
+| `feature/user-registration`      | Account registration.                                   | Planned                             |
+| `feature/protected-navigation`   | Session-aware navigation and protected routes.          | Planned                             |
+| `ci/e2e-foundation`              | Initial Playwright integration environment.             | Planned                             |
 
 The five planned frontend branches remain unchanged.
 
-An independent backend correction is proposed following initial real
+The independent backend correction was completed following initial real
 integration:
 
-| Repository         | Proposed Branch                | Responsibility                                                                 |
-| ------------------ | ------------------------------ | ------------------------------------------------------------------------------ |
-| `WardAndre/metopa` | `fix/security-error-responses` | Preserve intended security HTTP statuses and consistent error representations. |
+| Repository         | Branch                         | Responsibility                                                                     | Status                                    |
+| ------------------ | ------------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------- |
+| `WardAndre/metopa` | `fix/security-error-responses` | Preserve intended security HTTP statuses and consistent API error representations. | Integrated — PR #41, `backend-mvp-v0.1.1` |
 
 This correction is not counted as a sixth frontend development branch.
 
@@ -1527,12 +1547,12 @@ This correction is not counted as a sixth frontend development branch.
 ```mermaid
 flowchart TD
     M02["Completed M02"]
-    HTTP["Frontend: feature/http-client"]
-    Fix["Backend: proposed fix/security-error-responses"]
-    Session["Frontend: feature/session-authentication"]
-    Registration["Frontend: feature/user-registration"]
-    Protected["Frontend: feature/protected-navigation"]
-    E2E["Frontend: ci/e2e-foundation"]
+    HTTP["Frontend: HTTP Client — integrated"]
+    Fix["Backend: security correction — integrated"]
+    Session["Frontend: Session Authentication — documentation closure"]
+    Registration["Frontend: user registration — planned"]
+    Protected["Frontend: protected navigation — planned"]
+    E2E["Frontend: E2E foundation — planned"]
     M04["M04 - Public Discovery"]
 
     M02 --> HTTP
@@ -1548,7 +1568,10 @@ The diagram represents the preferred implementation sequence rather
 than a declaration that every listed responsibility is a strict
 technical dependency.
 
-The backend correction has not yet been implemented.
+The HTTP Client, backend correction, and Session Authentication
+implementation followed this sequence. The current frontend branch
+still requires its own protected integration before the next planned
+branch begins.
 
 ### 5.3. Implementation Responsibilities
 
@@ -1556,19 +1579,19 @@ The backend correction has not yet been implemented.
 
 **Branch:** `feature/http-client`.
 
-**Status:** Implementation and real connectivity validation completed;
-documentation closure in progress.
+**Status:** Completed and integrated on December 12, 2026.
 
-| Reference                       | Value                 |
-| ------------------------------- | --------------------- |
-| Base merge reference            | `a76394f`             |
-| Latest validated code reference | `dd04184`             |
-| Consolidated local validation   | December 11, 2026     |
-| Backend integration reference   | `4bfc47e`             |
-| Current phase                   | Documentation Closure |
-| Final documentation commit      | Pending               |
-| Pull request                    | Pending               |
-| Protected integration           | Pending               |
+| Reference                       | Value             |
+| ------------------------------- | ----------------- |
+| Base merge reference            | `a76394f`         |
+| Latest validated code reference | `dd04184`         |
+| Consolidated local validation   | December 11, 2026 |
+| Backend integration reference   | `4bfc47e`         |
+| Final documentation commit      | `d7c4cac`         |
+| Pull request                    | #9                |
+| Merge commit                    | `28a8fba`         |
+| Protected integration           | Completed         |
+| Post-merge validation           | Confirmed         |
 
 ##### Objective
 
@@ -1581,14 +1604,14 @@ application session state.
 
 ##### Implementation History
 
-| Increment | Responsibility                            | Commit            | Status      |
-| --------: | ----------------------------------------- | ----------------- | ----------- |
-|         1 | HTTP Contracts and Development Proxy      | `1c317cf`         | Completed   |
-|         2 | Shared HTTP Request Infrastructure        | `b7dc226`         | Completed   |
-|         3 | Response Handling and Error Normalization | `f695011`         | Completed   |
-|         4 | Request Formats, Cancellation and CSRF    | `dd04184`         | Completed   |
-|         5 | Real Backend Connectivity                 | No source changes | Completed   |
-|         6 | Documentation Closure                     | Pending           | In progress |
+| Increment | Responsibility                            | Commit            | Status    |
+| --------: | ----------------------------------------- | ----------------- | --------- |
+|         1 | HTTP Contracts and Development Proxy      | `1c317cf`         | Completed |
+|         2 | Shared HTTP Request Infrastructure        | `b7dc226`         | Completed |
+|         3 | Response Handling and Error Normalization | `f695011`         | Completed |
+|         4 | Request Formats, Cancellation and CSRF    | `dd04184`         | Completed |
+|         5 | Real Backend Connectivity                 | No source changes | Completed |
+|         6 | Documentation Closure                     | `d7c4cac`         | Completed |
 
 Versioned implementation history:
 
@@ -1607,7 +1630,7 @@ or configuration change.
 
 No artificial Git commit was introduced for manual validation.
 
-Its evidence is consolidated through the sixth increment.
+Its evidence was consolidated through the sixth increment.
 
 ##### Increment 1 — HTTP Contracts and Development Proxy
 
@@ -1896,14 +1919,15 @@ The frontend correctly preserved the actual response received.
 
 No frontend status rewriting or workaround was introduced.
 
-Proposed independent backend correction:
+Independent backend correction:
 
 ```text
 fix/security-error-responses
 ```
 
-The correction should be implemented before permanent frontend session
-authentication, following closure of the HTTP Client branch.
+The correction was implemented after HTTP Client closure and before
+permanent frontend session authentication. It was integrated through
+backend PR #41 and published as `backend-mvp-v0.1.1` on December 15, 2026.
 
 Detailed backend correction responsibilities remain in Section 14.5.
 
@@ -2026,11 +2050,13 @@ The production build reported:
 Reported asset sizes, filenames, and transformed module counts remain
 unchanged relative to the Shared UI baseline.
 
-The shared HTTP client and initial shared UI components are not yet
-consumed by permanent functional application screens.
+At the HTTP Client baseline, the shared HTTP client and initial shared
+UI components were not yet consumed by permanent functional application
+screens.
 
-Their future production integration must be evaluated when actual
-consumers are introduced.
+The later Session Authentication branch introduced functional consumers.
+Its combined production bundle measurements are recorded in the
+corresponding branch section and [Technology Stack](./TECH_STACK.md).
 
 The unchanged bundle does not establish zero future runtime or bundle
 cost.
@@ -2059,8 +2085,14 @@ establish:
 - Complete cross-browser HTTP behavior.
 - Production deployment readiness.
 
-The identified backend security response inconsistency remains
-unresolved.
+At the historical HTTP Client validation reference, the identified
+backend security response inconsistency remained unresolved. It was
+subsequently corrected in `backend-mvp-v0.1.1`.
+
+Session Authentication subsequently implements the session-specific
+responsibilities listed above. This does not establish the remaining
+registration, authorization, E2E, or production validation
+responsibilities.
 
 A previously authenticated browser context subsequently returned
 HTTP 401 during manual integration.
@@ -2080,7 +2112,7 @@ isolated database resources, and isolated backend file storage.
 
 ##### Increment 6 — Documentation Closure
 
-The sixth increment updates the following six documents:
+The sixth increment updated the following six documents:
 
 | Document                  | Responsibility                                                                           |
 | ------------------------- | ---------------------------------------------------------------------------------------- |
@@ -2105,13 +2137,14 @@ of the HTTP Client implementation:
 The documentation increment must preserve the distinction between
 implemented infrastructure and future functional features.
 
-The final documentation commit remains pending.
-
-Planned commit message:
+The final documentation commit was:
 
 ```text
-docs: document HTTP client and backend integration
+d7c4cac docs: document HTTP client and backend integration validation
 ```
+
+The documentation, protected pull request integration, and post-merge
+validation were completed on December 12, 2026.
 
 ##### HTTP Client Completion Criteria
 
@@ -2160,14 +2193,499 @@ Completed implementation and local validation responsibilities:
 - [x] Four implementation commits pushed.
 - [x] Existing dependency and CI baseline preserved.
 
+Completed documentation and integration responsibilities:
+
+- [x] All six affected documentation files updated.
+- [x] Cross-document consistency reviewed.
+- [x] Known validation limitations consolidated.
+- [x] Final documentation formatting passed.
+- [x] Applicable consolidated validation completed.
+- [x] Final Git whitespace and diff review passed.
+- [x] Documentation increment committed and pushed.
+- [x] Pull request created and reviewed.
+- [x] Required Frontend Validation satisfied.
+- [x] Protected integration requirements satisfied.
+- [x] Development branch merged into `main`.
+- [x] Local main branch synchronized.
+- [x] Post-merge CI execution reviewed.
+
+The independent backend security correction is not part of the
+frontend HTTP Client implementation scope.
+
+The diagnosed finding does not require introducing a frontend
+workaround before branch closure.
+
+##### Expected Branch Outcome (Achieved)
+
+The integrated frontend provides reusable, validated HTTP
+infrastructure for permanent authentication and subsequent
+backend-dependent features.
+
+The shared client remains independent of presentation, navigation,
+feature-specific business rules, and session lifecycle coordination.
+
+#### Session Authentication
+
+**Branch:** `feature/session-authentication`.
+
+**Status:** Implementation, real integration, and consolidated local
+validation completed; documentation closure in progress.
+
+| Reference                       | Value                            |
+| ------------------------------- | -------------------------------- |
+| Base merge reference            | `28a8fba`                        |
+| Latest validated code reference | `078cd5e`                        |
+| Backend integration reference   | `backend-mvp-v0.1.1` — `2c9134e` |
+| Branch creation                 | December 18, 2026                |
+| Consolidated local validation   | December 20, 2026                |
+| Implementation commits          | 9, committed and pushed          |
+| Documentation commit            | Pending                          |
+| Pull request                    | Pending                          |
+| Protected integration           | Pending                          |
+
+##### Objective and Dependencies
+
+Implement the existing backend HTTP session model in the permanent
+frontend application, reusing the shared HTTP infrastructure and
+applicable shared UI components.
+
+The preferred prerequisites were satisfied:
+
+- Completed and integrated HTTP Client branch.
+- Reviewed and validated backend security response correction.
+- Verified authentication and identity contracts.
+
+The frontend must retain the existing security model and distinguish
+a confirmed unauthenticated session from an inability to verify
+identity. The transport layer remains independent of React providers,
+navigation, and feature-specific session decisions.
+
+##### Implementation History
+
+| Increment | Responsibility                                       | Commit    | Status    |
+| --------: | ---------------------------------------------------- | --------- | --------- |
+|         1 | Shared CSRF request infrastructure                   | `d1fae85` | Completed |
+|         2 | Session authentication API                           | `c6d650a` | Completed |
+|         3 | Authentication initialization at application startup | `2d11a84` | Completed |
+|         4 | Login and logout provider operations                 | `f22d01f` | Completed |
+|         5 | Functional login page                                | `95327df` | Completed |
+|         6 | Layout authentication controls                       | `eae508b` | Completed |
+|         7 | Explicit session revalidation                        | `93d5584` | Completed |
+|         8 | Session recovery in the user interface               | `a400c97` | Completed |
+|         9 | Visibility-based session revalidation                | `078cd5e` | Completed |
+
+Versioned implementation history:
+
+```text
+d1fae85 feat: introduce shared CSRF request infrastructure
+c6d650a feat: implement session authentication API
+2d11a84 feat: initialize authentication state at application startup
+f22d01f feat: manage login and logout operations in authentication provider
+95327df feat: implement session login page
+eae508b feat: integrate authentication controls into application layouts
+93d5584 feat: support authentication session revalidation
+a400c97 feat: integrate authentication session recovery into user interface
+078cd5e feat: revalidate authenticated sessions on tab visibility changes
+```
+
+The nine implementation commits were pushed incrementally. Real
+integration and consolidated code validation followed without requiring
+an additional versioned implementation change. Their evidence is
+recorded in the documentation increment.
+
+##### Increment 1 — Shared CSRF Request Infrastructure
+
+The shared helper retrieves the backend-provided CSRF token and header
+name, validates the response and native header construction, and returns
+native Headers to the corresponding consumer.
+
+The implementation retrieves fresh data before each session mutation
+and forwards cancellation. It introduces no global token cache,
+browser storage persistence, hard-coded CSRF header name, or automatic
+retry.
+
+The increment added 17 automated tests. Requests with malformed token
+metadata are rejected; HTTP, transport, and cancellation failures remain
+distinguishable.
+
+##### Increment 2 — Session Authentication API
+
+The feature-owned API implements the established endpoint contracts:
+
+| Operation                              | Endpoint                |
+| -------------------------------------- | ----------------------- |
+| Obtain CSRF metadata                   | `GET /api/auth/csrf`    |
+| Submit native form-encoded credentials | `POST /api/auth/login`  |
+| Retrieve authenticated identity        | `GET /api/auth/me`      |
+| Terminate the session                  | `POST /api/auth/logout` |
+
+Identity and token retrieval request fresh responses using
+`cache: 'no-store'`. Login uses native URLSearchParams and logout uses
+the expected empty-body operation. Each mutation obtains a fresh CSRF
+header before execution. A failed or cancelled CSRF request prevents
+the corresponding mutation from being sent.
+
+The username in the identity response is validated at runtime. The
+feature API propagates actual HTTP errors without independently
+interpreting application authentication state.
+
+Twenty automated tests validate the API operation contracts.
+
+##### Increments 3 and 4 — Session State and Authentication Operations
+
+The application-level AuthProvider introduces explicit state and
+operation models:
+
+| Session State   | Meaning                                                            |
+| --------------- | ------------------------------------------------------------------ |
+| Checking        | Initial authenticated identity is being determined.                |
+| Authenticated   | The backend returned a valid current identity.                     |
+| Unauthenticated | The backend confirmed that no authenticated identity is available. |
+| Error           | Identity could not be determined reliably.                         |
+
+| Operation   | Responsibility                                             |
+| ----------- | ---------------------------------------------------------- |
+| Idle        | No session operation is in progress.                       |
+| Logging in  | CSRF-protected login and subsequent identity confirmation. |
+| Logging out | CSRF-protected session termination.                        |
+| Refreshing  | Explicit or visibility-triggered identity revalidation.    |
+
+The provider initializes identity at application startup. An
+authoritative HTTP 401 from identity retrieval establishes an
+unauthenticated state; HTTP 403, unexpected server responses, malformed
+identity responses, and transport failures preserve an indeterminate
+error state rather than being treated as confirmed logout.
+
+Login establishes authenticated state only after successful identity
+confirmation. Logout success clears the authenticated identity;
+a forbidden logout preserves the previously confirmed session and
+unexpected outcomes require reconciliation.
+
+Operations are serialized using an active operation reference.
+Native cancellation and obsolete-operation protection prevent stale
+initialization or operation outcomes from overwriting current state.
+React Strict Mode cleanup is explicitly tested.
+
+The provider is composed inside ThemeProvider and outside BrowserRouter,
+preserving shared session state across ordinary route changes. Theme
+preferences remain independent of authentication. The browser and backend
+manage the session cookie; authentication credentials and CSRF tokens
+are not persisted in browser storage.
+
+##### Increments 5 and 6 — Functional Authentication Interfaces
+
+The login placeholder is replaced by a functional LoginPage using
+the existing shared Input and Button controls, native form behavior,
+appropriate autocomplete values, presence validation, contextual
+feedback, and operation-dependent disabling.
+
+The login page transitions to the home page after confirmed identity.
+Credential submissions do not establish authentication without the
+backend identity response.
+
+AuthControls integrates identity display, login navigation, logout,
+and contextual status and error presentation into MainLayout and
+ManagementLayout. Main navigation permits registration navigation;
+Management navigation does not introduce that additional link.
+The Reader layout remains independent.
+
+The application composition and route presentation are intentionally
+extended, but the existing thirteen route patterns and three layouts
+are preserved. No protected navigation or registration implementation
+is introduced by this branch.
+
+##### Increments 7, 8 and 9 — Revalidation and Recovery
+
+AuthProvider exposes explicit session revalidation through
+`refreshSession()`, available when the provider is idle and the
+session is authenticated, unauthenticated, or indeterminate.
+
+Revalidation preserves the previous state while pending, recognizes
+confirmed identity, clears the session on an authoritative identity
+HTTP 401, and records uncertain failures as an error state.
+
+LoginPage and AuthControls expose contextual recovery for indeterminate
+sessions through revalidation rather than unconditional mutation
+retries. Duplicate session recovery presentation on the login page
+is avoided.
+
+The Page Visibility API is used to revalidate an idle authenticated
+session when its document becomes visible. Automatic revalidation is
+not initiated in the checking, unauthenticated, or error state, or
+during another active authentication operation.
+
+Visibility-based reconciliation does not require polling, continuous
+background requests, cross-tab broadcast messaging, or persistence of
+an authentication flag in browser storage. A tab that remains visible
+does not independently guarantee immediate detection of a session
+change elsewhere.
+
+The corresponding listener lifecycle and cleanup are automated test
+responsibilities.
+
+##### Established Source Organization
+
+| Module                                          | Responsibility                                            |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| `src/shared/api/csrf.ts`                        | Shared CSRF retrieval and header validation.              |
+| `src/features/auth/api/authApi.ts`              | Authentication API contracts.                             |
+| `src/features/auth/authContext.ts`              | Typed state, operations, context, and consumer hook.      |
+| `src/app/providers/AuthProvider.tsx`            | Application-level lifecycle orchestration.                |
+| `src/features/auth/pages/LoginPage.tsx`         | Login and contextual recovery.                            |
+| `src/features/auth/components/AuthControls.tsx` | Session-aware layout controls.                            |
+| `src/test/AuthContextFixture.tsx`               | Controlled authentication context for presentation tests. |
+
+The page and controls have colocated CSS Modules and tests. Provider
+tests cover initialization, operations, explicit refresh, and
+visibility-triggered revalidation.
+
+The shared HTTP client and its error normalization remain unchanged.
+No global interceptor, HTTP provider, additional state library, or
+token persistence layer is introduced.
+
+Detailed source boundaries and HTTP behavior remain in
+[Frontend Architecture](./ARCHITECTURE.md) and
+[API Integration](./API_INTEGRATION.md).
+
+##### Real Backend and Browser Integration
+
+Validation was performed on December 18–20, 2026, using backend commit
+`2c9134e`, verified against the published `backend-mvp-v0.1.1` tag.
+
+The backend was packaged using `./mvnw clean package -DskipTests`
+and executed through its actual JAR with the existing PostgreSQL
+container, the `metopa_test` database, temporary backend storage, and
+loopback binding. This packaging execution did not rerun the previously
+validated 504-test backend suite.
+
+The frontend used its existing Vite development proxy, with
+`http://127.0.0.1:5173` as the consistent browser origin and the backend
+listening on `127.0.0.1:8080`.
+
+A dedicated local test account was created through the backend API.
+This represents local database data and does not introduce a
+frontend registration implementation or deterministic E2E fixture.
+
+| Scenario                                              | Confirmed Result                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| Frontend root and proxied CSRF endpoint               | HTTP 200                                                                |
+| Anonymous proxied identity                            | HTTP 401                                                                |
+| Login with valid credentials and current CSRF         | HTTP 200, followed by identity HTTP 200                                 |
+| Invalid credentials                                   | HTTP 401                                                                |
+| Reload of authenticated application                   | Session recognized through identity retrieval                           |
+| Confirmed login                                       | Authenticated identity and logout control displayed                     |
+| Logout                                                | Authenticated access removed; subsequent identity HTTP 401              |
+| Two tabs sharing the same browser session             | Logout in one tab detected when the other became visible                |
+| Backend unavailable during authenticated revalidation | Indeterminate session and contextual recovery                           |
+| Backend restoration and explicit retry                | Identity reconciled without full page reload; subsequent login possible |
+| Dedicated observation for periodic identity requests  | No periodic polling observed                                            |
+
+The initial HTTP Client outage returned an actual HTTP 502 through
+the development proxy; the exact intermediary status of the later
+Session Authentication recovery exercise was not separately recorded.
+
+The two-tab validation used tabs sharing the same browser session
+and origin. It establishes visibility-triggered reconciliation, not
+instantaneous cross-tab synchronization or a measured idle timeout.
+
+The actual application interfaces were used rather than temporary
+diagnostic components or a separate HTTP implementation. No
+additional versioned frontend or backend change was required.
+
+Detailed manual scenarios, limitations, and environment procedures
+remain in [Testing Strategy](./TESTING.md) and
+[API Integration](./API_INTEGRATION.md).
+
+##### Consolidated Automated Validation
+
+Validation date: December 20, 2026.
+
+Validated code reference: `078cd5e`.
+
+During implementation, focused new and affected tests, TypeScript
+validation, targeted ESLint checks, and Git diff review were used
+instead of rerunning the complete suite for every increment.
+
+The final consolidated functional validation included:
+
+```bash
+npm run check
+npm run test:coverage
+
+git --no-pager diff --check main...HEAD
+git --no-pager diff --stat main...HEAD
+git status --short --branch
+```
+
+| Validation Responsibility                 | Result    |
+| ----------------------------------------- | --------- |
+| Formatting, ESLint, and TypeScript        | Passed    |
+| Ordinary automated test execution         | Passed    |
+| Coverage-enabled automated test execution | Passed    |
+| Production build                          | Passed    |
+| Git whitespace verification               | Passed    |
+| Working tree before documentation updates | Clean     |
+| Remote code branch synchronization        | Confirmed |
+
+| Metric                         | HTTP Client Baseline | Session Authentication |
+| ------------------------------ | -------------------: | ---------------------: |
+| Test files passed              |                   16 |                     24 |
+| Automated tests passed         |                  146 |                    267 |
+| Failed tests                   |                    0 |                      0 |
+| Statement coverage             |               99.37% |                 98.20% |
+| Branch coverage                |               99.25% |                 97.15% |
+| Function coverage              |                 100% |                   100% |
+| Line coverage                  |               99.37% |                 98.19% |
+| Ordinary test duration         |              20.74 s |                28.68 s |
+| Coverage execution duration    |              25.41 s |                29.90 s |
+| Transformed production modules |                  106 |                    122 |
+| Production build duration      |               523 ms |                 813 ms |
+
+New authentication-related test inventory:
+
+| Test File                          | Tests |
+| ---------------------------------- | ----: |
+| `csrf.test.ts`                     |    17 |
+| `authApi.test.ts`                  |    20 |
+| `AuthProvider.test.tsx`            |    12 |
+| `AuthProvider.operations.test.tsx` |    17 |
+| `AuthProvider.refresh.test.tsx`    |    12 |
+| `AuthProvider.visibility.test.tsx` |    13 |
+| `LoginPage.test.tsx`               |    13 |
+| `AuthControls.test.tsx`            |    11 |
+| Total                              |   115 |
+
+Six additional tests were introduced in existing App, AppRouter,
+MainLayout, and ManagementLayout test files. The total increase over
+the integrated HTTP Client baseline is 121 tests and eight files.
+
+Shared API infrastructure, authentication API and context, and the
+six existing shared UI components retain 100% reported coverage
+across all four V8 metrics.
+
+Remaining uncovered defensive guards in AuthProvider, AuthControls,
+and LoginPage, together with established application entry point and
+Management Layout findings, were reviewed. No artificial tests were
+required solely to increase a percentage.
+
+The reported durations are local observations rather than controlled
+performance benchmarks. Test environment, isolation, worker pool, and
+coverage configuration remain unchanged.
+
+##### Infrastructure Preservation and Production Build
+
+The branch preserves:
+
+- Three direct production and twenty-one direct development dependencies.
+- Existing dependency versions, package manifest, and lockfile.
+- Node.js and npm runtime baseline.
+- Existing Vite API proxy and shared HTTP transport.
+- Thirty-three shared design tokens and six general-purpose shared UI components.
+- Existing route pattern inventory and three application layouts.
+- Formatting, linting, TypeScript, Vitest, and coverage configuration.
+- Established npm scripts, CI workflow, and repository protection.
+- Independent frontend and backend repositories and release histories.
+
+Application provider composition, login route presentation, and
+authentication controls in existing layouts were intentionally modified.
+
+Production build measurements:
+
+| Artifact   | HTTP Client Size | HTTP Client Gzip | Session Authentication Size | Session Authentication Gzip |
+| ---------- | ---------------: | ---------------: | --------------------------: | --------------------------: |
+| HTML       |          0.39 kB |          0.26 kB |                     0.39 kB |                     0.26 kB |
+| CSS        |          5.82 kB |          1.48 kB |                     9.40 kB |                     1.97 kB |
+| JavaScript |        263.75 kB |         83.47 kB |                   275.95 kB |                    87.05 kB |
+
+The branch now consumes previously unconsumed shared HTTP and
+applicable shared UI infrastructure in the permanent production
+application tree. The increase of 16 transformed modules, 3.58 kB
+gzip JavaScript, and 0.49 kB gzip CSS reflects the combined functional
+integration, rather than the isolated cost of an individual module.
+
+Before documentation changes, `main...HEAD` contained 25 changed
+files, 3,389 insertions, and 44 deletions.
+
+##### Current Limitations
+
+The implementation does not independently establish:
+
+- Functional account registration.
+- Duplicate registration conflict presentation.
+- Protected route enforcement or safe return destination handling.
+- Administrative role or authority representation.
+- Cross-feature private resource cache or state invalidation policies.
+- Complete CSRF token invalidation or logout-without-CSRF browser validation.
+- Exact server-side session expiration timing.
+- Immediate cookie removal or instantaneous synchronization between tabs.
+- Continuous background session polling.
+- Complete browser and accessibility compatibility.
+- Automated browser-based E2E infrastructure.
+- Production deployment readiness.
+
+Public and placeholder routes remain accessible according to their
+existing presentation behavior. Backend authorization remains
+authoritative; client-side visibility and authentication controls
+do not independently enforce backend permissions.
+
+Registration, protected navigation, and reproducible browser E2E
+testing remain subsequent development branches.
+
+##### Documentation Closure
+
+The documentation increment updates:
+
+| Document                  | Responsibility                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| `docs/API_INTEGRATION.md` | Corrected backend reference, implemented auth and CSRF contracts, operational evidence and limits. |
+| `docs/ARCHITECTURE.md`    | Provider, feature API, context, lifecycle and interface boundaries.                                |
+| `docs/TESTING.md`         | Test inventory, coverage, real browser evidence and regression limits.                             |
+| `docs/TECH_STACK.md`      | Preserved dependencies, native session capabilities, and build evolution.                          |
+| `docs/ROADMAP.md`         | Completed branch increments, backend correction, progress and remaining M03 work.                  |
+| `README.md`               | Current capabilities, integration baseline, validation, and development guidance.                  |
+
+The approved requirements, user journeys, screen mapping, and visual
+design scope remain unchanged. The documentation updates must
+distinguish implemented and locally validated behavior from pending
+protected integration.
+
+Final documentation formatting, cross-document consistency review,
+commit, push, and pull request validation remain closure responsibilities.
+
+##### Session Authentication Completion Criteria
+
+Completed implementation and local validation responsibilities:
+
+- [x] HTTP Client integrated and corrected backend reference verified.
+- [x] Shared fresh CSRF retrieval and runtime validation implemented.
+- [x] Authentication API operations implemented and tested.
+- [x] Session initialization and explicit state model implemented.
+- [x] Login confirms backend identity before establishing session state.
+- [x] CSRF-protected logout implemented.
+- [x] HTTP 401 distinguished from forbidden or indeterminate identity failures.
+- [x] Session operations serialized and stale outcomes prevented.
+- [x] Native cancellation and Strict Mode cleanup validated.
+- [x] Functional LoginPage and layout AuthControls implemented.
+- [x] Explicit session revalidation and contextual recovery implemented.
+- [x] Visibility-based authenticated-session revalidation and cleanup implemented.
+- [x] No periodic session polling introduced.
+- [x] Theme preference remains independent of session state.
+- [x] Dependency, transport, configuration, and CI baseline preserved.
+- [x] Nine implementation commits pushed.
+- [x] Actual backend JAR and frontend proxy connectivity confirmed.
+- [x] Real login, identity, session persistence, and logout validated.
+- [x] Shared-session two-tab logout and visibility revalidation validated.
+- [x] Backend unavailability and explicit session recovery validated.
+- [x] All 267 automated tests across 24 files passing.
+- [x] Consolidated coverage generation and production build passed.
+- [x] Validated code branch synchronized and clean before documentation updates.
+
 Remaining documentation and integration responsibilities:
 
 - [ ] All six affected documentation files updated.
-- [ ] Cross-document consistency reviewed.
-- [ ] Known validation limitations consolidated.
-- [ ] Final documentation formatting passed.
-- [ ] Applicable consolidated validation completed.
-- [ ] Final Git whitespace and diff review passed.
+- [ ] Cross-document consistency and known limitations reviewed.
+- [ ] Final formatting and applicable Git diff verification passed.
+- [ ] Applicable final local validation confirmed.
 - [ ] Documentation increment committed and pushed.
 - [ ] Pull request created and reviewed.
 - [ ] Required Frontend Validation satisfied.
@@ -2176,93 +2694,19 @@ Remaining documentation and integration responsibilities:
 - [ ] Local main branch synchronized.
 - [ ] Post-merge CI execution reviewed.
 
-The independent backend security correction is not part of the
-frontend HTTP Client implementation scope.
-
-The diagnosed finding does not require introducing a frontend
-workaround before branch closure.
-
 ##### Expected Branch Outcome
 
-The integrated frontend will provide reusable, validated HTTP
-infrastructure for permanent authentication and subsequent
-backend-dependent features.
+Once integrated, the frontend will provide permanent session
+authentication and contextual session reconciliation through the
+existing backend session model, shared HTTP infrastructure, and
+application-level React context.
 
-The shared client will remain independent of presentation, navigation,
-feature-specific business rules, and session lifecycle coordination.
+The subsequent Registration and Protected Navigation branches can
+reuse this authenticated identity model without replacing the
+transport layer, introducing token-based authentication, or weakening
+backend authorization.
 
-#### Session Authentication
-
-**Branch:** `feature/session-authentication`.
-
-**Status:** Planned.
-
-Preferred prerequisites:
-
-- Completed and integrated HTTP Client branch.
-- Reviewed and validated backend security response correction.
-- Verified authentication and identity contracts.
-
-Implement the existing backend HTTP session model, including:
-
-- Session initialization.
-- CSRF information retrieval.
-- Form-encoded login.
-- Authenticated identity retrieval.
-- Session-aware application state.
-- Logout.
-- Expired or invalidated session handling.
-- Session-dependent state invalidation.
-- Contextual handling of unexpected operation failures.
-
-Session state must distinguish:
-
-- Checking.
-- Authenticated.
-- Unauthenticated.
-- Error.
-
-Unexpected network failures must not automatically become
-unauthenticated states.
-
-An intermediary HTTP 502 response does not establish session expiration.
-
-The frontend must distinguish authenticated access failure from
-temporary inability to verify session state.
-
-The shared HTTP client should be reused without coupling transport
-implementation to React providers or navigation.
-
-The permanent authentication implementation should coordinate CSRF
-retrieval, use, refresh, and invalidation according to verified
-backend behavior.
-
-Automatic mutation retries must not be introduced without appropriate
-operation-specific justification.
-
-Non-sensitive theme preferences remain independent of authenticated state.
-
-The established shared UI components should be reused where appropriate
-for native form controls, submission actions, loading feedback, and
-operational error presentation.
-
-Authentication state, operation orchestration, and contextual feedback
-remain responsibilities of the authentication implementation.
-
-Illustrative implementation responsibilities:
-
-| Responsibility                | Expected Outcome                                                     |
-| ----------------------------- | -------------------------------------------------------------------- |
-| Authentication API operations | Typed login, logout, identity, and CSRF operations.                  |
-| Session state                 | Explicit checking, authenticated, unauthenticated, and error states. |
-| Application composition       | Appropriate shared session infrastructure.                           |
-| Login interface               | Native form controls and contextual submission behavior.             |
-| Logout behavior               | Confirmed termination and private state invalidation.                |
-| Session recovery              | Appropriate handling of unexpected failures and expired sessions.    |
-| Automated tests               | Relevant operation, state, and interface regression coverage.        |
-
-The exact source organization and increment sequence will be established
-during implementation.
+The branch does not independently complete M03.
 
 #### Registration
 
@@ -2354,13 +2798,15 @@ deterministic automated E2E fixture.
 The existing accumulated local database must not be reused as an
 uncontrolled E2E environment.
 
-The updated backend revision should be selected after applicable
-backend corrections have been integrated and validated.
+The corrected integration reference `backend-mvp-v0.1.1` is now
+available. It is the current candidate for the E2E foundation;
+the exact backend revision must be explicitly pinned and validated
+when that branch is implemented.
 
 Playwright is not currently installed.
 
-The existing 146 automated tests and manual HTTP integration do not
-constitute browser-based automated E2E coverage.
+The existing 267 automated tests and real browser integration
+observations do not constitute automated browser-based E2E coverage.
 
 ### 5.4. Backend Contract Verification
 
@@ -2368,30 +2814,34 @@ Initial HTTP Client development inspected the relevant backend
 controllers, DTOs, security configuration, tests, and documented
 API contracts.
 
-Current verification status:
+Current verification status (combining the initial HTTP Client evidence,
+corrected backend validation, and Session Authentication evidence):
 
-| Contract                                       | Status                        |
-| ---------------------------------------------- | ----------------------------- |
-| CSRF response representation                   | Verified                      |
-| CSRF header name and token transmission        | Verified                      |
-| Initial CSRF retrieval                         | Verified                      |
-| Login request representation                   | Verified                      |
-| Login success and invalid credential responses | Verified                      |
-| Authenticated identity representation          | Verified                      |
-| Registration request representation            | Verified                      |
-| Invalid registration response                  | Verified                      |
-| Successful registration response               | Verified                      |
-| Session cookie HttpOnly attribute              | Verified locally              |
-| Logout with valid CSRF                         | Verified                      |
-| Identity rejection after logout                | Verified                      |
-| CSRF retrieval following login and logout      | Verified                      |
-| Missing-CSRF security status consistency       | Defect diagnosed              |
-| Complete obsolete-token rejection behavior     | Pending                       |
-| Complete logout-without-CSRF behavior          | Pending                       |
-| Exact server-side session timeout              | Unconfirmed                   |
-| Administrative identity representation         | Contract evaluation required  |
-| Duplicate account conflict behavior            | Feature validation pending    |
-| Production session cookie policies             | Deployment validation pending |
+| Contract                                            | Status                          |
+| --------------------------------------------------- | ------------------------------- |
+| CSRF response representation                        | Verified                        |
+| CSRF header name and token transmission             | Verified                        |
+| Initial CSRF retrieval                              | Verified                        |
+| Login request representation                        | Verified                        |
+| Login success and invalid credential responses      | Verified                        |
+| Authenticated identity representation               | Verified                        |
+| Registration request representation                 | Verified                        |
+| Invalid registration response                       | Verified                        |
+| Successful registration response                    | Verified                        |
+| Session cookie HttpOnly attribute                   | Verified locally                |
+| Logout with valid CSRF                              | Verified                        |
+| Identity rejection after logout                     | Verified                        |
+| CSRF retrieval following login and logout           | Verified                        |
+| Missing-CSRF security status consistency            | Corrected in backend-mvp-v0.1.1 |
+| Functional login and logout                         | Implemented and validated       |
+| Explicit session recovery                           | Implemented and validated       |
+| Visibility-based authenticated-session revalidation | Implemented and validated       |
+| Complete obsolete-token rejection behavior          | Pending                         |
+| Complete logout-without-CSRF behavior               | Pending                         |
+| Exact server-side session timeout                   | Unconfirmed                     |
+| Administrative identity representation              | Contract evaluation required    |
+| Duplicate account conflict behavior                 | Feature validation pending      |
+| Production session cookie policies                  | Deployment validation pending   |
 
 The current authenticated identity contract contains a username rather
 than a complete representation of administrative permissions.
@@ -2399,8 +2849,9 @@ than a complete representation of administrative permissions.
 The smallest appropriate backend contract extension should be evaluated
 if the existing representation is insufficient.
 
-The confirmed backend security response inconsistency must be addressed
-at its owning backend boundary.
+The diagnosed backend security response inconsistency was corrected
+at its owning backend boundary. Session Authentication consumes the
+corrected contract and continues to preserve actual HTTP statuses.
 
 Potential unrelated backend limitations remain verification
 responsibilities rather than confirmed defects.
@@ -2420,15 +2871,22 @@ Detailed HTTP contracts remain in
 The shared HTTP foundation supports the implementation of these
 requirements.
 
-Manual registration and authentication integration does not establish
-completion of the permanent functional screens or user journey.
+Session Authentication implements the permanent T04 login interface
+and corresponding shared authentication interactions. The corresponding
+implementation and local validation are complete, but protected
+integration remains pending.
 
-The proposed backend correction preserves existing security contracts
+Manual registration requests do not establish the permanent T05
+registration screen or completion of the complete account access
+journey.
+
+The completed backend correction preserves existing security contracts
 rather than expanding the approved frontend requirements.
 
 ### 5.6. Completion Criteria
 
-Established infrastructure responsibilities:
+Established infrastructure and locally validated functional
+responsibilities:
 
 - [x] Shared HTTP client implemented and operational.
 - [x] Local frontend and backend communication validated.
@@ -2440,26 +2898,35 @@ Established infrastructure responsibilities:
 - [x] Relevant shared HTTP automated tests passing.
 - [x] Initial real backend integration completed.
 - [x] Backend security response inconsistency diagnosed.
+- [x] HTTP Client documentation closure completed.
+- [x] HTTP Client protected integration completed.
+- [x] HTTP Client post-merge CI reviewed.
+- [x] Identified backend security response inconsistency corrected.
+- [x] Compatible backend integration reference established.
+- [x] Shared CSRF retrieval before login and logout implemented.
+- [x] Session initialization operational.
+- [x] Permanent login and logout interfaces operational.
+- [x] Explicit session recovery and visibility-based revalidation implemented.
+- [x] Authoritative identity HTTP 401 clears authenticated identity and establishes unauthenticated state.
+- [x] Real loss of authenticated access and contextual recovery validated.
+- [x] Relevant Session Authentication automated tests passing.
+- [x] Consolidated Session Authentication local validation passed.
 
 Remaining milestone responsibilities:
 
-- [ ] HTTP Client documentation closure completed.
-- [ ] HTTP Client protected integration completed.
-- [ ] HTTP Client post-merge CI reviewed.
-- [ ] Identified backend security response inconsistency corrected.
-- [ ] Compatible backend integration reference established.
+- [ ] Session Authentication documentation closure completed.
+- [ ] Session Authentication protected integration completed.
+- [ ] Session Authentication post-merge CI reviewed.
 - [ ] Remaining authentication contract verification completed.
 - [ ] Complete applicable CSRF lifecycle validated.
-- [ ] Session initialization operational.
-- [ ] Permanent login and logout interfaces operational.
+- [ ] Remaining session expiry validation boundaries addressed as applicable.
 - [ ] Registration operational.
 - [ ] Duplicate account feedback implemented.
-- [ ] Expired session handling implemented.
 - [ ] Administrative authorization representation evaluated.
 - [ ] Protected navigation operational.
-- [ ] Public navigation remains accessible.
+- [ ] Public navigation remains accessible after protected navigation implementation.
 - [ ] Initial Playwright infrastructure established.
-- [ ] Relevant authentication and registration tests passing.
+- [ ] Relevant authentication and registration regression tests passing.
 - [ ] Initial E2E scenarios passing.
 - [ ] Required CI checks passing.
 - [ ] All required frontend milestone branches integrated into `main`.
@@ -2468,8 +2935,10 @@ Remaining milestone responsibilities:
 
 M03 remains in progress.
 
-Completion of the HTTP Client branch will not independently establish
-completion of the authentication milestone.
+Locally validated Session Authentication does not independently
+establish milestone completion. The pending registration, protected
+navigation, E2E, and final integration responsibilities remain part
+of the approved milestone.
 
 ### 5.7. Expected Outcome
 
@@ -3321,9 +3790,10 @@ Create them only when corresponding stabilization work is justified.
 
 Additional focused correction branches may be introduced as required.
 
-The proposed backend security correction belongs to the earlier M03
-integration context and must not be deferred solely because M10
-contains general stabilization responsibilities.
+The independent backend security correction was completed within
+the earlier M03 integration context. Future verified integration
+defects should likewise be addressed in their owning milestone
+rather than being deferred solely to M10.
 
 ### 12.3. Functional and Cross-Feature Regression
 
@@ -3413,14 +3883,15 @@ Performance improvements must address observed findings.
 Optimization branches are not mandatory when no meaningful problem is
 identified.
 
-The historical Application Shell, Design Tokens, Shared UI, and HTTP
-Client build measurements provide reference points for subsequent
-evaluation.
+The historical Application Shell, Design Tokens, Shared UI, HTTP
+Client, and Session Authentication build measurements provide
+reference points for subsequent evaluation.
 
-The initial shared UI components and shared HTTP infrastructure are
-not yet consumed by permanent functional application screens.
-
-Their future production impact must be measured after integration.
+Session Authentication now consumes the shared HTTP infrastructure
+and applicable shared UI components in functional application
+screens. Their combined production integration has been measured;
+additional feature consumers and subsequent performance requirements
+remain subject to later evaluation.
 
 Individual development-machine execution durations must not be
 treated as controlled performance benchmarks.
@@ -3644,18 +4115,21 @@ A milestone may contain multiple independently reviewed pull requests.
 
 Recorded increment organization:
 
-| Branch                      | Code Increments | Manual-Only Increments | Documentation Increments |
-| --------------------------- | --------------: | ---------------------: | -----------------------: |
-| `feature/application-shell` |               7 |                      0 |                        1 |
-| `feature/design-tokens`     |               6 |                      0 |                        1 |
-| `feature/shared-ui`         |               4 |                      0 |                        1 |
-| `feature/http-client`       |               4 |                      1 |                        1 |
+| Branch                           | Code Increments | Manual-Only Increments | Documentation Increments |
+| -------------------------------- | --------------: | ---------------------: | -----------------------: |
+| `feature/application-shell`      |               7 |                      0 |                        1 |
+| `feature/design-tokens`          |               6 |                      0 |                        1 |
+| `feature/shared-ui`              |               4 |                      0 |                        1 |
+| `feature/http-client`            |               4 |                      1 |                        1 |
+| `feature/session-authentication` |               9 |                      1 |              1 (pending) |
 
 The table represents explicitly organized increments rather than the
 total number of validation activities performed.
 
-The HTTP Client real connectivity increment did not require an
-additional versioned change.
+The HTTP Client real connectivity increment and the consolidated
+Session Authentication real integration phase did not require additional
+versioned changes. The Session Authentication documentation increment
+is not yet committed.
 
 The number of increments should reflect meaningful implementation
 responsibilities rather than a predetermined commit count.
@@ -3701,6 +4175,23 @@ Pending corrections must not be represented as completed changes.
 ### 13.5. Local Validation
 
 Focused validation should be used during active implementation.
+
+The Session Authentication development process uses the new or changed
+test files and relevant regression tests, TypeScript validation, and
+targeted ESLint checks before committing coherent increments. For
+example:
+
+```bash
+npm run test:run -- src/app/providers/AuthProvider.visibility.test.tsx
+npm run typecheck
+npx eslint src/app/providers/AuthProvider.tsx src/app/providers/AuthProvider.visibility.test.tsx
+```
+
+Editor-assisted formatting is useful during development. The project
+formatting check remains authoritative, and externally copied documents
+should be explicitly formatted and verified. The complete automated
+suite need not execute after each focused increment; it remains part
+of functional branch closure and required remote validation.
 
 Before finalizing a functional development branch, execute applicable
 integrated validation:
@@ -3784,6 +4275,12 @@ after its validation responsibility is complete.
 Sensitive credentials, session identifiers, CSRF token values, and
 private diagnostic information must not be retained in documentation.
 
+Session Authentication used the packaged corrected backend JAR, an
+existing local test database, temporary storage, and the permanent
+frontend login and layout controls. Real session behavior, shared-session
+tabs, backend interruption, and recovery were validated without
+introducing additional permanent diagnostic infrastructure.
+
 Manual integration should be followed by appropriate environment
 cleanup, repository verification, and applicable consolidated
 automated validation.
@@ -3813,11 +4310,12 @@ Coverage-enabled execution replaces ordinary test execution within CI.
 
 No minimum coverage percentage is currently enforced.
 
-The Application Shell, Design Tokens, Shared UI, and HTTP Client
-implementations reuse the established workflow.
+The Application Shell, Design Tokens, Shared UI, HTTP Client, and Session
+Authentication implementations reuse the established workflow.
 
 Required pull request validation and resulting main branch CI
-executions completed successfully for the integrated M02 branches.
+executions completed successfully for the integrated M02 branches and
+HTTP Client PR #9.
 
 The latest confirmed Shared UI workflow durations were:
 
@@ -3826,12 +4324,13 @@ The latest confirmed Shared UI workflow durations were:
 | PR #8            | Success |     29 s |
 | Main after PR #8 | Success |     40 s |
 
-Required remote validation for the HTTP Client branch remains pending.
+Required remote validation for the final Session Authentication
+revision remains pending.
 
-The shared HTTP tests use controlled Fetch behavior.
-
-They do not introduce a backend service requirement into the existing
-frontend CI workflow.
+The shared HTTP and CSRF tests use controlled Fetch behavior;
+authentication provider and presentation tests use controlled API,
+context, and browser event behavior. They do not introduce a backend
+service requirement into the existing frontend CI workflow.
 
 Browser-based E2E validation may become an additional required status
 check after the infrastructure is operational, reliable, and
@@ -3974,14 +4473,20 @@ The subsequent HTTP Client documentation now records the confirmed:
 - Post-merge CI.
 - Formal M02 completion.
 
-The current HTTP Client documentation records verified implementation,
-local automated validation, and real backend connectivity without
-anticipating its final documentation commit, pull request, merge
-commit, or post-merge validation results.
+The current Session Authentication documentation records the confirmed
+HTTP Client documentation commit `d7c4cac`, PR #9, merge `28a8fba`,
+required checks, local main synchronization, and post-merge validation.
+It also records the independent backend correction and established
+corrected integration reference.
 
-Following successful HTTP Client integration, the corresponding
-completion evidence may be recorded during the next relevant
-documentation update.
+Session Authentication's own implementation, local automated
+validation, and actual application integration are recorded without
+anticipating its final documentation commit, pull request, merge
+commit, or post-merge CI.
+
+Following successful Session Authentication integration, the
+corresponding completion evidence may be recorded during the next
+relevant documentation update.
 
 M03 must remain in progress until its complete applicable
 authentication and E2E responsibilities have been satisfied.
@@ -4017,7 +4522,9 @@ rather than confirmed backend defects.
 
 The initial HTTP integration identified a separate confirmed security
 response inconsistency involving an initial HTTP 403 rejection and
-a final HTTP 401 response.
+a final HTTP 401 response. The issue was independently corrected
+in `backend-mvp-v0.1.1` and that corrected reference was validated
+during Session Authentication.
 
 Frontend implementations must not invent unsupported request fields,
 response fields, endpoint paths, or business capabilities.
@@ -4070,6 +4577,11 @@ backend source reference.
 The HTTP Client branch validated actual connectivity and identified
 the independent correction described in Section 14.5.
 
+The backend correction was integrated through PR #41 and published as
+`backend-mvp-v0.1.1`. Session Authentication used that established
+reference without requiring further backend source, dependency, or
+versioned configuration changes.
+
 Future compatible backend revisions must remain explicit.
 
 ### 14.4. Backend Validation Boundary
@@ -4094,6 +4606,20 @@ cancellation, and recovery behavior.
 It also identified a security response inconsistency that was not
 established through controlled frontend tests.
 
+Subsequent Session Authentication implementation and real browser
+integration used:
+
+```text
+backend-mvp-v0.1.1
+2c9134eda8ed9c37f007ae32a0af984dcb7648db
+```
+
+The corrected backend JAR was built and executed locally; the
+functional frontend verified session initialization, login, logout,
+persistence, visibility-triggered revalidation, and recovery after
+backend interruption. The packaging run did not rerun the 504-test
+backend suite previously validated during the independent correction.
+
 Actual backend integration and browser-based workflows must continue
 to be validated during their corresponding functional milestones.
 
@@ -4111,9 +4637,19 @@ Manual real integration does not establish automated E2E coverage.
 
 **Repository:** `WardAndre/metopa`.
 
-**Proposed branch:** `fix/security-error-responses`.
+**Branch:** `fix/security-error-responses`.
 
-**Status:** Diagnosed; corrective implementation pending.
+**Status:** Completed and integrated on December 15, 2026.
+
+| Reference                      | Value                                            |
+| ------------------------------ | ------------------------------------------------ |
+| Backend pull request           | #41                                              |
+| Merge commit                   | `2c9134e`                                        |
+| Published tag                  | `backend-mvp-v0.1.1`                             |
+| Historical tag                 | `backend-mvp-v0.1.0` (unchanged)                 |
+| Automated validation           | 504 passed; 0 failures, errors, or skipped tests |
+| Pre-merge and post-merge CI    | Successful                                       |
+| Actual JAR and HTTP validation | Confirmed                                        |
 
 #### Identified Behavior
 
@@ -4135,9 +4671,10 @@ The final response received by the anonymous client was HTTP 401.
 The evidence supports the diagnosis of an error response preservation
 problem.
 
-The exact corrective configuration must be selected after reviewing
-the relevant backend security implementation and Servlet error
-dispatch behavior.
+The corrective configuration was implemented within the backend
+repository after reviewing the relevant security implementation and
+Servlet error dispatch behavior. The exact backend implementation
+remains documented in the corresponding backend repository.
 
 The investigated request remained rejected.
 
@@ -4156,7 +4693,7 @@ The frontend must continue to preserve actual HTTP response statuses.
 An unconditional frontend translation from HTTP 401 to HTTP 403
 must not be introduced.
 
-#### Proposed Implementation Responsibilities
+#### Implemented Correction Scope
 
 - Review the existing Spring Security configuration.
 - Review applicable CSRF access-denied handling.
@@ -4175,15 +4712,14 @@ must not be introduced.
 - Confirm resulting backend CI.
 - Establish an updated compatible integration reference.
 
-Potential implementation approaches must be evaluated within the
-backend repository.
-
-The roadmap does not establish a final security filter configuration
-or access-denied handler implementation.
+These responsibilities were addressed within the backend repository.
+The frontend roadmap records the integration outcome rather than
+redefining the backend security filter or access-denied handler
+implementation.
 
 #### Regression Responsibilities
 
-The correction should verify:
+The correction was evaluated against the following regression responsibilities:
 
 | Scenario                                          | Expected Behavior                                          |
 | ------------------------------------------------- | ---------------------------------------------------------- |
@@ -4207,8 +4743,15 @@ The original observed response should be reproduced before considering
 the defect corrected.
 
 The existing historical backend baseline of 495 passing automated
-tests remains a reference rather than a newly executed regression
-result.
+tests remains a reference. The corrected baseline recorded 504
+passing tests with no failures, errors, or skipped tests, successful
+pre-merge and post-merge CI, and real HTTP validation of the intended
+401/403 distinction while preserving existing security behavior.
+
+The table defines the correction's regression responsibilities;
+detailed endpoint-specific execution evidence remains in the backend
+API and testing documentation. Frontend operational validation does
+not independently repeat every backend regression scenario.
 
 #### Completion Criteria
 
@@ -4217,24 +4760,25 @@ result.
 - [x] Internal error dispatch observed.
 - [x] Owning backend responsibility identified.
 - [x] Frontend response preservation confirmed.
-- [ ] Independent backend correction scope finalized.
-- [ ] Corrective backend branch created.
-- [ ] Appropriate backend regression tests implemented.
-- [ ] Security response behavior corrected.
-- [ ] Intended HTTP 401 and HTTP 403 responses verified.
-- [ ] Existing authentication and authorization behavior preserved.
-- [ ] CSRF protection preserved.
-- [ ] Real HTTP server regression validation passed.
-- [ ] Applicable backend automated suite passed.
-- [ ] Backend documentation updated.
-- [ ] Backend correction committed and pushed.
-- [ ] Backend pull request reviewed and integrated.
-- [ ] Post-merge backend CI reviewed.
-- [ ] Original backend MVP tag preserved.
-- [ ] Updated compatible integration reference established.
+- [x] Independent backend correction scope finalized.
+- [x] Corrective backend branch created.
+- [x] Appropriate backend regression tests implemented.
+- [x] Security response behavior corrected.
+- [x] Intended HTTP 401 and HTTP 403 responses verified.
+- [x] Existing authentication and authorization behavior preserved.
+- [x] CSRF protection preserved.
+- [x] Real HTTP server regression validation passed.
+- [x] Applicable backend automated suite passed.
+- [x] Backend documentation updated.
+- [x] Backend correction committed and pushed.
+- [x] Backend pull request reviewed and integrated.
+- [x] Post-merge backend CI reviewed.
+- [x] Original backend MVP tag preserved.
+- [x] Updated compatible integration reference established.
 
-The precise implementation and commit history will be established
-during the corresponding backend development work.
+The corrective integration was completed through PR #41 at
+`2c9134e`. Backend documentation was updated, and the corrected tag was
+created and published. The original tag remains unchanged.
 
 #### Preferred Scheduling
 
@@ -4253,8 +4797,10 @@ It is not included in the fixed frontend branch inventory.
 It does not invalidate the original historical backend MVP release
 reference.
 
-The scheduling decision remains a proposed implementation dependency
-until the corresponding corrective work is finalized.
+This implementation sequence was followed: the HTTP Client was
+integrated on December 12; the backend correction was integrated and
+tagged on December 15; Session Authentication began on December 18
+using the corrected reference.
 
 ## 15. Requirement, Screen, Feature, and E2E Traceability
 
@@ -4291,8 +4837,12 @@ RF-063 to RF-069.
 
 Their capabilities support subsequent functional compliance.
 
-Manual registration and authentication requests do not independently
-establish completion of RF-001 to RF-006.
+Session Authentication implements the login and session lifecycle
+responsibilities of M03. Manual registration requests do not establish
+completion of the remaining registration requirements, and protected
+navigation and initial E2E validation remain pending. Completion of
+the entire RF-001 to RF-006 group must not be inferred from the current
+locally validated branch.
 
 M10 validates the complete approved requirement set.
 
@@ -4337,6 +4887,12 @@ HTTP infrastructure do not establish completed functional screens.
 The temporary Shared UI preview and manual HTTP console diagnostics
 do not constitute additional MVP screens or permanent routes.
 
+The permanent T04 Login screen is implemented and locally validated
+in Session Authentication; its protected integration remains pending.
+T05 Registration remains planned. Shared authentication controls are
+functional in Main and Management layouts without adding a new primary
+screen or changing the approved route pattern inventory.
+
 The functional implementation milestones remain unchanged.
 
 ### 15.3. Feature Introduction Sequence
@@ -4355,9 +4911,10 @@ responsibilities emerge.
 
 Planned feature directories do not need to exist before implementation.
 
-The initial shared UI components and shared HTTP client should be
-consumed by these features when their established contracts satisfy
-actual requirements.
+The `auth` feature now consumes the shared HTTP client, shared CSRF
+helper, and applicable shared UI components. Subsequent features
+should consume established shared infrastructure when its contracts
+satisfy actual requirements.
 
 Additional components and shared abstractions should follow concrete
 functional needs.
@@ -4428,8 +4985,8 @@ every browser.
 The existing environment successfully supported simultaneous local
 frontend and backend execution and real HTTP integration.
 
-The consolidated automated suite remains operational with 146 tests
-across 16 test files.
+The consolidated automated suite remains operational with 267 tests
+across 24 test files.
 
 Individual timing differences do not independently establish a
 performance regression or justify reducing test isolation.
@@ -4531,10 +5088,21 @@ safety.
 Unexpected backend or transport failures must not automatically be
 interpreted as confirmed logout.
 
-The exact cause of the previously observed loss of authenticated
-access remains unconfirmed.
+AuthProvider implements centralized identity and operation state,
+cancellation, serialized session operations, and revalidation. The
+authentication API delegates fresh CSRF retrieval to the shared helper. Functional browser integration confirmed reconciliation
+after logout in another tab sharing the session and explicit recovery
+after backend interruption.
 
-Session timeout behavior requires deliberate verification.
+The exact cause of the previously observed spontaneous loss of
+authenticated access during initial HTTP Client integration remains
+unconfirmed. Visibility-based revalidation does not establish
+instantaneous session synchronization, a timed idle-expiration
+measurement, or continuous session monitoring.
+
+Session timeout behavior requires deliberate verification. Protected
+navigation, administrative identity evaluation, and private
+feature-resource invalidation remain subsequent responsibilities.
 
 ### 16.6. Scope Expansion
 
@@ -4681,43 +5249,42 @@ assistive technology combination.
 
 ### 16.11. Backend Security Response Consistency
 
-**Status:** Confirmed integration finding; correction pending.
+**Status:** Historical integration finding corrected; regression
+preservation remains an ongoing responsibility.
 
-The initial real HTTP integration identified an HTTP 401 response
-following an initial CSRF-related HTTP 403 rejection.
+The initial real HTTP integration against `backend-mvp-v0.1.0`
+identified an HTTP 401 response following an initial CSRF-related
+HTTP 403 rejection.
 
-The investigated request remained rejected.
+The investigated request remained rejected. No CSRF bypass was
+identified in that scenario.
 
-The current finding concerns the final security response semantics.
+The independent `fix/security-error-responses` branch corrected the
+security response semantics and was integrated on December 15, 2026,
+through backend PR #41 at `2c9134e`.
 
-No CSRF bypass was identified in the investigated scenario.
+The corrected backend tag `backend-mvp-v0.1.1` is the current
+integration reference. Backend automated tests, real HTTP validation,
+and pre-merge and post-merge CI passed.
 
-An unresolved status inconsistency can introduce ambiguity into
-permanent authentication and contextual error handling.
-
-Mitigation:
+Continuing mitigation:
 
 - Preserve the actual response status in the frontend.
-- Avoid artificial frontend status rewriting.
-- Implement the correction in the backend repository.
+- Avoid artificial frontend status rewriting or security workarounds.
 - Preserve existing authentication, authorization, and CSRF protection.
-- Add targeted regression tests.
-- Verify actual HTTP server behavior.
-- Establish an updated compatible backend reference.
-- Prefer completing the correction before session authentication.
+- Retain targeted backend regression coverage.
+- Verify actual HTTP server behavior when relevant.
+- Maintain an explicit compatible backend integration reference.
+- Interpret identity, authentication, and authorization failures in
+  their operation-specific context.
 
-Proposed correction:
+Session Authentication uses the corrected reference and preserves
+the distinction between authoritative unauthenticated identity and
+indeterminate failures.
 
-```text
-fix/security-error-responses
-```
-
-The detailed corrective scope remains in Section 14.5.
-
-The finding does not require reopening the completed M01 or M02
-milestones.
-
-It does not alter the original historical backend MVP release reference.
+The detailed corrective scope remains in Section 14.5. The finding
+does not require reopening M01 or M02 or changing the historical
+backend MVP release tag.
 
 ### 16.12. Integration Environment and Test Data Isolation
 
@@ -4733,6 +5300,12 @@ production collection.
 
 A regular account created for manual HTTP validation remains local
 development data.
+
+Session Authentication subsequently used the existing `metopa_test`
+database, temporary backend storage, and a local test account. This
+separates the recorded manual validation from ordinary development
+storage, but does not establish automated database reset, controlled
+fixture creation, scenario isolation, or deterministic E2E behavior.
 
 Mitigation:
 
@@ -4767,8 +5340,18 @@ an actual HTTP 502 response.
 
 Both scenarios recovered successfully after connectivity restoration.
 
-These observations do not establish a complete feature-level recovery
-policy.
+These initial observations did not establish a complete feature-level
+recovery policy.
+
+Session Authentication now implements operation serialization,
+stale-result protection, contextual error feedback, and explicit
+identity reconciliation after unexpected failure. The corresponding
+browser recovery path was validated against the corrected backend.
+The exact proxy status during the later recovery exercise was not
+separately recorded.
+
+This does not establish general-purpose recovery or mutation
+idempotence for subsequently implemented resource features.
 
 Future feature risks include:
 
@@ -4833,8 +5416,9 @@ The completed technical and visual foundations, reusable interface
 components, and initial HTTP infrastructure do not modify these
 scope boundaries.
 
-The proposed backend security correction preserves existing API
-and security behavior rather than introducing new product capabilities.
+The completed backend security correction preserves the established
+API and security model and corrects response semantics rather than
+introducing new product capabilities.
 
 ### 17.2. Production Deployment Boundary
 
@@ -4891,17 +5475,13 @@ Their version numbers do not need to match.
 Compatibility must be documented through explicit integration
 references.
 
-Existing backend release:
+| Backend Reference    | Commit    | Status                                                |
+| -------------------- | --------- | ----------------------------------------------------- |
+| `backend-mvp-v0.1.0` | `4bfc47e` | Original MVP; preserved historical reference          |
+| `backend-mvp-v0.1.1` | `2c9134e` | Corrected MVP; current frontend integration reference |
 
-```text
-backend-mvp-v0.1.0
-```
-
-Backend reference commit:
-
-```text
-4bfc47e
-```
+The backend correction was integrated and the corrected tag published
+on December 15, 2026, following PR #41.
 
 Planned frontend release:
 
@@ -4909,17 +5489,13 @@ Planned frontend release:
 frontend-mvp-v0.1.0
 ```
 
-The Application Shell, Design Tokens, Shared UI, and HTTP Client code
-references do not constitute frontend releases.
+The Application Shell, Design Tokens, Shared UI, HTTP Client, and
+Session Authentication code references do not constitute frontend
+releases.
 
-The original backend MVP tag must remain preserved.
-
-A newer compatible backend reference may be established following
-the independent security correction and subsequent verified contract
-extensions.
-
-No new backend release tag or corrected backend commit has yet
-been established.
+The original backend MVP tag remains preserved. Future compatible
+backend references may be established following independently
+reviewed and validated contract extensions.
 
 The exact frontend release commit and date will be established
 after M10.
@@ -5009,157 +5585,146 @@ completion.
 The current frontend development branch is:
 
 ```text
-feature/http-client
+feature/session-authentication
 ```
 
-It is the first planned frontend implementation branch of M03 —
+It is the second planned frontend implementation branch of M03 —
 HTTP and Authentication.
 
 Latest validated code reference:
 
 ```text
-dd04184
+078cd5e
 ```
 
 Latest integrated frontend main reference:
 
 ```text
-a76394f
+28a8fba
 ```
 
-The four versioned implementation increments are complete and
-synchronized with the remote development branch.
-
-The fifth increment established real backend connectivity.
-
-The sixth increment concerns documentation closure.
-
-Consolidated local validation passed all 146 tests across 16 test
-files.
-
-The shared HTTP infrastructure achieved 100% coverage across the four
-reported V8 metrics.
-
-The existing production and development dependency inventory remains
-unchanged.
-
-No additional permanent frontend source correction is currently
-required by the recorded integration findings.
-
-A separate backend security response correction remains pending.
-
-#### HTTP Client Closure
-
-Complete `feature/http-client` by:
-
-1. Finishing the six affected documentation updates.
-2. Reviewing cross-document consistency.
-3. Preserving confirmed validation evidence and known limitations.
-4. Running final documentation formatting and applicable consolidated
-   validation.
-5. Reviewing Git whitespace checks and the final diff.
-6. Confirming preservation of source, dependency, and configuration
-   boundaries.
-7. Committing and pushing the documentation increment.
-8. Creating and reviewing the pull request.
-9. Confirming required Frontend Validation.
-10. Satisfying protected integration requirements.
-11. Merging the development branch into `main`.
-12. Synchronizing local main.
-13. Reviewing the resulting post-merge CI execution.
-
-Planned documentation commit:
+Current backend integration reference:
 
 ```text
-docs: document HTTP client and backend integration
+backend-mvp-v0.1.1
+2c9134e
+```
+
+The nine Session Authentication implementation increments are complete
+and synchronized with the remote branch. Actual application
+integration and consolidated local validation are complete, with
+267 tests passing across 24 test files in both ordinary and
+coverage executions.
+
+The shared HTTP client, shared CSRF helper, authentication API and
+context, and initial general-purpose shared UI components retain
+complete reported coverage across the four V8 metrics.
+
+The existing production and development dependency inventory remains
+unchanged. No additional versioned implementation correction was
+required by the recorded real integration scenarios.
+
+The branch remains in documentation closure.
+
+#### Completed Prerequisites
+
+HTTP Client was integrated through frontend PR #9 on December 12,
+2026, at `28a8fba`, following documentation commit `d7c4cac`.
+Required validation, protected integration, local main synchronization,
+and post-merge CI were confirmed.
+
+The independent `fix/security-error-responses` branch was completed
+and integrated through backend PR #41 on December 15, 2026, at
+`2c9134e`, with 504 passing tests, successful CI, and real JAR-based
+HTTP validation.
+
+The corrected tag `backend-mvp-v0.1.1` was published. The historical
+`backend-mvp-v0.1.0` tag remains unchanged.
+
+These prerequisites are no longer pending. The backend correction
+is not counted within the 36 planned frontend branches.
+
+#### Session Authentication Closure
+
+Complete `feature/session-authentication` by:
+
+1. Finishing the six affected documentation updates.
+2. Reviewing cross-document consistency, known limitations, and
+   the corrected backend integration reference.
+3. Confirming final documentation formatting and applicable
+   consolidated validation. The existing full code validation and
+   coverage run already passed; only documentation changes follow.
+4. Reviewing Git whitespace checks and the final documentation diff.
+5. Confirming preservation of dependency and configuration boundaries.
+6. Committing and pushing the documentation increment.
+7. Creating and reviewing the pull request in English Markdown.
+8. Confirming required Frontend Validation on the final submitted revision.
+9. Satisfying protected integration requirements.
+10. Merging the development branch into `main`.
+11. Synchronizing local main.
+12. Reviewing the resulting post-merge CI execution.
+
+A proposed documentation commit message is:
+
+```text
+docs: document session authentication and backend integration validation
 ```
 
 The final documentation commit identifier, pull request reference,
-merge commit, and remote execution results remain pending.
+merge commit, and required remote validation results remain pending.
 
 No frontend release tag should be created for this branch.
 
-#### Independent Backend Correction
-
-After successful HTTP Client closure, the preferred next
-cross-repository responsibility is:
-
-```text
-Repository: WardAndre/metopa
-Proposed branch: fix/security-error-responses
-```
-
-The correction should address the diagnosed HTTP 403 to HTTP 401
-response inconsistency.
-
-Required responsibilities include:
-
-1. Review the existing backend security implementation.
-2. Finalize the smallest appropriate corrective approach.
-3. Establish regression scenarios.
-4. Implement the backend-owned correction.
-5. Verify intended HTTP security response behavior.
-6. Preserve authentication, authorization, and CSRF protection.
-7. Execute applicable backend automated tests.
-8. Reproduce the corrected behavior through a real HTTP server.
-9. Update affected backend documentation.
-10. Complete protected backend integration.
-11. Review post-merge backend CI.
-12. Establish the updated compatible integration reference.
-
-The original backend MVP tag remains unchanged.
-
-The independent correction is not counted within the 36 planned
-frontend branches.
-
-Detailed scope remains in Section 14.5.
-
 #### Next Frontend Development Branch
 
-The next planned frontend branch is:
+After successful Session Authentication integration, the next
+planned frontend branch is:
 
 ```text
-feature/session-authentication
+feature/user-registration
 ```
 
-It should reuse the shared HTTP client and initial shared UI
-components.
+The branch should reuse the established shared HTTP and CSRF
+infrastructure, authentication context where applicable, and shared
+form controls.
 
 Its principal responsibilities include:
 
-- Feature-specific authentication API operations.
-- Shared session state.
-- Session initialization.
-- Native form-encoded login.
-- Authenticated identity retrieval.
-- CSRF retrieval and lifecycle coordination.
-- Logout.
-- Expired or invalidated session handling.
-- Contextual operation failure handling.
-- Relevant automated tests.
-- Real integration validation.
+- Verify the registration request, response, validation, and conflict
+  contracts against the compatible backend.
+- Implement feature-specific registration operations using JSON
+  and fresh backend CSRF information.
+- Implement the permanent registration screen with native accessible
+  form controls and backend-aligned field validation.
+- Present contextual duplicate-account and unexpected-failure feedback.
+- Confirm successful registration without assuming an authenticated
+  session, and provide navigation to authentication.
+- Add focused automated regression coverage.
+- Validate actual registration behavior against the backend.
+- Update the affected documentation and complete protected integration.
 
-The preferred sequence places the independent backend security
-correction before permanent session authentication implementation.
+The exact implementation increments and source organization will be
+established during the corresponding branch planning.
 
-The exact session source organization, component design, provider
-composition, and development increments will be established during
-the corresponding branch planning.
+Protected Navigation remains a distinct subsequent branch, including
+evaluation of the administrative identity or authorization contract.
+Initial automated browser E2E infrastructure remains planned after
+the corresponding functional prerequisites.
 
 #### Remaining M03 Sequence
 
 | Order | Repository | Branch                           | Status                |
 | ----: | ---------- | -------------------------------- | --------------------- |
-|     1 | Frontend   | `feature/http-client`            | Documentation closure |
-|     2 | Backend    | `fix/security-error-responses`   | Proposed correction   |
-|     3 | Frontend   | `feature/session-authentication` | Planned               |
-|     4 | Frontend   | `feature/user-registration`      | Planned               |
+|     1 | Frontend   | `feature/http-client`            | Completed — PR #9     |
+|     2 | Backend    | `fix/security-error-responses`   | Completed — PR #41    |
+|     3 | Frontend   | `feature/session-authentication` | Documentation closure |
+|     4 | Frontend   | `feature/user-registration`      | Planned — next        |
 |     5 | Frontend   | `feature/protected-navigation`   | Planned               |
 |     6 | Frontend   | `ci/e2e-foundation`              | Planned               |
 
-The backend correction represents an additional cross-repository
-responsibility rather than a change to the approved frontend
-milestone or branch inventory.
+The backend correction represents an independent cross-repository
+responsibility rather than a change to the approved frontend milestone
+or branch inventory.
 
 M03 completion will be evaluated after all applicable frontend
 implementation, backend integration, testing, documentation,
