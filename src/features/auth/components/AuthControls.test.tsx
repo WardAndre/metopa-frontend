@@ -262,17 +262,35 @@ describe('AuthControls', () => {
     expect(getCurrentUserMock).toHaveBeenCalledTimes(3)
   })
 
-  it('leaves session recovery to the login page when the login route is active', async () => {
-    getCurrentUserMock.mockRejectedValueOnce(new HttpError(500))
+  it.each(['/login', '/register'])(
+    'leaves session recovery to the authentication page when %s is active',
+    async (path) => {
+      getCurrentUserMock.mockRejectedValueOnce(new HttpError(500))
 
-    renderControls(true, '/login')
+      renderControls(true, path)
 
-    await waitFor(() => {
-      expect(screen.queryByRole('group', { name: 'Autenticação' })).not.toBeInTheDocument()
+      await waitFor(() => {
+        expect(screen.queryByRole('group', { name: 'Autenticação' })).not.toBeInTheDocument()
+      })
+
+      expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument()
+
+      expect(screen.getByLabelText('Current path')).toHaveTextContent(path)
+    },
+  )
+
+  it('marks the registration link as active on the registration route', async () => {
+    getCurrentUserMock.mockRejectedValueOnce(new HttpError(401))
+
+    renderControls(true, '/register')
+
+    const registrationLink = await screen.findByRole('link', {
+      name: 'Cadastrar',
     })
 
-    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument()
+    expect(registrationLink).toHaveAttribute('href', '/register')
+    expect(registrationLink).toHaveAttribute('aria-current', 'page')
 
-    expect(screen.getByLabelText('Current path')).toHaveTextContent('/login')
+    expect(screen.getByRole('link', { name: 'Entrar' })).not.toHaveAttribute('aria-current')
   })
 })

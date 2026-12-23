@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useAuth } from '../authContext'
 import { registerUser } from '../api/registrationApi'
 import {
@@ -285,6 +285,8 @@ export default function RegistrationPage() {
           <Button type="submit" disabled={isDisabled} isLoading={isSubmitting}>
             Criar conta
           </Button>
+
+          <Link to="/login">Já tenho uma conta</Link>
         </form>
       )}
     </section>

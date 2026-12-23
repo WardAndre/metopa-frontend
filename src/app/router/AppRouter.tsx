@@ -4,6 +4,7 @@ import MainLayout from '../layouts/MainLayout'
 import ManagementLayout from '../layouts/ManagementLayout'
 import ReaderLayout from '../layouts/ReaderLayout'
 import LoginPage from '../../features/auth/pages/LoginPage'
+import RegistrationPage from '../../features/auth/pages/RegistrationPage'
 
 type PageHeadingProps = {
   title: string
@@ -79,15 +80,7 @@ export default function AppRouter() {
 
         <Route path="login" element={<LoginPage />} />
 
-        <Route
-          path="register"
-          element={
-            <PlaceholderPage
-              title="Cadastro"
-              description="O cadastro de usuários será disponibilizado em uma etapa posterior."
-            />
-          }
-        />
+        <Route path="register" element={<RegistrationPage />} />
 
         <Route
           path="library"
