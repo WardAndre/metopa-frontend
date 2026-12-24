@@ -61,19 +61,21 @@ the backend repository independently of frontend changes.
 
 The frontend MVP uses the following validated backend reference:
 
-| Reference                | Value                |
-| ------------------------ | -------------------- |
-| Repository               | `WardAndre/metopa`   |
-| Current reference tag    | `backend-mvp-v0.1.1` |
-| Current reference commit | `2c9134e`            |
-| Historical MVP tag       | `backend-mvp-v0.1.0` |
-| Historical commit        | `4bfc47e`            |
+| Reference                       | Value                |
+| ------------------------------- | -------------------- |
+| Repository                      | `WardAndre/metopa`   |
+| Current reference tag           | `backend-mvp-v0.1.2` |
+| Current reference commit        | `61c312a`            |
+| Session authentication baseline | `backend-mvp-v0.1.1` |
+| Session baseline commit         | `2c9134e`            |
+| Historical MVP tag              | `backend-mvp-v0.1.0` |
+| Historical commit               | `4bfc47e`            |
 
 Backend documentation:
 
 - [Backend repository](https://github.com/WardAndre/metopa).
-- [Backend architecture](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.1/docs/ARCHITECTURE.md).
-- [Backend API documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.1/docs/API.md).
+- [Backend architecture](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.2/docs/ARCHITECTURE.md).
+- [Backend API documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.2/docs/API.md).
 
 The backend remains authoritative for authentication, authorization, resource
 ownership, business validation, work and installment lifecycle, publication,
@@ -94,11 +96,28 @@ corrected baseline for permanent frontend session authentication. The
 backend validation included 504 passing tests, successful pre-merge
 and post-merge CI, and real HTTP verification using the executable JAR.
 
-The original backend MVP tag remains preserved as a historical reference.
-
 The frontend session authentication implementation was validated
-against the corrected backend reference without any additional backend
-source or versioned configuration change.
+against that corrected backend reference without additional backend
+source or versioned configuration changes.
+
+Registration contract verification subsequently identified a mismatch
+between the documented password length of 12–128 UTF-16 code units
+and the BCrypt limit of 72 UTF-8 bytes. The independent backend
+`fix/password-encoding` branch corrected the encoder implementation
+without changing the public registration request, response, or validation
+contract.
+
+Backend PR #42 was integrated on December 22, 2026, with merge commit
+`61c312a` (full commit `61c312a15fb705f4f146350e146e3a85676cfe9b`).
+The backend passed 522 tests with no failures, errors, or skipped tests,
+and successful pre-merge and post-merge CI. Operational JAR validation
+confirmed long and multibyte passwords, login compatibility with existing
+BCrypt credentials, and preservation of the backend security contract.
+
+The published `backend-mvp-v0.1.2` tag is the reference for the
+registration integration. The two previous tags remain unchanged as
+historical references. Section 11.7 describes the responsibility boundary
+for password handling.
 
 Future backend corrections or contract extensions must establish an explicit
 updated integration reference after implementation, review, and validation.
@@ -131,10 +150,14 @@ the authentication API through the application-level session provider.
 The provider establishes the current authenticated identity and coordinates
 session operations through the existing shared HTTP infrastructure.
 
+The permanent registration screen also consumes a feature-owned API
+operation through the same transport and CSRF infrastructure. It creates
+accounts without establishing an authenticated frontend state.
+
 Other resource-specific screens remain placeholders or planned.
-The current architecture establishes the integration foundation and
-functional session authentication without claiming complete frontend
-and backend feature integration.
+The current architecture establishes the integration foundation,
+account registration, and functional session authentication without
+claiming complete frontend and backend feature integration.
 
 ### 2.4. Current Implementation Context
 
@@ -150,7 +173,8 @@ Development is currently progressing through M03 — HTTP and Authentication.
 | `feature/design-tokens`          | Completed and integrated — PR #7                |
 | `feature/shared-ui`              | Completed and integrated — PR #8                |
 | `feature/http-client`            | Completed and integrated — PR #9                |
-| `feature/session-authentication` | Implementation validated; documentation closure |
+| `feature/session-authentication` | Completed and integrated — PR #10               |
+| `feature/user-registration`      | Implementation validated; documentation closure |
 
 The Application Shell was integrated through pull request #6, with merge
 commit `3fa7fa5`.
@@ -169,8 +193,15 @@ The HTTP client was integrated through pull request #9 on December 12,
 at commit `dd04184` established the shared transport foundation against
 the original backend MVP.
 
-The latest validated session authentication implementation reference is
-`078cd5e` on `feature/session-authentication`.
+Session authentication was integrated through frontend PR #10, merge
+commit `492103f`, following its validated implementation at `078cd5e`
+and documentation commit `c9dd16c`. Pre-merge and post-merge checks
+passed.
+
+The current registration implementation reference is `f9941f8` on
+`feature/user-registration`. This branch is based on the integrated
+session authentication implementation and uses the corrected backend
+reference `backend-mvp-v0.1.2`.
 
 The current implementation establishes:
 
@@ -202,8 +233,13 @@ The current implementation establishes:
 - Explicit session revalidation and error recovery.
 - Visibility-based revalidation of authenticated idle sessions.
 - Real integration against the corrected backend baseline.
+- Feature-owned registration API and runtime UUID response validation.
+- Independent, pure registration form validation.
+- Functional registration route, contextual login navigation, and
+  account creation confirmation without automatic authentication.
+- Local registration operation coordination, cancellation, and recovery.
 - Automated layout, routing, provider, component, authentication,
-  and shared API tests.
+  registration, and shared API tests.
 
 The initial HTTP client branch passed 146 automated tests across 16 test
 files, including 52 tests dedicated to shared HTTP client infrastructure.
@@ -216,6 +252,13 @@ Real browser validation against the backend JAR at
 `backend-mvp-v0.1.1` established login, logout, session persistence
 across reloads, session invalidation detection on returning to another
 tab, and recovery from backend unavailability.
+
+Registration validation on December 24, 2026, passed 381 automated
+tests across 27 test files, including successful formatting, lint,
+type checking, production build, and coverage execution. Operational
+browser validation against `backend-mvp-v0.1.2` confirmed account
+creation, explicit login, duplicate account conflicts, password boundary
+and preservation behavior, and recovery from backend unavailability.
 
 Detailed validation evidence and limitations are maintained in
 [API Integration](./API_INTEGRATION.md) and the
@@ -230,15 +273,22 @@ theme architecture, reader layout, and established technology stack.
 
 No additional production or development dependencies were required.
 
-Account registration, protected navigation, other feature API integration,
-and automated browser end-to-end infrastructure remain planned.
+Registration extends the same architectural areas without changing
+provider lifecycle, introducing a new global store, or requiring
+additional dependencies.
 
-The session authentication implementation has passed local validation.
-Its documentation closure, protected pull request integration, and
-post-merge validation are not yet recorded as complete.
+Protected navigation, other feature API integration, and automated
+browser end-to-end infrastructure remain planned. Explicit backend
+session cookie SameSite configuration is a separately identified
+hardening task, to be addressed after registration integration.
+
+The registration implementation has passed local automated and
+operational validation. Its documentation closure, protected pull request
+integration, and post-merge validation remain pending.
 
 The current application represents an architectural foundation with
-functional session authentication rather than a completed frontend MVP.
+functional registration and session authentication rather than a
+completed frontend MVP.
 
 ## 3. Architectural Principles
 
@@ -422,8 +472,9 @@ than a centralized implementation of all application behavior.
 
 ### 4.2. Current Source Structure
 
-The following source organization represents the validated session
-authentication implementation associated with commit `078cd5e`.
+The following source organization represents the validated registration
+implementation associated with commit `f9941f8`, including the previously
+integrated session authentication foundation.
 
 ```text
 src/
@@ -457,7 +508,9 @@ src/
 │   └── auth/
 │       ├── api/
 │       │   ├── authApi.test.ts
-│       │   └── authApi.ts
+│       │   ├── authApi.ts
+│       │   ├── registrationApi.test.ts
+│       │   └── registrationApi.ts
 │       ├── components/
 │       │   ├── AuthControls.module.css
 │       │   ├── AuthControls.test.tsx
@@ -465,7 +518,13 @@ src/
 │       ├── pages/
 │       │   ├── LoginPage.module.css
 │       │   ├── LoginPage.test.tsx
-│       │   └── LoginPage.tsx
+│       │   ├── LoginPage.tsx
+│       │   ├── RegistrationPage.module.css
+│       │   ├── RegistrationPage.test.tsx
+│       │   └── RegistrationPage.tsx
+│       ├── validation/
+│       │   ├── registrationValidation.test.ts
+│       │   └── registrationValidation.ts
 │       └── authContext.ts
 ├── shared/
 │   ├── api/
@@ -545,8 +604,14 @@ configuration scenarios from the primary HTTP client test file.
 CSRF information. Its helper uses the shared HTTP client without owning
 session state or storing a token.
 
-The `features/auth` area owns the authentication API, context contract,
-login page, shared authentication controls, their styles, and focused tests.
+The `features/auth` area owns the authentication and registration API
+operations, context contract, login and registration pages, registration
+validation, shared authentication controls, their styles, and focused tests.
+
+Registration validation is pure feature logic within `validation/`. It
+does not belong to the general-purpose Input component, transport layer,
+or application-level AuthProvider. The feature API owns the registration
+request and response types.
 
 The application-level AuthProvider owns lifecycle orchestration and
 implements the feature-owned context contract. Its tests are colocated
@@ -680,12 +745,23 @@ flowchart TD
     Provider --> AuthAPI["features/auth/api/authApi"]
     Layouts["app/layouts"] --> Controls["features/auth/components/AuthControls"]
     Login["features/auth/pages/LoginPage"] --> Context
+    Registration["features/auth/pages/RegistrationPage"] --> Context
+    Registration --> RegisterAPI["features/auth/api/registrationApi"]
+    Registration --> Validation["features/auth/validation/registrationValidation"]
     Controls --> Context
+    RegisterAPI --> CSRF
+    RegisterAPI --> API
     AuthAPI --> CSRF["shared/api/csrf"]
     AuthAPI --> API["shared/api/httpClient"]
     CSRF --> API
     API --> Errors["shared/api/httpError"]
 ```
+
+RegistrationPage coordinates its own account creation operation. Its
+context dependency is limited to determining the current session and
+requesting session recovery where appropriate. It does not establish
+identity or add a registration operation to AuthProvider. Validation
+uses feature-owned types, not runtime transport or provider dependencies.
 
 The diagram describes source-code dependencies. Context consumers require
 a provided value at runtime, but they do not import AuthProvider.
@@ -817,7 +893,9 @@ The application uses React Router in Declarative Mode through the
 
 The current implementation uses BrowserRouter, Routes, Route, Outlet, Link,
 NavLink, `useLocation`, and `useMatch`. Authentication presentation also
-uses Navigate for the login page's authenticated redirect.
+uses Navigate for authenticated redirects from login and registration.
+The registration page also uses navigation state to communicate an
+account creation confirmation to LoginPage.
 
 Shared layout route groups do not introduce unnecessary URL segments.
 
@@ -831,10 +909,14 @@ wildcard fallback.
 The Shared UI and HTTP client implementations introduced no permanent routes
 or modifications to existing URL patterns.
 
-The session authentication implementation replaces the existing login
-placeholder with the functional LoginPage at `/login` without changing the
-URL inventory. Other placeholder pages remain unchanged. This redirect
-from the login page does not establish general protected navigation.
+The session authentication implementation replaced the login placeholder
+with the functional LoginPage at `/login`. Registration replaces the
+existing `/register` placeholder with RegistrationPage. Neither introduces
+a new URL pattern. The remaining resource placeholders are unchanged.
+
+Both guest-oriented functional pages redirect an already-authenticated
+user to the home route. These contextual redirects do not establish
+general protected navigation.
 
 The complete route inventory is maintained in the
 [Screen Mapping](./SCREEN_MAPPING.md).
@@ -859,8 +941,9 @@ The current AppRouter contains temporary route representations, including:
 These components establish route matching, layout selection, document titles,
 and navigation behavior before their functional feature pages are introduced.
 
-The login route now renders the authentication feature's LoginPage.
-Other temporary route representations remain in AppRouter.
+The login and registration routes now render the authentication feature's
+LoginPage and RegistrationPage. Other temporary route representations
+remain in AppRouter.
 
 Feature-specific pages should progressively replace the corresponding
 placeholders.
@@ -920,10 +1003,11 @@ Current primary navigation connects home, personal library, and Creator
 Studio. It composes the feature-owned AuthControls with registration
 entry-point support.
 
-AuthControls presents login and registration links for an unauthenticated
-session, the confirmed username and logout action for an authenticated
-session, and appropriate pending or recovery feedback when session state
-requires it.
+AuthControls presents login and functional registration links for an
+unauthenticated session, the confirmed username and logout action for an
+authenticated session, and appropriate pending or recovery feedback when
+session state requires it. On login and registration routes, page-level
+session recovery replaces the redundant header recovery action.
 
 MainLayout does not perform authentication HTTP requests or maintain
 identity state. The layout continues to omit a direct administrative
@@ -1004,7 +1088,9 @@ application layouts. Theme and authentication state remain independent.
 Neither provider imports the other's context or relies on routing.
 
 The authentication provider exposes session capabilities without performing
-navigation or rendering the login form, logout controls, or error feedback.
+navigation or rendering the login form, registration form, logout
+controls, or error feedback. Account creation is intentionally not a
+shared session operation.
 
 Providers that require routing in future must be composed within the
 appropriate router context. New providers should only be introduced when
@@ -1060,10 +1146,12 @@ Dialogs, forms, asynchronous content, reader controls, and reading position
 restoration require their own appropriate focus behavior.
 
 The temporary PageHeading component updates the document title for
-placeholder pages. LoginPage owns its functional page title.
+placeholder pages. LoginPage and RegistrationPage own their respective
+functional page titles.
 
 The home page uses `Metopa`, and the login page uses
-`Entrar | Metopa`. Other pages use `Page title | Metopa`.
+`Entrar | Metopa`. Other pages use the corresponding localized page
+title followed by `| Metopa`.
 
 Future functional pages may introduce resource-specific document titles.
 
@@ -1083,8 +1171,8 @@ The following six primary features define the intended functional architecture.
 
 Authentication has been introduced through `feature/session-authentication`.
 Its login and session-management responsibilities are functional.
-Registration and the remaining five features remain planned and will be
-introduced incrementally.
+Account creation is implemented through `feature/user-registration`.
+The remaining five features will be introduced incrementally.
 
 | Feature      | Responsibility                                               |
 | ------------ | ------------------------------------------------------------ |
@@ -1112,6 +1200,7 @@ feature/
 ├── pages/
 ├── types/
 ├── utils/
+├── validation/
 └── index.ts
 ```
 
@@ -1134,19 +1223,22 @@ error normalization.
 
 ### 6.2. Authentication
 
-**Status:** Session authentication implemented and validated; account
-registration and protected navigation remain planned.
+**Status:** Session authentication and account registration implemented
+and validated; protected navigation remains planned.
 
 The `auth` feature owns the authentication consumer contract, backend
-authentication API operations, authentication-specific presentation,
-form validation, and interaction feedback.
+authentication and registration API operations, authentication-specific
+presentation, form validation, and interaction feedback.
 
-| Module                        | Responsibility                               |
-| ----------------------------- | -------------------------------------------- |
-| `api/authApi.ts`              | Identity, login, and logout HTTP operations. |
-| `authContext.ts`              | AuthState, AuthOperation, context, useAuth.  |
-| `pages/LoginPage.tsx`         | Login form, validation, feedback, redirect.  |
-| `components/AuthControls.tsx` | Session-aware header controls and recovery.  |
+| Module                                 | Responsibility                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `api/authApi.ts`                       | Identity, login, and logout HTTP operations.                               |
+| `api/registrationApi.ts`               | CSRF-protected account creation and runtime identifier validation.         |
+| `authContext.ts`                       | AuthState, AuthOperation, context, useAuth.                                |
+| `validation/registrationValidation.ts` | Pure registration field and password confirmation validation.              |
+| `pages/LoginPage.tsx`                  | Login form, validation, feedback, redirect, and registration confirmation. |
+| `pages/RegistrationPage.tsx`           | Account form, local operation lifecycle, feedback, and login navigation.   |
+| `components/AuthControls.tsx`          | Session-aware header controls and recovery.                                |
 
 `AuthProvider` resides in `app/providers` because application composition
 owns the shared session lifecycle. The authentication feature defines the
@@ -1157,30 +1249,45 @@ refreshSession actions. Consumers use `useAuth()` rather than importing
 a provider implementation or calling the underlying authentication API
 to maintain independent session state.
 
-The authentication-specific API relies on `shared/api/httpClient.ts`
-and `shared/api/csrf.ts`, preserving the transport boundary.
+Both feature API modules rely on `shared/api/httpClient.ts` and
+`shared/api/csrf.ts`, preserving the transport boundary. They do not
+depend on the provider, React, or navigation.
 
 LoginPage coordinates local form state and contextual feedback, delegates
 session operations to the provider, and navigates to the home route only
 when an authenticated identity has been established.
 
+RegistrationPage coordinates local form values, field errors, request
+lifecycle, and submission feedback. Its pure validator does not initiate
+HTTP requests. Its registration API creates the account using the
+backend contract without determining session state.
+
+Successful account creation navigates to LoginPage with a non-sensitive
+confirmation flag. It does not automatically call login or infer
+authentication from the returned account identifier. RegistrationPage
+uses the session context only for guest-oriented presentation, session
+recovery, and interaction eligibility.
+
+This separation deliberately avoids a new registration entry in
+AuthOperation or a global registration provider. Account creation is a
+route-owned mutation, while session operations are application-wide.
+Local operation guards complement disabled controls and the existing
+session operation state; they are not server-side concurrency guarantees.
+
 AuthControls consumes the same context in MainLayout and ManagementLayout.
 The controls do not duplicate session lifecycle management or determine
 authorization.
 
-Other features may consume the session context without importing the
-authentication form. Shared infrastructure remains independent of the
-authentication feature.
+Other features may consume the session context without importing
+authentication forms or private API modules. Shared infrastructure
+remains independent of the authentication feature.
 
-The backend registration, login, identity, logout, and CSRF contracts were
-inspected and exercised during initial real integration. Permanent session
-authentication was implemented and validated against the corrected backend
-reference, `backend-mvp-v0.1.1`.
+Session authentication was validated against `backend-mvp-v0.1.1`.
+Registration was validated against `backend-mvp-v0.1.2` after the
+independent backend password encoding correction.
 
-A functional registration page and registration API operation remain the
-responsibility of `feature/user-registration`. Protected navigation and
-authorization-aware route access remain the responsibility of
-`feature/protected-navigation`.
+Protected navigation and authorization-aware route access remain the
+responsibility of `feature/protected-navigation`.
 
 ### 6.3. Discovery
 
@@ -1679,6 +1786,12 @@ that use an application provider for lifecycle orchestration through a
 feature-owned context. They determine form feedback and user interaction
 without owning the underlying authenticated identity.
 
+RegistrationPage is a complementary example of route-local orchestration:
+it delegates pure field validation and a focused API operation to
+feature modules while coordinating local request lifecycle and feedback.
+This does not require a general form library, reusable mutation hook,
+or another application provider.
+
 An ErrorState recovery callback does not establish a retry policy.
 The consumer remains responsible for determining whether and how an
 operation may be repeated.
@@ -1816,11 +1929,56 @@ backend or transport exceptions. If the current session is indeterminate,
 the page offers explicit session recovery instead of treating the user as
 necessarily unauthenticated.
 
-The backend registration validation constraints were inspected during
-initial real integration.
+The registration form uses native shared Input controls, explicit
+field-level validation with `noValidate`, and the shared Button and
+ErrorState components. Username, email, display name, password, and
+password confirmation remain local controlled values. Appropriate
+autocomplete purposes distinguish identification fields and new passwords.
 
-The future registration form must reflect those constraints without moving
-account-specific validation into general-purpose shared controls.
+`validateRegistrationForm()` receives the form values and returns
+field-specific errors without mutating the source values. The validator
+checks normalized identification lengths, required values, basic email
+structure, password length, and exact confirmation equality. Backend
+validation remains authoritative; the lightweight email check is not
+a full implementation of Jakarta Validation.
+
+| Field        | Frontend validation aligned with backend contract                       |
+| ------------ | ----------------------------------------------------------------------- |
+| Username     | Nonblank; 3–50 UTF-16 code units after identification normalization.    |
+| Email        | Nonblank; basic email structure; at most 254 after normalization.       |
+| Display name | Nonblank; at most 100 after trimming.                                   |
+| Password     | Nonblank; 12–128 UTF-16 code units, with no additional complexity rule. |
+| Confirmation | Required; exact match with password; frontend-only.                     |
+
+JavaScript string length and Java String.length() both count UTF-16 code
+units, not UTF-8 bytes, Unicode code points, or grapheme clusters.
+Identification checks approximate backend normalization using Java-style
+trimming, lowercase conversion where applicable, and the relevant blank
+check. The original identification values are submitted for authoritative
+backend normalization. Full email and Unicode validation parity is not
+asserted.
+
+The password is preserved exactly, including leading and trailing spaces,
+case, and Unicode representation. There is no legacy 72-byte BCrypt
+limit, complexity rule, frontend hashing, or maximum-length truncation.
+The form explicitly rejects an out-of-range password rather than silently
+shortening it.
+
+The page focuses the first invalid control and clears the corresponding
+field error when input changes. Password changes also invalidate previous
+confirmation feedback. After local validation passes, both sensitive
+password values are cleared from form state as the request begins.
+Identification values remain available for correction after failure.
+
+An active AbortController reference and local submitting state prevent
+overlapping page submissions and obsolete completion after unmount.
+Neither disabled controls nor cancellation alone establishes backend
+mutation safety.
+
+Server-side validation and conflict responses use form-level feedback
+when the backend does not identify a particular field. Ambiguous
+outcomes advise checking whether login is possible before retrying.
+The page never automatically repeats registration.
 
 The registration contract and validation limits are maintained in
 [API Integration](./API_INTEGRATION.md).
@@ -1891,6 +2049,16 @@ parameters.
 Feature-specific URL state and API query construction remain feature
 responsibilities.
 
+Registration success uses a small router history state rather than a
+query parameter, global store, or browser storage. Navigation to
+`/login` replaces the registration entry and carries only
+`{ registrationSucceeded: true }`. LoginPage validates the state before
+displaying contextual confirmation. The flag is associated with that
+history entry, may remain on its reload, and is not proof of identity
+or an account record. Ordinary login navigation without the flag does
+not show the confirmation. Credentials and account identifiers must
+not be carried in navigation state.
+
 ### 9.4. Derived State and References
 
 Values calculated from existing state should generally be derived rather
@@ -1915,6 +2083,12 @@ AuthProvider uses refs for the current session snapshot, active operation
 controller, and mounted lifecycle. These support synchronous concurrency
 guards and obsolete-result protection while React state remains responsible
 for the rendered authentication state and operation status.
+
+RegistrationPage similarly uses a reference to the active request
+controller for immediate duplicate submission prevention and obsolete
+completion checks. Its rendered loading state and form feedback remain
+local React state. It does not use AuthProvider's controller for
+registration.
 
 Refs should not replace state when a value affects rendered output.
 
@@ -1963,6 +2137,13 @@ AuthProvider combines native cancellation with current-state checks,
 operation identity, and lifecycle cleanup. An operation must still be
 relevant before it can update application state. The interface's disabled
 controls complement rather than replace provider-level operation guards.
+
+RegistrationPage owns its distinct account creation lifecycle:
+validation, disabling, submission, cancellation on unmount, confirmed
+success navigation, and contextual failure handling. It cannot replace
+the provider's identity determination with a registration response.
+When completion is ambiguous, the page does not assume that no account
+was created.
 
 A failed request does not necessarily establish that a backend mutation
 was never processed.
@@ -2090,8 +2271,8 @@ caching library.
 
 ## 10. HTTP Communication Architecture
 
-**Status:** Shared transport, CSRF retrieval, and authentication-specific
-API operations implemented and validated.
+**Status:** Shared transport, CSRF retrieval, authentication-specific
+and registration API operations implemented and validated.
 
 Other resource-specific API operations remain planned.
 
@@ -2127,6 +2308,11 @@ Authentication orchestration is implemented by AuthProvider. It calls
 the authentication feature API, which uses the shared CSRF helper for
 authentication mutations and the shared HTTP client for individual
 requests.
+
+Registration orchestration is owned by RegistrationPage. After pure
+local validation, the page calls registerUser, which retrieves fresh
+CSRF headers and submits the JSON request through the same client.
+Registration does not route through AuthProvider.
 
 Other feature orchestration and API operations remain subject to their
 corresponding implementation milestones.
@@ -2174,6 +2360,11 @@ The permanent session authentication browser validation used this
 unchanged proxy with both HTTP servers bound to loopback, the corrected
 backend JAR, the `metopa_test` database, and temporary file storage.
 The browser used `http://127.0.0.1:5173` consistently.
+
+Registration browser validation used the same proxy arrangement with
+the updated backend JAR at `backend-mvp-v0.1.2`, a local test database
+and temporary file storage. No changes to the proxy or transport
+configuration were required.
 
 #### Production Integration
 
@@ -2359,6 +2550,23 @@ their relevance to session state, while LoginPage and AuthControls present
 contextual feedback. The API layer has no React, provider, or routing
 dependency.
 
+The registration API in `features/auth/api/registrationApi.ts`
+defines RegistrationRequest and RegistrationResponse and exposes
+`registerUser(request, signal?)`. It obtains fresh CSRF headers,
+explicitly builds the four-field JSON payload, and submits
+`POST /api/users` through httpJson. Password confirmation, roles,
+and unrelated properties are excluded. The payload preserves the
+original password and identification fields.
+
+The response is read as unknown JSON, validated as an object with a
+canonical UUID-shaped id string, and reduced to that id. The shared
+helper requires a successful response with valid JSON; the registration
+operation does not independently restrict every successful response to
+status 201. HTTP 201 Created is the documented and observed contract.
+
+The returned identifier is not the authenticated identity and must
+not be used as an authorization claim.
+
 An illustrative future discovery operation is:
 
 ```ts
@@ -2414,6 +2622,12 @@ results independently of whether cancellation stops the underlying work.
 The authentication API forwards the same signal to the CSRF retrieval
 and associated mutation; the provider also coordinates identity
 confirmation within the login operation.
+
+RegistrationPage owns an independent controller for its active page
+request. The registration API passes its signal to both CSRF retrieval
+and the POST. Unmounting aborts the operation and prevents obsolete
+completion from updating page state or navigating. A failed or cancelled
+CSRF prerequisite prevents the POST from being initiated.
 
 Cancellation of a browser request does not guarantee that backend processing
 has stopped.
@@ -2477,6 +2691,13 @@ For example:
 - A transport failure may require recovery feedback.
 - A cancelled obsolete request may require no user-facing error message.
 
+Registration differentiates invalid data (HTTP 400), rejected CSRF
+or other forbidden requests (HTTP 403), and conflicting account data
+(HTTP 409). The backend's generic conflict contract does not establish
+which field caused the conflict. Server, transport, and unexpected
+response failures produce unconfirmed-outcome feedback rather than
+automatic resubmission or unconditional logout.
+
 The shared ErrorState component may present a contextual message and
 recovery action supplied by the consuming feature.
 
@@ -2527,9 +2748,10 @@ CSRF behavior, and status handling are maintained in
 
 ## 11. Authentication, Route Access, and Security
 
-**Status:** Permanent session authentication implemented and validated.
-Protected route access and administrative authorization-aware navigation
-remain planned.
+**Status:** Permanent session authentication and account registration
+implemented and validated. Protected route access and administrative
+authorization-aware navigation remain planned. Explicit backend SameSite
+configuration is a separately tracked hardening task.
 
 ### 11.1. Session Ownership
 
@@ -2595,6 +2817,7 @@ The discriminated `AuthState` representation distinguishes:
 The authenticated state contains the current user representation;
 the error state retains the underlying failure for contextual handling.
 Unauthenticated and checking states do not contain an assumed user.
+Account creation does not introduce an additional authentication state.
 
 The backend identity contract contains only the username. The
 authentication state does not invent user identifiers, roles, authorities,
@@ -2620,6 +2843,11 @@ The consumer contract exposes:
 - `logout()`: request termination of the authenticated session.
 - `refreshSession()`: explicitly reconcile the current session.
 
+Registration is not an AuthOperation: the page owns the active mutation
+and reads shared operation state to disable submission during a session
+operation. Provider state continues to be determined through session
+operations and backend identity responses.
+
 The `useAuth()` hook consumes the context and fails explicitly when used
 outside its provider. It does not establish independent fallback session
 state.
@@ -2633,6 +2861,8 @@ flowchart TD
     Provider["AuthProvider"]
     Context["Auth Context Contract"]
     Login["LoginPage"]
+    Registration["RegistrationPage"]
+    RegisterAPI["Registration API"]
     Controls["AuthControls"]
     AuthAPI["Authentication API"]
     CSRF["Shared CSRF Helper"]
@@ -2641,6 +2871,10 @@ flowchart TD
 
     Provider --> Context
     Login --> Context
+    Registration --> Context
+    Registration --> RegisterAPI
+    RegisterAPI --> CSRF
+    RegisterAPI --> HTTP
     Controls --> Context
     Provider --> AuthAPI
     AuthAPI --> CSRF
@@ -2697,6 +2931,57 @@ before publishing state changes.
 
 Navigation among layouts does not recreate the application provider or
 independently initiate a new initialization request.
+
+#### Account Registration
+
+Registration follows an independent guest-oriented interaction.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as RegistrationPage
+    participant Validation as Registration Validation
+    participant API as Registration API
+    participant CSRF as Shared CSRF Helper
+    participant HTTP as Shared HTTP Client
+    participant Backend
+    participant Login as LoginPage
+
+    User->>UI: Submit account data and confirmation
+    UI->>Validation: Validate form values
+    Validation-->>UI: Field errors or valid input
+    UI->>API: registerUser(request, signal)
+    API->>CSRF: fetchCsrfHeaders(signal)
+    CSRF->>HTTP: GET /api/auth/csrf
+    HTTP->>Backend: Retrieve CSRF information
+    Backend-->>HTTP: CSRF response
+    HTTP-->>CSRF: JSON
+    CSRF-->>API: Validated dynamic headers
+    API->>HTTP: POST /api/users
+    HTTP->>Backend: JSON account data and CSRF header
+    Backend-->>HTTP: HTTP 201 with account UUID
+    HTTP-->>API: JSON
+    API-->>UI: Validated account identifier
+    UI->>Login: Replace navigation with confirmation flag
+    Login-->>User: Account created; explicit login required
+```
+
+The sequence illustrates the successful path only. Invalid local data
+does not initiate a request. An unsuccessful token prerequisite
+prevents the account mutation. The backend determines validity,
+uniqueness, role assignment, and persistence.
+
+The page is available when the current session is unauthenticated.
+While checking, it renders session feedback. When indeterminate,
+it offers explicit session revalidation; when authenticated, it
+redirects to the home route. These UI decisions do not make the
+public registration endpoint a frontend security boundary.
+
+The account UUID does not replace the username-only current identity
+contract. On confirmed creation the page navigates to login without
+initiating login, changing the session provider, or performing a
+private resource request. The real browser flow confirmed that the
+identity remained unauthenticated until explicit login.
 
 #### Login
 
@@ -2774,11 +3059,12 @@ the appropriate route access boundary.
 #### CSRF Ownership
 
 The shared CSRF helper retrieves fresh CSRF information immediately
-before each applicable login or logout mutation. It validates the
+before each applicable registration, login, or logout mutation. It validates the
 header name and token and returns native Headers.
 
-The authentication API coordinates this prerequisite and the mutation.
-An unsuccessful or cancelled token request prevents mutation submission.
+The authentication and registration API modules coordinate this
+prerequisite and their respective mutations. An unsuccessful or
+cancelled token request prevents mutation submission.
 
 A new CSRF request is not required between successful login and
 the read-only identity confirmation. Fresh CSRF information is obtained
@@ -2826,12 +3112,14 @@ establishes the unauthenticated state, and other unexpected outcomes
 establish the error state.
 
 The provider supports a later explicit refresh after a failure.
-LoginPage and AuthControls display contextual recovery feedback;
-they supply a retry action to recheck the backend session rather than
-automatically replaying a failed login or logout.
+LoginPage, RegistrationPage, and AuthControls display contextual
+recovery feedback; they supply an action to recheck the backend session
+rather than automatically replaying a failed login, logout, or
+registration.
 
-Header error recovery is suppressed on the login route when LoginPage
-already presents the recovery interface, avoiding redundant actions.
+Header error recovery is suppressed on both guest-oriented routes
+when the corresponding page presents the recovery interface, avoiding
+redundant actions.
 
 #### Revalidation on Document Visibility
 
@@ -2861,18 +3149,21 @@ responsibility.
 
 #### Authentication State Transition Summary
 
-| Event or Result                          | State or Outcome                              |
-| ---------------------------------------- | --------------------------------------------- |
-| Application startup                      | Checking, then reconcile current identity.    |
-| Valid identity response                  | Authenticated with validated username.        |
-| Identity returns HTTP 401                | Unauthenticated.                              |
-| Identity returns HTTP 403, 5xx, or fails | Error; allow explicit revalidation.           |
+| Event or Result                            | State or Outcome                                             |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| Application startup                        | Checking, then reconcile current identity.                   |
+| Valid identity response                    | Authenticated with validated username.                       |
+| Identity returns HTTP 401                  | Unauthenticated.                                             |
+| Identity returns HTTP 403, 5xx, or fails   | Error; allow explicit revalidation.                          |
+| Registration succeeds                      | Navigate to login; no authenticated identity established.    |
+| Registration fails or outcome is uncertain | Contextual page feedback; do not infer a session transition. |
+
 | Login rejected with HTTP 401 or HTTP 403 | Unauthenticated before identity confirmation. |
-| Login and identity confirmation succeed  | Authenticated.                                |
-| Logout succeeds                          | Unauthenticated.                              |
-| Logout rejected with HTTP 403            | Preserve authenticated state.                 |
-| Ambiguous authentication failure         | Reconcile rather than assume success.         |
-| Cancelled or obsolete initialization     | Do not publish obsolete state.                |
+| Login and identity confirmation succeed | Authenticated. |
+| Logout succeeds | Unauthenticated. |
+| Logout rejected with HTTP 403 | Preserve authenticated state. |
+| Ambiguous authentication failure | Reconcile rather than assume success. |
+| Cancelled or obsolete initialization | Do not publish obsolete state. |
 
 Non-sensitive theme preference remains independent of login, logout,
 revalidation, and session expiration.
@@ -2915,8 +3206,11 @@ An appropriate authorization representation must be evaluated during
 Usernames, email addresses, client-side flags, or management layout context
 must not establish administrative access.
 
-The existing login route now renders the functional LoginPage, which
-redirects an already-authenticated user to the home route.
+The login and registration routes render their functional guest-oriented
+pages. Both redirect an already-authenticated user to the home route
+and defer anonymous form presentation until session state is known.
+Registration navigation and confirmation do not authorize access to
+any resource.
 
 The remaining protected route representations are placeholders.
 General authentication guards and authorization-aware navigation
@@ -2978,7 +3272,38 @@ or production infrastructure security.
 The development proxy is also not an authorization boundary.
 
 Production session cookie configuration must evaluate HTTPS, Secure,
-SameSite, and appropriate session expiration behavior.
+HttpOnly, explicit SameSite, and appropriate session expiration behavior.
+
+The registration browser review observed the browser-managed JSESSIONID
+cookie, its HttpOnly attribute, rotation after successful login, and
+CSRF header transmission. The session identifier was not exposed through
+document.cookie. SameSite was not explicitly present in the inspected
+Set-Cookie response; the browser may apply its own default behavior.
+This observation establishes a concrete backend hardening task, not
+proof of an exploitable vulnerability or of CSRF failure.
+
+Explicit SameSite=Lax is planned for the separate backend correction
+`fix/session-cookie-samesite`, after integration of the registration
+branch. Backend configuration, regression tests, and real response
+header validation must establish the behavior before a new integration
+reference is adopted. SameSite complements, rather than replaces,
+the existing explicit CSRF protection.
+
+DevTools can display the submitted username and password and the
+session and CSRF information in requests made by its own browser.
+HttpOnly prevents ordinary script access to the cookie, not inspection
+by the browser's user. Visibility in DevTools does not alone establish
+unauthorized network or script access. Local integration is limited
+to loopback HTTP with disposable test credentials; it does not verify
+production transport confidentiality.
+
+Production credentials must travel over HTTPS, with Secure session
+cookies and appropriate HSTS and related hosting protections evaluated
+for the deployment. Credentials and tokens must not be put in URLs,
+persistent frontend state, telemetry, exception messages, or shared
+network captures. Password hashing remains a backend responsibility;
+client-side hashing or custom encryption does not replace TLS or
+server-side password storage protection.
 
 The current implementation does not store user credentials, session
 identifiers, or CSRF tokens in local or session storage. The session
@@ -3028,9 +3353,10 @@ and post-merge CI, and real HTTP requests against the executable JAR.
 It preserves CSRF, session authentication, and existing authorization
 rules while correcting the distinction between HTTP 401 and HTTP 403.
 
-The published `backend-mvp-v0.1.1` tag is the current frontend integration
-reference. The original backend MVP tag remains unchanged as a historical
-reference.
+The published `backend-mvp-v0.1.1` tag established the session
+authentication integration reference. It remains preserved alongside
+the original backend MVP tag. Registration subsequently advanced the
+current reference to `backend-mvp-v0.1.2`.
 
 The frontend preserves actual HTTP responses without introducing a status
 translation workaround.
@@ -3041,6 +3367,48 @@ nor automatically changes session state.
 
 Detailed historical diagnostics and corrected contracts are maintained
 in [API Integration](./API_INTEGRATION.md).
+
+### 11.7. Backend Password Encoding Correction
+
+During registration contract verification, the backend's original
+DelegatingPasswordEncoder selected BCrypt for new passwords. Real
+encoder checks exposed a mismatch between the documented length
+of 12–128 UTF-16 code units and BCrypt's 72-byte limit.
+
+The correction was intentionally implemented in the backend,
+rather than introducing a frontend-only constraint that would
+contradict the published contract or transform the user's password.
+
+The independent backend PR #42 introduced Argon2id for new password
+hashes through DelegatingPasswordEncoder while retaining BCrypt
+verification for existing hashes. It added
+`bcprov-jdk18on:1.87` exclusively to the backend. The configured
+Argon2id parameters are 16-byte salt, 32-byte hash, parallelism 1,
+19 MiB (19456 KiB) memory, and two iterations.
+
+No database migration, password reset, destructive hash migration,
+or automatic update of existing BCrypt credentials was required.
+Hash storage fits the existing VARCHAR(255) column. The encoder
+configuration, password verification, and role assignment remain
+private backend implementation responsibilities.
+
+The corrected baseline is `backend-mvp-v0.1.2`, merge commit
+`61c312a`. The backend validation added 18 tests, for 522 passing
+tests in total, and real JAR checks demonstrated registration and
+login with long and multibyte passwords, rejection of credentials
+differing after the former byte boundary, and compatibility with
+existing BCrypt accounts.
+
+The frontend sends the original password without trimming,
+normalization, transformation, or truncation. It does not select
+an encoder, transmit the confirmation field, request privileges,
+or receive password hashes. The correction preserves the public
+JSON contract and does not require a frontend dependency or
+transport change.
+
+The full endpoint contract and detailed operational evidence remain
+in [API Integration](./API_INTEGRATION.md) and the referenced backend
+documentation.
 
 ## 12. Reader Architecture
 
@@ -3653,6 +4021,13 @@ operation failure. The user may explicitly retry where appropriate.
 Session recovery is represented separately from invalid credential
 feedback.
 
+RegistrationPage uses the same shared form and error presentation,
+with page-specific loading, validation, and recovery behavior.
+Confirmed account creation is represented by contextual status
+feedback in LoginPage rather than a new authenticated identity.
+A failed or unconfirmed registration is distinct from session
+initialization failure and must not trigger automatic mutation replay.
+
 Confirmation and specialized unavailable-content or access-related
 interfaces remain subject to functional implementation requirements.
 
@@ -3750,7 +4125,10 @@ AuthProvider tests are colocated in `app/providers` and split by behavior:
 - `AuthProvider.refresh.test.tsx`: explicit revalidation.
 - `AuthProvider.visibility.test.tsx`: automatic visibility revalidation.
 
-LoginPage and AuthControls each have a colocated component test file.
+LoginPage, RegistrationPage, and AuthControls each have a colocated
+component test file. The registration API and pure validation logic
+are covered by `registrationApi.test.ts` and
+`registrationValidation.test.ts`, colocated with their implementations.
 Focused rendering tests use the reusable `src/test/AuthContextFixture.tsx`
 when controlled session state is more appropriate than the real provider.
 
@@ -3763,10 +4141,19 @@ Pure logic should remain independently testable when practical.
 
 Relevant implemented examples include HTTP request path handling,
 request configuration, response interpretation, error normalization,
-CSRF response validation, and current identity validation.
+CSRF response validation, current identity validation, and account
+registration response and field validation.
 
 Authentication form tests exercise input validation, pending interactions,
 contextual errors, recovery controls, and confirmed identity navigation.
+
+Registration tests distinguish API contract behavior, pure field
+validation, component interactions, and integration with routing.
+They verify raw password preservation, inclusive UTF-16 length
+boundaries, exact confirmation, validation focus, contextual errors,
+duplicate submission protection, unconfirmed outcomes, cancellation,
+and success navigation without authenticating. Controlled test
+scenarios do not require a live backend.
 
 Future examples include reader navigation, page ordering, URL state
 handling, and other feature-specific form validation.
@@ -3830,9 +4217,12 @@ or router around its existing composition. Application-level tests
 exercise the real authentication provider and shared HTTP client using
 controlled Fetch behavior.
 
-Session-aware tests cover the login route, shared authentication controls,
-preserved theme and session lifecycle across layout navigation, and
-logout behavior. Protected-route tests remain a future responsibility.
+Session-aware tests cover the login and registration routes, shared
+authentication controls, preserved theme and session lifecycle across
+layout navigation, and logout behavior. Registration routing tests cover
+navigation between guest-oriented pages, confirmed creation feedback,
+and preservation of unauthenticated state. Protected-route tests remain
+a future responsibility.
 
 ### 16.4. Theme Infrastructure Testing
 
@@ -3919,6 +4309,15 @@ with controlled context values. Application-level integration tests
 use the real provider with controlled Fetch behavior to verify that
 composition and navigation preserve the intended session state.
 
+Registration API tests exercise the HTTP client and CSRF helper with
+controlled Fetch responses, validating the exact request fields, response
+UUID, errors, and cancellation. Pure validation tests exercise the
+contract and password confirmation independently from React. Component
+tests use controlled session and registration operation outcomes;
+routing tests validate the interaction among account creation, login,
+and the existing application composition. Provider tests remain focused
+on session lifecycle rather than registration.
+
 Additional request interception infrastructure should only be introduced
 when testing complexity justifies it.
 
@@ -3957,6 +4356,20 @@ All previously established automated tests remained passing.
 The session authentication implementation subsequently passed 267
 automated tests across 24 test files, an increase of 121 tests and
 eight test files over the HTTP client baseline.
+
+The registration implementation passed 381 automated tests across
+27 files, an increase of 114 tests and three files over the integrated
+session authentication baseline. The added files contain 30 registration
+API tests, 48 registration validation tests, and 26 registration page
+tests. Routing and authentication control tests grew by eight and
+two tests respectively. All previously established automated tests
+remained passing.
+
+The new API and validation modules reached 100% coverage in all four
+reported metrics. Overall V8 coverage was 98.47% statements, 97.39%
+branches, 100% functions, and 98.44% lines. Coverage is reported as
+evidence, not a requirement to introduce artificial tests for every
+defensive branch.
 
 The existing test configuration, shared setup, coverage exclusions, and
 test isolation strategy remain unchanged. The new authentication context
@@ -4088,15 +4501,66 @@ deterministic automated E2E fixture.
 Detailed setup and observed HTTP results are maintained in
 [API Integration](./API_INTEGRATION.md).
 
+#### Real Account Registration Integration
+
+Operational browser validation on December 23–24, 2026, used the
+frontend implementation at `f9941f8` and the backend executable JAR
+at `backend-mvp-v0.1.2`. PostgreSQL ran through Docker Compose, with
+the `metopa_test` database and a temporary backend storage directory.
+Both application HTTP servers used loopback and the existing Vite
+development proxy.
+
+The developer confirmed the expected behavior of the registration
+validation sequence, including:
+
+- Anonymous frontend navigation and proxied identity/CSRF connectivity.
+- Successful account creation with CSRF and HTTP 201, login confirmation,
+  and no automatic authentication.
+- Explicit login, identity confirmation, and logout.
+- Local field validation, first invalid field focus, password
+  confirmation, and rejection of an overlong password without truncation.
+- HTTP 409 conflicts for existing usernames, existing email addresses,
+  and normalized duplicate usernames.
+- Successful registration and login with 128 ASCII characters and
+  128 occurrences of a multibyte character, including rejection of
+  incorrect passwords differing after the former BCrypt byte boundary.
+- Preservation of leading and trailing spaces in passwords.
+- Failure during CSRF retrieval when the backend was stopped, without
+  submission of the account mutation.
+- Indeterminate session recovery, explicit revalidation after restart,
+  and renewed account creation without a frontend reload.
+- Review of browser-managed session cookies and credential transmission.
+
+The review did not intentionally generate new live page-level HTTP
+400 or 403 registration rejections; their presentation is covered
+by controlled automated tests. Previous direct HTTP tests and backend
+integration tests establish relevant backend behavior. Ambiguous
+failures after transmission of the registration mutation are simulated
+in automated tests, not independently reproduced in a live
+post-transmission outage.
+
+The observed SameSite omission is recorded as a pending backend
+configuration correction in Section 11.5. The local test environment
+does not establish production HTTPS or cookie security. Manual
+integration is not a reproducible automated Playwright suite.
+
+Detailed validation procedures and limitations are maintained in
+[API Integration](./API_INTEGRATION.md) and
+[Testing Strategy](./TESTING.md).
+
 #### Validation Scope
 
 The implemented authentication feature now consumes the shared UI
 components and HTTP infrastructure through permanent application
-composition and the login route.
+composition and the login and registration routes.
 
 The current validation does not establish:
 
-- A functional frontend account registration interface.
+- Exhaustive registration validation parity for every possible Unicode
+  or email representation.
+- Complete live verification of all registration error and ambiguous
+  post-transmission failure paths.
+- Explicit backend SameSite configuration or production cookie behavior.
 - Protected navigation behavior.
 - Automated browser end-to-end coverage.
 - Real integration of every backend endpoint.
@@ -4170,6 +4634,11 @@ The validated production build increased from 106 to 122 transformed
 modules. JavaScript increased from 263.75 kB to 275.95 kB
 (83.47 kB to 87.05 kB gzip), and CSS increased from 5.82 kB to
 9.40 kB (1.48 kB to 1.97 kB gzip).
+
+The registration implementation increased the production build to 126
+transformed modules and 281.76 kB JavaScript (88.45 kB gzip).
+CSS remained 9.40 kB (1.97 kB gzip). No new frontend runtime or
+development dependency was required for registration.
 
 No new dependencies were introduced. These local build measurements
 represent bundle growth, not runtime performance benchmarks.
@@ -4313,51 +4782,55 @@ appropriately exercises its observable behavior.
 The following table summarizes the approved architectural direction and
 its current implementation status.
 
-| Responsibility       | Selected Approach                               | Status      |
-| -------------------- | ----------------------------------------------- | ----------- |
-| Repository structure | Independent frontend and backend                | Established |
-| Rendering            | Client-side rendered SPA                        | Established |
-| Architecture         | Simplified feature-based organization           | Partial     |
-| Composition          | Explicit application root and providers         | Established |
-| Routing              | Declarative React Router                        | Established |
-| Layouts              | Main, Reader, and Management                    | Established |
-| State management     | Local state, Context, URL state                 | Partial     |
-| Styling              | Native CSS and CSS Modules                      | Established |
-| Design tokens        | CSS Custom Properties                           | Established |
-| Theme management     | Application provider and shared context         | Established |
-| Theme subscription   | Native media query and `useSyncExternalStore`   | Established |
-| Theme persistence    | Non-sensitive local storage                     | Established |
-| Shared UI            | Incremental application-owned components        | Established |
-| Form controls        | Native controls with typed properties           | Established |
-| Interface states     | Reusable loading, error, and empty states       | Established |
-| Component reuse      | Focused composition and shared CSS Modules      | Established |
-| HTTP communication   | Native Fetch API                                | Implemented |
-| HTTP ownership       | Shared transport and feature operations         | Partial     |
-| API paths            | Relative paths within `/api/`                   | Implemented |
-| Local integration    | Vite development proxy                          | Implemented |
-| Request credentials  | Same-origin browser credentials                 | Implemented |
-| Redirect policy      | Reject unexpected redirects                     | Implemented |
-| Request formats      | JSON and native Fetch request bodies            | Implemented |
-| Response contracts   | Native, JSON, and empty responses               | Implemented |
-| HTTP errors          | Focused shared error representations            | Implemented |
-| Cancellation         | Native AbortSignal                              | Implemented |
-| CSRF headers         | Dynamic backend-provided header support         | Implemented |
-| CSRF lifecycle       | Fresh token per applicable mutation             | Implemented |
-| Backend connectivity | Real local backend integration                  | Validated   |
-| Authentication model | Existing backend HTTP session                   | Validated   |
-| Session management   | Application AuthProvider and feature context    | Implemented |
-| Authentication API   | Feature-owned operations and runtime validation | Implemented |
-| Login and logout UI  | LoginPage and shared layout AuthControls        | Implemented |
-| Session coordination | Active controller and state-aware guards        | Implemented |
-| Session revalidation | Explicit retry and visible authenticated tab    | Implemented |
-| Account registration | Dedicated future authentication interaction     | Planned     |
-| Route protection     | Application-level access handling               | Planned     |
-| Reader behavior      | Separate presentation, navigation, progress     | Planned     |
-| Creator preview      | Shared reader with protected content            | Planned     |
-| Automated testing    | Colocated unit and component tests              | Established |
-| HTTP testing         | Controlled Fetch request and response tests     | Implemented |
-| End-to-end testing   | Separate Playwright infrastructure              | Planned     |
-| Boundary enforcement | Import conventions and review                   | Established |
+| Responsibility            | Selected Approach                                     | Status      |
+| ------------------------- | ----------------------------------------------------- | ----------- |
+| Repository structure      | Independent frontend and backend                      | Established |
+| Rendering                 | Client-side rendered SPA                              | Established |
+| Architecture              | Simplified feature-based organization                 | Partial     |
+| Composition               | Explicit application root and providers               | Established |
+| Routing                   | Declarative React Router                              | Established |
+| Layouts                   | Main, Reader, and Management                          | Established |
+| State management          | Local state, Context, URL state                       | Partial     |
+| Styling                   | Native CSS and CSS Modules                            | Established |
+| Design tokens             | CSS Custom Properties                                 | Established |
+| Theme management          | Application provider and shared context               | Established |
+| Theme subscription        | Native media query and `useSyncExternalStore`         | Established |
+| Theme persistence         | Non-sensitive local storage                           | Established |
+| Shared UI                 | Incremental application-owned components              | Established |
+| Form controls             | Native controls with typed properties                 | Established |
+| Interface states          | Reusable loading, error, and empty states             | Established |
+| Component reuse           | Focused composition and shared CSS Modules            | Established |
+| HTTP communication        | Native Fetch API                                      | Implemented |
+| HTTP ownership            | Shared transport and feature operations               | Partial     |
+| API paths                 | Relative paths within `/api/`                         | Implemented |
+| Local integration         | Vite development proxy                                | Implemented |
+| Request credentials       | Same-origin browser credentials                       | Implemented |
+| Redirect policy           | Reject unexpected redirects                           | Implemented |
+| Request formats           | JSON and native Fetch request bodies                  | Implemented |
+| Response contracts        | Native, JSON, and empty responses                     | Implemented |
+| HTTP errors               | Focused shared error representations                  | Implemented |
+| Cancellation              | Native AbortSignal                                    | Implemented |
+| CSRF headers              | Dynamic backend-provided header support               | Implemented |
+| CSRF lifecycle            | Fresh token per applicable mutation                   | Implemented |
+| Backend connectivity      | Real local backend integration                        | Validated   |
+| Authentication model      | Existing backend HTTP session                         | Validated   |
+| Session management        | Application AuthProvider and feature context          | Implemented |
+| Authentication API        | Feature-owned operations and runtime validation       | Implemented |
+| Login and logout UI       | LoginPage and shared layout AuthControls              | Implemented |
+| Session coordination      | Active controller and state-aware guards              | Implemented |
+| Session revalidation      | Explicit retry and visible authenticated tab          | Implemented |
+| Account registration      | Feature API, pure validation, and guest-oriented page | Implemented |
+| Registration lifecycle    | Page-local state and active request controller        | Implemented |
+| Registration confirmation | Non-sensitive router state; no automatic login        | Implemented |
+| Password representation   | Preserve original input; backend owns hashing         | Validated   |
+| Session cookie hardening  | Explicit backend SameSite configuration               | Pending     |
+| Route protection          | Application-level access handling                     | Planned     |
+| Reader behavior           | Separate presentation, navigation, progress           | Planned     |
+| Creator preview           | Shared reader with protected content                  | Planned     |
+| Automated testing         | Colocated unit and component tests                    | Established |
+| HTTP testing              | Controlled Fetch request and response tests           | Implemented |
+| End-to-end testing        | Separate Playwright infrastructure                    | Planned     |
+| Boundary enforcement      | Import conventions and review                         | Established |
 
 An established or implemented decision does not imply completion of every
 associated functional capability or protected integration responsibility.
@@ -4366,19 +4839,21 @@ The established Reader Layout does not imply that functional reading
 behavior has been implemented.
 
 The shared UI components and shared HTTP client are now consumed by the
-implemented session authentication capability. Their availability does
-not imply that registration, public discovery, protected routes, or
-other functional interfaces are already operational.
+implemented session authentication and registration capabilities.
+Their availability does not imply that public discovery, protected
+routes, or other functional interfaces are already operational.
 
-The original HTTP client implementation has been integrated through
-frontend PR #9. The backend security correction has been integrated
-through backend PR #41 and establishes the current
-`backend-mvp-v0.1.1` integration reference.
+The original HTTP client implementation was integrated through
+frontend PR #9, and session authentication through frontend PR #10.
+The backend security correction was integrated through backend PR #41,
+establishing the historical session authentication reference
+`backend-mvp-v0.1.1`. Backend PR #42 established the current
+`backend-mvp-v0.1.2` reference with the password encoding correction.
 
-The session authentication implementation has passed local automated
-and operational validation. Documentation closure, protected frontend
-pull request integration, and post-merge validation remain pending
-for `feature/session-authentication`.
+The registration implementation has passed local automated and
+operational validation at `f9941f8`. Documentation closure, protected
+frontend pull request integration, and post-merge validation remain
+pending for `feature/user-registration`.
 
 ### 18.2. Deferred Decisions
 
@@ -4400,7 +4875,9 @@ The current foundation does not require final implementation decisions for:
 - Cross-tab theme synchronization.
 - Additional legacy browser theme fallbacks.
 - Separate pre-render theme initialization.
-- Production session cookie configuration.
+- Production session cookie configuration and deployment-specific
+  Secure, HTTPS, and expiration behavior. Explicit backend SameSite
+  configuration is tracked separately as an identified hardening task.
 - Production reverse proxy and deployment configuration.
 
 These decisions will be evaluated when corresponding requirements or
@@ -4413,10 +4890,12 @@ The shared HTTP client, authentication provider composition, feature-owned
 context contract, and on-demand CSRF integration are no longer deferred
 architectural decisions.
 
-Runtime validation of current identity and CSRF response fields is
-implemented without a general-purpose schema library. Authentication
-operation coordination is implemented without an additional state
-management dependency.
+Runtime validation of current identity, CSRF response fields, and
+registration identifiers is implemented without a general-purpose
+schema library. Registration uses pure field validation and local
+operation coordination without an external form or state library.
+Authentication operation coordination is implemented without an
+additional state management dependency.
 
 Future changes to the infrastructure must be justified by actual
 consuming requirements or identified defects.
@@ -4433,6 +4912,15 @@ Avoid the following patterns:
 - Circular feature dependencies and access to private feature internals.
 - Competing authentication, theme, or backend resource state.
 - Persisting authentication credentials or session state in browser storage.
+- Treating account creation, a returned UUID, or a success navigation
+  flag as confirmation of authentication.
+- Adding account creation to shared session lifecycle without a
+  justified cross-application requirement.
+- Trimming, normalizing, hashing, or silently truncating submitted passwords.
+- Reproducing internal legacy encoder limits in the frontend contract.
+- Persisting or exposing credentials through navigation state, URLs,
+  unnecessary diagnostic logs, or shared network captures.
+
 - Polling the current identity without a demonstrated requirement.
 - Treating every HTTP 403 as an expired session.
 - Treating layout navigation as a reason to reinitialize session state.
@@ -4506,43 +4994,58 @@ The independent backend branch `fix/security-error-responses` corrected
 that defect and was integrated through backend PR #41 on December 15,
 2026, merge commit `2c9134e`.
 
-The resulting published reference is `backend-mvp-v0.1.1`. The original
-backend MVP tag was preserved.
+The resulting published reference was `backend-mvp-v0.1.1`. The
+original backend MVP tag was preserved.
+
+The session authentication branch established shared CSRF retrieval,
+the authentication API, feature-owned session context, application-level
+provider, login page, session-aware controls, explicit session recovery,
+and authenticated-tab visibility revalidation.
+
+It passed 267 automated tests, a production build, and real browser
+integration. It was integrated through frontend PR #10, merge commit
+`492103f`, with successful protected checks and post-merge validation.
+
+Registration contract verification then identified the independent
+backend password encoding mismatch. Backend PR #42 corrected the
+encoder and published `backend-mvp-v0.1.2` on December 22, 2026,
+with merge commit `61c312a` and 522 passing backend tests.
 
 The current frontend development branch is:
 
 ```text
-feature/session-authentication
+feature/user-registration
 ```
 
-The branch establishes the first functional feature integration,
-including the shared CSRF helper, authentication API, feature-owned
-session context, application-level provider, login page, session-aware
-controls, explicit session recovery, and authenticated-tab visibility
-revalidation.
+Its validated implementation at `f9941f8` introduces the registration
+API, pure form validation, a functional registration page, contextual
+navigation to login, and registration confirmation without establishing
+an authenticated session. It preserves shared transport, provider
+lifecycle, theme, UI, and dependency boundaries. No additional frontend
+dependencies were introduced.
 
-The implementation preserves the existing shared transport, theme,
-shared UI, and dependency boundaries. No additional production
-or development dependencies were introduced.
+The implementation passed 381 automated tests across 27 files,
+production build validation, and manual browser integration against
+the updated backend reference. Documentation closure and protected
+frontend integration remain pending.
 
-The implementation was validated through 267 automated tests,
-the production build, and real browser integration against the
-corrected backend reference.
+The explicit SameSite configuration observation will be addressed
+in a separate backend hardening branch after registration integration.
+That correction must be independently reviewed and validated before
+adopting a new backend reference. It is not recorded as completed
+or implemented by the frontend branch.
 
-Documentation closure and protected frontend integration remain pending.
+After registration integration and the agreed backend hardening
+follow-up, the remaining planned M03 frontend branches are:
 
-After the current branch is integrated, the remaining planned M03
-frontend branches are:
-
-| Branch                         | Architectural Responsibility        |
-| ------------------------------ | ----------------------------------- |
-| `feature/user-registration`    | Registration feature integration    |
-| `feature/protected-navigation` | Session-aware navigation and access |
-| `ci/e2e-foundation`            | Browser-based E2E infrastructure    |
+| Branch                         | Architectural Responsibility         |
+| ------------------------------ | ------------------------------------ |
+| `feature/protected-navigation` | Session-aware navigation and access. |
+| `ci/e2e-foundation`            | Browser-based E2E infrastructure.    |
 
 These responsibilities will be introduced incrementally without
-unnecessarily modifying the established shared transport and session
-architecture.
+unnecessarily modifying the established transport, registration, or
+session architecture.
 
 Subsequent milestones will introduce discovery, reading, library,
 creator management, publication, moderation, and MVP stabilization.

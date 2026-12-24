@@ -55,24 +55,34 @@ Development is currently progressing through M03 — HTTP and Authentication.
 | `feature/design-tokens`          | Completed and integrated — PR #7                                     |
 | `feature/shared-ui`              | Completed and integrated — PR #8                                     |
 | `feature/http-client`            | Completed and integrated — PR #9                                     |
-| `feature/session-authentication` | Implementation and local validation completed; documentation closure |
+| `feature/session-authentication` | Completed and integrated — PR #10                                    |
+| `feature/user-registration`      | Implementation and local validation completed; documentation closure |
 
-| Implementation    | Pull Request | Merge Commit |
-| ----------------- | ------------ | ------------ |
-| Application Shell | #6           | `3fa7fa5`    |
-| Design Tokens     | #7           | `f8ee835`    |
-| Shared UI         | #8           | `a76394f`    |
-| HTTP Client       | #9           | `28a8fba`    |
+| Implementation         | Pull Request | Merge Commit |
+| ---------------------- | ------------ | ------------ |
+| Application Shell      | #6           | `3fa7fa5`    |
+| Design Tokens          | #7           | `f8ee835`    |
+| Shared UI              | #8           | `a76394f`    |
+| HTTP Client            | #9           | `28a8fba`    |
+| Session Authentication | #10          | `492103f`    |
 
 Design Tokens, Shared UI, and HTTP Client were integrated on December 8,
 9, and 12, 2026, respectively. Required pull request validation and
 post-merge continuous integration completed successfully for these
-integrated branches.
+integrated branches. Session Authentication was subsequently integrated
+through PR #10 at `492103f`, with successful pre-merge and post-merge
+validation.
 
-The latest validated Session Authentication code reference is:
+The historical validated Session Authentication code reference is:
 
 ```text
 078cd5e feat: revalidate authenticated sessions on tab visibility changes
+```
+
+The latest validated User Registration code reference is:
+
+```text
+f9941f8 feat: integrate registration routing and login navigation
 ```
 
 The current technology foundation includes:
@@ -93,19 +103,25 @@ The current technology foundation includes:
 - A functional login page and authentication controls integrated into the
   Main and Management layouts.
 - Browser-managed backend session cookies, without frontend credential persistence.
-- Automated component, provider, layout, routing, authentication, and HTTP tests.
+- Feature-owned registration API, runtime account identifier validation,
+  and pure registration form validation.
+- Functional registration page using native shared form controls, local
+  operation state, AbortController, and explicit navigation to login.
+- Automated component, provider, layout, routing, authentication,
+  registration, validation, and HTTP tests.
 - Independent frontend continuous integration.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations introduce no additional production or development dependencies.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations introduce no additional production or development dependencies.
 
 The HTTP Client implementation introduced the development API proxy in
-the existing Vite configuration. Session Authentication preserves that
-configuration, the shared HTTP client, the package manifest, lockfile,
-npm scripts, test and coverage configuration, and CI workflow.
+the existing Vite configuration. Session Authentication and User
+Registration preserve that configuration, the shared HTTP client,
+the package manifest, lockfile, npm scripts, test and coverage
+configuration, and CI workflow.
 
-Application composition, the login route, and layout presentation were
-intentionally extended to integrate authentication.
+Application composition, guest-oriented routes, and layout presentation
+were incrementally extended to integrate authentication and registration.
 
 Initial real backend integration on December 10–11, 2026, identified a
 backend security response inconsistency involving HTTP 401 and HTTP 403.
@@ -116,17 +132,29 @@ Session Authentication was validated with that corrected backend reference
 through the packaged JAR, real browser requests, and consolidated
 automated frontend validation on December 20, 2026.
 
-The current suite contains 267 passing automated tests across 24 test files,
-compared with 146 tests across 16 files at the integrated HTTP Client
-baseline. Detailed evidence and limitations remain in
-[Testing Strategy](./TESTING.md).
+Registration contract verification subsequently identified a backend
+password policy and encoder mismatch. The independent backend
+`fix/password-encoding` correction was integrated on December 22, 2026,
+through PR #42 at `61c312a` and published as `backend-mvp-v0.1.2`.
+Registration uses that verified baseline. The backend adopts Argon2id
+for new passwords while retaining BCrypt verification of legacy hashes.
+No new frontend dependency, password transformation, or runtime migration
+was required.
 
-Registration, protected navigation, functional resource-specific interfaces,
-and automated browser-based end-to-end testing remain planned.
-Administrative role and authority information is not established by the
-current authenticated identity contract.
+The current suite contains 381 passing automated tests across 27 test files,
+compared with 267 tests across 24 files at the integrated Session
+Authentication baseline and 146 tests across 16 files at the integrated
+HTTP Client baseline. Consolidated registration validation passed on
+December 24, 2026, after manual browser integration. Detailed evidence
+and limitations remain in [Testing Strategy](./TESTING.md).
 
-Session Authentication documentation closure, protected pull request
+Protected navigation, functional resource-specific interfaces, and automated
+browser-based end-to-end testing remain planned. Administrative role and
+authority information is not established by the current authenticated
+identity contract. Explicit backend SameSite cookie configuration is
+an identified follow-up, planned separately after registration integration.
+
+User Registration documentation closure, protected pull request
 integration, and post-merge validation remain pending.
 
 ## 2. System Context and Rendering Strategy
@@ -157,13 +185,14 @@ application runtime or additional backend service.
 
 The current frontend integration reference is the corrected backend MVP.
 
-| Reference            | Value                |
-| -------------------- | -------------------- |
-| Repository           | `WardAndre/metopa`   |
-| Tag                  | `backend-mvp-v0.1.1` |
-| Commit               | `2c9134e`            |
-| Backend pull request | #41                  |
-| Integration date     | December 15, 2026    |
+| Reference            | Value                                             |
+| -------------------- | ------------------------------------------------- |
+| Repository           | `WardAndre/metopa`                                |
+| Tag                  | `backend-mvp-v0.1.2`                              |
+| Commit               | `61c312a`                                         |
+| Backend pull request | #42                                               |
+| Integration date     | December 22, 2026                                 |
+| Backend tests        | 522 passed; no failures, errors, or skipped tests |
 
 Backend technology baseline:
 
@@ -179,8 +208,9 @@ References:
 
 - [Backend Repository](https://github.com/WardAndre/metopa).
 - [Original Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.0).
-- [Current Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.1).
-- [Backend API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.1/docs/API.md).
+- [Session Authentication Backend Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.1).
+- [Current Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.2).
+- [Backend API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.2/docs/API.md).
 
 The backend remains authoritative for business rules, authentication,
 authorization, persistence, publication, moderation, and storage management.
@@ -207,6 +237,22 @@ tag, without requiring additional backend source, dependency, or versioned
 configuration changes. Local integration used the existing test database,
 temporary backend storage, and a test account.
 
+The backend password encoder correction subsequently adopted Argon2id
+through DelegatingPasswordEncoder and added the backend-only dependency
+`org.bouncycastle:bcprov-jdk18on:1.87`. BCrypt verification remains
+available for existing credentials. The backend's public registration
+contract and persistence schema remain unchanged.
+
+User Registration used backend commit
+`61c312a15fb705f4f146350e146e3a85676cfe9b`, verified against the
+published `backend-mvp-v0.1.2` tag. The independent backend correction
+passed 522 automated tests, successful pre-merge and post-merge CI, and
+real JAR validation. The previous two backend tags remain preserved.
+
+The frontend's dependency inventory is independent of backend
+dependencies, including Bouncy Castle and the password encoder.
+The backend correction is described in Section 6.7.
+
 New backend integration references should only be established after the
 corresponding changes have been implemented, reviewed, and validated.
 Detailed contracts remain in [API Integration](./API_INTEGRATION.md).
@@ -228,9 +274,9 @@ This approach provides:
 React Router provides declarative client-side navigation.
 
 The current application establishes all thirteen planned MVP URL patterns
-and a wildcard fallback. The login route now renders a functional
-authentication page; the remaining resource-specific interfaces and the
-registration page retain their existing placeholder scope.
+and a wildcard fallback. The login and registration routes now render
+functional guest-oriented pages. The remaining resource-specific
+interfaces retain their existing placeholder scope.
 
 The Shared UI and HTTP Client implementations introduce no permanent
 routes or changes to the rendering architecture.
@@ -239,6 +285,10 @@ The HTTP client is independent of React rendering and does not require
 an additional transport provider. Session Authentication introduces an
 application-level AuthProvider for session orchestration, without changing
 the SPA rendering strategy.
+
+User Registration adds a route-owned account creation operation and
+local form state rather than another application-wide provider.
+It does not alter the SPA rendering strategy.
 
 Server-Side Rendering (SSR) is not included in the initial MVP.
 
@@ -308,8 +358,8 @@ the latest versions available upstream.
 React Router was the only additional direct production dependency introduced
 during Application Shell development.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations preserve the established dependency and development tooling baseline.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations preserve the established dependency and development tooling baseline.
 
 No runtime migration, package version update, or additional dependency
 was required for these implementations.
@@ -386,7 +436,8 @@ not currently installed.
 
 Its version will be selected and validated during implementation.
 
-The Shared UI, HTTP Client, and Session Authentication implementations
+The Shared UI, HTTP Client, Session Authentication, and User Registration
+implementations
 use the existing automated testing packages without introducing additional
 testing dependencies.
 
@@ -453,8 +504,8 @@ The authoritative sources are:
 - `package-lock.json` for the resolved dependency tree.
 - `npm ls --depth=0` for the installed top-level dependency inventory.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations introduce no dependency additions, removals, or version updates.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations introduce no dependency additions, removals, or version updates.
 
 The recorded direct dependency inventory therefore remains applicable
 to the current implementation.
@@ -467,29 +518,32 @@ transitive packages in the resolved dependency tree.
 
 The recorded inventory remains unchanged. A separate dependency audit
 on December 12, 2026, reported zero known vulnerabilities. The consolidated
-Session Authentication validation did not establish a new dependency
-inventory or vulnerability audit result.
+Session Authentication and User Registration validation did not establish
+a new dependency inventory or vulnerability audit result.
 
 ### 3.7. Implemented and Planned Platform Capabilities
 
-| Technology or Capability    | Responsibility                                  | Status                         |
-| --------------------------- | ----------------------------------------------- | ------------------------------ |
-| Fetch API                   | Backend HTTP communication.                     | Implemented and validated      |
-| Headers                     | HTTP and dynamic CSRF header construction.      | Implemented and validated      |
-| URL                         | Relative API path normalization.                | Implemented and validated      |
-| URLSearchParams             | Form-encoded requests.                          | Implemented and validated      |
-| JSON serialization          | Structured request bodies.                      | Implemented and validated      |
-| FormData                    | Multipart request bodies.                       | Automated preservation tested  |
-| AbortController             | Request cancellation.                           | Validated in tests and browser |
-| Vite development proxy      | Local backend API integration.                  | Implemented and validated      |
-| Browser session cookies     | Existing backend authentication.                | Manually validated             |
-| React Context and Hooks     | Shared session and operation state.             | Implemented and validated      |
-| CSRF lifecycle              | Fresh token retrieval before session mutations. | Implemented and validated      |
-| Page Visibility API         | Authenticated-session revalidation.             | Implemented and validated      |
-| Authentication presentation | Login, logout, identity, recovery.              | Implemented and validated      |
-| Account registration        | Frontend registration workflow.                 | Planned                        |
-| Protected navigation        | Session-aware route access.                     | Planned                        |
-| Playwright                  | Browser-based E2E testing.                      | Planned; not installed         |
+| Technology or Capability        | Responsibility                                                   | Status                         |
+| ------------------------------- | ---------------------------------------------------------------- | ------------------------------ |
+| Fetch API                       | Backend HTTP communication.                                      | Implemented and validated      |
+| Headers                         | HTTP and dynamic CSRF header construction.                       | Implemented and validated      |
+| URL                             | Relative API path normalization.                                 | Implemented and validated      |
+| URLSearchParams                 | Form-encoded requests.                                           | Implemented and validated      |
+| JSON serialization              | Structured request bodies.                                       | Implemented and validated      |
+| FormData                        | Multipart request bodies.                                        | Automated preservation tested  |
+| AbortController                 | Request cancellation.                                            | Validated in tests and browser |
+| Vite development proxy          | Local backend API integration.                                   | Implemented and validated      |
+| Browser session cookies         | Existing backend authentication.                                 | Manually validated             |
+| React Context and Hooks         | Shared session and operation state.                              | Implemented and validated      |
+| CSRF lifecycle                  | Fresh token retrieval before registration and session mutations. | Implemented and validated      |
+| Page Visibility API             | Authenticated-session revalidation.                              | Implemented and validated      |
+| Authentication presentation     | Login, logout, identity, recovery.                               | Implemented and validated      |
+| Account registration            | Native form, feature API, and local operation coordination.      | Implemented and validated      |
+| Registration validation         | Pure TypeScript field and confirmation validation.               | Implemented and validated      |
+| Registration confirmation       | Non-sensitive router state; explicit login.                      | Implemented and validated      |
+| Explicit SameSite cookie policy | Independent backend configuration and real header validation.    | Pending backend follow-up      |
+| Protected navigation            | Session-aware route access.                                      | Planned                        |
+| Playwright                      | Browser-based E2E testing.                                       | Planned; not installed         |
 
 Fetch, Headers, URL, URLSearchParams, FormData, AbortController, the Page
 Visibility API, and browser session handling are native platform
@@ -497,9 +551,9 @@ capabilities rather than additional npm dependencies.
 
 Native multipart support does not establish successful real file uploads.
 Session lifecycle validation does not establish exhaustive CSRF behavior,
-administrative authorization, or production cookie policy. Registration,
-protected navigation, and initial browser E2E infrastructure remain
-subsequent M03 responsibilities.
+administrative authorization, or production cookie policy. Registration
+has been locally and operationally validated. Protected navigation and
+initial browser E2E infrastructure remain subsequent M03 responsibilities.
 
 ## 4. Application Technology Decisions
 
@@ -563,6 +617,18 @@ including when React Strict Mode repeats effect setup and cleanup.
 The application composition is ThemeProvider, AuthProvider, BrowserRouter,
 and AppRouter. Theme and session responsibilities remain independent, and
 the authentication provider is not recreated during ordinary route changes.
+
+RegistrationPage uses React local state for form values, field errors,
+submission feedback, and loading state. A useRef-held AbortController
+coordinates the active request and prevents duplicate invocation and
+obsolete results. Native element refs support form focus. The
+page uses the established session context for guest-oriented
+presentation and session recovery, but it does not introduce a
+registration operation into AuthProvider.
+
+The pure registration validator and API operations remain independent
+of React. No external form hook, global mutation store, or new
+component runtime is required.
 
 No global HTTP provider is required.
 
@@ -667,6 +733,21 @@ Authentication state uses a discriminated union (checking, authenticated,
 unauthenticated, error); operation state is separate (idle, logging-in,
 logging-out, refreshing). Additional domain models and runtime validation
 can be introduced as corresponding requirements justify them.
+
+RegistrationRequest and RegistrationResponse define the feature's
+four-field JSON request and UUID-shaped id response. The API reads
+the response as unknown and verifies the identifier at runtime
+before returning the typed representation. The shared JSON helper
+accepts successful HTTP responses with valid JSON; registration does
+not impose a separate exact-201 status check. HTTP 201 is the actual
+backend contract and observed successful status.
+
+RegistrationFormValues extends the request fields with a frontend-only
+confirmation; RegistrationFieldErrors represents contextual field errors.
+The pure validator uses TypeScript and standard JavaScript string
+operations, not external schema or form libraries. String length
+matches the backend Java UTF-16 code unit contract. Password values
+are not modified or truncated.
 
 No additional type generation, component metadata system, external
 schema-validation dependency, or form management library is currently
@@ -842,7 +923,8 @@ The application uses Declarative Mode through:
 - `NavLink`.
 - `useLocation`.
 - `useMatch`.
-- `Navigate` for the login page transition after confirmed authentication.
+- `Navigate` for guest-oriented authenticated redirects and confirmed identity navigation.
+- `useNavigate` and router location state for registration-to-login confirmation.
 
 The established routing approach supports shared layouts, dynamic resource
 identifiers, explicit navigation, and unknown route handling.
@@ -864,8 +946,13 @@ The Design Tokens, Shared UI, and HTTP Client implementations preserve
 the established React Router dependency and routing configuration.
 Session Authentication preserves the dependency and route pattern inventory
 while replacing the login placeholder and adding contextual authentication
-presentation. The login transition is owned by the feature rather than
-the transport layer.
+presentation. Registration replaces the existing registration
+placeholder without altering the route pattern inventory. On confirmed
+creation, the page replaces the history entry with navigation to
+`/login` and the non-sensitive `{ registrationSucceeded: true }` flag.
+LoginPage validates this flag before displaying contextual success
+feedback. The transitions are owned by the feature rather than the
+transport layer; the flag does not establish identity or authorization.
 
 The general-purpose shared UI components remain independent of router
 context and navigation orchestration.
@@ -927,6 +1014,15 @@ revalidates identity, and revalidates an idle authenticated session when
 the document becomes visible. There is no interval-based polling,
 cross-tab broadcast mechanism, persistent client authentication flag,
 or global response interceptor.
+
+Registration uses route-local form and operation state. Its
+AbortController reference is separate from the provider's active
+session controller. Cancelled or obsolete work is ignored after
+unmount; client cancellation is not proof of server rollback.
+The page never automatically retries an uncertain account creation
+outcome. Credentials are cleared from form state on valid submission
+and never passed through router state. The account UUID is response
+data, not authenticated session state.
 
 Feature-specific asynchronous resource state remains a separate responsibility.
 
@@ -1364,12 +1460,12 @@ Detailed manual validation evidence is maintained in the
 
 ## 6. HTTP Integration and Security Technologies
 
-**Status:** Shared HTTP infrastructure integrated; Session Authentication
-implemented and locally validated.
+**Status:** Shared HTTP infrastructure and Session Authentication integrated;
+User Registration implemented and locally validated.
 
-Authentication API operations, shared session management, the functional
-login page, and layout authentication controls are implemented.
-Registration, protected navigation, resource-specific API integration, and
+Authentication and registration API operations, shared session management,
+functional guest-oriented pages, and layout authentication controls are
+implemented. Protected navigation, resource-specific API integration, and
 automated browser-based end-to-end testing remain planned.
 
 ### 6.1. Native HTTP Communication
@@ -1385,6 +1481,8 @@ The implemented shared HTTP infrastructure resides in:
 
 ```text
 src/shared/api/
+├── csrf.ts
+├── csrf.test.ts
 ├── httpClient.ts
 ├── httpClient.test.ts
 ├── httpError.ts
@@ -1392,13 +1490,16 @@ src/shared/api/
 └── httpRequestOptions.test.ts
 ```
 
-The implementation contains two production modules and three automated
-test files.
+The initial HTTP Client implementation contains two production modules
+and three automated test files. Session Authentication added the
+independent CSRF helper and its test file; Registration consumes the
+existing three modules and four test files without transport changes.
 
-| Module          | Responsibility                           |
-| --------------- | ---------------------------------------- |
-| `httpClient.ts` | Request execution and response handling. |
-| `httpError.ts`  | Shared errors and Problem Details.       |
+| Module          | Responsibility                                      |
+| --------------- | --------------------------------------------------- |
+| `httpClient.ts` | Request execution and response handling.            |
+| `httpError.ts`  | Shared errors and Problem Details.                  |
+| `csrf.ts`       | Fresh CSRF retrieval and validated dynamic headers. |
 
 The shared HTTP client centralizes:
 
@@ -1534,7 +1635,9 @@ requests.
 
 Authentication operations now forward AbortSignal values through CSRF
 retrieval and identity requests, and the provider cancels obsolete
-operations on cleanup. Further use cases include discovery search,
+operations on cleanup. Registration operations forward the same signal
+through fresh CSRF retrieval and account creation. The page cancels
+obsolete work on unmount. Further use cases include discovery search,
 filtering, pagination, route changes, and resource selection changes.
 
 The implementation preserves the original thrown cancellation reason
@@ -1661,9 +1764,10 @@ and native Headers construction. It does not hard-code the CSRF header
 name, retain tokens in browser storage, cache tokens across operations,
 or retry failed requests.
 
-Login and logout obtain a fresh token before each mutation, preserving
-the corresponding browser-managed session context. The authentication
-mutation does not proceed if token retrieval fails or is cancelled.
+Registration, login, and logout obtain a fresh token before each
+mutation, preserving the corresponding browser-managed session context.
+The associated mutation does not proceed if token retrieval fails
+or is cancelled.
 
 Principal CSRF retrieval and authentication transitions were verified with
 automated tests and real browser communication. Exhaustive rejection of
@@ -1732,6 +1836,44 @@ backend development. Detailed state transitions and endpoint contracts are
 maintained in [Frontend Architecture](./ARCHITECTURE.md) and
 [API Integration](./API_INTEGRATION.md).
 
+#### Account Registration Implementation
+
+| Module                                                   | Responsibility                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `src/features/auth/api/registrationApi.ts`               | Account creation request and identifier response validation.         |
+| `src/features/auth/validation/registrationValidation.ts` | Pure field validation and exact password confirmation.               |
+| `src/features/auth/pages/RegistrationPage.tsx`           | Native form, local mutation coordination, recovery, and navigation.  |
+| `src/features/auth/pages/RegistrationPage.module.css`    | Page-specific styling using the established shared token foundation. |
+
+Registration uses the existing CSRF helper, native Fetch,
+Headers, JSON serialization, and AbortController. It submits
+`POST /api/users` with the four defined fields, username, email,
+displayName, and password. The response is a UUID-shaped identifier
+rather than an authenticated user. No role, confirmation field,
+hash, or unrelated property is included in the payload.
+
+The backend owns normalized identification, uniqueness, account roles,
+password hashing, and persistence. Client validation provides required
+field, length, basic email structure, and exact confirmation feedback
+using pure TypeScript logic. JavaScript string length counts UTF-16
+code units, aligned with the backend contract of 12–128 for passwords.
+No former BCrypt byte limit, extra complexity requirement, or silent
+truncation is introduced. Passwords are sent unchanged, including
+case, Unicode representation, and surrounding spaces.
+
+The page reuses Input, Button, ErrorState, the existing session context,
+and React Router. It does not create a new session provider, HTTP
+interceptor, external authentication library, or persistent state.
+Registration success leads to explicit login, not automatic
+authentication. Session identity remains backend-confirmed.
+
+The real registration integration used the corrected backend reference
+`backend-mvp-v0.1.2`. Automated and operational scenarios confirm
+registration, conflicts, password boundary and preservation behavior,
+and recovery. Detailed contracts and validation evidence are maintained
+in [API Integration](./API_INTEGRATION.md) and
+[Testing Strategy](./TESTING.md).
+
 ### 6.4. Browser Storage and Client-Side Security
 
 Browser storage may contain non-sensitive presentation preferences.
@@ -1773,13 +1915,31 @@ contract inconsistencies.
 
 Production readiness must include appropriate evaluation of:
 
-- HTTPS.
-- Session cookie Secure attributes.
+- HTTPS and appropriate HSTS policy for the production deployment.
+- Session cookie Secure and HttpOnly attributes.
 - Explicit SameSite policy.
 - Session expiration behavior.
 - Backend API routing.
 - Error response consistency.
 - Safe handling of user-generated content.
+
+During registration's browser validation, the developer confirmed
+HttpOnly, session identifier rotation after login, absence of the
+session cookie from document.cookie, and absence of credentials in
+the URL. The outgoing credential payload, cookie headers, and CSRF
+header were visible in DevTools. A user's ability to inspect their
+own browser requests does not alone demonstrate a vulnerability:
+HttpOnly restricts script cookie access, not DevTools inspection.
+Local loopback HTTP validation with disposable credentials does not
+establish production transport confidentiality.
+
+Explicit SameSite was absent from the inspected Set-Cookie response.
+This is an identified backend configuration follow-up, not evidence
+by itself of an exploitable vulnerability or CSRF bypass. See Section
+6.8. Credentials and sensitive request metadata must not be recorded
+in browser storage, navigation state, URLs, logs, telemetry, or shared
+network captures. Client-side hashing or custom encryption cannot
+replace HTTPS and backend password storage protections.
 
 Detailed HTTP contracts and security integration responsibilities are
 maintained in the [API Integration](./API_INTEGRATION.md) and
@@ -1828,6 +1988,18 @@ The HTTP 502 observation above belongs to initial HTTP Client integration;
 the exact intermediary status of the later session recovery exercise was
 not recorded. No unconditional retry or global status translation was added.
 
+Registration subsequently confirmed contextual failure recovery when
+the backend was stopped before CSRF retrieval. The mutation was not
+initiated; the page retained identification values, cleared passwords,
+and recovered from its pending state. Explicit session recovery after
+backend restart restored anonymous registration without a frontend
+reload, followed by successful account creation.
+
+The exact intermediary failure status was not separately recorded.
+Failures after a transmitted registration mutation remain modeled
+by controlled tests. No unconditional automatic replay or global
+transport reset was introduced.
+
 ### 6.6. Backend Security Response Correction
 
 During initial real integration against `backend-mvp-v0.1.0`, a login
@@ -1866,12 +2038,97 @@ Detailed diagnostic evidence and validation boundaries remain in
 [API Integration](./API_INTEGRATION.md) and
 [Testing Strategy](./TESTING.md).
 
+### 6.7. Backend Password Encoding Correction
+
+The registration contract permits passwords of 12–128 UTF-16 code
+units, inclusive. The former BCrypt encoder rejected inputs above
+72 UTF-8 bytes, even if they were valid under the documented contract.
+The mismatch was reproduced through the actual backend encoder during
+contract verification, not inferred from the frontend.
+
+The correction was independently implemented in the backend:
+
+| Reference         | Value                                     |
+| ----------------- | ----------------------------------------- |
+| Branch            | `fix/password-encoding`                   |
+| Backend PR        | #42                                       |
+| Merge commit      | `61c312a`                                 |
+| Tag               | `backend-mvp-v0.1.2`                      |
+| Integration date  | December 22, 2026                         |
+| Backend tests     | 522 passed; 0 failed, errored, or skipped |
+| New backend tests | 18                                        |
+| CI                | Pre- and post-merge successful            |
+
+The backend continues to use DelegatingPasswordEncoder. Argon2id is
+the default for new password encodings, with BCrypt retained for
+verification of existing credentials. The backend adds
+`org.bouncycastle:bcprov-jdk18on:1.87` to support the Argon2
+implementation.
+
+| Argon2id Parameter |   Configured Value |
+| ------------------ | -----------------: |
+| Salt length        |           16 bytes |
+| Hash length        |           32 bytes |
+| Parallelism        |                  1 |
+| Memory             | 19456 KiB (19 MiB) |
+| Iterations         |                  2 |
+
+The correction did not introduce database migrations, password resets,
+destructive hash migration, or automatic updates of legacy hashes.
+The observed Argon2id stored representation occupied 105 characters,
+within the existing VARCHAR(255) column.
+
+Backend tests and operational JAR validation confirmed long ASCII and
+multibyte passwords, wrong-password rejection beyond the old byte
+limit, exact login, session retrieval, continued BCrypt credential
+verification, preservation of existing hashes, and HTTP 401/403
+behavior. The recorded backend performance assessment performed 60
+measured authentications and nine warm-ups, all successful. These
+observations do not establish a production capacity or latency guarantee.
+
+Encoder selection, hashing, and validation enforcement are backend
+responsibilities. Bouncy Castle is not a frontend package. The
+frontend retains native JSON and Fetch, sends the original password,
+and does not introduce password hashing, custom encryption, or an
+extra 72-byte constraint. The contract and validation boundaries are
+recorded in [API Integration](./API_INTEGRATION.md).
+
+### 6.8. Pending Backend Session Cookie Hardening
+
+The explicitly missing SameSite attribute was observed during real
+registration and authentication validation. Cookie policy is owned
+by the backend and deployment environment. The independent follow-up
+has been agreed for after frontend registration integration:
+
+```text
+fix/session-cookie-samesite
+```
+
+Proposed Spring Boot configuration:
+
+```properties
+server.servlet.session.cookie.same-site=lax
+```
+
+The planned change must preserve HttpOnly, existing session rotation,
+CSRF protection, and the corrected HTTP 401/403 semantics. Backend
+regression tests and operational Set-Cookie header inspection must
+confirm the explicit policy before a new integration tag is
+adopted. SameSite complements explicit CSRF protection rather than
+replacing it.
+
+No backend SameSite correction or replacement tag is recorded as
+completed in this frontend branch. Production HTTPS, Secure cookie
+behavior, expiration, and deployment-specific policy remain separate
+validation responsibilities.
+
 ## 7. Development Environment and Package Management
 
 ### 7.1. Recorded Local Environment
 
 The following environment was used for Technical Foundation, Application
-Shell, Design Tokens, Shared UI, HTTP Client, and Session Authentication development.
+Shell, Design Tokens, Shared UI, HTTP Client, Session Authentication,
+and User Registration development.
 
 | Component        | Recorded Environment  |
 | ---------------- | --------------------- |
@@ -1908,7 +2165,7 @@ No immediate hardware or operating system migration was required for the
 recorded implementation and automated validation.
 
 The existing environment successfully executed the consolidated suite
-containing 267 automated tests across 24 test files.
+containing 381 automated tests across 27 test files.
 
 Execution durations vary according to local environment conditions.
 
@@ -1955,7 +2212,8 @@ Global installation of development tools is not required.
 Node.js is required by the development toolchain rather than the end
 user's browser.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication implementations required
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations required
 no Node.js runtime migration.
 
 The browser-native HTTP infrastructure does not introduce a separate
@@ -1985,7 +2243,8 @@ React Router was also introduced using an exact version declaration.
 Vitest and its coverage provider should be maintained using compatible
 versions.
 
-The Shared UI, HTTP Client, and Session Authentication implementations preserve the established
+The Shared UI, HTTP Client, Session Authentication, and User Registration
+implementations preserve the established
 package manifest and lockfile.
 
 Dependency upgrades must remain intentional, reviewed, and validated.
@@ -2000,8 +2259,8 @@ Initial HTTP Client integration used the following local environment:
 | Backend application         | `http://localhost:8080` |
 | PostgreSQL                  | `localhost:5432`        |
 
-Session Authentication used the explicit frontend and backend loopback
-addresses `http://127.0.0.1:5173` and `http://127.0.0.1:8080` for the browser
+Session Authentication and User Registration used the explicit frontend
+and backend loopback addresses `http://127.0.0.1:5173` and `http://127.0.0.1:8080` for the browser
 and JAR respectively. The established proxy target was unchanged.
 
 The frontend and backend run independently.
@@ -2011,8 +2270,8 @@ PostgreSQL remains managed by the backend development environment.
 The frontend does not require a separate database.
 
 The application shell and presentation components can render without
-backend services. The functional authentication workflow now requires
-backend connectivity. AuthProvider represents an unavailable or
+backend services. The functional authentication and account registration
+workflows require backend connectivity. AuthProvider represents an unavailable or
 indeterminate session as an error rather than assuming the user is logged out.
 
 The shared UI components also operate independently of backend services.
@@ -2109,6 +2368,14 @@ Environment variables remain within the subshell.
 Backend database credentials and other sensitive configuration must not be
 duplicated into the frontend repository.
 
+For User Registration, the same operational procedure was used with
+the updated verified backend tag `backend-mvp-v0.1.2` at
+`61c312a`, using a fresh temporary directory generated with
+`mktemp -d /tmp/metopa-registration.XXXXXX`. Build packaging again
+used `./mvnw clean package -DskipTests`, without rerunning the
+previously validated 522-test backend suite. The frontend's
+development proxy and dependency configuration did not change.
+
 #### Frontend Startup
 
 From the frontend repository:
@@ -2170,6 +2437,16 @@ revalidation after logout in another tab sharing the session, and recovery
 after backend interruption were validated. No periodic identity requests
 were observed during the dedicated polling check.
 
+User Registration exercised the same loopback origins and proxy with
+the actual registration form. Root HTTP 200, anonymous identity
+HTTP 401, and CSRF HTTP 200 were confirmed. Successful registration,
+explicit login, logout, conflict responses, password preservation,
+and recovery after backend interruption were validated against the
+updated backend JAR. The browser used a private session context
+and DevTools for manual request inspection. No additional
+development server, external integration service, or automated E2E
+framework was introduced.
+
 #### Temporary Diagnostic Configuration
 
 Temporary Spring Security DEBUG logging was enabled during investigation
@@ -2206,8 +2483,9 @@ The backend repository remained clean at its original MVP reference.
 The frontend repository remained clean at the validated HTTP Client
 code reference before documentation changes.
 
-Session Authentication used the existing `metopa_test` database and
-temporary storage, rather than the normal development database and storage.
+Session Authentication and User Registration used the existing
+`metopa_test` database and temporary storage, rather than the normal
+development database and storage.
 A local test account was created through the backend API. The current
 integration does not establish deterministic fixture setup or database
 reset behavior.
@@ -2250,7 +2528,8 @@ migration.
 The architecture and dependency management strategy should support a newer
 development environment without unnecessary application restructuring.
 
-The Shared UI, HTTP Client, and Session Authentication implementations
+The Shared UI, HTTP Client, Session Authentication, and User Registration
+implementations
 preserve this strategy by
 relying on the existing React, TypeScript, CSS Modules, and native browser
 capabilities rather than introducing environment-specific infrastructure.
@@ -2341,7 +2620,7 @@ Project validation remains available through npm scripts regardless of
 the selected editor.
 
 No additional mandatory editor extension was introduced during
-Shared UI, HTTP Client, or Session Authentication development.
+Shared UI, HTTP Client, Session Authentication, or User Registration development.
 
 ### 8.4. Automated Testing Technologies
 
@@ -2377,8 +2656,8 @@ The shared test initialization remains in `src/test/setup.ts`.
 Test discovery supports `.test.ts`, `.test.tsx`, `.spec.ts`, and
 `.spec.tsx` files according to the established configuration.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations preserve the existing Vitest and coverage configuration.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations preserve the existing Vitest and coverage configuration.
 
 The HTTP Client branch modifies `vite.config.ts` only to introduce the
 development API proxy.
@@ -2479,21 +2758,42 @@ including Strict Mode cleanup and obsolete completions.
 No additional automated testing dependency, backend service, or test
 configuration change was required.
 
+#### User Registration Testing
+
+Registration adds three focused test files and 104 tests:
+
+| Test File                        | Tests |
+| -------------------------------- | ----: |
+| `registrationApi.test.ts`        |    30 |
+| `registrationValidation.test.ts` |    48 |
+| `RegistrationPage.test.tsx`      |    26 |
+| Total                            |   104 |
+
+Eight router tests and two authentication control tests extend the
+existing files, for a net increase of 114 tests. Tests use the same
+Vitest, jsdom, React Testing Library, user-event, MemoryRouter,
+context fixtures, and Fetch/API test doubles. Pure registration
+validation does not need an additional schema or form library.
+No additional automated testing dependency, coverage exclusion,
+worker configuration, or shared test setup change was required.
+
 #### Consolidated Test Inventory
 
-| Scope                               | Test Files | Tests |
-| ----------------------------------- | ---------: | ----: |
-| Application, layouts, and routing   |          5 |    40 |
-| Theme infrastructure                |          2 |    21 |
-| Shared UI                           |          6 |    39 |
-| Shared HTTP and CSRF infrastructure |          4 |    69 |
-| Authentication API                  |          1 |    20 |
-| Authentication provider             |          4 |    54 |
-| Authentication presentation         |          2 |    24 |
-| Total                               |         24 |   267 |
+| Scope                                        | Test Files | Tests |
+| -------------------------------------------- | ---------: | ----: |
+| Application, layouts, and routing            |          5 |    48 |
+| Theme infrastructure                         |          2 |    21 |
+| Shared UI                                    |          6 |    39 |
+| Shared HTTP and CSRF infrastructure          |          4 |    69 |
+| Authentication and registration APIs         |          2 |    50 |
+| Authentication provider                      |          4 |    54 |
+| Authentication and registration presentation |          3 |    52 |
+| Registration validation                      |          1 |    48 |
+| Total                                        |         27 |   381 |
 
 The integrated HTTP Client baseline contained 146 tests across 16 files.
-The current branch increases that inventory by 121 tests and eight files.
+Session Authentication established 267 tests across 24 files.
+The registration branch adds 114 tests and three files.
 
 Detailed test scenarios and validation history remain in
 [Testing Strategy](./TESTING.md).
@@ -2541,7 +2841,8 @@ The Shared UI implementation increased the automated suite from seven to
 thirteen test files.
 
 The HTTP Client implementation subsequently increased the suite to
-sixteen test files. Session Authentication increases it to twenty-four.
+sixteen test files. Session Authentication increased it to twenty-four,
+and User Registration increased it to twenty-seven.
 Provider and presentation tests use controlled identity responses,
 operation outcomes, and document visibility events; they do not substitute
 for real browser cookie or backend session validation.
@@ -2563,9 +2864,10 @@ CSS files remain outside the current TypeScript and React coverage scope.
 
 All six initial shared UI components, the two shared HTTP implementation
 files, the shared CSRF helper, authentication API, and authentication
-context achieved 100% coverage across the four reported V8 metrics in the
-latest consolidated run. AuthProvider and authentication presentation
-retain documented uncovered defensive paths.
+context, registration API, and pure registration validation achieved
+100% coverage across the four reported V8 metrics in the latest
+consolidated run. AuthProvider and authentication and registration
+presentation retain documented uncovered defensive paths.
 
 These coverage values do not independently establish that every
 possible component input, visual state, browser interaction, HTTP
@@ -2676,17 +2978,27 @@ npm run test:run -- src/shared/api/httpRequestOptions.test.ts
 These commands use the existing Vitest configuration and do not require
 additional npm scripts.
 
-The Shared UI, HTTP Client, and Session Authentication implementations
+The Shared UI, HTTP Client, Session Authentication, and User Registration
+implementations
 preserve all established development and validation commands.
 
-Incremental Session Authentication development uses focused new and
-related test files, TypeScript validation, and targeted ESLint checks.
+Incremental Session Authentication and User Registration development
+use focused new and related test files, TypeScript validation, and
+targeted ESLint checks.
 For example:
 
 ```bash
 npm run test:run -- src/app/providers/AuthProvider.visibility.test.tsx
 npm run typecheck
 npx eslint src/app/providers/AuthProvider.tsx src/app/providers/AuthProvider.visibility.test.tsx
+```
+
+Registration-focused examples:
+
+```bash
+npm run test:run -- src/features/auth/api/registrationApi.test.ts
+npm run test:run -- src/features/auth/validation/registrationValidation.test.ts
+npm run test:run -- src/features/auth/pages/RegistrationPage.test.tsx
 ```
 
 The full `npm run check` and `npm run test:coverage` remain the consolidated
@@ -2737,8 +3049,8 @@ Runner images may still receive updates.
 The exact remote Node.js and npm version output and runner architecture
 have not been separately recorded in this document.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations preserve the established workflow configuration.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations preserve the established workflow configuration.
 
 ### 9.2. Workflow Triggers and Validation
 
@@ -2779,8 +3091,9 @@ HTML and LCOV reports are generated but are not uploaded as persistent
 workflow artifacts.
 
 The six Shared UI component test files, three original shared HTTP test
-files, shared CSRF tests, and authentication API, provider, and presentation
-tests follow the existing test discovery conventions.
+files, shared CSRF tests, authentication API, provider, and presentation
+tests, and registration API, validation, and page tests follow the existing
+test discovery conventions.
 
 They require no additional CI step or test selection configuration.
 
@@ -2788,7 +3101,7 @@ The shared HTTP tests use controlled Fetch behavior and therefore do
 not introduce a backend service requirement into the existing workflow.
 
 Required remote validation must execute against the final submitted
-Session Authentication revision.
+User Registration revision.
 
 ### 9.3. Infrastructure Boundaries
 
@@ -2802,8 +3115,8 @@ browser binaries, or external testing services.
 The initial Shared UI component tests remain independent of backend
 services and real browser binaries.
 
-The shared HTTP, CSRF, and authentication automated tests remain independent
-of actual backend connectivity.
+The shared HTTP, CSRF, authentication, and registration automated tests
+remain independent of actual backend connectivity.
 
 Real manual HTTP integration is a separate validation responsibility.
 
@@ -2879,7 +3192,8 @@ Protection rules must not be disabled solely to bypass failed validation.
 No mandatory coverage threshold, browser-based E2E check, deployment
 check, or external quality platform is currently required.
 
-The Shared UI, HTTP Client, and Session Authentication implementations
+The Shared UI, HTTP Client, Session Authentication, and User Registration
+implementations
 introduce no change to the established repository protection requirements.
 
 ### 9.5. Integration History and Current Status
@@ -2928,29 +3242,33 @@ HTTP Client was integrated through PR #9 on December 12, 2026, at
 `28a8fba`. Required checks and post-merge validation succeeded. The
 integrated implementation includes the documentation commit `d7c4cac`.
 
+Session Authentication was integrated through frontend PR #10 at
+`492103f`, including the documentation commit `c9dd16c`. The
+validated code reference was `078cd5e`; 267 local tests across 24
+files passed, and required pre-merge and post-merge checks succeeded.
+
 Current development branch:
 
 ```text
-feature/session-authentication
+feature/user-registration
 ```
 
 Latest validated code reference:
 
 ```text
-078cd5e
+f9941f8
 ```
 
-Nine implementation increments have been committed and pushed.
-Real backend connectivity and session behavior were validated against
-`backend-mvp-v0.1.1` without additional versioned code changes.
-
-The implementation preserves the established dependency baseline,
-test configuration, CI workflow, and repository protection. Local
-consolidated validation passed 267 tests in 24 files.
+Four implementation increments have been committed and pushed.
+The branch uses the updated backend integration reference
+`backend-mvp-v0.1.2` following backend PR #42. The implementation
+preserves the established dependency baseline, test configuration,
+CI workflow, and repository protection. Consolidated local validation
+passed 381 tests in 27 files.
 
 Final documentation validation, pull request creation, required remote
 validation of the submitted revision, protected integration, and
-post-merge CI remain pending for Session Authentication.
+post-merge CI remain pending for User Registration.
 
 Successful ordinary protected integration does not establish that every
 possible prohibited operation has been individually attempted and rejected.
@@ -3056,6 +3374,13 @@ The session-specific CSRF helper, authentication API, and AuthProvider
 now provide the focused lifecycle coordination required by the MVP,
 without an external HTTP library or a global interceptor system.
 
+Registration demonstrates that account creation can reuse the same
+transport and native primitives without introducing a new HTTP
+library. Runtime UUID validation, pure field validation, and
+page-local mutation coordination remain focused feature responsibilities.
+No external form management, general schema library, or global
+server-state store is required.
+
 Those responsibilities should not be introduced solely to imitate
 the features of an external HTTP library.
 
@@ -3148,8 +3473,8 @@ and local browser execution completed successfully.
 The recorded Application Shell audit reported zero known vulnerabilities
 at the time of execution.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations introduce:
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations introduce:
 
 - No production dependency additions.
 - No development dependency additions.
@@ -3196,8 +3521,9 @@ The separate December 12, 2026 dependency review recorded:
 | npm audit                          | 0 known vulnerabilities at execution |
 | npm update notice                  | 10.9.9 to 12.2.3; not applied        |
 
-The consolidated Shared UI, HTTP Client, and Session Authentication
-validation runs do not independently establish new dependency audit results.
+The consolidated Shared UI, HTTP Client, Session Authentication, and
+User Registration validation runs do not independently establish new
+dependency audit results.
 
 A successful dependency audit does not establish the absence of all
 application vulnerabilities.
@@ -3215,6 +3541,15 @@ a frontend dependency defect.
 
 No frontend package update was introduced to conceal or address that
 backend-owned contract issue.
+
+The backend password encoder correction in `backend-mvp-v0.1.2`
+introduced an intentional backend dependency, Bouncy Castle
+`bcprov-jdk18on:1.87`, to implement Argon2id. This is independently
+governed within the backend repository. It neither changes the
+frontend's 24 direct packages nor establishes a new frontend dependency
+audit. The pending explicit session cookie configuration is likewise
+a backend responsibility rather than a reason to change frontend
+libraries.
 
 ### 11.4. Incremental Dependency Management
 
@@ -3364,7 +3699,7 @@ index-BlRUO13Q.js
 
 Detailed remote Application Shell CI metrics are not reproduced here.
 
-### 12.3. Design Tokens, Shared UI, HTTP Client, and Session Authentication Bundle Evolution
+### 12.3. Design Tokens, Shared UI, HTTP Client, Session Authentication, and User Registration Bundle Evolution
 
 #### Design Tokens
 
@@ -3620,14 +3955,14 @@ browser-side production runtime dependency.
 
 #### Session Authentication
 
-| Reference                    | Value                            |
-| ---------------------------- | -------------------------------- |
-| Development branch           | `feature/session-authentication` |
-| Base merge commit            | `28a8fba`                        |
-| Validated code reference     | `078cd5e`                        |
-| Current backend reference    | `backend-mvp-v0.1.1`             |
-| Consolidated validation date | December 20, 2026                |
-| Current milestone            | M03                              |
+| Reference                     | Value                            |
+| ----------------------------- | -------------------------------- |
+| Development branch            | `feature/session-authentication` |
+| Base merge commit             | `28a8fba`                        |
+| Validated code reference      | `078cd5e`                        |
+| Backend integration reference | `backend-mvp-v0.1.1`             |
+| Consolidated validation date  | December 20, 2026                |
+| Current milestone             | M03                              |
 
 | Commit    | Responsibility                                        |
 | --------- | ----------------------------------------------------- |
@@ -3668,6 +4003,43 @@ The initial CSRF increment build completed in 520 ms and the final
 Session Authentication build in 813 ms. These individual measurements
 are not controlled performance benchmarks.
 
+#### User Registration
+
+| Reference                     | Value                       |
+| ----------------------------- | --------------------------- |
+| Development branch            | `feature/user-registration` |
+| Base merge commit             | `492103f`                   |
+| Validated code reference      | `f9941f8`                   |
+| Backend integration reference | `backend-mvp-v0.1.2`        |
+| Consolidated validation date  | December 24, 2026           |
+| Current milestone             | M03                         |
+
+| Commit    | Responsibility                             |
+| --------- | ------------------------------------------ |
+| `cff3bcb` | Feature account registration API.          |
+| `812667c` | Pure registration form validation.         |
+| `5a48398` | Functional registration page.              |
+| `f9941f8` | Registration routing and login navigation. |
+
+No additional frontend runtime, production or development dependency,
+package manifest, lockfile, or test configuration change was required.
+
+| Implementation Stage              | Modules |     CSS | CSS (gzip) | JavaScript | JS (gzip) |
+| --------------------------------- | ------: | ------: | ---------: | ---------: | --------: |
+| Integrated Session Authentication |     122 | 9.40 kB |    1.97 kB |  275.95 kB |  87.05 kB |
+| Final User Registration           |     126 | 9.40 kB |    1.97 kB |  281.76 kB |  88.45 kB |
+
+The HTML measurement remains 0.39 kB (0.26 kB gzip). Relative to the
+integrated Session Authentication baseline, the final build adds
+four transformed modules, 5.81 kB JavaScript, and 1.40 kB gzip
+JavaScript. CSS remains unchanged at reported precision. The resulting
+bundle includes the functional registration page, API, validation,
+and routing changes; it does not isolate the cost of individual modules.
+
+The final build completed in 513 ms. The earlier 813 ms build
+and the current result are individual observations, not evidence
+of a reproducible runtime or build performance improvement.
+
 #### Measurement Interpretation
 
 The reported module counts, filenames, and rounded sizes remain useful
@@ -3677,65 +4049,69 @@ artifact equality.
 Individual build duration differences do not independently establish
 a reproducible performance improvement or regression.
 
-The HTTP Client implementation has not been evaluated through a
-controlled application runtime performance benchmark.
+The HTTP Client, Session Authentication, and User Registration
+implementations have not been evaluated through a controlled
+application runtime performance benchmark.
 
 Detailed automated test execution history remains in the
 [Testing Strategy](./TESTING.md).
 
 ### 12.4. Consolidated Technical Baseline
 
-| Metric                  | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication |
-| ----------------------- | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: |
-| Production dependencies |                    2 |                 3 |             3 |         3 |           3 |                      3 |
-| Transformed modules     |                   16 |               102 |           106 |       106 |         106 |                    122 |
-| HTML                    |              0.39 kB |           0.39 kB |       0.39 kB |   0.39 kB |     0.39 kB |                0.39 kB |
-| HTML (gzip)             |              0.26 kB |           0.26 kB |       0.26 kB |   0.26 kB |     0.26 kB |                0.26 kB |
-| CSS                     |              0.31 kB |           2.10 kB |       5.82 kB |   5.82 kB |     5.82 kB |                9.40 kB |
-| CSS (gzip)              |              0.20 kB |           0.79 kB |       1.48 kB |   1.48 kB |     1.48 kB |                1.97 kB |
-| JavaScript              |            219.15 kB |         262.12 kB |     263.75 kB | 263.75 kB |   263.75 kB |              275.95 kB |
-| JavaScript (gzip)       |             68.55 kB |          82.97 kB |      83.47 kB |  83.47 kB |    83.47 kB |               87.05 kB |
+| Metric                  | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication | User Registration |
+| ----------------------- | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: | ----------------: |
+| Production dependencies |                    2 |                 3 |             3 |         3 |           3 |                      3 |                 3 |
+| Transformed modules     |                   16 |               102 |           106 |       106 |         106 |                    122 |               126 |
+| HTML                    |              0.39 kB |           0.39 kB |       0.39 kB |   0.39 kB |     0.39 kB |                0.39 kB |           0.39 kB |
+| HTML (gzip)             |              0.26 kB |           0.26 kB |       0.26 kB |   0.26 kB |     0.26 kB |                0.26 kB |           0.26 kB |
+| CSS                     |              0.31 kB |           2.10 kB |       5.82 kB |   5.82 kB |     5.82 kB |                9.40 kB |           9.40 kB |
+| CSS (gzip)              |              0.20 kB |           0.79 kB |       1.48 kB |   1.48 kB |     1.48 kB |                1.97 kB |           1.97 kB |
+| JavaScript              |            219.15 kB |         262.12 kB |     263.75 kB | 263.75 kB |   263.75 kB |              275.95 kB |         281.76 kB |
+| JavaScript (gzip)       |             68.55 kB |          82.97 kB |      83.47 kB |  83.47 kB |    83.47 kB |               87.05 kB |          88.45 kB |
 
 The package manifest declares 21 direct development dependencies,
 as verified on December 7, 2026.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations introduce no dependency changes.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations introduce no dependency changes.
 
 The current direct dependency inventory therefore remains at 24 packages.
 
-The Shared UI, HTTP Client, and Session Authentication implementations
+The Shared UI, HTTP Client, Session Authentication, and User Registration
+implementations
 preserve the existing structural and semantic design token inventory.
 
-| Foundation Indicator                              | Current Count |
-| ------------------------------------------------- | ------------: |
-| Direct production dependencies                    |             3 |
-| Direct development dependencies                   |            21 |
-| Total direct dependencies                         |            24 |
-| Shared design tokens                              |            33 |
-| Shared application layouts                        |             3 |
-| Theme preferences                                 |             3 |
-| Visual themes                                     |             2 |
-| General-purpose UI components                     |             6 |
-| Shared UI CSS Modules                             |             4 |
-| Shared UI component test files                    |             6 |
-| Shared HTTP implementation files (excluding CSRF) |             2 |
-| Shared HTTP test files (excluding CSRF)           |             3 |
-| Shared CSRF implementation files                  |             1 |
-| Shared CSRF test files                            |             1 |
-| Authentication API and context files              |             2 |
-| Authentication provider files                     |             1 |
-| Authentication presentation components/pages      |             2 |
-| Authentication CSS Modules                        |             2 |
-| Automated test files                              |            24 |
-| Passing automated tests                           |           267 |
+| Foundation Indicator                                          | Current Count |
+| ------------------------------------------------------------- | ------------: |
+| Direct production dependencies                                |             3 |
+| Direct development dependencies                               |            21 |
+| Total direct dependencies                                     |            24 |
+| Shared design tokens                                          |            33 |
+| Shared application layouts                                    |             3 |
+| Theme preferences                                             |             3 |
+| Visual themes                                                 |             2 |
+| General-purpose UI components                                 |             6 |
+| Shared UI CSS Modules                                         |             4 |
+| Shared UI component test files                                |             6 |
+| Shared HTTP implementation files (excluding CSRF)             |             2 |
+| Shared HTTP test files (excluding CSRF)                       |             3 |
+| Shared CSRF implementation files                              |             1 |
+| Shared CSRF test files                                        |             1 |
+| Authentication API and context files                          |             2 |
+| Authentication provider files                                 |             1 |
+| Authentication and registration presentation components/pages |             3 |
+| Authentication and registration CSS Modules                   |             3 |
+| Registration API implementation files                         |             1 |
+| Registration validation implementation files                  |             1 |
+| Automated test files                                          |            27 |
+| Passing automated tests                                       |           381 |
 
 The number of transformed production modules must not be interpreted as
 the total number of source files or installed dependency packages.
 
 The shared UI and HTTP inventories represent reusable infrastructure.
 Some of these modules are now consumed by the functional authentication
-interfaces; the inventory does not imply that every reusable component
+and registration interfaces; the inventory does not imply that every reusable component
 or HTTP operation has a production feature consumer.
 
 The current production bundle measurements do not establish a demonstrated
@@ -3743,7 +4119,124 @@ requirement for immediate optimization.
 
 ### 12.5. Latest Local Validation
 
-The latest validated Session Authentication code reference is:
+#### User Registration — December 24, 2026
+
+The latest validated code reference is:
+
+```text
+feature/user-registration
+f9941f8
+```
+
+The current backend integration reference is `backend-mvp-v0.1.2`.
+The backend main and tag were verified at commit
+`61c312a15fb705f4f146350e146e3a85676cfe9b`. Manual browser
+validation used the packaged backend JAR, existing test database,
+isolated temporary storage, and unchanged loopback development proxy.
+
+Consolidated frontend validation used the existing commands:
+
+```bash
+npm run check
+npm run test:coverage
+
+git --no-pager diff --check main...HEAD
+git --no-pager diff --stat main...HEAD
+git status --short --branch
+```
+
+| Validation Responsibility                 | Result                 |
+| ----------------------------------------- | ---------------------- |
+| Formatting validation                     | Passed                 |
+| ESLint                                    | Passed                 |
+| TypeScript                                | Passed                 |
+| Automated tests                           | 381 passed in 27 files |
+| V8 coverage execution                     | 381 passed in 27 files |
+| Production build                          | Passed                 |
+| Git diff whitespace check                 | Passed                 |
+| Working tree before documentation updates | Clean                  |
+| Remote code branch synchronization        | Confirmed              |
+
+The registration branch adds 114 tests across three new files and
+extensions to two existing suites. The direct dependency inventory
+remains unchanged. No new dependency audit was recorded.
+
+| Coverage Metric | HTTP Client Baseline | Session Authentication | User Registration | Shared API |
+| --------------- | -------------------: | ---------------------: | ----------------: | ---------: |
+| Statements      |               99.37% |                 98.20% |            98.47% |       100% |
+| Branches        |               99.25% |                 97.15% |            97.39% |       100% |
+| Functions       |                 100% |                   100% |              100% |       100% |
+| Lines           |               99.37% |                 98.19% |            98.44% |       100% |
+
+| Authentication or Registration Module | Statements | Branches | Functions |  Lines |
+| ------------------------------------- | ---------: | -------: | --------: | -----: |
+| AuthProvider                          |     98.82% |   97.43% |      100% | 98.82% |
+| AuthControls                          |     88.88% |   90.90% |      100% | 88.88% |
+| LoginPage                             |     96.36% |   91.66% |      100% | 96.22% |
+| registrationApi                       |       100% |     100% |      100% |   100% |
+| registrationValidation                |       100% |     100% |      100% |   100% |
+| RegistrationPage                      |     98.66% |   94.87% |      100% | 98.59% |
+
+The remaining uncovered registration line is a defensive disabled
+session-retry handler return at line 159. It was inspected and accepted
+without introducing an artificial test or coverage exclusion.
+The prior authentication, entry point, and layout defensive-path
+findings remain documented in [Testing Strategy](./TESTING.md).
+
+##### Current Production Build
+
+| Metric              |    Result |
+| ------------------- | --------: |
+| Vite version        |     8.4.0 |
+| Transformed modules |       126 |
+| HTML                |   0.39 kB |
+| HTML (gzip)         |   0.26 kB |
+| CSS                 |   9.40 kB |
+| CSS (gzip)          |   1.97 kB |
+| JavaScript          | 281.76 kB |
+| JavaScript (gzip)   |  88.45 kB |
+| Build duration      |    513 ms |
+
+Recorded production artifacts:
+
+```text
+dist/index.html
+dist/assets/index-DbxM_bBb.css
+dist/assets/index-BK0biEtg.js
+```
+
+##### Current Execution Environment
+
+Node.js 22.23.5, npm 10.9.9, Vitest 5.1.2, and the existing
+test environment were retained. The Vitest ordinary execution
+completed in 30.61 seconds and coverage execution in 33.28 seconds.
+
+| Execution      | jsdom Environments | Aggregate Environment Initialization | Tracked Time Share |
+| -------------- | -----------------: | -----------------------------------: | -----------------: |
+| Ordinary tests |                 27 |                              48.82 s |                60% |
+| Coverage       |                 27 |                              47.43 s |                55% |
+
+Parallel workers may produce aggregate initialization durations
+greater than elapsed time. These informational diagnostics do
+not require an isolation, worker pool, or runtime migration.
+The reported build and test durations are local observations,
+not controlled performance benchmarks.
+
+##### Current Frontend Reference
+
+The clean code-only comparison against main at `f9941f8` reported:
+
+```text
+12 files changed, 1814 insertions(+), 21 deletions(-)
+```
+
+These results precede documentation changes. Required remote
+validation against the submitted revision and protected integration
+remain pending.
+
+#### Historical Session Authentication Local Validation
+
+The validated Session Authentication code reference was:
 
 ```text
 078cd5e
@@ -3812,7 +4305,7 @@ across 17 files and overall coverage of 99.39% statements and lines,
 Detailed current and historical coverage measurements remain in
 [Testing Strategy](./TESTING.md).
 
-#### Latest Production Build
+##### Historical Session Authentication Production Build
 
 | Metric              |    Result |
 | ------------------- | --------: |
@@ -3838,7 +4331,7 @@ The changed asset sizes and filenames reflect the functional integration
 of authentication and its consuming infrastructure. Measurements are
 rounded Vite output, not isolated per-feature performance results.
 
-#### Execution Environment Observations
+##### Historical Execution Environment Observations
 
 The ordinary test execution completed in 28.68 seconds and the coverage
 execution in 29.90 seconds.
@@ -3871,7 +4364,7 @@ incremental development; the full suite was executed at branch closure.
 The durations do not establish a reproducible performance regression or
 improvement. No new dependency audit is established by this run.
 
-#### Backend Environment Observations
+##### Historical Backend Environment Observations
 
 Initial real integration against `backend-mvp-v0.1.0` recorded
 successful backend startup durations of 22.175 seconds and 22.378 seconds
@@ -3903,7 +4396,7 @@ session persistence, logout, session revalidation between tabs sharing
 the same browser context, and recovery after backend interruption.
 No versioned backend modification was required for these scenarios.
 
-#### Current Frontend Reference
+##### Historical Frontend Reference
 
 The frontend repository was clean and synchronized at:
 
@@ -3915,9 +4408,9 @@ feature/session-authentication
 The code-only comparison against main reported 25 changed files,
 3,389 insertions, and 44 deletions before documentation changes.
 
-Subsequent documentation changes require final formatting and Git
-verification before the final submitted revision is validated through
-protected integration.
+Subsequent session authentication documentation was committed at
+`c9dd16c` and integrated through frontend PR #10 at `492103f`,
+with successful pre-merge and post-merge validation.
 
 ### 12.6. Validation Boundaries
 
@@ -3970,10 +4463,20 @@ backend confirmed the functional login flow, identity initialization,
 session persistence, logout, visibility-based revalidation after logout
 in another tab, and explicit recovery after backend interruption.
 
-Neither validation establishes:
+User Registration subsequently confirmed the functional registration
+form against the updated backend reference, including HTTP 201 creation,
+explicit login, HTTP 409 conflicts, long and multibyte password
+handling, preservation of password whitespace, and session recovery.
+These manual results complement the new controlled automated tests.
+
+The recorded validations do not establish:
 
 - Integration of all documented backend operations.
-- Complete registration or protected navigation behavior.
+- Complete protected navigation behavior.
+- Exhaustive registration email and Unicode validation parity.
+- Newly induced live registration-page HTTP 400 and 403 rejection paths.
+- Real post-transmission ambiguous registration mutation failures.
+- Implementation of the separate pending explicit SameSite correction.
 - Exhaustive CSRF token invalidation and logout-without-CSRF browser behavior.
 - Exact server-side session timeout.
 - Immediate browser cookie removal behavior after logout.
@@ -3995,15 +4498,15 @@ The current jsdom-based tests and V8 coverage results do not establish
 actual CSS rendering or complete browser behavior.
 
 Shared UI and HTTP infrastructure now have functional authentication
-consumers. Broader resource retrieval, upload, additional forms, and
+and registration consumers. Broader resource retrieval, upload, additional forms, and
 asynchronous feature workflows require subsequent validation.
 
 Production bundle measurements reflect current consumers, not isolated
 module costs or future feature requirements.
 
 No new dependency vulnerability assessment was recorded during the
-consolidated Session Authentication validation. The separate December 12
-audit remains historical evidence.
+consolidated Session Authentication or User Registration validation.
+The separate December 12 audit remains historical evidence.
 
 Documentation closure and final documentation formatting and Git diff
 verification remain pending. Required pull request validation must
@@ -4019,53 +4522,72 @@ application requirements.
 M01 and M02 are complete and integrated. M03 — HTTP and Authentication
 remains in progress.
 
-HTTP Client was integrated through PR #9 at `28a8fba`. The current
-development branch is `feature/session-authentication`, with its nine
-implementation increments and consolidated local validation completed.
+HTTP Client was integrated through PR #9 at `28a8fba`. Session
+Authentication was integrated through PR #10 at `492103f`, with
+267 passing tests and successful protected integration checks.
+
+The current development branch is `feature/user-registration`,
+with four implementation increments and consolidated local validation
+completed at `f9941f8`.
 
 The current implementation establishes:
 
 - Native shared HTTP request, response, and error handling.
 - Relative API paths, development proxy, and native cancellation.
-- Dynamic CSRF header retrieval before session mutations.
-- Feature-owned authentication operations and validated identity responses.
+- Dynamic CSRF header retrieval before registration and session mutations.
+- Feature-owned authentication and registration operations with runtime
+  identity and account identifier validation.
 - Shared session initialization and operation coordination.
 - Functional login and logout, layout controls, and contextual recovery.
 - Explicit session revalidation and visibility-based revalidation.
+- Pure registration form validation and exact password representation.
+- Local registration mutation coordination and confirmed success
+  navigation to explicit login.
 - Actual browser and backend integration using the corrected reference.
 
-All of these capabilities were implemented without additional dependencies
-or a runtime migration.
+These capabilities were implemented without additional frontend
+dependencies or a runtime migration. The consolidated validation
+passed 381 tests.
 
 Documentation closure, protected integration, and post-merge validation
-remain pending for Session Authentication.
+remain pending for User Registration.
 
-#### Independent Backend Correction
+#### Independent Backend Corrections
 
-The independent `fix/security-error-responses` branch was completed and
-integrated on December 15, 2026, through backend PR #41 at `2c9134e`.
+The independent `fix/security-error-responses` branch integrated on
+December 15, 2026, through backend PR #41 at `2c9134e`, publishing
+`backend-mvp-v0.1.1` for Session Authentication. Backend PR #42
+subsequently integrated on December 22, 2026, at `61c312a`,
+publishing `backend-mvp-v0.1.2` for User Registration. The latter
+corrects the password encoder mismatch by using Argon2id for new
+passwords, retaining BCrypt verification for legacy hashes.
 
-The original `backend-mvp-v0.1.0` tag was preserved. The corrected
-`backend-mvp-v0.1.1` tag was published and used for Session Authentication,
-following successful backend tests, CI, and real HTTP validation.
+The previously published tags are preserved. The current backend
+reference passed 522 tests and pre- and post-merge CI, with
+operational JAR validation.
 
-The completed correction does not justify introducing an additional
-frontend HTTP dependency, changing the rendering strategy, or weakening
-the established security model.
+The backend corrections do not justify adding a frontend HTTP
+dependency, transforming credentials, changing the rendering strategy,
+or weakening the existing security model.
+
+After User Registration integration, the separately identified
+explicit SameSite configuration is planned as a backend hardening
+follow-up (`fix/session-cookie-samesite`). It requires independent
+backend regression and real response header validation before a
+new backend reference can be adopted.
 
 #### Remaining M03 Frontend Development
 
 | Branch                           | Primary Technical Responsibility     | Status                                          |
 | -------------------------------- | ------------------------------------ | ----------------------------------------------- |
-| `feature/session-authentication` | Shared session lifecycle.            | Documentation and protected integration pending |
-| `feature/user-registration`      | Account registration interface.      | Planned                                         |
+| `feature/session-authentication` | Shared session lifecycle.            | Integrated — PR #10                             |
+| `feature/user-registration`      | Account registration interface.      | Documentation and protected integration pending |
 | `feature/protected-navigation`   | Session-aware navigation and access. | Planned                                         |
 | `ci/e2e-foundation`              | Initial Playwright infrastructure.   | Planned                                         |
 
-Subsequent M03 branches will introduce:
+After registration integration and the agreed backend hardening
+follow-up, subsequent frontend M03 branches will introduce:
 
-- Functional account registration using the established HTTP and CSRF
-  infrastructure and shared form controls.
 - Session-aware navigation and protected route handling, using authoritative
   backend authorization decisions.
 - Initial controlled browser-based end-to-end infrastructure, with isolated
@@ -4074,10 +4596,11 @@ Subsequent M03 branches will introduce:
 The administrative authorization contract must be evaluated before
 administrative route enforcement is established.
 
-The shared UI and HTTP infrastructure and authentication context should
-be reused through their existing responsibility boundaries. Additional
-controls, variants, and infrastructure should be introduced only when
-corresponding functional requirements justify them.
+The shared UI and HTTP infrastructure, authentication context, and
+registration capability should be reused through their existing
+responsibility boundaries. Additional controls, variants, and
+infrastructure should be introduced only when corresponding functional
+requirements justify them.
 
 The theme context remains independent of authentication and session state.
 
@@ -4135,8 +4658,8 @@ The project should remain capable of adopting newer development environments,
 compatible runtime versions, and justified improvements without unnecessary
 architectural restructuring.
 
-The Design Tokens, Shared UI, HTTP Client, and Session Authentication
-implementations demonstrate incremental technology evolution through existing application and browser
+The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
+User Registration implementations demonstrate incremental technology evolution through existing application and browser
 capabilities.
 
 None of these implementations required expansion of the dependency
