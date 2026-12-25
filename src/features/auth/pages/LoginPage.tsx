@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../authContext'
 import { HttpError } from '../../../shared/api/httpError'
 import Button from '../../../shared/ui/Button/Button'
@@ -28,6 +28,14 @@ function getLoginErrorMessage(error: unknown): string {
 
 export default function LoginPage() {
   const { state, operation, login, refreshSession } = useAuth()
+
+  const navigationState: unknown = useLocation().state
+
+  const registrationSucceeded =
+    typeof navigationState === 'object' &&
+    navigationState !== null &&
+    'registrationSucceeded' in navigationState &&
+    navigationState.registrationSucceeded === true
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -141,6 +149,9 @@ export default function LoginPage() {
           noValidate
           onSubmit={handleSubmit}
         >
+          {registrationSucceeded && (
+            <p role="status">Conta criada com sucesso. Entre para continuar.</p>
+          )}
           <Input
             ref={usernameRef}
             name="username"
@@ -187,6 +198,8 @@ export default function LoginPage() {
           <Button type="submit" disabled={isDisabled} isLoading={isSubmitting}>
             Entrar
           </Button>
+
+          <Link to="/register">Criar uma conta</Link>
         </form>
       )}
     </section>

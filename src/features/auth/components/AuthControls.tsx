@@ -56,6 +56,7 @@ function AuthenticatedControls({ username, operation, logout }: AuthenticatedCon
 export default function AuthControls({ showRegistration = false }: AuthControlsProps) {
   const { state, operation, logout, refreshSession } = useAuth()
   const isLoginPage = useMatch('/login') !== null
+  const isRegistrationPage = useMatch('/register') !== null
 
   async function handleRetrySession(): Promise<void> {
     if (operation !== 'idle') {
@@ -69,7 +70,7 @@ export default function AuthControls({ showRegistration = false }: AuthControlsP
     }
   }
 
-  if (state.status === 'error' && isLoginPage) {
+  if (state.status === 'error' && (isLoginPage || isRegistrationPage)) {
     return null
   }
 

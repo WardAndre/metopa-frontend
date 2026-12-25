@@ -1,11 +1,16 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, useLocation } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import ThemeProvider from '../providers/ThemeProvider'
 import AppRouter from './AppRouter'
 import type { ReactNode } from 'react'
 import AuthContextFixture from '../../test/AuthContextFixture'
+import { registerUser } from '../../features/auth/api/registrationApi'
+
+vi.mock('../../features/auth/api/registrationApi', () => ({
+  registerUser: vi.fn(),
+}))
 
 function RouterProviders({ children }: { children: ReactNode }) {
   return (
@@ -33,6 +38,7 @@ function SearchParametersProbe() {
 describe('AppRouter', () => {
   afterEach(() => {
     window.localStorage.clear()
+    vi.mocked(registerUser).mockReset()
   })
 
   describe('main routes', () => {
@@ -40,7 +46,7 @@ describe('AppRouter', () => {
       ['/', 'Metopa'],
       ['/works/example-work', 'Detalhes da obra'],
       ['/login', 'Entrar'],
-      ['/register', 'Cadastro'],
+      ['/register', 'Criar conta'],
       ['/library', 'Minha biblioteca'],
     ])('renders %s within the main layout', (path, heading) => {
       renderRouter(path)
@@ -71,6 +77,170 @@ describe('AppRouter', () => {
 
       expect(document.title).toBe(heading === 'Metopa' ? 'Metopa' : `${heading} | Metopa`)
     })
+  })
+
+  describe('registration and login navigation', () => {
+    it('renders the functional registration form within the main layout', () => {
+      renderRouter('/register')
+
+      const main = screen.getByRole('main')
+
+      expect(within(main).getByRole('form', { name: 'Criar conta' })).toBeInTheDocument()
+
+      expect(within(main).getByLabelText(/^Nome de usuário/)).toBeInTheDocument()
+      expect(within(main).getByLabelText(/^E-mail/)).toBeInTheDocument()
+      expect(within(main).getByLabelText(/^Nome de exibição/)).toBeInTheDocument()
+      expect(within(main).getByLabelText(/^Senha/)).toBeInTheDocument()
+      expect(within(main).getByLabelText(/^Confirme a senha/)).toBeInTheDocument()
+
+      expect(within(main).getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
+
+      expect(document.title).toBe('Criar conta | Metopa')
+    })
+
+    it('supports navigation between the home, registration and login pages', async () => {
+      const user = userEvent.setup()
+
+      renderRouter('/')
+
+      await user.click(screen.getByRole('link', { name: 'Cadastrar' }))
+
+      expect(
+        await screen.findByRole('heading', { name: 'Criar conta', level: 1 }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+
+      expect(screen.getByRole('link', { name: 'Cadastrar' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+
+      await user.click(
+        within(screen.getByRole('main')).getByRole('link', { name: 'Já tenho uma conta' }),
+      )
+
+      expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+
+      expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('aria-current', 'page')
+
+      await user.click(
+        within(screen.getByRole('main')).getByRole('link', { name: 'Criar uma conta' }),
+      )
+
+      expect(
+        await screen.findByRole('heading', { name: 'Criar conta', level: 1 }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+    })
+
+    it('navigates to login with a registration confirmation while preserving the unauthenticated state', async () => {
+      const user = userEvent.setup()
+
+      vi.mocked(registerUser).mockResolvedValueOnce({
+        id: '550e8400-e29b-41d4-a716-446655440000',
+      })
+
+      renderRouter('/register')
+
+      const main = screen.getByRole('main')
+
+      fireEvent.change(within(main).getByLabelText(/^Nome de usuário/), {
+        target: { value: 'reader' },
+      })
+
+      fireEvent.change(within(main).getByLabelText(/^E-mail/), {
+        target: { value: 'reader@example.com' },
+      })
+
+      fireEvent.change(within(main).getByLabelText(/^Nome de exibição/), {
+        target: { value: 'Metopa Reader' },
+      })
+
+      fireEvent.change(within(main).getByLabelText(/^Senha/), {
+        target: { value: 'StrongPassword123!' },
+      })
+
+      fireEvent.change(within(main).getByLabelText(/^Confirme a senha/), {
+        target: { value: 'StrongPassword123!' },
+      })
+
+      await user.click(within(main).getByRole('button', { name: 'Criar conta' }))
+
+      expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+      expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent(
+        'Conta criada com sucesso. Entre para continuar.',
+      )
+
+      expect(
+        within(screen.getByRole('main')).getByRole('form', { name: 'Entrar' }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('aria-current', 'page')
+      expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument()
+
+      expect(registerUser).toHaveBeenCalledExactlyOnceWith(
+        {
+          username: 'reader',
+          email: 'reader@example.com',
+          displayName: 'Metopa Reader',
+          password: 'StrongPassword123!',
+        },
+        expect.any(AbortSignal),
+      )
+
+      await user.click(
+        within(screen.getByRole('main')).getByRole('link', { name: 'Criar uma conta' }),
+      )
+
+      await user.click(
+        within(screen.getByRole('main')).getByRole('link', { name: 'Já tenho uma conta' }),
+      )
+
+      expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+      expect(
+        screen.queryByText('Conta criada com sucesso. Entre para continuar.'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('does not display a registration confirmation when login is accessed directly', () => {
+      renderRouter('/login')
+
+      expect(
+        screen.queryByText('Conta criada com sucesso. Entre para continuar.'),
+      ).not.toBeInTheDocument()
+    })
+
+    it.each([{ registrationSucceeded: false }, { registrationSucceeded: 'true' }, {}, null])(
+      'ignores unexpected registration navigation state: %j',
+      (navigationState) => {
+        render(
+          <MemoryRouter
+            initialEntries={[
+              {
+                pathname: '/login',
+                state: navigationState,
+              },
+            ]}
+          >
+            <AppRouter />
+          </MemoryRouter>,
+          { wrapper: RouterProviders },
+        )
+
+        expect(screen.getByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+        expect(
+          screen.queryByText('Conta criada com sucesso. Entre para continuar.'),
+        ).not.toBeInTheDocument()
+      },
+    )
   })
 
   describe('reader routes', () => {
