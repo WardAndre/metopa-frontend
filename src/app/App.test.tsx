@@ -108,7 +108,7 @@ describe('App', () => {
 
     fetchMock
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ username: 'reader' }), {
+        new Response(JSON.stringify({ username: 'reader', roles: ['USER'] }), {
           status: 200,
           headers: {
             'Content-Type': 'application/json',

@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthProvider from './AuthProvider'
 import { useAuth } from '../../features/auth/authContext'
-import { getCurrentUser, login, logout } from '../../features/auth/api/authApi'
+import { getCurrentUser, login, logout, type CurrentUser } from '../../features/auth/api/authApi'
 import { HttpError, HttpTransportError } from '../../shared/api/httpError'
 
 vi.mock('../../features/auth/api/authApi', () => ({
@@ -29,8 +29,9 @@ describe('AuthProvider operations', () => {
   const loginMock = vi.mocked(login)
   const logoutMock = vi.mocked(logout)
 
-  const user = {
+  const user: CurrentUser = {
     username: 'reader',
+    roles: ['USER'],
   }
 
   const credentials = {

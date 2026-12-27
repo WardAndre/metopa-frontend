@@ -90,6 +90,7 @@ describe('MainLayout', () => {
       status: 'authenticated',
       user: {
         username: 'reader',
+        roles: ['USER'],
       },
     })
 

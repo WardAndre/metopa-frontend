@@ -96,6 +96,7 @@ describe('ManagementLayout', () => {
       status: 'authenticated',
       user: {
         username: 'reader',
+        roles: ['USER'],
       },
     })
 

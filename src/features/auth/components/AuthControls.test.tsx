@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthProvider from '../../../app/providers/AuthProvider'
 import { HttpError, HttpTransportError } from '../../../shared/api/httpError'
-import { getCurrentUser, logout } from '../api/authApi'
+import { getCurrentUser, logout, type CurrentUser } from '../api/authApi'
 import AuthControls from './AuthControls'
 
 vi.mock('../api/authApi', () => ({
@@ -47,8 +47,9 @@ describe('AuthControls', () => {
   const getCurrentUserMock = vi.mocked(getCurrentUser)
   const logoutMock = vi.mocked(logout)
 
-  const authenticatedUser = {
+  const authenticatedUser: CurrentUser = {
     username: 'reader',
+    roles: ['USER'],
   }
 
   beforeEach(() => {

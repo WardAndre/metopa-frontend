@@ -1,13 +1,24 @@
 import { fetchCsrfHeaders } from '../../../shared/api/csrf'
 import { httpJson, httpVoid } from '../../../shared/api/httpClient'
 
+export type UserRole = 'USER' | 'ADMIN'
+
 export interface CurrentUser {
   username: string
+  roles: UserRole[]
 }
 
 export interface LoginCredentials {
   username: string
   password: string
+}
+
+function isUserRole(value: unknown): value is UserRole {
+  return value === 'USER' || value === 'ADMIN'
+}
+
+function isUserRoles(value: unknown): value is UserRole[] {
+  return Array.isArray(value) && value.every(isUserRole) && new Set(value).size === value.length
 }
 
 export async function getCurrentUser(signal?: AbortSignal): Promise<CurrentUser> {
@@ -22,13 +33,16 @@ export async function getCurrentUser(signal?: AbortSignal): Promise<CurrentUser>
     Array.isArray(payload) ||
     !('username' in payload) ||
     typeof payload.username !== 'string' ||
-    payload.username.trim().length === 0
+    payload.username.trim().length === 0 ||
+    !('roles' in payload) ||
+    !isUserRoles(payload.roles)
   ) {
     throw new TypeError('Invalid current user response')
   }
 
   return {
     username: payload.username,
+    roles: payload.roles,
   }
 }
 

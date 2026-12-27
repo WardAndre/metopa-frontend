@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthProvider from './AuthProvider'
 import { useAuth } from '../../features/auth/authContext'
-import { getCurrentUser, login, logout } from '../../features/auth/api/authApi'
+import { getCurrentUser, login, logout, type CurrentUser } from '../../features/auth/api/authApi'
 import { HttpError, HttpTransportError } from '../../shared/api/httpError'
 
 vi.mock('../../features/auth/api/authApi', () => ({
@@ -29,8 +29,9 @@ describe('AuthProvider visibility revalidation', () => {
   const loginMock = vi.mocked(login)
   const logoutMock = vi.mocked(logout)
 
-  const user = {
+  const user: CurrentUser = {
     username: 'reader',
+    roles: ['USER'],
   }
 
   const credentials = {
@@ -111,8 +112,9 @@ describe('AuthProvider visibility revalidation', () => {
   it('revalidates the authenticated identity when the tab becomes visible', async () => {
     const { result } = await renderSession()
 
-    const updatedUser = {
+    const updatedUser: CurrentUser = {
       username: 'another-reader',
+      roles: ['USER', 'ADMIN'],
     }
 
     getCurrentUserMock.mockResolvedValueOnce(updatedUser)
