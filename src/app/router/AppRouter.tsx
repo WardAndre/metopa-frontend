@@ -5,6 +5,7 @@ import ManagementLayout from '../layouts/ManagementLayout'
 import ReaderLayout from '../layouts/ReaderLayout'
 import LoginPage from '../../features/auth/pages/LoginPage'
 import RegistrationPage from '../../features/auth/pages/RegistrationPage'
+import RequireAuthentication from './RequireAuthentication'
 
 type PageHeadingProps = {
   title: string
@@ -82,16 +83,6 @@ export default function AppRouter() {
 
         <Route path="register" element={<RegistrationPage />} />
 
-        <Route
-          path="library"
-          element={
-            <PlaceholderPage
-              title="Minha biblioteca"
-              description="A biblioteca pessoal será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
-
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
@@ -105,80 +96,96 @@ export default function AppRouter() {
             />
           }
         />
-
-        <Route
-          path="studio/works/:workId/installments/:installmentId/preview"
-          element={
-            <PlaceholderPage
-              title="Pré-visualização"
-              description="A pré-visualização de conteúdo será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
       </Route>
 
-      <Route element={<ManagementLayout section="studio" />}>
-        <Route
-          path="studio"
-          element={
-            <PlaceholderPage
-              title="Creator Studio"
-              description="O gerenciamento de obras será disponibilizado em uma etapa posterior."
-            />
-          }
-        />
+      <Route element={<RequireAuthentication />}>
+        <Route element={<MainLayout />}>
+          <Route
+            path="library"
+            element={
+              <PlaceholderPage
+                title="Minha biblioteca"
+                description="A biblioteca pessoal será disponibilizada em uma etapa posterior."
+              />
+            }
+          />
+        </Route>
 
-        <Route
-          path="studio/works/new"
-          element={
-            <PlaceholderPage
-              title="Criar obra"
-              description="A criação de obras será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
+        <Route element={<ReaderLayout />}>
+          <Route
+            path="studio/works/:workId/installments/:installmentId/preview"
+            element={
+              <PlaceholderPage
+                title="Pré-visualização"
+                description="A pré-visualização de conteúdo será disponibilizada em uma etapa posterior."
+              />
+            }
+          />
+        </Route>
 
-        <Route
-          path="studio/works/:workId"
-          element={
-            <PlaceholderPage
-              title="Gerenciar obra"
-              description="O gerenciamento da obra será disponibilizado em uma etapa posterior."
-            />
-          }
-        />
+        <Route element={<ManagementLayout section="studio" />}>
+          <Route
+            path="studio"
+            element={
+              <PlaceholderPage
+                title="Creator Studio"
+                description="O gerenciamento de obras será disponibilizado em uma etapa posterior."
+              />
+            }
+          />
 
-        <Route
-          path="studio/works/:workId/edit"
-          element={
-            <PlaceholderPage
-              title="Editar obra"
-              description="A edição de obras será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
+          <Route
+            path="studio/works/new"
+            element={
+              <PlaceholderPage
+                title="Criar obra"
+                description="A criação de obras será disponibilizada em uma etapa posterior."
+              />
+            }
+          />
 
-        <Route
-          path="studio/works/:workId/installments/:installmentId"
-          element={
-            <PlaceholderPage
-              title="Editar publicação"
-              description="A edição de publicações será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
-      </Route>
+          <Route
+            path="studio/works/:workId"
+            element={
+              <PlaceholderPage
+                title="Gerenciar obra"
+                description="O gerenciamento da obra será disponibilizado em uma etapa posterior."
+              />
+            }
+          />
 
-      <Route element={<ManagementLayout section="moderation" />}>
-        <Route
-          path="admin/moderation"
-          element={
-            <PlaceholderPage
-              title="Moderação"
-              description="A moderação administrativa será disponibilizada em uma etapa posterior."
-            />
-          }
-        />
+          <Route
+            path="studio/works/:workId/edit"
+            element={
+              <PlaceholderPage
+                title="Editar obra"
+                description="A edição de obras será disponibilizada em uma etapa posterior."
+              />
+            }
+          />
+
+          <Route
+            path="studio/works/:workId/installments/:installmentId"
+            element={
+              <PlaceholderPage
+                title="Editar publicação"
+                description="A edição de publicações será disponibilizada em uma etapa posterior."
+              />
+            }
+          />
+        </Route>
+
+        <Route element={<ManagementLayout section="moderation" />}>
+          <Route
+            path="admin/moderation"
+            element={
+              <PlaceholderPage
+                title="Moderação"
+                description="A moderação administrativa será disponibilizada em uma etapa posterior."
+              />
+            }
+          />
+        </Route>
       </Route>
     </Routes>
   )

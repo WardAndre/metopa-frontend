@@ -7,25 +7,54 @@ import AppRouter from './AppRouter'
 import type { ReactNode } from 'react'
 import AuthContextFixture from '../../test/AuthContextFixture'
 import { registerUser } from '../../features/auth/api/registrationApi'
+import type { AuthState } from '../../features/auth/authContext'
 
 vi.mock('../../features/auth/api/registrationApi', () => ({
   registerUser: vi.fn(),
 }))
 
-function RouterProviders({ children }: { children: ReactNode }) {
+const unauthenticatedState: AuthState = {
+  status: 'unauthenticated',
+}
+
+const authenticatedState: AuthState = {
+  status: 'authenticated',
+  user: {
+    username: 'reader',
+    roles: ['USER'],
+  },
+}
+
+const administrativeState: AuthState = {
+  status: 'authenticated',
+  user: {
+    username: 'moderator',
+    roles: ['USER', 'ADMIN'],
+  },
+}
+
+function RouterProviders({
+  children,
+  state = unauthenticatedState,
+}: {
+  children: ReactNode
+  state?: AuthState
+}) {
   return (
     <ThemeProvider>
-      <AuthContextFixture>{children}</AuthContextFixture>
+      <AuthContextFixture state={state}>{children}</AuthContextFixture>
     </ThemeProvider>
   )
 }
 
-function renderRouter(initialPath: string) {
+function renderRouter(initialPath: string, state: AuthState = unauthenticatedState) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AppRouter />
     </MemoryRouter>,
-    { wrapper: RouterProviders },
+    {
+      wrapper: ({ children }) => <RouterProviders state={state}>{children}</RouterProviders>,
+    },
   )
 }
 
@@ -49,7 +78,7 @@ describe('AppRouter', () => {
       ['/register', 'Criar conta'],
       ['/library', 'Minha biblioteca'],
     ])('renders %s within the main layout', (path, heading) => {
-      renderRouter(path)
+      renderRouter(path, path === '/library' ? authenticatedState : unauthenticatedState)
 
       const header = screen.getByRole('banner')
 
@@ -248,7 +277,7 @@ describe('AppRouter', () => {
       ['/works/example-work/read/example-installment', 'Leitor'],
       ['/studio/works/example-work/installments/example-installment/preview', 'Pré-visualização'],
     ])('renders %s within the reader layout', (path, heading) => {
-      renderRouter(path)
+      renderRouter(path, path.startsWith('/studio/') ? authenticatedState : unauthenticatedState)
 
       const main = screen.getByRole('main')
 
@@ -293,7 +322,7 @@ describe('AppRouter', () => {
       ],
       ['/admin/moderation', 'Moderação', 'Moderação'],
     ])('renders %s within the management layout', (path, heading, section) => {
-      renderRouter(path)
+      renderRouter(path, path === '/admin/moderation' ? administrativeState : authenticatedState)
 
       const header = screen.getByRole('banner')
 
@@ -369,7 +398,7 @@ describe('AppRouter', () => {
   it('supports navigation and transfers focus between the main and management layouts', async () => {
     const user = userEvent.setup()
 
-    renderRouter('/')
+    renderRouter('/', authenticatedState)
 
     await user.click(screen.getByRole('link', { name: 'Biblioteca' }))
 
@@ -413,7 +442,7 @@ describe('AppRouter', () => {
       async (path) => {
         const user = userEvent.setup()
 
-        renderRouter(path)
+        renderRouter(path, path === '/admin/moderation' ? administrativeState : authenticatedState)
 
         const skipLink = screen.getByRole('link', {
           name: 'Ir para o conteúdo',
@@ -503,6 +532,89 @@ describe('AppRouter', () => {
       expect(within(main).getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
 
       expect(document.title).toBe('Entrar | Metopa')
+    })
+  })
+
+  describe('protected routes', () => {
+    it.each([
+      ['/library', 'Minha biblioteca'],
+      ['/studio', 'Creator Studio'],
+      ['/studio/works/new', 'Criar obra'],
+      ['/studio/works/example-work', 'Gerenciar obra'],
+      ['/studio/works/example-work/edit', 'Editar obra'],
+      ['/studio/works/example-work/installments/example-installment', 'Editar publicação'],
+      ['/studio/works/example-work/installments/example-installment/preview', 'Pré-visualização'],
+      ['/admin/moderation', 'Moderação'],
+    ])('redirects unauthenticated access to %s to login', async (path, heading) => {
+      renderRouter(path)
+
+      expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+      expect(screen.queryByRole('heading', { name: heading, level: 1 })).not.toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        }),
+      ).not.toBeInTheDocument()
+
+      expect(document.title).toBe('Entrar | Metopa')
+    })
+
+    it.each(['/library', '/studio'])(
+      'does not mount the protected layout while verifying identity on %s',
+      (path) => {
+        renderRouter(path, { status: 'checking' })
+
+        expect(screen.getByRole('status')).toHaveTextContent('Verificando sessão…')
+
+        expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+
+        expect(screen.getAllByRole('main')).toHaveLength(1)
+
+        expect(screen.queryByRole('heading', { name: 'Entrar' })).not.toBeInTheDocument()
+      },
+    )
+
+    it.each([
+      '/studio/works/example-work/installments/example-installment/preview',
+      '/admin/moderation',
+    ])('provides session recovery for an indeterminate identity on %s', (path) => {
+      renderRouter(path, {
+        status: 'error',
+        error: new Error('Session verification failed'),
+      })
+
+      expect(
+        screen.getByRole('heading', {
+          name: 'Não foi possível verificar a sessão',
+        }),
+      ).toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+
+      expect(screen.getAllByRole('main')).toHaveLength(1)
+
+      expect(screen.queryByRole('heading', { name: 'Entrar' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('public access independently of session verification', () => {
+    it('preserves public work details while identity is being verified', () => {
+      renderRouter('/works/example-work', {
+        status: 'checking',
+      })
+
+      expect(screen.getByRole('heading', { name: 'Detalhes da obra' })).toBeInTheDocument()
+    })
+
+    it('preserves public reading when session verification fails', () => {
+      renderRouter('/works/example-work/read/example-installment', {
+        status: 'error',
+        error: new Error('Session verification failed'),
+      })
+
+      expect(screen.getByRole('heading', { name: 'Leitor' })).toBeInTheDocument()
     })
   })
 })
