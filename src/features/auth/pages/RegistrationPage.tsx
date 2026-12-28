@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../authContext'
 import { registerUser } from '../api/registrationApi'
 import {
@@ -12,6 +12,7 @@ import Button from '../../../shared/ui/Button/Button'
 import ErrorState from '../../../shared/ui/ErrorState/ErrorState'
 import Input from '../../../shared/ui/Input/Input'
 import styles from './RegistrationPage.module.css'
+import { readReturnDestination } from '../navigation/returnDestination'
 
 const INITIAL_VALUES: RegistrationFormValues = {
   username: '',
@@ -49,6 +50,9 @@ function getRegistrationErrorMessage(error: unknown): string {
 
 export default function RegistrationPage() {
   const { state, operation, refreshSession } = useAuth()
+
+  const navigationState: unknown = useLocation().state
+  const returnTo = readReturnDestination(navigationState)
 
   const [values, setValues] = useState<RegistrationFormValues>(INITIAL_VALUES)
   const [fieldErrors, setFieldErrors] = useState<RegistrationFieldErrors>({})
@@ -170,11 +174,20 @@ export default function RegistrationPage() {
   }
 
   if (state.status === 'authenticated') {
-    return <Navigate to="/" replace />
+    return <Navigate to={returnTo ?? '/'} replace />
   }
 
   if (registrationSucceeded) {
-    return <Navigate to="/login" replace state={{ registrationSucceeded: true }} />
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          registrationSucceeded: true,
+          ...(returnTo === null ? {} : { returnTo }),
+        }}
+      />
+    )
   }
 
   return (
@@ -286,7 +299,9 @@ export default function RegistrationPage() {
             Criar conta
           </Button>
 
-          <Link to="/login">Já tenho uma conta</Link>
+          <Link to="/login" state={returnTo === null ? undefined : { returnTo }}>
+            Já tenho uma conta
+          </Link>
         </form>
       )}
     </section>

@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { Link, Navigate, Outlet } from 'react-router'
+import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../../features/auth/authContext'
 import Button from '../../shared/ui/Button/Button'
 import ErrorState from '../../shared/ui/ErrorState/ErrorState'
 import LoadingIndicator from '../../shared/ui/LoadingIndicator/LoadingIndicator'
+import { validateReturnDestination } from '../../features/auth/navigation/returnDestination'
 
 export default function RequireAuthentication() {
   const { state, operation, refreshSession } = useAuth()
+  const { pathname, search, hash } = useLocation()
   const previousStatus = useRef(state.status)
 
   useEffect(() => {
@@ -37,7 +39,9 @@ export default function RequireAuthentication() {
   }
 
   if (state.status === 'unauthenticated') {
-    return <Navigate to="/login" replace />
+    const returnTo = validateReturnDestination(`${pathname}${search}${hash}`)
+
+    return <Navigate to="/login" replace state={returnTo === null ? undefined : { returnTo }} />
   }
 
   return (
