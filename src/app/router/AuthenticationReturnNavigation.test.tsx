@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthState } from '../../features/auth/authContext'
-import LoginPage from '../../features/auth/pages/LoginPage'
-import RequireAuthentication from './RequireAuthentication'
-import RegistrationPage from '../../features/auth/pages/RegistrationPage'
-import AuthControls from '../../features/auth/components/AuthControls'
+import type { UserRole } from '../../features/auth/api/authApi'
 import { registerUser } from '../../features/auth/api/registrationApi'
+import AuthControls from '../../features/auth/components/AuthControls'
+import LoginPage from '../../features/auth/pages/LoginPage'
+import RegistrationPage from '../../features/auth/pages/RegistrationPage'
+import RequireAuthentication from './RequireAuthentication'
+import RequireRole from './RequireRole'
 
 vi.mock('../../features/auth/api/registrationApi', () => ({
   registerUser: vi.fn(),
@@ -27,7 +29,13 @@ function LocationProbe() {
   return <output data-testid="location">{`${pathname}${search}${hash}`}</output>
 }
 
-function TestRouter({ initialEntry }: { initialEntry: TestEntry }) {
+function TestRouter({
+  initialEntry,
+  rolesOnLogin = ['USER'],
+}: {
+  initialEntry: TestEntry
+  rolesOnLogin?: UserRole[]
+}) {
   const [state, setState] = useState<AuthState>({
     status: 'unauthenticated',
   })
@@ -42,7 +50,7 @@ function TestRouter({ initialEntry }: { initialEntry: TestEntry }) {
             status: 'authenticated',
             user: {
               username: 'reader',
-              roles: ['USER'],
+              roles: rolesOnLogin,
             },
           })
 
@@ -71,6 +79,17 @@ function TestRouter({ initialEntry }: { initialEntry: TestEntry }) {
             <Route path="/library" element={<h1>Minha biblioteca</h1>} />
 
             <Route path="/studio/works/:workId/edit" element={<h1>Editar obra</h1>} />
+
+            <Route element={<RequireRole role="ADMIN" />}>
+              <Route
+                path="/admin/moderation"
+                element={
+                  <main id="main-content" tabIndex={-1}>
+                    <h1>Moderação</h1>
+                  </main>
+                }
+              />
+            </Route>
           </Route>
         </Routes>
       </MemoryRouter>
@@ -103,6 +122,10 @@ async function submitRegistration() {
 }
 
 describe('Authentication return navigation', () => {
+  afterEach(() => {
+    vi.mocked(registerUser).mockReset()
+  })
+
   it.each([
     ['/library', 'Minha biblioteca'],
     ['/library?page=2#favorites', 'Minha biblioteca'],
@@ -285,5 +308,83 @@ describe('Authentication return navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Metopa' })).toBeInTheDocument()
 
     expect(screen.getByTestId('location').textContent).toBe('/')
+  })
+
+  describe('administrative return navigation', () => {
+    const destination = '/admin/moderation?status=pending#queue'
+
+    it('returns to the administrative destination after an administrator logs in', async () => {
+      render(<TestRouter initialEntry={destination} rolesOnLogin={['USER', 'ADMIN']} />)
+
+      expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+      expect(screen.getByTestId('location').textContent).toBe('/login')
+
+      await submitLogin()
+
+      expect(
+        await screen.findByRole('heading', {
+          name: 'Moderação',
+          level: 1,
+        }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByTestId('location').textContent).toBe(destination)
+
+      expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument()
+
+      expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+    })
+
+    const unauthorizedRoles: {
+      description: string
+      roles: UserRole[]
+    }[] = [
+      {
+        description: 'the regular user role',
+        roles: ['USER'],
+      },
+      {
+        description: 'no effective roles',
+        roles: [],
+      },
+    ]
+
+    it.each(unauthorizedRoles)(
+      'denies administrative access after login with $description without terminating the session',
+      async ({ roles }) => {
+        const user = userEvent.setup()
+
+        render(<TestRouter initialEntry={destination} rolesOnLogin={roles} />)
+
+        expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+        expect(screen.getByTestId('location').textContent).toBe('/login')
+
+        await submitLogin()
+
+        expect(
+          await screen.findByRole('heading', {
+            name: 'Acesso negado',
+            level: 1,
+          }),
+        ).toBeInTheDocument()
+
+        expect(screen.queryByRole('heading', { name: 'Moderação' })).not.toBeInTheDocument()
+
+        expect(screen.queryByRole('form', { name: 'Entrar' })).not.toBeInTheDocument()
+
+        expect(screen.getByTestId('location').textContent).toBe(destination)
+        expect(screen.getByRole('main')).toHaveFocus()
+
+        await user.click(screen.getByRole('link', { name: 'Voltar ao início' }))
+
+        expect(await screen.findByRole('heading', { name: 'Metopa' })).toBeInTheDocument()
+
+        expect(screen.getByTestId('location').textContent).toBe('/')
+
+        expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+      },
+    )
   })
 })

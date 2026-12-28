@@ -19,6 +19,10 @@ function renderLayout(initialPath = '/studio', state?: AuthState) {
             <Route path="studio" element={<h1>Studio content</h1>} />
             <Route path="studio/works/example" element={<h1>Work content</h1>} />
           </Route>
+
+          <Route element={<ManagementLayout section="moderation" />}>
+            <Route path="admin/moderation" element={<h1>Moderation content</h1>} />
+          </Route>
         </Routes>
       </MemoryRouter>
     </AuthContextFixture>,
@@ -56,6 +60,8 @@ describe('ManagementLayout', () => {
     expect(within(header).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
 
     expect(within(header).queryByRole('link', { name: 'Cadastrar' })).not.toBeInTheDocument()
+
+    expect(within(navigation).queryByRole('link', { name: 'Moderação' })).not.toBeInTheDocument()
   })
 
   it('renders the matched child route inside the main content', () => {
@@ -101,10 +107,96 @@ describe('ManagementLayout', () => {
     })
 
     const header = screen.getByRole('banner')
+    const navigation = screen.getByRole('navigation', {
+      name: 'Navegação de gerenciamento',
+    })
 
     expect(within(header).getByText('reader')).toBeInTheDocument()
     expect(within(header).getByRole('button', { name: 'Sair' })).toBeInTheDocument()
 
     expect(within(header).queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
+
+    expect(within(navigation).queryByRole('link', { name: 'Moderação' })).not.toBeInTheDocument()
   })
+
+  it('allows an administrator to navigate from the studio to moderation', async () => {
+    const user = userEvent.setup()
+
+    renderLayout('/studio', {
+      status: 'authenticated',
+      user: {
+        username: 'moderator',
+        roles: ['USER', 'ADMIN'],
+      },
+    })
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Navegação de gerenciamento',
+    })
+
+    const studioLink = within(navigation).getByRole('link', {
+      name: 'Studio',
+    })
+
+    const moderationLink = within(navigation).getByRole('link', {
+      name: 'Moderação',
+    })
+
+    expect(studioLink).toHaveAttribute('aria-current', 'page')
+    expect(moderationLink).toHaveAttribute('href', '/admin/moderation')
+    expect(moderationLink).not.toHaveAttribute('aria-current')
+
+    await user.click(moderationLink)
+
+    expect(await screen.findByRole('heading', { name: 'Moderation content' })).toBeInTheDocument()
+
+    const moderationNavigation = screen.getByRole('navigation', {
+      name: 'Navegação de gerenciamento',
+    })
+
+    expect(within(moderationNavigation).getByRole('link', { name: 'Moderação' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+
+    expect(
+      within(moderationNavigation).queryByRole('link', { name: 'Studio' }),
+    ).not.toBeInTheDocument()
+  })
+
+  const unavailableStates: {
+    description: string
+    state: AuthState
+  }[] = [
+    {
+      description: 'session verification',
+      state: { status: 'checking' },
+    },
+    {
+      description: 'an indeterminate session',
+      state: {
+        status: 'error',
+        error: new Error('Session verification failed'),
+      },
+    },
+    {
+      description: 'an authenticated session without effective roles',
+      state: {
+        status: 'authenticated',
+        user: {
+          username: 'reader',
+          roles: [],
+        },
+      },
+    },
+  ]
+
+  it.each(unavailableStates)(
+    'does not display administrative navigation during $description',
+    ({ state }) => {
+      renderLayout('/studio', state)
+
+      expect(screen.queryByRole('link', { name: 'Moderação' })).not.toBeInTheDocument()
+    },
+  )
 })

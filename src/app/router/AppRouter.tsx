@@ -6,6 +6,7 @@ import ReaderLayout from '../layouts/ReaderLayout'
 import LoginPage from '../../features/auth/pages/LoginPage'
 import RegistrationPage from '../../features/auth/pages/RegistrationPage'
 import RequireAuthentication from './RequireAuthentication'
+import RequireRole from './RequireRole'
 
 type PageHeadingProps = {
   title: string
@@ -175,16 +176,18 @@ export default function AppRouter() {
           />
         </Route>
 
-        <Route element={<ManagementLayout section="moderation" />}>
-          <Route
-            path="admin/moderation"
-            element={
-              <PlaceholderPage
-                title="Moderação"
-                description="A moderação administrativa será disponibilizada em uma etapa posterior."
-              />
-            }
-          />
+        <Route element={<RequireRole role="ADMIN" />}>
+          <Route element={<ManagementLayout section="moderation" />}>
+            <Route
+              path="admin/moderation"
+              element={
+                <PlaceholderPage
+                  title="Moderação"
+                  description="A moderação administrativa será disponibilizada em uma etapa posterior."
+                />
+              }
+            />
+          </Route>
         </Route>
       </Route>
     </Routes>

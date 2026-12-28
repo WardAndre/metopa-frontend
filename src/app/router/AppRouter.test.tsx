@@ -64,6 +64,24 @@ function SearchParametersProbe() {
   return <output aria-label="Current search parameters">{search}</output>
 }
 
+function CurrentPathnameProbe() {
+  const { pathname } = useLocation()
+
+  return <output aria-label="Current pathname">{pathname}</output>
+}
+
+function AdministrativeRouter({ state }: { state: AuthState }) {
+  return (
+    <RouterProviders state={state}>
+      <MemoryRouter initialEntries={['/admin/moderation']}>
+        <CurrentPathnameProbe />
+
+        <AppRouter />
+      </MemoryRouter>
+    </RouterProviders>
+  )
+}
+
 describe('AppRouter', () => {
   afterEach(() => {
     window.localStorage.clear()
@@ -366,6 +384,168 @@ describe('AppRouter', () => {
 
       expect(document.title).toBe(`${heading} | Metopa`)
     })
+  })
+
+  describe('administrative authorization', () => {
+    const unauthorizedStates: {
+      name: string
+      state: AuthState
+    }[] = [
+      {
+        name: 'a regular authenticated user',
+        state: authenticatedState,
+      },
+      {
+        name: 'an authenticated user without effective roles',
+        state: {
+          status: 'authenticated',
+          user: {
+            username: 'reader',
+            roles: [],
+          },
+        },
+      },
+    ]
+
+    it.each(unauthorizedStates)('denies administrative access to $name', ({ state }) => {
+      render(<AdministrativeRouter state={state} />)
+
+      const main = screen.getByRole('main')
+
+      expect(
+        within(main).getByRole('heading', {
+          name: 'Acesso negado',
+          level: 1,
+        }),
+      ).toBeInTheDocument()
+
+      expect(within(main).getByRole('link', { name: 'Voltar ao início' })).toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('heading', {
+          name: 'Moderação',
+          level: 1,
+        }),
+      ).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        }),
+      ).not.toBeInTheDocument()
+
+      expect(screen.getAllByRole('main')).toHaveLength(1)
+      expect(main).toHaveFocus()
+
+      expect(screen.getByLabelText('Current pathname')).toHaveTextContent(/^\/admin\/moderation$/)
+
+      expect(document.title).toBe('Acesso negado | Metopa')
+    })
+
+    it('verifies authentication before evaluating administrative authorization', () => {
+      renderRouter('/admin/moderation', { status: 'checking' })
+
+      expect(screen.getByRole('status')).toHaveTextContent('Verificando sessão…')
+
+      expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('heading', { name: 'Moderação' })).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    })
+
+    it('updates administrative access when effective roles change without navigation', () => {
+      const { rerender } = render(<AdministrativeRouter state={administrativeState} />)
+
+      expect(screen.getByRole('heading', { name: 'Moderação', level: 1 })).toBeInTheDocument()
+
+      expect(document.title).toBe('Moderação | Metopa')
+
+      rerender(<AdministrativeRouter state={authenticatedState} />)
+
+      expect(screen.getByRole('heading', { name: 'Acesso negado', level: 1 })).toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Acesso negado | Metopa')
+
+      expect(screen.getByLabelText('Current pathname')).toHaveTextContent(/^\/admin\/moderation$/)
+
+      rerender(<AdministrativeRouter state={administrativeState} />)
+
+      expect(screen.getByRole('heading', { name: 'Moderação', level: 1 })).toBeInTheDocument()
+
+      expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument()
+
+      expect(
+        screen.getByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Moderação | Metopa')
+
+      expect(screen.getByLabelText('Current pathname')).toHaveTextContent(/^\/admin\/moderation$/)
+    })
+
+    it('allows returning to the home page without losing authentication after access is denied', async () => {
+      const user = userEvent.setup()
+
+      renderRouter('/admin/moderation', authenticatedState)
+
+      await user.click(screen.getByRole('link', { name: 'Voltar ao início' }))
+
+      expect(await screen.findByRole('heading', { name: 'Metopa', level: 1 })).toBeInTheDocument()
+
+      expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+
+      expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Metopa')
+    })
+
+    it.each(['/', '/studio'])(
+      'allows an administrator to navigate to moderation from %s',
+      async (path) => {
+        const user = userEvent.setup()
+
+        renderRouter(path, administrativeState)
+
+        const moderationLink = screen.getByRole('link', {
+          name: 'Moderação',
+        })
+
+        expect(moderationLink).toHaveAttribute('href', '/admin/moderation')
+
+        await user.click(moderationLink)
+
+        expect(
+          await screen.findByRole('heading', {
+            name: 'Moderação',
+            level: 1,
+          }),
+        ).toBeInTheDocument()
+
+        const navigation = screen.getByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        })
+
+        expect(within(navigation).getByRole('link', { name: 'Moderação' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        )
+
+        expect(screen.getByRole('main')).toHaveFocus()
+
+        expect(document.title).toBe('Moderação | Metopa')
+
+        expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+      },
+    )
   })
 
   describe('unknown routes', () => {
