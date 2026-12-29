@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { NavLink, useMatch } from 'react-router'
+import { NavLink, useLocation, useMatch } from 'react-router'
 import { useAuth, type AuthOperation } from '../authContext'
 import Button from '../../../shared/ui/Button/Button'
 import styles from './AuthControls.module.css'
+import { readReturnDestination } from '../navigation/returnDestination'
 
 type AuthControlsProps = {
   showRegistration?: boolean
@@ -57,6 +58,9 @@ export default function AuthControls({ showRegistration = false }: AuthControlsP
   const { state, operation, logout, refreshSession } = useAuth()
   const isLoginPage = useMatch('/login') !== null
   const isRegistrationPage = useMatch('/register') !== null
+  const navigationState: unknown = useLocation().state
+
+  const returnTo = isLoginPage || isRegistrationPage ? readReturnDestination(navigationState) : null
 
   async function handleRetrySession(): Promise<void> {
     if (operation !== 'idle') {
@@ -84,9 +88,15 @@ export default function AuthControls({ showRegistration = false }: AuthControlsP
 
       {state.status === 'unauthenticated' && (
         <>
-          <NavLink to="/login">Entrar</NavLink>
+          <NavLink to="/login" state={returnTo === null ? undefined : { returnTo }}>
+            Entrar
+          </NavLink>
 
-          {showRegistration && <NavLink to="/register">Cadastrar</NavLink>}
+          {showRegistration && (
+            <NavLink to="/register" state={returnTo === null ? undefined : { returnTo }}>
+              Cadastrar
+            </NavLink>
+          )}
         </>
       )}
 

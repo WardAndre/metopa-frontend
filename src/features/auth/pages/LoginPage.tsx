@@ -6,6 +6,7 @@ import Button from '../../../shared/ui/Button/Button'
 import ErrorState from '../../../shared/ui/ErrorState/ErrorState'
 import Input from '../../../shared/ui/Input/Input'
 import styles from './LoginPage.module.css'
+import { readReturnDestination } from '../navigation/returnDestination'
 
 type FieldErrors = {
   username?: string
@@ -30,6 +31,8 @@ export default function LoginPage() {
   const { state, operation, login, refreshSession } = useAuth()
 
   const navigationState: unknown = useLocation().state
+
+  const returnTo = readReturnDestination(navigationState)
 
   const registrationSucceeded =
     typeof navigationState === 'object' &&
@@ -114,7 +117,7 @@ export default function LoginPage() {
   }
 
   if (state.status === 'authenticated') {
-    return <Navigate to="/" replace />
+    return <Navigate to={returnTo ?? '/'} replace />
   }
 
   return (
@@ -199,7 +202,9 @@ export default function LoginPage() {
             Entrar
           </Button>
 
-          <Link to="/register">Criar uma conta</Link>
+          <Link to="/register" state={returnTo === null ? undefined : { returnTo }}>
+            Criar uma conta
+          </Link>
         </form>
       )}
     </section>

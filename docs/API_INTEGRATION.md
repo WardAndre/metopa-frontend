@@ -20,6 +20,8 @@ It distinguishes:
 - Implemented shared HTTP infrastructure.
 - Implemented session authentication and CSRF orchestration.
 - Implemented account registration and registration-to-login navigation.
+- Implemented authenticated and role-based route protection, administrative
+  navigation, and safe authentication return destinations.
 - Verified backend contracts.
 - Manually validated integration behavior.
 - Planned frontend feature integration.
@@ -39,30 +41,31 @@ Related documents:
 ## 2. Backend Reference
 
 The frontend MVP targets the completed backend MVP and its
-independently reviewed security-response and password-encoding
-corrections.
+independently reviewed integration corrections and identity extension.
 
-| Reference                 | Value                |
-| ------------------------- | -------------------- |
-| Repository                | `WardAndre/metopa`   |
-| Current reference tag     | `backend-mvp-v0.1.2` |
-| Current reference commit  | `61c312a`            |
-| Prior corrected reference | `backend-mvp-v0.1.1` |
-| Prior corrected commit    | `2c9134e`            |
-| Historical reference tag  | `backend-mvp-v0.1.0` |
-| Historical commit         | `4bfc47e`            |
-| API prefix                | `/api`               |
-| Authentication            | HTTP session         |
-| Session cookie            | `JSESSIONID`         |
-| Administrative authority  | `ROLE_ADMIN`         |
+| Reference                        | Value                                      |
+| -------------------------------- | ------------------------------------------ |
+| Repository                       | `WardAndre/metopa`                         |
+| Current reference tag            | `backend-mvp-v0.1.4`                       |
+| Current reference commit         | `fd21ac0`                                  |
+| Full reference commit            | `fd21ac09269271a8c7d859e2c9ba340e94405d3f` |
+| Session cookie reference         | `backend-mvp-v0.1.3` (`0f14fdf`)           |
+| Registration reference           | `backend-mvp-v0.1.2` (`61c312a`)           |
+| Security response reference      | `backend-mvp-v0.1.1` (`2c9134e`)           |
+| Historical MVP reference         | `backend-mvp-v0.1.0` (`4bfc47e`)           |
+| API prefix                       | `/api`                                     |
+| Authentication                   | HTTP session                               |
+| Session cookie                   | `JSESSIONID`                               |
+| Public effective roles           | `USER`, `ADMIN`                            |
+| Administrative backend authority | `ROLE_ADMIN`                               |
 
 Authoritative backend API documentation:
 
-https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.2/docs/API.md
+https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.4/docs/API.md
 
 Backend architecture documentation:
 
-https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.2/docs/ARCHITECTURE.md
+https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.4/docs/ARCHITECTURE.md
 
 The original backend MVP tag remains preserved as the historical
 integration baseline. The shared HTTP infrastructure and initial
@@ -82,30 +85,48 @@ protection, and existing authorization rules while correcting
 the distinction between HTTP 401 and HTTP 403.
 
 Permanent frontend session authentication was implemented and
-validated against the corrected baseline during
+validated against that baseline during
 `feature/session-authentication`, integrated through frontend
-PR #10 (merge commit `492103f`). No further backend source or
-versioned configuration change was required for that integration.
+PR #10 (merge commit `492103f`).
 
 Registration contract verification identified a mismatch between
 the declared 12–128 UTF-16-unit password policy and the previous
 BCrypt encoder's 72-byte input limit. The backend independently
-corrected the mismatch in `fix/password-encoding`, integrated
-on December 22, 2026, through backend PR #42 (merge commit
+corrected it in `fix/password-encoding`, integrated on
+December 22, 2026, through backend PR #42 (merge commit
 `61c312a`). All 522 backend tests passed, with successful
 pre- and post-merge CI and executable JAR validation.
 
-The published tag `backend-mvp-v0.1.2` is the current
-registration integration reference. New passwords are encoded
-with Argon2id; existing BCrypt hashes remain verifiable.
-The public registration payload, validation limits, session
-model, CSRF protection, and security status semantics are
-unchanged. Both earlier tags are preserved.
+The published tag `backend-mvp-v0.1.2` identifies the historical
+registration integration reference. New passwords use Argon2id;
+existing BCrypt hashes remain verifiable. The public registration
+payload, validation limits, session model, CSRF protection, and
+security status semantics were preserved. Frontend registration
+was integrated through PR #11 (merge commit `04a9398`), with
+381 automated tests in 27 files and successful pre- and post-merge CI.
 
-The frontend registration implementation at `f9941f8` on
-`feature/user-registration` was locally and operationally
-validated against this reference. See Sections 8.2, 26.2,
-and 27.3.
+The backend subsequently made the session cookie policy explicit
+in `fix/session-cookie-samesite`, integrated on December 26, 2026,
+through backend PR #43 (merge commit `0f14fdf`, tag
+`backend-mvp-v0.1.3`). All 524 backend tests passed.
+The existing HTTP contracts, HttpOnly, CSRF protection,
+authorization, and session rotation were preserved.
+
+Protected navigation contract verification found that the
+username-only identity representation could not reliably express
+administrative authorization in the frontend. The extension
+`feature/current-user-roles` was integrated independently on
+December 27, 2026, through backend PR #44 (merge commit
+`fd21ac0`, tag `backend-mvp-v0.1.4`), with 530 passing tests,
+successful pre- and post-merge CI, and executable JAR validation.
+
+The current identity response includes effective public roles,
+derived from the authorities of the current authentication.
+The frontend branch `feature/protected-navigation` implements
+and locally validates the updated identity contract, protected
+routes, safe return destinations, and administrative navigation
+against this reference. All historical backend tags remain
+preserved. See Sections 8, 26, and 27.3.
 
 Endpoint availability, request constraints, response representations,
 and security behavior must continue to be validated during feature
@@ -373,13 +394,13 @@ integrated into the frontend application.
 
 ### 5.1. Identity and Authentication
 
-| Method | Endpoint           | Access        | Responsibility             |
-| ------ | ------------------ | ------------- | -------------------------- |
-| POST   | `/api/users`       | Public        | Register an account.       |
-| GET    | `/api/auth/csrf`   | Public        | Obtain CSRF information.   |
-| POST   | `/api/auth/login`  | Public        | Authenticate credentials.  |
-| GET    | `/api/auth/me`     | Authenticated | Retrieve current identity. |
-| POST   | `/api/auth/logout` | Authenticated | End the session.           |
+| Method | Endpoint           | Access        | Responsibility                                 |
+| ------ | ------------------ | ------------- | ---------------------------------------------- |
+| POST   | `/api/users`       | Public        | Register an account.                           |
+| GET    | `/api/auth/csrf`   | Public        | Obtain CSRF information.                       |
+| POST   | `/api/auth/login`  | Public        | Authenticate credentials.                      |
+| GET    | `/api/auth/me`     | Authenticated | Retrieve current identity and effective roles. |
+| POST   | `/api/auth/logout` | Authenticated | End the session.                               |
 
 Total: 5 operations.
 
@@ -390,10 +411,12 @@ The four authentication operations (`csrf`, `login`, `me`,
 and `logout`) are now integrated into the frontend through
 `feature/session-authentication`.
 
-Account registration is also implemented and locally validated
-through `feature/user-registration` against `backend-mvp-v0.1.2`.
+Account registration was implemented and validated
+through `feature/user-registration` against `backend-mvp-v0.1.2`
+and integrated through frontend PR #11.
 All five identity operations now have permanent frontend
-integration. Registration is public but still requires valid
+integration. Current identity was subsequently extended with
+effective roles in the v0.1.4 integration (Section 8.4). Registration is public but still requires valid
 CSRF information and the corresponding browser session context.
 
 ### 5.2. Public Discovery
@@ -677,6 +700,10 @@ feature boundaries.
 | Registration API                        | `features/auth/api/registrationApi.ts`               | Implemented |
 | Registration form validation            | `features/auth/validation/registrationValidation.ts` | Implemented |
 | Registration page                       | `features/auth/pages/RegistrationPage.tsx`           | Implemented |
+| Authenticated route guard               | `app/router/RequireAuthentication.tsx`               | Implemented |
+| Role-based route guard                  | `app/router/RequireRole.tsx`                         | Implemented |
+| Safe authentication return destinations | `features/auth/navigation/returnDestination.ts`      | Implemented |
+| Access-denied feedback                  | `features/auth/pages/AccessDeniedPage.tsx`           | Implemented |
 | Public work discovery                   | `features/discovery`                                 | Planned     |
 | Public reading and reading progress     | `features/reader`                                    | Planned     |
 | Personal library                        | `features/library`                                   | Planned     |
@@ -704,7 +731,7 @@ The implemented authentication API exposes three operations:
 | `logout(signal?)`             | Empty response             |
 
 `getCurrentUser()` retrieves the current identity with
-`cache: 'no-store'` and validates the username response at runtime.
+`cache: 'no-store'` and validates the username and effective roles at runtime.
 
 `login()` and `logout()` retrieve fresh CSRF information before
 submitting their respective requests. The optional abort signal
@@ -1258,19 +1285,27 @@ application session state when an HTTP error occurs.
 Session-specific decisions belong to the implemented
 authentication provider and consuming features.
 
-| Operation or Context                | Interpretation                                    |
-| ----------------------------------- | ------------------------------------------------- |
-| Current identity returns HTTP 200   | Validate the username and establish identity.     |
-| Current identity returns HTTP 401   | Establish the unauthenticated state.              |
-| Current identity returns HTTP 403   | Session could not be determined; allow retry.     |
-| Current identity returns HTTP 5xx   | Session could not be determined; allow retry.     |
-| Login rejected with HTTP 401 or 403 | Do not establish an authenticated identity.       |
-| Logout rejected with HTTP 403       | Do not assume logout succeeded.                   |
-| Ambiguous authentication operation  | Reconcile the session rather than assume success. |
+| Operation or Context                | Interpretation                                            |
+| ----------------------------------- | --------------------------------------------------------- |
+| Current identity returns HTTP 200   | Validate the username and roles, then establish identity. |
+| Current identity returns HTTP 401   | Establish the unauthenticated state.                      |
+| Current identity returns HTTP 403   | Session could not be determined; allow retry.             |
+| Current identity returns HTTP 5xx   | Session could not be determined; allow retry.             |
+| Login rejected with HTTP 401 or 403 | Do not establish an authenticated identity.               |
+| Logout rejected with HTTP 403       | Do not assume logout succeeded.                           |
+| Ambiguous authentication operation  | Reconcile the session rather than assume success.         |
 
 Unexpected identity responses, malformed user data, and
 transport failures also establish an indeterminate session
 state rather than falsely indicating that the user logged out.
+
+A client-side access-denied route is a presentation decision made
+from the confirmed effective roles; it is not an HTTP 403 response
+and does not itself issue an administrative API request. A regular
+authenticated user who receives HTTP 403 from the actual
+administrative endpoint remains authenticated. A subsequent
+identity request determines the session independently. See Sections
+8.7 and 27.3.
 
 Applications must not expose raw backend or transport exceptions
 as authentication feedback.
@@ -1389,7 +1424,11 @@ state were implemented and validated against
 
 Account registration is implemented and validated against
 `backend-mvp-v0.1.2` during `feature/user-registration`.
-Protected navigation remains a separate planned feature.
+The explicit session cookie policy was subsequently established
+by backend v0.1.3. Effective roles, protected routes, administrative
+navigation, and safe authentication returns are implemented and
+validated in `feature/protected-navigation` against
+`backend-mvp-v0.1.4`.
 
 ### 8.1. Session Model
 
@@ -1463,13 +1502,17 @@ was not accessible through `document.cookie` while authenticated.
 SameSite was not explicitly present in the observed Set-Cookie
 header and its DevTools column was empty.
 
-The absence of an explicit SameSite value is a hardening
+The absence of an explicit SameSite value was a hardening
 opportunity, not by itself evidence of an exploitable flaw.
-Explicit `SameSite=Lax` is the agreed target for the backend
-session cookie, to be implemented in an independent backend
-branch after frontend registration integration. See Sections 23
-and 26.3. Secure is required for production HTTPS, not presumed
-from the local HTTP observations.
+Backend `fix/session-cookie-samesite` independently established
+`SameSite=Lax` in v0.1.3 through the native configuration property
+`server.servlet.session.cookie.same-site=lax`. Actual HTTP and
+browser integration verified the cookie attributes, session rotation,
+authentication, CSRF rejection and logout behavior. The policy
+remains part of the v0.1.4 baseline. See Sections 23 and 26.3.
+
+Secure is required for production HTTPS, not presumed from the
+local HTTP observations. SameSite does not replace CSRF protection.
 
 A browser session cookie does not imply unlimited
 server-side session validity.
@@ -1688,7 +1731,8 @@ The functional `/register` page
 shared Input, Button, and ErrorState components and CSS Modules.
 
 - Checking: session verification feedback, no registration form.
-- Authenticated: redirect to the home route.
+- Authenticated: redirect to a validated protected return destination
+  when present, otherwise the home route.
 - Error: session recovery through refreshSession; duplicate
   recovery controls in the header are suppressed.
 - Unauthenticated: accessible five-field form, field errors,
@@ -1701,7 +1745,8 @@ shared Input, Button, and ErrorState components and CSS Modules.
   completion is ignored. Cancellation cannot undo a server
   mutation that already completed.
 - Success: redirect to login without initiating login or
-  changing the AuthProvider session state.
+  changing the AuthProvider session state. A validated return
+  destination is preserved alongside the registration confirmation.
 
 Links between login and registration are available in the main
 layout and within the forms. The existing router transfers focus
@@ -1789,14 +1834,16 @@ provides contextual, user-facing failure messages without
 exposing raw backend errors.
 
 Successful identity confirmation allows the login page to
-navigate to the home route. An already-authenticated user
-visiting the login page is also redirected to the home route.
-A user arriving from successful registration sees the confirmation
-message when the corresponding navigation state is present.
-A contextual link to registration is available in the login form.
-
-General protected-route access and authentication return
-destinations remain planned.
+navigate to a validated internal protected return destination.
+Direct login and absent or invalid return destinations fall back
+to the home route. An already-authenticated user visiting login
+uses the same return policy. A user arriving from successful
+registration sees the confirmation message when the corresponding
+navigation state is present. Links between the authentication
+forms and their shared navigation controls preserve a validated
+return destination without treating registration as login.
+The target route independently checks authentication and, where
+required, the effective role (Sections 8.7 and 8.8).
 
 ### 8.4. Current Authenticated Identity
 
@@ -1806,46 +1853,73 @@ Endpoint:
 GET /api/auth/me
 ```
 
-The response is used to establish the frontend
-session representation.
+The response establishes the frontend session representation.
 
-The complete response DTO was inspected and confirmed
-through real authenticated requests.
+The earlier username-only response was verified against the
+original MVP and through the registration baseline. Since
+`backend-mvp-v0.1.4`, the response includes the effective roles
+of the current Spring Security authentication. The updated
+controller and CurrentUserResponse DTO were inspected before
+frontend implementation.
 
-The verified representation contains only:
+Authenticated regular user (HTTP 200):
 
 ```json
 {
-  "username": "reader"
+  "username": "reader",
+  "roles": ["USER"]
 }
 ```
 
-The username above is illustrative.
+Authenticated administrator (HTTP 200):
 
-The implemented feature API exposes the `CurrentUser` type,
-whose contract is:
+```json
+{
+  "username": "moderator",
+  "roles": ["USER", "ADMIN"]
+}
+```
+
+The usernames are illustrative. The backend returns a non-null
+array with public role values USER and ADMIN, in deterministic
+order (USER before ADMIN), without duplicates. Unrecognized
+authorities are not exposed; the controller does not infer
+authorities that are absent from the current authentication.
+
+The feature API defines:
 
 ```typescript
-type CurrentUser = {
+export type UserRole = 'USER' | 'ADMIN'
+
+export interface CurrentUser {
   username: string
+  roles: UserRole[]
 }
 ```
 
-The API retrieves the response as unknown JSON and requires
-an object with a non-blank string username. Unknown fields
-are not used to establish additional identity attributes.
-A malformed identity representation fails validation rather
-than being accepted as proof of authentication.
+The frontend reads the payload as unknown JSON and requires:
 
-Identity requests use `cache: 'no-store'`.
+- A non-null object that is not an array.
+- A non-blank string username.
+- An array of effective roles containing only USER or ADMIN.
+- No duplicate role values.
 
-The current contract does not expose:
+A missing or malformed role array is invalid, including an
+old username-only successful response. The validation does not
+require ordering or infer additional roles: an empty role array
+or an array containing only ADMIN is structurally valid and
+grants only the privileges represented by the supplied values.
+Unknown object fields are not used to establish identity.
 
-- User UUID.
-- Email.
-- Display name.
-- Role.
-- Authorities.
+A malformed identity result fails validation and the provider
+treats the session as indeterminate rather than extending
+privileges or assuming logout. Identity requests use
+`cache: 'no-store'`.
+
+The API does not expose user UUID, email, display name, raw
+Spring Security authority strings, passwords, or hashes.
+UserRole describes public effective roles, not the internal
+authority names or a client-managed account record.
 
 An unauthenticated request returns:
 
@@ -1861,11 +1935,11 @@ An unauthenticated request returns:
 }
 ```
 
-Authenticated identity retrieval was validated through
-the shared HTTP client and real session cookies.
-
-Administrative navigation must not depend on invented
-client-side role information.
+Real authenticated identity retrieval confirmed regular and
+administrative effective roles through the shared HTTP client
+and browser-managed session cookies. The backend remains
+authoritative for authorization; the frontend must never
+infer a role from a username or local flag.
 
 ### 8.5. Session State
 
@@ -2008,8 +2082,14 @@ Public application shell content remains accessible while
 session initialization is pending or an identity request fails.
 
 Protected navigation and authorization-aware route presentation
-remain planned under `feature/protected-navigation`. This
-branch does not establish frontend route access restrictions.
+are implemented under `feature/protected-navigation`. Route guards
+consume the same confirmed identity and operation state rather
+than creating an independent authentication provider. A pending
+revalidation preserves the authenticated representation until its
+result is known. A valid response can update effective roles;
+HTTP 401 removes the authenticated identity; an indeterminate
+result exposes recovery feedback without treating it as logout.
+See Sections 8.7 and 8.8.
 
 The backend remains responsible for authorizing every protected
 resource request.
@@ -2042,10 +2122,12 @@ The authentication controls update without requiring a page
 reload. No CSRF token cache is retained and no unconditional
 redirect is introduced.
 
-Future features must clear any session-dependent resource
-state and prevent access to protected interfaces when the
-session ends. Protected navigation and any related redirect
-behavior are reserved for the corresponding planned branch.
+The protected-route guard removes protected content when the
+session ends and redirects to login, preserving a validated
+internal destination. Public routes remain public. The provider
+does not own navigation or force a redirect from every route.
+Future resource features must clear their session-dependent
+state when the identity changes or the session ends.
 
 Ambiguous logout failures require session
 reconciliation rather than an unconditional
@@ -2061,36 +2143,167 @@ recorded during the initial manual logout validation.
 
 The automated frontend tests verify that an HTTP 403 logout
 rejection does not incorrectly clear an authenticated identity.
-Separate operational verification of logout rejection without
-CSRF, server-side session preservation after that rejection,
-and immediate cookie removal remains outside the observed
-frontend browser validation.
+The independent v0.1.3 operational validation confirmed
+rejection of operations without valid CSRF and session
+invalidation after a valid logout. The protected navigation
+validation additionally confirmed cross-tab logout detection.
+Immediate cookie removal and an exhaustive operation-specific
+CSRF lifecycle audit remain separate verification concerns.
 
 ### 8.7. Administrative Authorization
 
-The backend distinguishes regular and administrative
-accounts.
+The backend distinguishes regular and administrative accounts.
+The backend authority ROLE_ADMIN is required for administrative
+moderation endpoints under `/api/admin/**`. The public identity
+role ADMIN corresponds to that authority in the current
+authentication. Regular accounts are still created as USER;
+public registration cannot request administrative privileges.
 
-Administrative moderation requires `ROLE_ADMIN`.
+The frontend uses `src/app/router/RequireRole.tsx`. The
+administrative route nests the role guard with role ADMIN
+inside RequireAuthentication and outside the administrative
+ManagementLayout. Authorization is evaluated only against
+the confirmed effective roles in AuthContext.
 
-The current verified identity response exposes only
-the username.
+- Authenticated with ADMIN: render the protected outlet.
+- Authenticated without ADMIN: render AccessDeniedPage without
+  mounting the administrative layout or protected content.
+- Other authentication states: the parent authentication guard
+  owns loading, recovery, or login redirection; RequireRole
+  defensively renders no protected content.
+- Revalidation: retain the confirmed authorized content while
+  a refresh is pending; evaluate the new roles when a valid
+  identity is received.
 
-Consequently, the current `/api/auth/me` contract
-does not establish administrative capabilities for
-frontend navigation purposes.
+AccessDeniedPage provides accessible main content, focus,
+an appropriate document title, and a return link to public home.
+The current destination (including query and fragment) is
+preserved. This denial does not log the user out, navigate
+back to login, trigger an administrative request, or generate
+a synthetic HTTP response. If a subsequent confirmed identity
+contains ADMIN, the authorized outlet may be rendered; if it
+loses ADMIN, access-denied feedback replaces the protected content.
 
-An appropriate integration solution must be evaluated
-during `feature/protected-navigation`.
+The shared main navigation and the Studio management navigation
+offer the Moderação link only when the authenticated identity
+contains ADMIN. The moderation management section retains its
+own navigation. A regular or indeterminate identity cannot gain
+administrative capabilities from a username, browser storage
+flag, or a guessed role.
 
-A minimal backend contract extension may be considered
-if required.
+These route and navigation decisions improve presentation and
+navigation; they are not enforcement of backend authorization.
+Every actual request is independently authorized by the backend.
+A real administrative report collection request was confirmed
+to return HTTP 401 when anonymous, HTTP 403 when authenticated
+without ADMIN, and HTTP 200 when authenticated with ADMIN.
+The HTTP 403 result preserved the regular user's authenticated
+session. Functional moderation report retrieval and mutation
+interfaces remain planned (Section 20).
 
-The frontend must not infer administrative authorization
-from a username, email address, or browser storage flag.
+### 8.8. Protected Navigation and Authentication Return Destinations
 
-Backend authorization remains mandatory regardless
-of frontend navigation behavior.
+**Status:** Implemented and locally validated against
+`backend-mvp-v0.1.4`.
+
+AppRouter applies `src/app/router/RequireAuthentication.tsx`
+before the relevant protected layouts. The guard uses the
+existing useAuth hook and state, without triggering a new
+identity request on each navigation.
+
+| Route                                                       | Authentication requirement                                |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
+| `/`                                                         | Public                                                    |
+| `/works/:workId`                                            | Public                                                    |
+| `/works/:workId/read/:installmentId`                        | Public                                                    |
+| `/login`, `/register`                                       | Public authentication entry; confirmed identity redirects |
+| `/library`                                                  | Authenticated                                             |
+| `/studio`                                                   | Authenticated                                             |
+| `/studio/works/new`                                         | Authenticated                                             |
+| `/studio/works/:workId`                                     | Authenticated                                             |
+| `/studio/works/:workId/edit`                                | Authenticated                                             |
+| `/studio/works/:workId/installments/:installmentId`         | Authenticated                                             |
+| `/studio/works/:workId/installments/:installmentId/preview` | Authenticated                                             |
+| `/admin/moderation`                                         | Authenticated with ADMIN                                  |
+
+Unknown routes retain the application's not-found behavior.
+Library and Studio protection requires confirmed authentication,
+not a separately inferred USER role. Resource ownership,
+publication visibility, and permission to act on particular
+resources remain backend responsibilities.
+
+The authentication guard behaves according to the current state:
+
+| State           | Route behavior                                                                         |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Checking        | Accessible session verification feedback; protected layout and content are not mounted |
+| Unauthenticated | Replace the history entry with /login and eligible return state                        |
+| Authenticated   | Render the outlet; keep the currently confirmed content during revalidation            |
+| Error           | Session recovery feedback, explicit retry, and a public home link; no protected outlet |
+
+Public discovery and public reading routes remain available
+while identity is checking or indeterminate. Protected content
+is not mounted before the required identity is confirmed.
+Focus is transferred to relevant main content during navigation
+and recovery transitions.
+
+#### Return Destination Validation
+
+The helper at `src/features/auth/navigation/returnDestination.ts`
+validates proposed destinations and reads them from React Router
+navigation state. The allowlist consists of the eight protected
+routes listed above, including their supported dynamic parameters.
+
+The guard constructs a candidate from the current pathname,
+search, and hash. Valid destinations are passed to login as
+`location.state.returnTo`; invalid candidates are omitted.
+Login and registration validate the value again before use.
+
+The validation policy:
+
+- Accept only an unambiguous internal absolute path starting
+  with a single slash and matching a protected route.
+- Require a valid path representation; reject external or
+  protocol-relative destinations, raw backslashes, ambiguous
+  path separators, control characters, malformed escapes,
+  dot segments, and encoded path separators or ambiguous
+  encodings.
+- Use exact protected route matching rather than an unrestricted
+  path prefix; reject public, authentication, API, and unknown
+  paths as post-authentication return destinations.
+- Match the pathname separately and preserve the original
+  accepted query string and fragment, without interpreting them
+  as a separate redirect target.
+- Fall back to the home route when a destination is absent or
+  invalid.
+
+No return destination is stored in localStorage or sessionStorage,
+encoded as credentials, or treated as an authorization claim.
+Safe destinations are carried through the login and registration
+form links and relevant header authentication links in navigation
+state. Successful registration keeps its independent
+`registrationSucceeded: true` confirmation and any valid
+return destination before the user explicitly logs in.
+A destination is not unconditionally propagated to unrelated
+navigation.
+
+For example, anonymous access to:
+
+```text
+/studio/works/example-work/edit?tab=metadata#description
+```
+
+redirects to login, and confirmed authentication returns to
+that exact route. Direct login returns to home. If the preserved
+destination is administrative, the role guard makes its own
+decision after login; an authenticated regular user receives
+access-denied feedback at the original administrative URL.
+
+Navigation redirects are implemented in the router and
+authentication pages, not by the shared Fetch client. There is
+no unconditional redirect or automatic retry on HTTP 401/403
+from arbitrary feature requests. Resource features will handle
+those responses in their appropriate context.
 
 ## 9. CSRF Integration
 
@@ -2246,7 +2459,7 @@ sequenceDiagram
     API->>Backend: POST /api/users (JSON)
     Backend-->>API: HTTP 201 and account UUID
     API-->>UI: Validated registration result
-    UI-->>User: Navigate to login with success message
+    UI-->>User: Navigate to login with success and validated return state
 ```
 
 Registration does not invoke AuthProvider.login. Invalid local
@@ -2272,14 +2485,15 @@ sequenceDiagram
     API-->>Provider: Login request completed
     Provider->>API: getCurrentUser(signal)
     API->>Backend: GET /api/auth/me
-    Backend-->>API: HTTP 200 username
+    Backend-->>API: HTTP 200 username and roles
     API-->>Provider: Validated identity
     Provider-->>UI: Authenticated state
-    UI-->>User: Navigate to home
+    UI-->>User: Navigate to validated protected destination or home
 ```
 
 This diagram represents the implemented successful login
-sequence. It does not require an additional CSRF request
+sequence. The destination route independently checks
+authentication and any required role. It does not require an additional CSRF request
 between successful login and the read-only identity check.
 
 A rejected CSRF retrieval, unsuccessful mutation, or
@@ -3416,6 +3630,12 @@ The documented page size range is 1 through 50.
 Administrative report retrieval requires
 `ROLE_ADMIN`.
 
+The protected T11 route and administrative navigation are
+implemented; the report collection UI and API operation remain
+planned. Controlled real requests to the report collection
+confirmed the 401/403/200 authorization distinction in
+v0.1.4 (Section 27.3).
+
 The frontend should support pagination and
 status filtering when implementing T11.
 
@@ -3558,9 +3778,11 @@ The shared HTTP infrastructure currently implements:
 - Normalized Problem Details.
 - Shared HTTP error representations.
 
-The implemented authentication API defines `CurrentUser` and
-`LoginCredentials`. The latter represents the username and
-password required by the form-encoded login request.
+The implemented authentication API defines `UserRole`,
+`CurrentUser` and `LoginCredentials`. CurrentUser represents
+the confirmed username and effective roles; LoginCredentials
+represents the username and password required by the
+form-encoded login request.
 
 The shared CSRF helper validates the backend response as
 unknown JSON and returns native Headers rather than exposing
@@ -3622,6 +3844,7 @@ represented consistently in the frontend.
 
 Relevant domains include:
 
+- Effective identity roles (USER and ADMIN; implemented).
 - Work type.
 - Genre.
 - Reading direction.
@@ -3658,7 +3881,8 @@ Unexpected response structures should
 be handled appropriately.
 
 The implemented current identity operation validates the
-username field and the shared CSRF helper validates the
+username and effective role array (including known values
+and duplicate rejection). The shared CSRF helper validates the
 dynamic header name and token before constructing Headers.
 The registration API validates the returned identifier against
 the canonical UUID shape and narrows the result to the documented
@@ -3785,8 +4009,10 @@ logout or an unauthenticated identity response. Protected
 resource features must invalidate their own session-dependent
 data as those features are introduced.
 
+Protected route and role guards prevent mounting protected
+content when the confirmed session or required role is lost.
 The current branch does not introduce private-resource caching
-or protected navigation.
+or implement future resource-specific invalidation policies.
 
 ## 23. Security Considerations
 
@@ -3825,8 +4051,8 @@ mechanism.
 Session cookies remain managed by the browser and
 backend.
 
-The observed HttpOnly session cookie configuration
-is compatible with the selected session-based
+The observed HttpOnly and explicit SameSite=Lax session
+cookie configuration is compatible with the selected session-based
 frontend architecture.
 
 Production readiness must evaluate:
@@ -3835,8 +4061,8 @@ Production readiness must evaluate:
   traffic across deployment boundaries.
 - HTTP Strict Transport Security (HSTS) at the public HTTPS origin.
 - Secure and HttpOnly session cookie configuration.
-- Explicit SameSite policy, with Lax selected for the current
-  same-origin architecture, retaining CSRF protection.
+- Preservation of the explicit SameSite=Lax policy within the
+  selected same-origin architecture, retaining CSRF protection.
 - Appropriate session expiration behavior.
 - Production API routing.
 - Credential, session identifier, and CSRF redaction in logs
@@ -3879,7 +4105,10 @@ The backend password-encoding correction in
 and legacy credential verification without changing the
 frontend authentication request contract.
 Credentials and CSRF information are not persisted in
-browser storage.
+browser storage. Backend v0.1.3 explicitly configured SameSite=Lax,
+and v0.1.4 adds the effective identity roles without weakening
+server authorization. Route guards and the validated destination
+allowlist do not create an additional trusted security boundary.
 
 During local operational validation, the frontend and backend
 HTTP servers were bound to loopback. Production deployment
@@ -3922,8 +4151,11 @@ controls integrate with the authentication API. T05 registration
 integrates with the registration API, shared CSRF retrieval,
 and local form validation. The reader layout is unchanged.
 
-Protected navigation and the remaining resource screens will be
-integrated incrementally through their corresponding milestones.
+Protected navigation now gates the library, Studio, preview, and
+administrative moderation routes, while the resource screens
+remain placeholders pending integration in their corresponding
+milestones. The role-protected route does not imply functional
+administrative report retrieval.
 
 ## 25. Integration Verification Requirements
 
@@ -3945,9 +4177,9 @@ from remaining integration responsibilities.
 | Contract                | Current Verification Status                                                                     |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | Shared HTTP client      | Implemented and validated against the original backend baseline.                                |
-| Development proxy       | Implemented and validated across all three backend references.                                  |
-| Current identity        | Username-only response confirmed and validated at runtime.                                      |
-| Administrative identity | Authorization information remains unavailable in `/me`.                                         |
+| Development proxy       | Implemented and validated across the historical and current backend references.                 |
+| Current identity        | Username and effective role array validated at runtime against v0.1.4.                          |
+| Administrative identity | Effective USER/ADMIN roles confirmed; administrative guard and navigation implemented.          |
 | CSRF response           | Dynamic header and token validated by the shared helper.                                        |
 | CSRF lifecycle          | On-demand retrieval before login, registration, and logout implemented.                         |
 | Login response          | Empty success response and invalid credentials confirmed.                                       |
@@ -3955,11 +4187,13 @@ from remaining integration responsibilities.
 | Registration            | Implemented; request fields, CSRF, validation, and UUID confirmed.                              |
 | Registration errors     | HTTP 400 historically observed; HTTP 409 reproduced in the frontend; 400/403 page paths tested. |
 | Password contract       | ASCII and multibyte maximum length, trailing differences, and spaces validated against v0.1.2.  |
-| Session cookie          | HttpOnly, rotation, JS inaccessibility confirmed; explicit SameSite absent in v0.1.2.           |
+| Session cookie          | HttpOnly and rotation confirmed; v0.1.3 establishes and validates explicit SameSite=Lax.        |
 | Session initialization  | Authenticated, anonymous, and indeterminate outcomes tested.                                    |
 | Session revalidation    | Explicit recovery and authenticated-visible-tab checks validated.                               |
 | Cross-tab session loss  | Logout in a second tab detected on returning to the first tab.                                  |
 | Logout                  | Successful logout and subsequent HTTP 401 confirmed.                                            |
+| Protected navigation    | Eight protected destinations; session gating and safe return navigation validated.              |
+| Administrative access   | Real report collection: anonymous 401, USER 403 with session retained, ADMIN 200.               |
 | Public discovery        | Default pagination and work summary confirmed.                                                  |
 | Security error status   | HTTP 401/403 correction validated at backend v0.1.1.                                            |
 | Error responses         | Initial structured and unstructured responses validated.                                        |
@@ -3971,28 +4205,25 @@ from remaining integration responsibilities.
 The following details remain subject to verification
 during the corresponding feature implementations.
 
-| Contract                 | Verification Required                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------ |
-| Administrative access    | Appropriate identity or authorization representation.                                            |
-| Registration errors      | Live registration-specific 400/403 scenarios beyond local form validation and mocked page tests. |
-| Session cookie hardening | Explicit SameSite=Lax in an independent backend change; validate actual Set-Cookie.              |
-| Protected navigation     | Session-aware access and return destinations.                                                    |
-| CSRF lifecycle           | Explicit rejection of obsolete tokens.                                                           |
-| Logout protection        | Operational rejection without CSRF and session preservation.                                     |
-| Logout cookie behavior   | Immediate cookie removal or replacement behavior.                                                |
-| Session expiration       | Exact inactivity timeout and expiration behavior.                                                |
-| Discovery queries        | Search, filtering, ordering, and boundary behavior.                                              |
-| Work metadata            | Required fields, limits, nullable values, and enums.                                             |
-| Owned work visibility    | Availability of visibility in creator DTOs.                                                      |
-| Installment creation     | Exact success response and identifier representation.                                            |
-| Publication              | Complete eligibility and validation requirements.                                                |
-| Image uploads            | Formats, file limits, multipart transmission, errors.                                            |
-| Binary resources         | Public and protected binary response behavior.                                                   |
-| Library                  | Behavior for restricted or unavailable saved works.                                              |
-| Progress                 | Missing records and restricted work behavior.                                                    |
-| Administrative reports   | Complete paginated DTO and available detail fields.                                              |
-| Restoration              | Available information for determining eligibility.                                               |
-| Production integration   | HTTPS, cookies, routing, and deployment behavior.                                                |
+| Contract               | Verification Required                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| Registration errors    | Live registration-specific 400/403 scenarios beyond local form validation and mocked page tests. |
+| CSRF lifecycle         | Explicit rejection of obsolete tokens.                                                           |
+| Logout protection      | Additional logout-specific CSRF lifecycle verification beyond the completed backend validation.  |
+| Logout cookie behavior | Immediate cookie removal or replacement behavior.                                                |
+| Session expiration     | Exact inactivity timeout and expiration behavior.                                                |
+| Discovery queries      | Search, filtering, ordering, and boundary behavior.                                              |
+| Work metadata          | Required fields, limits, nullable values, and enums.                                             |
+| Owned work visibility  | Availability of visibility in creator DTOs.                                                      |
+| Installment creation   | Exact success response and identifier representation.                                            |
+| Publication            | Complete eligibility and validation requirements.                                                |
+| Image uploads          | Formats, file limits, multipart transmission, errors.                                            |
+| Binary resources       | Public and protected binary response behavior.                                                   |
+| Library                | Behavior for restricted or unavailable saved works.                                              |
+| Progress               | Missing records and restricted work behavior.                                                    |
+| Administrative reports | Complete paginated DTO and available detail fields.                                              |
+| Restoration            | Available information for determining eligibility.                                               |
+| Production integration | HTTPS, cookies, routing, and deployment behavior.                                                |
 
 A verification requirement does not necessarily indicate
 that the corresponding backend implementation is defective.
@@ -4003,8 +4234,9 @@ integration evidence.
 
 The historical security response and password-encoding defects
 were addressed through independent backend corrections described
-in Sections 26.1 and 26.2. Explicit SameSite hardening remains
-pending (Section 26.3).
+in Sections 26.1 and 26.2. Explicit SameSite hardening and
+effective identity roles were subsequently completed (Sections
+26.3 and 26.4).
 
 If a required field or capability is unavailable,
 the frontend implementation must not fabricate it.
@@ -4012,8 +4244,8 @@ the frontend implementation must not fabricate it.
 ## 26. Backend Contract Evolution
 
 The frontend MVP initially targeted the original backend
-reference tag and now uses the independently corrected
-`backend-mvp-v0.1.2` baseline.
+reference tag and now uses the independently extended
+`backend-mvp-v0.1.4` baseline.
 
 Backend changes should only be introduced when
 a validated integration requirement justifies them.
@@ -4032,9 +4264,10 @@ When a backend change becomes necessary:
 9. Establish the updated integration reference.
 10. Continue frontend implementation.
 
-The original `backend-mvp-v0.1.0` and prior corrected
-`backend-mvp-v0.1.1` tags remain preserved as historical
-integration references.
+The original `backend-mvp-v0.1.0` and prior references
+`backend-mvp-v0.1.1`, `backend-mvp-v0.1.2`, and
+`backend-mvp-v0.1.3` remain preserved as historical integration
+references.
 
 The frontend must not silently assume changes
 that have not been implemented in the backend.
@@ -4125,29 +4358,92 @@ The backend documentation was updated; both earlier reference
 tags remain unchanged. The frontend uses the corrected policy
 without introducing a client-side encoding constraint.
 
-### 26.3. Pending Backend Session Cookie Hardening
+### 26.3. Completed Backend Session Cookie Hardening
 
 During registration integration, the JSESSIONID Set-Cookie
 header did not specify SameSite. HttpOnly and identifier
-rotation after login were confirmed. The application continues
-to use CSRF protection; no exploitable flaw was demonstrated
-by the missing attribute alone.
+rotation after login were confirmed. No exploitable flaw was
+demonstrated by the missing attribute alone.
 
-The agreed follow-up is an independent backend branch
-(`fix/session-cookie-samesite`) to configure explicit Lax
-behavior and verify the actual Set-Cookie header, session
-handling, and CSRF regression tests. It is not part of the
-frontend registration branch and has not yet been implemented.
-A future backend reference will be recorded only after that
-change has been integrated and validated. Production HTTPS,
-HSTS, Secure cookies, and additional deployment hardening
-remain separate readiness requirements.
+The independent backend branch `fix/session-cookie-samesite`
+established the explicit policy.
 
-### 26.4. Potential Future Contract Extensions
+| Reference                 | Result                                     |
+| ------------------------- | ------------------------------------------ |
+| Integration date          | December 26, 2026                          |
+| Backend pull request      | PR #43                                     |
+| Merge commit              | `0f14fdf`                                  |
+| Full commit               | `0f14fdfb5982feb7699fe1228b4c701c9e34163a` |
+| Updated reference tag     | `backend-mvp-v0.1.3`                       |
+| Automated tests           | 524 passed                                 |
+| Failures, errors, skipped | 0                                          |
+| CI                        | Pre- and post-merge passed                 |
+| Operational validation    | Executable JAR, real HTTP, Chrome DevTools |
+
+The backend uses the native Spring Boot property:
+
+```properties
+server.servlet.session.cookie.same-site=lax
+```
+
+The test configuration was relocated to
+`src/test/resources/config/application.properties`. Two new
+real HTTP server integration tests were added. No new dependency,
+migration, HTTP contract change, or frontend code change was
+required.
+
+Operational validation confirmed registration, login, authenticated
+reload, session rotation, cookie attributes, rejection of
+operations without CSRF, and session termination after logout.
+HttpOnly, authentication, authorization and CSRF were preserved.
+The backend documentation and integration reference were updated.
+Production HTTPS, HSTS, Secure cookies and related deployment
+hardening remain separate readiness responsibilities.
+
+### 26.4. Completed Effective Current User Roles Extension
+
+The previous username-only identity contract could not express
+the effective administrative authorities needed by protected
+navigation. The frontend branch was paused during contract
+verification and the backend extension was implemented
+independently under `feature/current-user-roles`.
+
+| Reference                 | Result                                         |
+| ------------------------- | ---------------------------------------------- |
+| Integration date          | December 27, 2026                              |
+| Backend pull request      | PR #44                                         |
+| Merge commit              | `fd21ac0`                                      |
+| Updated reference tag     | `backend-mvp-v0.1.4`                           |
+| Automated tests           | 530 passed                                     |
+| Failures, errors, skipped | 0                                              |
+| CI                        | Pre- and post-merge passed                     |
+| Operational validation    | Executable JAR and real authenticated requests |
+
+GET /api/auth/me now returns username and roles, derived from
+the effective authorities of the current authentication.
+The public USER and ADMIN roles are returned in deterministic
+order without duplicates or unknown authorities. No authority
+is inferred by the controller. Regular authentication normally
+has USER, and administrative authentication normally has USER
+and ADMIN. Anonymous identity still returns HTTP 401.
+
+The operational validation confirmed HTTP 403 for a regular
+user on the administrative report collection, HTTP 200 for an
+administrator, independent sessions, preservation of the regular
+user's session after denial, valid logout, and preservation of
+CSRF, HttpOnly, SameSite=Lax and session rotation.
+
+The backend remains authoritative for access decisions. The
+frontend integrates the new identity representation without
+adding a separate authorization endpoint, generating roles, or
+changing the public registration request. The earlier identity
+contract is historical; the updated frontend requires the
+role array in successful current identity responses.
+
+### 26.5. Potential Future Contract Extensions
 
 Additional contract evaluation may be required for:
 
-- Administrative authorization representation.
 - Efficient library presentation.
 - Creator-facing work visibility.
 - Moderation detail requirements.
@@ -4161,7 +4457,8 @@ contract evolution process.
 ## 27. Integration Testing Strategy
 
 Integration validation covers the shared HTTP infrastructure
-and the implemented authentication and registration features. It will progressively
+and the implemented authentication, registration, and protected
+navigation features. It will progressively
 cover additional feature-specific API behavior.
 
 ### 27.1. HTTP Client Tests
@@ -4337,9 +4634,63 @@ session recovery handler. Disabled recovery is exercised through
 the UI; no artificial test was added solely to execute the guard.
 Existing defensive gaps remain documented in TESTING.md.
 
-The local suite is not automated browser end-to-end coverage
-and does not establish protected navigation or production
-deployment readiness.
+The registration measurements above are historical. Registration
+was subsequently integrated through frontend PR #11 (merge
+commit `04a9398`), with successful pre- and post-merge CI.
+
+Protected navigation adds and updates tests at the identity API,
+route guards, return-destination validation, router integration,
+and layout boundaries. The other session lifecycle tests were
+updated to use the role-bearing identity representation.
+
+| Test file                                 | Passing tests | Change from registration baseline |
+| ----------------------------------------- | ------------: | --------------------------------: |
+| `authApi.test.ts`                         |            34 |                               +14 |
+| `RequireAuthentication.test.tsx`          |            13 |                               +13 |
+| `AppRouter.test.tsx`                      |            51 |                               +21 |
+| `returnDestination.test.ts`               |            77 |                               +77 |
+| `AuthenticationReturnNavigation.test.tsx` |            19 |                               +19 |
+| `RequireRole.test.tsx`                    |            13 |                               +13 |
+| `MainLayout.test.tsx`                     |             9 |                                +4 |
+| `ManagementLayout.test.tsx`               |             9 |                                +4 |
+
+The net increase is 165 tests and four test files. Tests verify
+effective role validation, no role inference, all protected
+routes, public access during session uncertainty, loading and
+recovery, disappearance of protected content after session loss,
+focus on state changes, access denial and role changes, safe
+return allowlisting and rejection of ambiguous or external
+destinations, preservation of query and fragment, registration
+and login navigation, and conditional administrative links.
+
+Consolidated validation at implementation commit `4bf1b2a`:
+
+- Prettier, ESLint, TypeScript, and Vite production build passed.
+- 546 tests passed across 31 test files.
+- The coverage run also passed all 546 tests.
+
+| Metric     | Registration baseline | Protected navigation |
+| ---------- | --------------------: | -------------------: |
+| Statements |                98.47% |               98.67% |
+| Branches   |                97.39% |               97.94% |
+| Functions  |                  100% |                 100% |
+| Lines      |                98.44% |               98.65% |
+
+AppRouter, RequireAuthentication, RequireRole, AccessDeniedPage,
+returnDestination, authApi, and MainLayout have 100% coverage
+across all four metrics. Coverage of defensive guards remains
+subject to appropriate behavioral tests, not artificial execution
+solely to improve percentages.
+
+The production Vite 8.4.0 build transformed 132 modules. The
+output sizes were 0.39 kB HTML (0.26 kB gzip), 10.04 kB CSS
+(2.12 kB gzip), and 285.60 kB JavaScript (89.32 kB gzip).
+These measurements describe local build artifacts, not
+production network performance.
+
+The local suite and manual browser integration are not
+automated browser end-to-end coverage and do not establish
+production deployment readiness.
 
 ### 27.3. Real Backend Integration
 
@@ -4564,10 +4915,10 @@ required during this real integration validation.
 
 #### Session Authentication Validation Boundaries
 
-The browser scenarios establish actual authentication
-integration and recovery with the corrected backend baseline.
-
-They do not establish:
+These historical browser scenarios establish actual authentication
+integration and recovery with the v0.1.1 backend baseline.
+The following were outside that validation; subsequent completed
+features are recorded in the later subsections:
 
 - Complete automated end-to-end browser coverage.
 - A measured session inactivity timeout or instantaneous
@@ -4670,7 +5021,101 @@ They do not establish:
 - Server-side rollback following transport failure or client abort.
 - A complete session expiration, authorization, or XSS audit.
 - Production HTTPS, Secure-cookie, logging, and deployment readiness.
-- Implementation of the planned explicit SameSite change.
+- Implementation of the explicit SameSite change within the registration
+  branch. It was subsequently completed independently in backend v0.1.3.
+
+#### Protected Navigation and Role-Based Integration (December 28–29, 2026)
+
+The real integration reference was:
+
+```text
+backend-mvp-v0.1.4
+fd21ac09269271a8c7d859e2c9ba340e94405d3f
+```
+
+The frontend implementation reference was `4bf1b2a` on
+`feature/protected-navigation`. Both references were verified.
+The backend executable JAR was built with
+`./mvnw clean package -DskipTests`; the already approved 530
+backend tests were not rerun during this frontend validation.
+Docker Compose PostgreSQL, the isolated `metopa_test` database,
+temporary storage, backend loopback on port 8080, and the
+frontend Vite proxy on `http://127.0.0.1:5173` were used.
+Database credentials stayed within the launch subshell.
+
+Synthetic regular and administrative accounts were used. The
+administrative test account was created through public
+registration and explicitly assigned ADMIN only in the local
+test database. No frontend registration privilege parameter
+or administrative account creation API was introduced.
+
+| Scenario                                           | Confirmed result                                                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Frontend and proxy readiness                       | Frontend 200; anonymous /api/auth/me 401; CSRF 200                                                                          |
+| Public navigation                                  | Home, public work details and public reader available independently of authentication                                       |
+| Anonymous protected access                         | All eight protected routes redirect to login without a redirect loop                                                        |
+| Internal navigation to a protected route           | Smooth transition to login; no additional identity request observed                                                         |
+| Login with a protected destination                 | Original internal path, query and fragment restored after confirmed identity                                                |
+| Direct login                                       | Home route used when no return destination exists                                                                           |
+| Registration in a protected return flow            | Creation 201; confirmation at login; no automatic authentication; destination retained after login                          |
+| USER identity                                      | Valid username and USER role; administrative navigation absent                                                              |
+| USER access to administrative URL                  | Access-denied feedback at the requested URL; authenticated session preserved                                                |
+| ADMIN identity and navigation                      | USER and ADMIN effective roles; authorized moderation route and permitted navigation links                                  |
+| ADMIN after reload                                 | Confirmed identity restores the role-dependent presentation                                                                 |
+| Cross-tab logout                                   | Returning to a tab with an invalidated session revalidates identity (401), removes protected content and redirects to login |
+| Reauthentication after administrative session loss | Valid administrative destination restored after login                                                                       |
+| Real administrative API request, anonymous         | HTTP 401                                                                                                                    |
+| Real administrative API request, USER              | HTTP 403; subsequent current identity returns 200                                                                           |
+| Real administrative API request, ADMIN             | HTTP 200                                                                                                                    |
+
+The protected destination checks included
+`/library?page=2#favorites` and
+`/studio/works/example-work/edit?tab=metadata#description`.
+Registration-to-login navigation preserved the destination
+through form and authentication navigation links. Direct
+administrative access and post-login administrative access
+were checked for both effective role contexts.
+
+During direct page bootstrap in the development environment,
+a brief session verification transition and two identity requests
+were observed. This is consistent with development lifecycle
+behavior but the precise cause of the duplicate observation
+was not separately isolated. The in-app navigation check was
+smooth and did not issue a new identity request. No redirect
+loop or recurring identity requests were observed. This does
+not establish production performance or a measured inactivity
+timeout.
+
+The real backend authorization checks used controlled same-origin
+requests to:
+
+```http
+GET /api/admin/moderation/reports?page=0&size=10
+```
+
+The expected distinction was confirmed independently of client
+route guards. No functional administrative report fetching UI
+was implemented. Test credentials, session identifiers, CSRF
+tokens and private network captures are not recorded here.
+
+#### Protected Navigation Validation Boundaries
+
+This validation establishes current identity roles, local route
+presentation, safe return navigation, and the distinction between
+authentication and administrative authorization in the tested
+backend reference. It does not establish:
+
+- Resource-specific authorization or ownership coverage for
+  every future feature and endpoint.
+- A live administrative role-editing interface or immediate
+  refresh of authorities after a database role change.
+- A global automatic HTTP error interceptor or session polling.
+- A complete production security audit, network configuration,
+  TLS deployment, or session expiration measurement.
+- Functional library, Studio, reader, or moderation resource
+  integration beyond the corresponding existing route shells.
+- Automated browser E2E infrastructure or completed frontend
+  pull request and post-merge validation.
 
 ### 27.4. End-to-End Integration
 
@@ -4701,16 +5146,16 @@ in [Testing Strategy](./TESTING.md).
 
 API integration is introduced incrementally.
 
-| Milestone               | Integration Responsibility                                     |
-| ----------------------- | -------------------------------------------------------------- |
-| HTTP and Authentication | Shared HTTP client, CSRF, session, login, registration, logout |
-| Public Discovery        | Public work collection, search, filtering, pagination, details |
-| Reading Experience      | Published installments and page content                        |
-| Library and Progress    | Personal library and reading resumption                        |
-| Creator Work Management | Owned works, metadata, covers, deletion                        |
-| Creator Publication     | Installments, pages, preview, publication                      |
-| Moderation              | Reporting, administrative review, resolution, restoration      |
-| MVP Stabilization       | Cross-feature validation and regression testing                |
+| Milestone               | Integration Responsibility                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| HTTP and Authentication | Shared HTTP client, CSRF, session, login, registration, logout, protected navigation |
+| Public Discovery        | Public work collection, search, filtering, pagination, details                       |
+| Reading Experience      | Published installments and page content                                              |
+| Library and Progress    | Personal library and reading resumption                                              |
+| Creator Work Management | Owned works, metadata, covers, deletion                                              |
+| Creator Publication     | Installments, pages, preview, publication                                            |
+| Moderation              | Reporting, administrative review, resolution, restoration                            |
+| MVP Stabilization       | Cross-feature validation and regression testing                                      |
 
 ### 28.1. Current Integration Status
 
@@ -4755,7 +5200,7 @@ The password-encoding correction was completed independently
 through backend PR #42 before the frontend registration API
 was implemented.
 
-The following responsibilities have been implemented and locally
+The following responsibilities were implemented and locally
 validated within `feature/user-registration` against
 `backend-mvp-v0.1.2`:
 
@@ -4770,25 +5215,50 @@ validated within `feature/user-registration` against
   password boundaries, and backend outage recovery.
 - Consolidated quality checks, 381 tests, coverage, and build.
 
-Registration implementation has passed local validation and is
-undergoing documentation closure. Its PR, protected integration,
-and post-merge validation are not yet recorded as complete.
-The M03 — HTTP and Authentication milestone remains in progress.
+Registration was integrated through frontend PR #11
+(merge commit `04a9398`), with successful pre- and post-merge CI.
+
+Backend PR #43 established explicit SameSite=Lax in v0.1.3.
+Contract verification for protected navigation then identified
+the need for effective roles in the current identity response.
+Backend PR #44 independently implemented that extension in
+v0.1.4 before frontend implementation resumed.
+
+The following responsibilities have been implemented and
+locally validated within `feature/protected-navigation`:
+
+- Effective current identity role validation and propagation
+  through the existing authentication context.
+- Authentication guard for protected routes and session
+  recovery without mounting protected layouts.
+- Validated internal return destinations through login and
+  registration, including query strings and fragments.
+- Administrative role guard, access-denied feedback, and
+  role-aware navigation links.
+- Actual browser session and backend authorization validation,
+  including HTTP 401, 403, and 200.
+- Consolidated quality checks, 546 passing tests in 31 files,
+  coverage, and production build.
+
+The branch is at documentation closure. Its frontend pull
+request, protected merge, and post-merge CI are not yet
+recorded as completed. M03 remains in progress.
 
 ### 28.2. Remaining M03 Integration Responsibilities
 
-The remaining planned frontend development branches after
-integration of the registration branch are:
+The protected navigation branch still requires documentation
+validation, its protected pull request, and post-merge checks.
 
-| Branch                         | Responsibility                     |
-| ------------------------------ | ---------------------------------- |
-| `feature/protected-navigation` | Session-aware and protected routes |
-| `ci/e2e-foundation`            | Initial end-to-end infrastructure  |
+The remaining planned frontend development branch after its
+integration is:
 
-The backend security-response and password-encoding corrections
-are no longer pending prerequisites. Explicit SameSite hardening
-is tracked separately in the backend and must not be described
-as completed (see Section 26.3).
+| Branch              | Responsibility                    |
+| ------------------- | --------------------------------- |
+| `ci/e2e-foundation` | Initial end-to-end infrastructure |
+
+Backend security-response, password-encoding, explicit
+SameSite, and effective identity role work is complete in the
+published backend references (Section 26).
 
 The detailed implementation order, branch integration
 status, and milestone completion criteria are maintained
@@ -4826,7 +5296,10 @@ provide explicit per-mutation CSRF retrieval. The authentication
 provider manages session lifecycle rather than introducing a
 global HTTP interceptor. The registration API also uses the
 shared CSRF helper; the registration page manages its submission
-state independently of session operations.
+state independently of session operations. Route protection,
+access-denied feedback, and safe return destination validation
+remain in the router and authentication feature. They do not
+alter transport behavior or replace backend authorization.
 
 Additional abstractions should only be introduced
 when actual frontend requirements justify them.
@@ -4836,94 +5309,100 @@ maintenance responsibility.
 
 ## 30. Integration Decisions Summary
 
-| Decision                 | Selected Approach                                          |
-| ------------------------ | ---------------------------------------------------------- |
-| API boundary             | Existing Metopa REST API                                   |
-| Backend baseline         | `backend-mvp-v0.1.2`                                       |
-| Prior corrected baseline | `backend-mvp-v0.1.1`                                       |
-| Historical baseline      | `backend-mvp-v0.1.0`                                       |
-| HTTP client              | Native Fetch API                                           |
-| API ownership            | Shared transport and feature-specific operations           |
-| API paths                | Relative paths within `/api/`                              |
-| Local integration        | Vite development proxy                                     |
-| Production preference    | Same-origin HTTPS integration                              |
-| Credentials              | `same-origin`                                              |
-| Redirect policy          | `error`                                                    |
-| Native responses         | `httpRequest()`                                            |
-| JSON responses           | `httpJson<T>()`                                            |
-| Empty responses          | `httpVoid()`                                               |
-| JSON requests            | Explicit `json` request option                             |
-| Native request bodies    | `RequestInit.body`                                         |
-| HTTP errors              | `HttpError`                                                |
-| Transport errors         | `HttpTransportError`                                       |
-| Response errors          | `HttpResponseError`                                        |
-| Cancellation             | Native AbortSignal and original cancellation reason        |
-| Authentication           | Backend HTTP session                                       |
-| CSRF                     | Fresh backend token and dynamic header before mutations    |
-| Session state            | Application AuthProvider and auth context                  |
-| Registration             | Feature API, pure form validation, local submission state  |
-| Registration success     | Navigate to login; no automatic authentication             |
-| Password policy          | 12–128 UTF-16 units; preserve supplied password exactly    |
-| Session cookie policy    | Explicit SameSite=Lax planned in backend; Secure for HTTPS |
-| Identity confirmation    | GET /api/auth/me with runtime username validation          |
-| Session revalidation     | Explicit recovery and authenticated tab visibility         |
-| Authentication storage   | In-memory state; browser-managed session cookie            |
-| Protected navigation     | Planned independently; backend authorization enforced      |
-| Data authority           | Backend                                                    |
-| Discovery                | Backend search, filtering, and pagination                  |
-| Image rendering          | Direct content URLs                                        |
-| Uploads                  | Native FormData                                            |
-| Multiple page uploads    | Sequential requests initially                              |
-| Page reordering          | Complete ordered page identifier collection                |
-| Reading progress         | Coordinated authenticated updates                          |
-| Creator preview          | Owner-restricted content without progress persistence      |
-| Moderation               | Report-centered administrative workflow                    |
-| Mutation retries         | Explicit contextual recovery                               |
-| Contract changes         | Independent reviewed backend pull requests                 |
+| Decision                 | Selected Approach                                                     |
+| ------------------------ | --------------------------------------------------------------------- |
+| API boundary             | Existing Metopa REST API                                              |
+| Backend baseline         | `backend-mvp-v0.1.4`                                                  |
+| Prior backend references | `backend-mvp-v0.1.1`, `backend-mvp-v0.1.2`, `backend-mvp-v0.1.3`      |
+| Historical baseline      | `backend-mvp-v0.1.0`                                                  |
+| HTTP client              | Native Fetch API                                                      |
+| API ownership            | Shared transport and feature-specific operations                      |
+| API paths                | Relative paths within `/api/`                                         |
+| Local integration        | Vite development proxy                                                |
+| Production preference    | Same-origin HTTPS integration                                         |
+| Credentials              | `same-origin`                                                         |
+| Redirect policy          | `error`                                                               |
+| Native responses         | `httpRequest()`                                                       |
+| JSON responses           | `httpJson<T>()`                                                       |
+| Empty responses          | `httpVoid()`                                                          |
+| JSON requests            | Explicit `json` request option                                        |
+| Native request bodies    | `RequestInit.body`                                                    |
+| HTTP errors              | `HttpError`                                                           |
+| Transport errors         | `HttpTransportError`                                                  |
+| Response errors          | `HttpResponseError`                                                   |
+| Cancellation             | Native AbortSignal and original cancellation reason                   |
+| Authentication           | Backend HTTP session                                                  |
+| CSRF                     | Fresh backend token and dynamic header before mutations               |
+| Session state            | Application AuthProvider and auth context                             |
+| Registration             | Feature API, pure form validation, local submission state             |
+| Registration success     | Navigate to login; no automatic authentication                        |
+| Password policy          | 12–128 UTF-16 units; preserve supplied password exactly               |
+| Session cookie policy    | Explicit SameSite=Lax implemented; Secure for production HTTPS        |
+| Identity confirmation    | GET /api/auth/me with runtime username and role validation            |
+| Session revalidation     | Explicit recovery and authenticated tab visibility                    |
+| Authentication storage   | In-memory state; browser-managed session cookie                       |
+| Protected navigation     | RequireAuthentication and RequireRole; backend authorization enforced |
+| Return navigation        | Allowlisted internal protected route in router navigation state       |
+| Administrative access    | Confirmed ADMIN role; access-denied feedback without logout           |
+| Data authority           | Backend                                                               |
+| Discovery                | Backend search, filtering, and pagination                             |
+| Image rendering          | Direct content URLs                                                   |
+| Uploads                  | Native FormData                                                       |
+| Multiple page uploads    | Sequential requests initially                                         |
+| Page reordering          | Complete ordered page identifier collection                           |
+| Reading progress         | Coordinated authenticated updates                                     |
+| Creator preview          | Owner-restricted content without progress persistence                 |
+| Moderation               | Report-centered administrative workflow                               |
+| Mutation retries         | Explicit contextual recovery                                          |
+| Contract changes         | Independent reviewed backend pull requests                            |
 
 ## 31. Document Status
 
 This document combines the backend MVP API inventory,
-implemented shared HTTP infrastructure, session authentication
-and account registration, verified integration contracts,
-and planned feature integration.
+implemented shared HTTP infrastructure, session authentication,
+account registration, protected navigation, verified integration
+contracts, and planned resource-specific feature integration.
 
-The current backend reference is `backend-mvp-v0.1.2`, following
-the independent password-encoding correction. The earlier
-`backend-mvp-v0.1.0` and `backend-mvp-v0.1.1` tags remain
-preserved as the historical original and security-response
-correction baselines, respectively.
+The current backend reference is `backend-mvp-v0.1.4` (merge
+commit `fd21ac0`, backend PR #44, 530 passing tests). All four
+earlier tags remain preserved: the original MVP, security
+response correction, password-encoding correction and explicit
+session cookie policy.
 
 Shared HTTP infrastructure and the Vite development proxy were
 integrated through frontend PR #9. Session authentication was
 integrated through frontend PR #10 (merge commit `492103f`)
 after successful local and real backend validation with 267
-automated tests.
+automated tests. Registration was integrated through frontend
+PR #11 (merge commit `04a9398`), with 381 tests in 27 files.
+Pre- and post-merge CI for registration succeeded.
 
-The registration branch implements its feature API, pure
-validation, accessible form, local submission state and
-cancellation, functional route, contextual feedback and
-registration-to-login navigation. Real backend validation
-confirmed account creation, separate authentication, uniqueness,
-ASCII and multibyte maximum-length passwords, exact space
-preservation, and recovery after backend unavailability.
+The protected navigation branch implements effective role
+validation, authentication and administrative route guards,
+safe authentication return navigation, access-denied feedback,
+and conditional administrative navigation. Real backend
+validation confirmed role-dependent presentation and session
+reconciliation, as well as the actual administrative API
+distinction between HTTP 401, 403, and 200.
 
 Consolidated local validation at implementation commit
-`f9941f8` passed 381 tests in 27 test files, Prettier, ESLint,
-TypeScript, and the production build. Global coverage is 98.47%
-statements, 97.39% branches, 100% functions, and 98.44% lines.
-Registration is at documentation closure before its PR and
-protected integration; merge status is not yet recorded.
+`4bf1b2a` passed 546 tests in 31 test files, Prettier, ESLint,
+TypeScript, and the production build. Global coverage is
+98.67% statements, 97.94% branches, 100% functions, and
+98.65% lines. The branch is undergoing documentation closure;
+its frontend pull request and protected merge are not yet
+recorded as complete.
 
-Explicit SameSite=Lax is a pending independent backend
-hardening task. HTTPS, HSTS, Secure cookies, safe logging,
-and broader security and deployment verifications remain
-production readiness responsibilities.
+Explicit SameSite=Lax is implemented by the backend since
+v0.1.3. HTTPS, HSTS, Secure cookies, safe logging, and wider
+security and deployment verification remain production
+readiness responsibilities.
 
-Protected navigation, additional resource-specific API
-operations, and automated browser E2E infrastructure remain
-planned. The M03 — HTTP and Authentication milestone remains
-in progress.
+Initial automated browser E2E infrastructure remains planned
+as part of M03 — HTTP and Authentication, which remains in
+progress. Resource-specific API operations and functional
+library, Studio, and moderation screens remain planned under
+their corresponding milestones.
 
 Contract details identified for further verification must be
 resolved during their corresponding implementation milestones.

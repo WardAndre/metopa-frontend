@@ -69,6 +69,15 @@ describe('App', () => {
 
     const user = userEvent.setup()
 
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ username: 'reader', roles: ['USER'] }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+    )
+
     await renderApp()
 
     const themeSelector = screen.getByRole('combobox', { name: 'Tema' })
@@ -108,7 +117,7 @@ describe('App', () => {
 
     fetchMock
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ username: 'reader' }), {
+        new Response(JSON.stringify({ username: 'reader', roles: ['USER'] }), {
           status: 200,
           headers: {
             'Content-Type': 'application/json',

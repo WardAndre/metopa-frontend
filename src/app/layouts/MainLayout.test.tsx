@@ -51,6 +51,8 @@ describe('MainLayout', () => {
       'href',
       '/register',
     )
+
+    expect(within(navigation).queryByRole('link', { name: 'Moderação' })).not.toBeInTheDocument()
   })
 
   it('renders the matched child route inside the main content', () => {
@@ -90,6 +92,7 @@ describe('MainLayout', () => {
       status: 'authenticated',
       user: {
         username: 'reader',
+        roles: ['USER'],
       },
     })
 
@@ -102,5 +105,62 @@ describe('MainLayout', () => {
 
     expect(within(navigation).queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
     expect(within(navigation).queryByRole('link', { name: 'Cadastrar' })).not.toBeInTheDocument()
+
+    expect(within(navigation).queryByRole('link', { name: 'Moderação' })).not.toBeInTheDocument()
   })
+
+  it('displays administrative navigation for an authenticated administrator', () => {
+    renderLayout('/', {
+      status: 'authenticated',
+      user: {
+        username: 'moderator',
+        roles: ['USER', 'ADMIN'],
+      },
+    })
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+
+    expect(within(navigation).getByRole('link', { name: 'Moderação' })).toHaveAttribute(
+      'href',
+      '/admin/moderation',
+    )
+  })
+
+  const unavailableStates: {
+    description: string
+    state: AuthState
+  }[] = [
+    {
+      description: 'session verification',
+      state: { status: 'checking' },
+    },
+    {
+      description: 'an indeterminate session',
+      state: {
+        status: 'error',
+        error: new Error('Session verification failed'),
+      },
+    },
+    {
+      description: 'an authenticated session without effective roles',
+      state: {
+        status: 'authenticated',
+        user: {
+          username: 'reader',
+          roles: [],
+        },
+      },
+    },
+  ]
+
+  it.each(unavailableStates)(
+    'does not display administrative navigation during $description',
+    ({ state }) => {
+      renderLayout('/', state)
+
+      expect(screen.queryByRole('link', { name: 'Moderação' })).not.toBeInTheDocument()
+    },
+  )
 })

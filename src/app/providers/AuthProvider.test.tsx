@@ -55,8 +55,9 @@ describe('AuthProvider', () => {
   })
 
   it('establishes the authenticated state when the current user is retrieved', async () => {
-    const user = {
+    const user: CurrentUser = {
       username: 'reader',
+      roles: ['USER'],
     }
 
     getCurrentUserMock.mockResolvedValue(user)
@@ -172,6 +173,7 @@ describe('AuthProvider', () => {
       await act(async () => {
         current.resolve({
           username: 'current-reader',
+          roles: ['USER'],
         })
       })
 
@@ -179,6 +181,7 @@ describe('AuthProvider', () => {
         status: 'authenticated',
         user: {
           username: 'current-reader',
+          roles: ['USER'],
         },
       })
 
@@ -186,6 +189,7 @@ describe('AuthProvider', () => {
         if (outcome === 'success') {
           previous.resolve({
             username: 'obsolete-reader',
+            roles: ['USER', 'ADMIN'],
           })
         } else {
           previous.reject(new HttpError(401))
@@ -196,6 +200,7 @@ describe('AuthProvider', () => {
         status: 'authenticated',
         user: {
           username: 'current-reader',
+          roles: ['USER'],
         },
       })
     },

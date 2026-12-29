@@ -50,12 +50,14 @@ describe('Authentication API', () => {
       fetchMock.mockResolvedValue(
         createJsonResponse({
           username: 'reader',
+          roles: ['USER'],
           additionalField: 'ignored',
         }),
       )
 
       await expect(getCurrentUser(controller.signal)).resolves.toEqual({
         username: 'reader',
+        roles: ['USER'],
       })
 
       expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -73,6 +75,35 @@ describe('Authentication API', () => {
 
     it.each([
       {
+        description: 'regular and administrative roles',
+        roles: ['USER', 'ADMIN'],
+      },
+      {
+        description: 'administrative role without inferring other roles',
+        roles: ['ADMIN'],
+      },
+      {
+        description: 'no roles without inferring privileges',
+        roles: [],
+      },
+    ])('preserves $description', async ({ roles }) => {
+      fetchMock.mockResolvedValue(
+        createJsonResponse({
+          username: 'reader',
+          roles,
+        }),
+      )
+
+      await expect(getCurrentUser()).resolves.toEqual({
+        username: 'reader',
+        roles,
+      })
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      {
         description: 'null payload',
         payload: null,
       },
@@ -86,18 +117,98 @@ describe('Authentication API', () => {
       },
       {
         description: 'missing username',
-        payload: {},
+        payload: {
+          roles: ['USER'],
+        },
       },
       {
         description: 'non-string username',
         payload: {
           username: 123,
+          roles: ['USER'],
         },
       },
       {
         description: 'blank username',
         payload: {
           username: '   ',
+          roles: ['USER'],
+        },
+      },
+      {
+        description: 'missing roles',
+        payload: {
+          username: 'reader',
+        },
+      },
+      {
+        description: 'null roles',
+        payload: {
+          username: 'reader',
+          roles: null,
+        },
+      },
+      {
+        description: 'string roles',
+        payload: {
+          username: 'reader',
+          roles: 'ADMIN',
+        },
+      },
+      {
+        description: 'object roles',
+        payload: {
+          username: 'reader',
+          roles: { role: 'ADMIN' },
+        },
+      },
+      {
+        description: 'unknown role',
+        payload: {
+          username: 'reader',
+          roles: ['UNKNOWN'],
+        },
+      },
+      {
+        description: 'internal authority representation',
+        payload: {
+          username: 'reader',
+          roles: ['ROLE_ADMIN'],
+        },
+      },
+      {
+        description: 'non-string role',
+        payload: {
+          username: 'reader',
+          roles: [123],
+        },
+      },
+      {
+        description: 'null role',
+        payload: {
+          username: 'reader',
+          roles: [null],
+        },
+      },
+      {
+        description: 'duplicate regular roles',
+        payload: {
+          username: 'reader',
+          roles: ['USER', 'USER'],
+        },
+      },
+      {
+        description: 'duplicate administrative roles',
+        payload: {
+          username: 'reader',
+          roles: ['ADMIN', 'ADMIN'],
+        },
+      },
+      {
+        description: 'valid administrative role combined with an unknown role',
+        payload: {
+          username: 'reader',
+          roles: ['ADMIN', 'UNKNOWN'],
         },
       },
     ])('rejects malformed user responses: $description', async ({ payload }) => {

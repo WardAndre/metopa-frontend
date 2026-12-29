@@ -3,6 +3,7 @@ import AuthControls from '../../features/auth/components/AuthControls'
 import ThemeSelector from '../../shared/theme/ThemeSelector'
 import SkipLink from './SkipLink'
 import styles from './ManagementLayout.module.css'
+import { useAuth } from '../../features/auth/authContext'
 
 type ManagementSection = 'studio' | 'moderation'
 
@@ -12,6 +13,10 @@ type ManagementLayoutProps = {
 
 export default function ManagementLayout({ section }: ManagementLayoutProps) {
   const studioMatch = useMatch('/studio/*')
+
+  const { state } = useAuth()
+
+  const canAccessModeration = state.status === 'authenticated' && state.user.roles.includes('ADMIN')
 
   return (
     <div className={styles.layout}>
@@ -31,11 +36,13 @@ export default function ManagementLayout({ section }: ManagementLayoutProps) {
         <nav aria-label="Navegação de gerenciamento" className={styles.navigation}>
           <p className={styles.navigationTitle}>Gerenciamento</p>
 
-          {section === 'studio' ? (
+          {section === 'studio' && (
             <NavLink to="/studio" end className={studioMatch ? styles.sectionActive : undefined}>
               Studio
             </NavLink>
-          ) : (
+          )}
+
+          {canAccessModeration && (
             <NavLink to="/admin/moderation" end>
               Moderação
             </NavLink>

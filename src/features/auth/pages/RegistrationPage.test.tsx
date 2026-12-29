@@ -158,7 +158,10 @@ describe('RegistrationPage', () => {
     renderPage({
       state: {
         status: 'authenticated',
-        user: { username: 'reader' },
+        user: {
+          username: 'reader',
+          roles: ['USER'],
+        },
       },
     })
 

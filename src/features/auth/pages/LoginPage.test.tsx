@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthProvider from '../../../app/providers/AuthProvider'
 import { HttpError, HttpTransportError } from '../../../shared/api/httpError'
-import { getCurrentUser, login } from '../api/authApi'
+import { getCurrentUser, login, type CurrentUser } from '../api/authApi'
 import LoginPage from './LoginPage'
 
 vi.mock('../api/authApi', () => ({
@@ -43,8 +43,9 @@ describe('LoginPage', () => {
   const getCurrentUserMock = vi.mocked(getCurrentUser)
   const loginMock = vi.mocked(login)
 
-  const authenticatedUser = {
+  const authenticatedUser: CurrentUser = {
     username: 'reader',
+    roles: ['USER'],
   }
 
   const credentials = {

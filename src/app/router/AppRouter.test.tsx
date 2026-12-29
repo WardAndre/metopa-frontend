@@ -7,25 +7,54 @@ import AppRouter from './AppRouter'
 import type { ReactNode } from 'react'
 import AuthContextFixture from '../../test/AuthContextFixture'
 import { registerUser } from '../../features/auth/api/registrationApi'
+import type { AuthState } from '../../features/auth/authContext'
 
 vi.mock('../../features/auth/api/registrationApi', () => ({
   registerUser: vi.fn(),
 }))
 
-function RouterProviders({ children }: { children: ReactNode }) {
+const unauthenticatedState: AuthState = {
+  status: 'unauthenticated',
+}
+
+const authenticatedState: AuthState = {
+  status: 'authenticated',
+  user: {
+    username: 'reader',
+    roles: ['USER'],
+  },
+}
+
+const administrativeState: AuthState = {
+  status: 'authenticated',
+  user: {
+    username: 'moderator',
+    roles: ['USER', 'ADMIN'],
+  },
+}
+
+function RouterProviders({
+  children,
+  state = unauthenticatedState,
+}: {
+  children: ReactNode
+  state?: AuthState
+}) {
   return (
     <ThemeProvider>
-      <AuthContextFixture>{children}</AuthContextFixture>
+      <AuthContextFixture state={state}>{children}</AuthContextFixture>
     </ThemeProvider>
   )
 }
 
-function renderRouter(initialPath: string) {
+function renderRouter(initialPath: string, state: AuthState = unauthenticatedState) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AppRouter />
     </MemoryRouter>,
-    { wrapper: RouterProviders },
+    {
+      wrapper: ({ children }) => <RouterProviders state={state}>{children}</RouterProviders>,
+    },
   )
 }
 
@@ -33,6 +62,24 @@ function SearchParametersProbe() {
   const { search } = useLocation()
 
   return <output aria-label="Current search parameters">{search}</output>
+}
+
+function CurrentPathnameProbe() {
+  const { pathname } = useLocation()
+
+  return <output aria-label="Current pathname">{pathname}</output>
+}
+
+function AdministrativeRouter({ state }: { state: AuthState }) {
+  return (
+    <RouterProviders state={state}>
+      <MemoryRouter initialEntries={['/admin/moderation']}>
+        <CurrentPathnameProbe />
+
+        <AppRouter />
+      </MemoryRouter>
+    </RouterProviders>
+  )
 }
 
 describe('AppRouter', () => {
@@ -49,7 +96,7 @@ describe('AppRouter', () => {
       ['/register', 'Criar conta'],
       ['/library', 'Minha biblioteca'],
     ])('renders %s within the main layout', (path, heading) => {
-      renderRouter(path)
+      renderRouter(path, path === '/library' ? authenticatedState : unauthenticatedState)
 
       const header = screen.getByRole('banner')
 
@@ -248,7 +295,7 @@ describe('AppRouter', () => {
       ['/works/example-work/read/example-installment', 'Leitor'],
       ['/studio/works/example-work/installments/example-installment/preview', 'Pré-visualização'],
     ])('renders %s within the reader layout', (path, heading) => {
-      renderRouter(path)
+      renderRouter(path, path.startsWith('/studio/') ? authenticatedState : unauthenticatedState)
 
       const main = screen.getByRole('main')
 
@@ -293,7 +340,7 @@ describe('AppRouter', () => {
       ],
       ['/admin/moderation', 'Moderação', 'Moderação'],
     ])('renders %s within the management layout', (path, heading, section) => {
-      renderRouter(path)
+      renderRouter(path, path === '/admin/moderation' ? administrativeState : authenticatedState)
 
       const header = screen.getByRole('banner')
 
@@ -339,6 +386,168 @@ describe('AppRouter', () => {
     })
   })
 
+  describe('administrative authorization', () => {
+    const unauthorizedStates: {
+      name: string
+      state: AuthState
+    }[] = [
+      {
+        name: 'a regular authenticated user',
+        state: authenticatedState,
+      },
+      {
+        name: 'an authenticated user without effective roles',
+        state: {
+          status: 'authenticated',
+          user: {
+            username: 'reader',
+            roles: [],
+          },
+        },
+      },
+    ]
+
+    it.each(unauthorizedStates)('denies administrative access to $name', ({ state }) => {
+      render(<AdministrativeRouter state={state} />)
+
+      const main = screen.getByRole('main')
+
+      expect(
+        within(main).getByRole('heading', {
+          name: 'Acesso negado',
+          level: 1,
+        }),
+      ).toBeInTheDocument()
+
+      expect(within(main).getByRole('link', { name: 'Voltar ao início' })).toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('heading', {
+          name: 'Moderação',
+          level: 1,
+        }),
+      ).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        }),
+      ).not.toBeInTheDocument()
+
+      expect(screen.getAllByRole('main')).toHaveLength(1)
+      expect(main).toHaveFocus()
+
+      expect(screen.getByLabelText('Current pathname')).toHaveTextContent(/^\/admin\/moderation$/)
+
+      expect(document.title).toBe('Acesso negado | Metopa')
+    })
+
+    it('verifies authentication before evaluating administrative authorization', () => {
+      renderRouter('/admin/moderation', { status: 'checking' })
+
+      expect(screen.getByRole('status')).toHaveTextContent('Verificando sessão…')
+
+      expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('heading', { name: 'Moderação' })).not.toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    })
+
+    it('updates administrative access when effective roles change without navigation', () => {
+      const { rerender } = render(<AdministrativeRouter state={administrativeState} />)
+
+      expect(screen.getByRole('heading', { name: 'Moderação', level: 1 })).toBeInTheDocument()
+
+      expect(document.title).toBe('Moderação | Metopa')
+
+      rerender(<AdministrativeRouter state={authenticatedState} />)
+
+      expect(screen.getByRole('heading', { name: 'Acesso negado', level: 1 })).toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Acesso negado | Metopa')
+
+      expect(screen.getByLabelText('Current pathname')).toHaveTextContent(/^\/admin\/moderation$/)
+
+      rerender(<AdministrativeRouter state={administrativeState} />)
+
+      expect(screen.getByRole('heading', { name: 'Moderação', level: 1 })).toBeInTheDocument()
+
+      expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument()
+
+      expect(
+        screen.getByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Moderação | Metopa')
+
+      expect(screen.getByLabelText('Current pathname')).toHaveTextContent(/^\/admin\/moderation$/)
+    })
+
+    it('allows returning to the home page without losing authentication after access is denied', async () => {
+      const user = userEvent.setup()
+
+      renderRouter('/admin/moderation', authenticatedState)
+
+      await user.click(screen.getByRole('link', { name: 'Voltar ao início' }))
+
+      expect(await screen.findByRole('heading', { name: 'Metopa', level: 1 })).toBeInTheDocument()
+
+      expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+
+      expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(document.title).toBe('Metopa')
+    })
+
+    it.each(['/', '/studio'])(
+      'allows an administrator to navigate to moderation from %s',
+      async (path) => {
+        const user = userEvent.setup()
+
+        renderRouter(path, administrativeState)
+
+        const moderationLink = screen.getByRole('link', {
+          name: 'Moderação',
+        })
+
+        expect(moderationLink).toHaveAttribute('href', '/admin/moderation')
+
+        await user.click(moderationLink)
+
+        expect(
+          await screen.findByRole('heading', {
+            name: 'Moderação',
+            level: 1,
+          }),
+        ).toBeInTheDocument()
+
+        const navigation = screen.getByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        })
+
+        expect(within(navigation).getByRole('link', { name: 'Moderação' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        )
+
+        expect(screen.getByRole('main')).toHaveFocus()
+
+        expect(document.title).toBe('Moderação | Metopa')
+
+        expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+      },
+    )
+  })
+
   describe('unknown routes', () => {
     it.each(['/unknown', '/studio/unknown'])('renders the not found page for %s', (path) => {
       renderRouter(path)
@@ -369,7 +578,7 @@ describe('AppRouter', () => {
   it('supports navigation and transfers focus between the main and management layouts', async () => {
     const user = userEvent.setup()
 
-    renderRouter('/')
+    renderRouter('/', authenticatedState)
 
     await user.click(screen.getByRole('link', { name: 'Biblioteca' }))
 
@@ -413,7 +622,7 @@ describe('AppRouter', () => {
       async (path) => {
         const user = userEvent.setup()
 
-        renderRouter(path)
+        renderRouter(path, path === '/admin/moderation' ? administrativeState : authenticatedState)
 
         const skipLink = screen.getByRole('link', {
           name: 'Ir para o conteúdo',
@@ -503,6 +712,89 @@ describe('AppRouter', () => {
       expect(within(main).getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
 
       expect(document.title).toBe('Entrar | Metopa')
+    })
+  })
+
+  describe('protected routes', () => {
+    it.each([
+      ['/library', 'Minha biblioteca'],
+      ['/studio', 'Creator Studio'],
+      ['/studio/works/new', 'Criar obra'],
+      ['/studio/works/example-work', 'Gerenciar obra'],
+      ['/studio/works/example-work/edit', 'Editar obra'],
+      ['/studio/works/example-work/installments/example-installment', 'Editar publicação'],
+      ['/studio/works/example-work/installments/example-installment/preview', 'Pré-visualização'],
+      ['/admin/moderation', 'Moderação'],
+    ])('redirects unauthenticated access to %s to login', async (path, heading) => {
+      renderRouter(path)
+
+      expect(await screen.findByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument()
+
+      expect(screen.queryByRole('heading', { name: heading, level: 1 })).not.toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('navigation', {
+          name: 'Navegação de gerenciamento',
+        }),
+      ).not.toBeInTheDocument()
+
+      expect(document.title).toBe('Entrar | Metopa')
+    })
+
+    it.each(['/library', '/studio'])(
+      'does not mount the protected layout while verifying identity on %s',
+      (path) => {
+        renderRouter(path, { status: 'checking' })
+
+        expect(screen.getByRole('status')).toHaveTextContent('Verificando sessão…')
+
+        expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+
+        expect(screen.getAllByRole('main')).toHaveLength(1)
+
+        expect(screen.queryByRole('heading', { name: 'Entrar' })).not.toBeInTheDocument()
+      },
+    )
+
+    it.each([
+      '/studio/works/example-work/installments/example-installment/preview',
+      '/admin/moderation',
+    ])('provides session recovery for an indeterminate identity on %s', (path) => {
+      renderRouter(path, {
+        status: 'error',
+        error: new Error('Session verification failed'),
+      })
+
+      expect(
+        screen.getByRole('heading', {
+          name: 'Não foi possível verificar a sessão',
+        }),
+      ).toBeInTheDocument()
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+
+      expect(screen.getAllByRole('main')).toHaveLength(1)
+
+      expect(screen.queryByRole('heading', { name: 'Entrar' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('public access independently of session verification', () => {
+    it('preserves public work details while identity is being verified', () => {
+      renderRouter('/works/example-work', {
+        status: 'checking',
+      })
+
+      expect(screen.getByRole('heading', { name: 'Detalhes da obra' })).toBeInTheDocument()
+    })
+
+    it('preserves public reading when session verification fails', () => {
+      renderRouter('/works/example-work/read/example-installment', {
+        status: 'error',
+        error: new Error('Session verification failed'),
+      })
+
+      expect(screen.getByRole('heading', { name: 'Leitor' })).toBeInTheDocument()
     })
   })
 })

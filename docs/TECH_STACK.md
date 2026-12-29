@@ -56,7 +56,8 @@ Development is currently progressing through M03 — HTTP and Authentication.
 | `feature/shared-ui`              | Completed and integrated — PR #8                                     |
 | `feature/http-client`            | Completed and integrated — PR #9                                     |
 | `feature/session-authentication` | Completed and integrated — PR #10                                    |
-| `feature/user-registration`      | Implementation and local validation completed; documentation closure |
+| `feature/user-registration`      | Completed and integrated — PR #11                                    |
+| `feature/protected-navigation`   | Implementation and local validation completed; documentation closure |
 
 | Implementation         | Pull Request | Merge Commit |
 | ---------------------- | ------------ | ------------ |
@@ -65,6 +66,7 @@ Development is currently progressing through M03 — HTTP and Authentication.
 | Shared UI              | #8           | `a76394f`    |
 | HTTP Client            | #9           | `28a8fba`    |
 | Session Authentication | #10          | `492103f`    |
+| User Registration      | #11          | `04a9398`    |
 
 Design Tokens, Shared UI, and HTTP Client were integrated on December 8,
 9, and 12, 2026, respectively. Required pull request validation and
@@ -79,11 +81,23 @@ The historical validated Session Authentication code reference is:
 078cd5e feat: revalidate authenticated sessions on tab visibility changes
 ```
 
-The latest validated User Registration code reference is:
+The historical validated User Registration code reference is:
 
 ```text
 f9941f8 feat: integrate registration routing and login navigation
 ```
+
+User Registration was integrated through PR #11 at `04a9398`, including
+documentation commit `c52790f`, with successful required checks and
+post-merge CI. The current Protected Navigation branch is based on that
+merge reference. Its validated implementation reference is:
+
+```text
+4bf1b2a feat: implement role-based administrative route protection and navigation
+```
+
+The four implementation increments were committed and pushed; the branch
+is undergoing documentation closure before protected integration.
 
 The current technology foundation includes:
 
@@ -107,21 +121,27 @@ The current technology foundation includes:
   and pure registration form validation.
 - Functional registration page using native shared form controls, local
   operation state, AbortController, and explicit navigation to login.
+- Runtime validation of effective current user roles, using the existing session context.
+- Authentication-required routes and explicit role-gated administration.
+- Internal return destinations validated against the protected-route allowlist,
+  preserving pathname, search and fragment across login and registration.
+- Role-aware navigation and contextual access-denied, loading and recovery states.
 - Automated component, provider, layout, routing, authentication,
-  registration, validation, and HTTP tests.
+  registration, return navigation, validation, and HTTP tests.
 - Independent frontend continuous integration.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations introduce no additional production or development dependencies.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations introduce no additional production or development dependencies.
 
 The HTTP Client implementation introduced the development API proxy in
-the existing Vite configuration. Session Authentication and User
-Registration preserve that configuration, the shared HTTP client,
+the existing Vite configuration. Session Authentication, User
+Registration, and Protected Navigation preserve that configuration, the shared HTTP client,
 the package manifest, lockfile, npm scripts, test and coverage
 configuration, and CI workflow.
 
 Application composition, guest-oriented routes, and layout presentation
-were incrementally extended to integrate authentication and registration.
+were incrementally extended to integrate authentication, registration,
+and protected navigation.
 
 Initial real backend integration on December 10–11, 2026, identified a
 backend security response inconsistency involving HTTP 401 and HTTP 403.
@@ -141,21 +161,32 @@ for new passwords while retaining BCrypt verification of legacy hashes.
 No new frontend dependency, password transformation, or runtime migration
 was required.
 
-The current suite contains 381 passing automated tests across 27 test files,
-compared with 267 tests across 24 files at the integrated Session
-Authentication baseline and 146 tests across 16 files at the integrated
-HTTP Client baseline. Consolidated registration validation passed on
-December 24, 2026, after manual browser integration. Detailed evidence
-and limitations remain in [Testing Strategy](./TESTING.md).
+After registration integration, backend PR #43 at `0f14fdf` established
+explicit SameSite=Lax for the existing session cookie and published
+`backend-mvp-v0.1.3` on December 26, 2026. Protected Navigation contract
+verification then identified the absence of role information in the
+current-user response. Backend PR #44 independently introduced effective
+roles in `GET /api/auth/me`, publishing `backend-mvp-v0.1.4` at
+`fd21ac0` on December 27, 2026. The frontend resumed development
+against that verified reference. Both backend changes preserve the
+existing session and CSRF model.
 
-Protected navigation, functional resource-specific interfaces, and automated
-browser-based end-to-end testing remain planned. Administrative role and
-authority information is not established by the current authenticated
-identity contract. Explicit backend SameSite cookie configuration is
-an identified follow-up, planned separately after registration integration.
+The current suite contains 546 passing automated tests across 31 test files,
+compared with 381 tests across 27 files at the integrated User Registration
+baseline, 267 across 24 at Session Authentication, and 146 across 16 at
+HTTP Client. Consolidated protected navigation validation passed on
+December 29, 2026, after operational integration on December 28–29.
+Detailed evidence and limitations remain in [Testing Strategy](./TESTING.md).
 
-User Registration documentation closure, protected pull request
-integration, and post-merge validation remain pending.
+Protected navigation and administrative navigation are implemented and
+validated within the current route inventory. Resource-specific functional
+interfaces, further backend operations, and automated browser-based
+end-to-end testing remain planned. Backend authorization remains
+authoritative; frontend role checks do not grant access to resources.
+
+Protected Navigation documentation closure, final formatting and diff
+review, documentation commit and push, pull request integration,
+and post-merge validation remain pending.
 
 ## 2. System Context and Rendering Strategy
 
@@ -188,11 +219,11 @@ The current frontend integration reference is the corrected backend MVP.
 | Reference            | Value                                             |
 | -------------------- | ------------------------------------------------- |
 | Repository           | `WardAndre/metopa`                                |
-| Tag                  | `backend-mvp-v0.1.2`                              |
-| Commit               | `61c312a`                                         |
-| Backend pull request | #42                                               |
-| Integration date     | December 22, 2026                                 |
-| Backend tests        | 522 passed; no failures, errors, or skipped tests |
+| Tag                  | `backend-mvp-v0.1.4`                              |
+| Commit               | `fd21ac0`                                         |
+| Backend pull request | #44                                               |
+| Integration date     | December 27, 2026                                 |
+| Backend tests        | 530 passed; no failures, errors, or skipped tests |
 
 Backend technology baseline:
 
@@ -209,8 +240,10 @@ References:
 - [Backend Repository](https://github.com/WardAndre/metopa).
 - [Original Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.0).
 - [Session Authentication Backend Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.1).
-- [Current Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.2).
-- [Backend API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.2/docs/API.md).
+- [User Registration Backend Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.2).
+- [Explicit SameSite Backend Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.3).
+- [Current Backend MVP Reference](https://github.com/WardAndre/metopa/tree/backend-mvp-v0.1.4).
+- [Backend API Documentation](https://github.com/WardAndre/metopa/blob/backend-mvp-v0.1.4/docs/API.md).
 
 The backend remains authoritative for business rules, authentication,
 authorization, persistence, publication, moderation, and storage management.
@@ -253,6 +286,25 @@ The frontend's dependency inventory is independent of backend
 dependencies, including Bouncy Castle and the password encoder.
 The backend correction is described in Section 6.7.
 
+The independent SameSite correction and current-user roles extension
+were implemented without new backend dependencies or database migrations.
+
+| Backend tag          | Merge commit | PR  | Validated backend tests | Integration responsibility   |
+| -------------------- | ------------ | --- | ----------------------- | ---------------------------- |
+| `backend-mvp-v0.1.0` | `4bfc47e`    | —   | 495                     | Original backend MVP         |
+| `backend-mvp-v0.1.1` | `2c9134e`    | #41 | 504                     | Security response semantics  |
+| `backend-mvp-v0.1.2` | `61c312a`    | #42 | 522                     | Argon2id password encoding   |
+| `backend-mvp-v0.1.3` | `0f14fdf`    | #43 | 524                     | Explicit SameSite=Lax        |
+| `backend-mvp-v0.1.4` | `fd21ac0`    | #44 | 530                     | Effective current user roles |
+
+Protected Navigation uses backend commit
+`fd21ac09269271a8c7d859e2c9ba340e94405d3f`, verified against the
+published v0.1.4 tag. Backend PR #43 and PR #44 passed their own
+pre-merge and post-merge CI and executable JAR validation. All prior
+tags remain preserved. The 530 tests describe the established backend
+baseline, not a new backend suite execution during frontend integration.
+See Sections 6.8 and 6.9 for the technical changes.
+
 New backend integration references should only be established after the
 corresponding changes have been implemented, reviewed, and validated.
 Detailed contracts remain in [API Integration](./API_INTEGRATION.md).
@@ -289,6 +341,12 @@ the SPA rendering strategy.
 User Registration adds a route-owned account creation operation and
 local form state rather than another application-wide provider.
 It does not alter the SPA rendering strategy.
+
+Protected Navigation composes authentication and role guards with the
+existing declarative route tree and layouts. It changes access
+conditions, not the thirteen planned route patterns or wildcard
+fallback, and introduces neither server-side rendering nor a new
+application runtime.
 
 Server-Side Rendering (SSR) is not included in the initial MVP.
 
@@ -358,8 +416,8 @@ the latest versions available upstream.
 React Router was the only additional direct production dependency introduced
 during Application Shell development.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations preserve the established dependency and development tooling baseline.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations preserve the established dependency and development tooling baseline.
 
 No runtime migration, package version update, or additional dependency
 was required for these implementations.
@@ -436,9 +494,8 @@ not currently installed.
 
 Its version will be selected and validated during implementation.
 
-The Shared UI, HTTP Client, Session Authentication, and User Registration
-implementations
-use the existing automated testing packages without introducing additional
+The Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation
+implementations use the existing automated testing packages without introducing additional
 testing dependencies.
 
 Vitest provides the mocking and assertion capabilities required by the
@@ -504,8 +561,8 @@ The authoritative sources are:
 - `package-lock.json` for the resolved dependency tree.
 - `npm ls --depth=0` for the installed top-level dependency inventory.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations introduce no dependency additions, removals, or version updates.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations introduce no dependency additions, removals, or version updates.
 
 The recorded direct dependency inventory therefore remains applicable
 to the current implementation.
@@ -518,7 +575,7 @@ transitive packages in the resolved dependency tree.
 
 The recorded inventory remains unchanged. A separate dependency audit
 on December 12, 2026, reported zero known vulnerabilities. The consolidated
-Session Authentication and User Registration validation did not establish
+Session Authentication, User Registration, and Protected Navigation validation did not establish
 a new dependency inventory or vulnerability audit result.
 
 ### 3.7. Implemented and Planned Platform Capabilities
@@ -541,8 +598,11 @@ a new dependency inventory or vulnerability audit result.
 | Account registration            | Native form, feature API, and local operation coordination.      | Implemented and validated      |
 | Registration validation         | Pure TypeScript field and confirmation validation.               | Implemented and validated      |
 | Registration confirmation       | Non-sensitive router state; explicit login.                      | Implemented and validated      |
-| Explicit SameSite cookie policy | Independent backend configuration and real header validation.    | Pending backend follow-up      |
-| Protected navigation            | Session-aware route access.                                      | Planned                        |
+| Explicit SameSite cookie policy | Independent backend configuration and real header validation.    | Integrated — backend v0.1.3    |
+| Effective identity roles        | Runtime-validated USER and ADMIN values from current identity.   | Implemented and validated      |
+| Protected navigation            | Session-aware route access and explicit recovery.                | Implemented and validated      |
+| Safe return navigation          | Validated internal destinations in transient router state.       | Implemented and validated      |
+| Administrative navigation       | Role-aware links, guards and access-denied feedback.             | Implemented and validated      |
 | Playwright                      | Browser-based E2E testing.                                       | Planned; not installed         |
 
 Fetch, Headers, URL, URLSearchParams, FormData, AbortController, the Page
@@ -550,10 +610,11 @@ Visibility API, and browser session handling are native platform
 capabilities rather than additional npm dependencies.
 
 Native multipart support does not establish successful real file uploads.
-Session lifecycle validation does not establish exhaustive CSRF behavior,
-administrative authorization, or production cookie policy. Registration
-has been locally and operationally validated. Protected navigation and
-initial browser E2E infrastructure remain subsequent M03 responsibilities.
+Session lifecycle and protected navigation validation do not establish
+exhaustive CSRF behavior, authorization for every backend resource, or
+production cookie policy. Registration and Protected Navigation
+have been locally and operationally validated. Initial automated browser
+E2E infrastructure remains a subsequent M03 responsibility.
 
 ## 4. Application Technology Decisions
 
@@ -629,6 +690,12 @@ registration operation into AuthProvider.
 The pure registration validator and API operations remain independent
 of React. No external form hook, global mutation store, or new
 component runtime is required.
+
+Protected Navigation reuses the same context and hooks. The route guards
+consume the shared session state, use declarative nested route outlets,
+and coordinate focus when protected content becomes available. The
+role-aware layouts derive navigation visibility from confirmed identity
+rather than maintaining a separate authority state.
 
 No global HTTP provider is required.
 
@@ -725,8 +792,14 @@ It does not provide general-purpose runtime schema validation.
 
 The authentication API and shared CSRF helper consume JSON as `unknown`
 and validate the required fields at runtime before returning typed values.
-The current identity contract validates a nonblank username; CSRF retrieval
-validates nonblank header and token strings and native header construction.
+The current identity contract uses `CurrentUser` with a nonblank
+username and a required effective-role array. `UserRole` represents the
+public values USER and ADMIN. The feature validates the array and its
+entries at runtime, rejects duplicate or unknown roles, and accepts an
+empty array without granting privileges. It neither infers USER from ADMIN
+nor requires a frontend ordering of the array. Malformed identity data
+is not authenticated identity. CSRF retrieval validates nonblank header
+and token strings and native header construction.
 TypeScript alone does not establish authenticity or authorization.
 
 Authentication state uses a discriminated union (checking, authenticated,
@@ -960,8 +1033,45 @@ context and navigation orchestration.
 The shared HTTP client does not depend on router context or perform
 automatic navigation following HTTP errors.
 
-The current routes do not implement authentication guards, authorization,
-or protected backend resource retrieval.
+Protected Navigation builds on this declarative configuration:
+
+- `RequireAuthentication` renders the protected outlet only for confirmed
+  authentication. Checking and indeterminate states present loading or
+  recovery UI rather than mounting protected layouts.
+- Unauthenticated access redirects to login with a safe internal return
+  destination, if eligible, rather than copying arbitrary URLs.
+- `RequireRole` composes with authentication protection and checks the
+  explicitly required effective role for the administrative route.
+- `AccessDeniedPage` provides contextual feedback without logging out the
+  authenticated user or mounting the administrative layout.
+- The pure `returnDestination.ts` helper validates the protected-route
+  allowlist and rejects external, ambiguous or otherwise invalid targets.
+- Valid return destinations retain query and fragment information through
+  login and registration transitions, using router state and replace
+  navigation rather than persisting credentials or authorization flags.
+
+The eight protected route patterns comprise:
+
+| Route pattern                                               | Required frontend access |
+| ----------------------------------------------------------- | ------------------------ |
+| `/library`                                                  | Authenticated            |
+| `/studio`                                                   | Authenticated            |
+| `/studio/works/new`                                         | Authenticated            |
+| `/studio/works/:workId`                                     | Authenticated            |
+| `/studio/works/:workId/edit`                                | Authenticated            |
+| `/studio/works/:workId/installments/:installmentId`         | Authenticated            |
+| `/studio/works/:workId/installments/:installmentId/preview` | Authenticated            |
+| `/admin/moderation`                                         | Authenticated with ADMIN |
+
+Administration additionally requires ADMIN. Home, public
+work details and public reading stay accessible, including when session
+verification is indeterminate. Login and registration remain guest-oriented;
+the unknown-route fallback remains public.
+
+The guard and link behavior is client-side navigation control, not a
+security boundary for backend resources. Resource-specific functional
+interfaces and protected resource retrieval remain future work. No
+additional router, authorization or state library was required.
 
 Detailed routing responsibilities are maintained in the
 [Frontend Architecture](./ARCHITECTURE.md) and
@@ -1023,6 +1133,18 @@ The page never automatically retries an uncertain account creation
 outcome. Credentials are cleared from form state on valid submission
 and never passed through router state. The account UUID is response
 data, not authenticated session state.
+
+Effective roles are part of the validated CurrentUser in the existing
+authenticated state. Role changes received during identity revalidation
+are reflected by route guards and navigation consumers. No independent
+role context, duplicated privilege cache, local-storage authentication
+flag or role inference is introduced.
+
+Return destinations and registration confirmation use non-sensitive router
+location state. Return state is validated before consumption and is
+discarded in favor of the home route when absent or unsafe. Router
+history is client-controlled and cannot confer authentication or
+authorization.
 
 Feature-specific asynchronous resource state remains a separate responsibility.
 
@@ -1422,6 +1544,11 @@ Session Authentication subsequently exercised the permanent browser
 interface against the corrected backend, including persistence after
 reload, explicitly initiated logout, visibility changes, and recovery.
 
+Protected Navigation also used Chrome and the actual backend to verify
+public versus protected route behavior, safe return navigation, role-aware
+links, access-denied feedback, and selected administrative API outcomes.
+No new browser-specific navigation library or styling runtime was added.
+
 The validation does not establish identical behavior across every
 supported browser.
 
@@ -1460,13 +1587,14 @@ Detailed manual validation evidence is maintained in the
 
 ## 6. HTTP Integration and Security Technologies
 
-**Status:** Shared HTTP infrastructure and Session Authentication integrated;
-User Registration implemented and locally validated.
+**Status:** Shared HTTP infrastructure, Session Authentication, and User
+Registration integrated; Protected Navigation implemented and locally
+and operationally validated.
 
 Authentication and registration API operations, shared session management,
-functional guest-oriented pages, and layout authentication controls are
-implemented. Protected navigation, resource-specific API integration, and
-automated browser-based end-to-end testing remain planned.
+guest-oriented pages, effective identity roles, protected routes and
+role-aware layout navigation are implemented. Resource-specific API
+integration and automated browser-based end-to-end testing remain planned.
 
 ### 6.1. Native HTTP Communication
 
@@ -1743,7 +1871,9 @@ Initial real integration confirmed successful backend authentication,
 session cookie handling, authenticated identity retrieval, reauthentication,
 and logout. The observed local cookie was `JSESSIONID`. Chrome DevTools
 inspection confirmed HttpOnly; Secure was not enabled in the local HTTP
-environment and SameSite was not explicitly displayed.
+environment and SameSite was not explicitly displayed in that historical
+integration. The explicit SameSite=Lax policy was later independently
+configured and verified in backend v0.1.3 and preserved in v0.1.4.
 
 Production cookie policy remains a separate deployment and security
 responsibility. An observed spontaneous loss of authenticated access during
@@ -1787,7 +1917,7 @@ outside the recorded frontend operational evidence.
 
 The feature API uses the established shared HTTP functions. It retrieves
 identity with `GET /api/auth/me` and `cache: 'no-store'`, validates the
-username, submits URL-encoded credentials to `POST /api/auth/login`, and
+username and effective roles, submits URL-encoded credentials to `POST /api/auth/login`, and
 uses `POST /api/auth/logout` with a fresh CSRF header. Login and logout
 expect empty successful responses. Authentication is established only after
 the subsequent identity request succeeds. The API layer propagates
@@ -1819,14 +1949,15 @@ of immediate session invalidation while a tab stays visible.
 
 The functional login page and layout controls reuse the shared UI foundation.
 Authentication controls are integrated into Main and Management layouts;
-the reader layout remains independent. The login page navigates to the
-home page following confirmed identity. This does not introduce protected
-route enforcement or backend authorization logic.
+the reader layout remains independent. The login page navigates after
+confirmed identity to an eligible internal return destination or home.
 
-The current identity representation contains the authenticated username,
-without administrative role or authority information. An appropriate
-administrative authorization contract must be evaluated before implementing
-corresponding protected navigation.
+The authenticated identity contract now contains the username and effective
+roles reported by the backend. Roles are never inferred from usernames,
+account registration, router state, or client defaults. The existing provider
+lifecycle is preserved. Authentication guards distinguish initial checking,
+confirmed unauthenticated access, and indeterminate error states from
+confirmed identity; role checks apply only after authentication is known.
 
 JWT-based authentication, OAuth-based authentication, and external identity
 providers are not introduced by the initial frontend MVP.
@@ -1873,6 +2004,39 @@ registration, conflicts, password boundary and preservation behavior,
 and recovery. Detailed contracts and validation evidence are maintained
 in [API Integration](./API_INTEGRATION.md) and
 [Testing Strategy](./TESTING.md).
+
+#### Protected Navigation Implementation
+
+| Module                                                                   | Responsibility                                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `src/app/router/RequireAuthentication.tsx`                               | Session-aware outlet, loading and recovery presentation, login redirect. |
+| `src/app/router/RequireRole.tsx`                                         | Explicit effective-role check after authentication.                      |
+| `src/features/auth/navigation/returnDestination.ts`                      | Pure protected destination validation and navigation state handling.     |
+| `src/features/auth/pages/AccessDeniedPage.tsx`                           | Contextual forbidden-access feedback and return to public content.       |
+| `src/app/router/AppRouter.tsx`                                           | Composition of guards and the existing layout and route inventory.       |
+| `src/app/layouts/MainLayout.tsx`, `src/app/layouts/ManagementLayout.tsx` | Role-aware administrative navigation.                                    |
+| `src/features/auth/api/authApi.ts`, authentication pages and controls    | Effective identity validation and safe authentication transitions.       |
+
+The guard uses existing Context, React Router and shared UI components.
+During authenticated revalidation confirmed content may remain visible
+until the outcome is determined; loss of authentication or the required
+role removes protected content. A session error does not imply logout,
+and a forbidden administrative operation does not invalidate a valid
+session. Access-denied presentation is a UI state, not a synthesized HTTP
+response.
+
+Return state is restricted to the eligible internal protected destinations,
+including validated pathname, query and fragment. External URLs,
+protocol-relative targets, ambiguous encoded or traversal paths, public
+authentication routes, API paths and unknown routes are rejected.
+Registration confirmation and a valid return destination can coexist
+without storing an account UUID, password, token or role flag.
+
+The implementation preserves native Fetch response statuses and the
+existing operation-specific session semantics. It does not introduce a
+global 401/403 interceptor, automatic mutation retry, JWT, RBAC library,
+external router guard package or another provider. The backend remains
+the enforcement boundary for authenticated resources, roles and ownership.
 
 ### 6.4. Browser Storage and Client-Side Security
 
@@ -1933,10 +2097,10 @@ HttpOnly restricts script cookie access, not DevTools inspection.
 Local loopback HTTP validation with disposable credentials does not
 establish production transport confidentiality.
 
-Explicit SameSite was absent from the inspected Set-Cookie response.
-This is an identified backend configuration follow-up, not evidence
-by itself of an exploitable vulnerability or CSRF bypass. See Section
-6.8. Credentials and sensitive request metadata must not be recorded
+Explicit SameSite was absent from the historical inspected Set-Cookie
+response. That observation prompted the independent completed backend
+configuration correction (Section 6.8), not a conclusion that an
+exploitable vulnerability or CSRF bypass had been established. Credentials and sensitive request metadata must not be recorded
 in browser storage, navigation state, URLs, logs, telemetry, or shared
 network captures. Client-side hashing or custom encryption cannot
 replace HTTPS and backend password storage protections.
@@ -2093,34 +2257,89 @@ and does not introduce password hashing, custom encryption, or an
 extra 72-byte constraint. The contract and validation boundaries are
 recorded in [API Integration](./API_INTEGRATION.md).
 
-### 6.8. Pending Backend Session Cookie Hardening
+### 6.8. Backend Session Cookie Hardening
 
-The explicitly missing SameSite attribute was observed during real
-registration and authentication validation. Cookie policy is owned
-by the backend and deployment environment. The independent follow-up
-has been agreed for after frontend registration integration:
+The missing explicit SameSite attribute observed during registration
+prompted the separate backend branch `fix/session-cookie-samesite`.
 
-```text
-fix/session-cookie-samesite
-```
+| Reference          | Value                                                |
+| ------------------ | ---------------------------------------------------- |
+| Tag                | `backend-mvp-v0.1.3`                                 |
+| Merge commit       | `0f14fdfb5982feb7699fe1228b4c701c9e34163a`           |
+| Pull request       | #43                                                  |
+| Integration date   | December 26, 2026                                    |
+| Backend validation | 524 tests passed; pre-merge and post-merge CI passed |
 
-Proposed Spring Boot configuration:
+The backend uses its native Spring Boot property:
 
 ```properties
 server.servlet.session.cookie.same-site=lax
 ```
 
-The planned change must preserve HttpOnly, existing session rotation,
-CSRF protection, and the corrected HTTP 401/403 semantics. Backend
-regression tests and operational Set-Cookie header inspection must
-confirm the explicit policy before a new integration tag is
-adopted. SameSite complements explicit CSRF protection rather than
-replacing it.
+Test configuration was relocated to
+`src/test/resources/config/application.properties`. Two real HTTP
+server integration tests were added. The correction has no new
+dependency, migration, or HTTP contract change.
 
-No backend SameSite correction or replacement tag is recorded as
-completed in this frontend branch. Production HTTPS, Secure cookie
-behavior, expiration, and deployment-specific policy remain separate
-validation responsibilities.
+The packaged JAR and real browser integration confirmed explicit
+SameSite=Lax for JSESSIONID, HttpOnly, session rotation, authentication
+persistence, CSRF rejection, and logout. SameSite complements explicit
+CSRF protection rather than replacing it. No frontend source or dependency
+change was required. The policy is preserved in the v0.1.4 reference.
+
+Production HTTPS, Secure cookies, HSTS, expiration behavior and
+deployment-specific integration still require production validation.
+Local loopback HTTP does not establish those guarantees.
+
+### 6.9. Backend Effective Current User Roles
+
+The v0.1.3 identity response contained only the username. Contract
+verification paused Protected Navigation until the independently
+implemented backend `feature/current-user-roles` branch established a
+public role representation.
+
+| Reference          | Value                                                |
+| ------------------ | ---------------------------------------------------- |
+| Tag                | `backend-mvp-v0.1.4`                                 |
+| Merge commit       | `fd21ac09269271a8c7d859e2c9ba340e94405d3f`           |
+| Pull request       | #44                                                  |
+| Integration date   | December 27, 2026                                    |
+| Backend validation | 530 tests passed; pre-merge and post-merge CI passed |
+
+The existing Spring Security authentication authorities provide the
+effective public roles for `GET /api/auth/me`. Example response bodies:
+
+```json
+{
+  "username": "reader",
+  "roles": ["USER"]
+}
+```
+
+```json
+{
+  "username": "moderator",
+  "roles": ["USER", "ADMIN"]
+}
+```
+
+The backend returns a non-null role array in deterministic USER then ADMIN
+order, without duplicates or unrecognized authorities. It does not infer
+missing roles. HTTP 401 still represents an unauthenticated current-user
+request. Administrative endpoint authorization remains enforced by Spring
+Security; a regular authenticated user receives HTTP 403. No new
+dependency or migration was introduced.
+
+The frontend deliberately integrates the role contract through runtime
+validation and the existing authentication context, rather than adding
+a client authorization dependency or assuming every authenticated user
+is administrative. Older identity responses without roles do not satisfy
+the updated frontend contract. Real JAR and frontend verification confirmed
+the selected regular and administrator scenarios. The current reference
+does not change the password, CSRF, cookie or session operation contracts.
+
+See [API Integration](./API_INTEGRATION.md) and
+[Testing Strategy](./TESTING.md) for the contract and validation evidence.
 
 ## 7. Development Environment and Package Management
 
@@ -2128,7 +2347,7 @@ validation responsibilities.
 
 The following environment was used for Technical Foundation, Application
 Shell, Design Tokens, Shared UI, HTTP Client, Session Authentication,
-and User Registration development.
+User Registration, and Protected Navigation development.
 
 | Component        | Recorded Environment  |
 | ---------------- | --------------------- |
@@ -2165,7 +2384,7 @@ No immediate hardware or operating system migration was required for the
 recorded implementation and automated validation.
 
 The existing environment successfully executed the consolidated suite
-containing 381 automated tests across 27 test files.
+containing 546 automated tests across 31 test files.
 
 Execution durations vary according to local environment conditions.
 
@@ -2212,8 +2431,8 @@ Global installation of development tools is not required.
 Node.js is required by the development toolchain rather than the end
 user's browser.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations required
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations required
 no Node.js runtime migration.
 
 The browser-native HTTP infrastructure does not introduce a separate
@@ -2243,9 +2462,8 @@ React Router was also introduced using an exact version declaration.
 Vitest and its coverage provider should be maintained using compatible
 versions.
 
-The Shared UI, HTTP Client, Session Authentication, and User Registration
-implementations preserve the established
-package manifest and lockfile.
+The Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation
+implementations preserve the established package manifest and lockfile.
 
 Dependency upgrades must remain intentional, reviewed, and validated.
 
@@ -2259,7 +2477,7 @@ Initial HTTP Client integration used the following local environment:
 | Backend application         | `http://localhost:8080` |
 | PostgreSQL                  | `localhost:5432`        |
 
-Session Authentication and User Registration used the explicit frontend
+Session Authentication, User Registration, and Protected Navigation used the explicit frontend
 and backend loopback addresses `http://127.0.0.1:5173` and `http://127.0.0.1:8080` for the browser
 and JAR respectively. The established proxy target was unchanged.
 
@@ -2376,6 +2594,21 @@ used `./mvnw clean package -DskipTests`, without rerunning the
 previously validated 522-test backend suite. The frontend's
 development proxy and dependency configuration did not change.
 
+Protected Navigation used the same operational procedure with backend
+`backend-mvp-v0.1.4` at `fd21ac0`. Backend main and the tag resolved to
+the same full commit. Docker Compose PostgreSQL, the existing
+`metopa_test` database, separate temporary backend storage, loopback
+addresses, and the existing Vite proxy were retained.
+`./mvnw clean package -DskipTests` produced the executable JAR successfully;
+the 530 backend tests had already passed in the backend's own validation.
+
+Wait for `docker compose exec -T postgres pg_isready` to report accepting
+connections before launching the JAR. A dedicated local administrative
+test identity was registered and assigned ADMIN in the disposable test
+database; use distinct regular and administrative test identities.
+This is test environment preparation, not a public role assignment
+capability or deterministic E2E fixture system.
+
 #### Frontend Startup
 
 From the frontend repository:
@@ -2447,6 +2680,19 @@ and DevTools for manual request inspection. No additional
 development server, external integration service, or automated E2E
 framework was introduced.
 
+Protected Navigation confirmed the same three readiness statuses, then
+validated anonymous redirects, public routes, protected destination
+restoration, ADMIN-only navigation and denial of administrative access
+to a regular authenticated user. Direct browser-origin requests through
+the existing proxy independently verified
+`GET /api/admin/moderation/reports?page=0&size=10`: HTTP 401 for
+an anonymous session, HTTP 403 for an authenticated USER, and HTTP 200
+for an authenticated ADMIN. The forbidden response preserved the regular
+user's session: its subsequent identity request returned HTTP 200.
+The moderation route remains a placeholder rather than a report-list
+consumer. These observations remain manual integration
+evidence, not automated browser test results.
+
 #### Temporary Diagnostic Configuration
 
 Temporary Spring Security DEBUG logging was enabled during investigation
@@ -2483,7 +2729,7 @@ The backend repository remained clean at its original MVP reference.
 The frontend repository remained clean at the validated HTTP Client
 code reference before documentation changes.
 
-Session Authentication and User Registration used the existing
+Session Authentication, User Registration, and Protected Navigation used the existing
 `metopa_test` database and temporary storage, rather than the normal
 development database and storage.
 A local test account was created through the backend API. The current
@@ -2528,7 +2774,7 @@ migration.
 The architecture and dependency management strategy should support a newer
 development environment without unnecessary application restructuring.
 
-The Shared UI, HTTP Client, Session Authentication, and User Registration
+The Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation
 implementations
 preserve this strategy by
 relying on the existing React, TypeScript, CSS Modules, and native browser
@@ -2620,7 +2866,8 @@ Project validation remains available through npm scripts regardless of
 the selected editor.
 
 No additional mandatory editor extension was introduced during
-Shared UI, HTTP Client, Session Authentication, or User Registration development.
+Shared UI, HTTP Client, Session Authentication, User Registration, or
+Protected Navigation development.
 
 ### 8.4. Automated Testing Technologies
 
@@ -2656,8 +2903,8 @@ The shared test initialization remains in `src/test/setup.ts`.
 Test discovery supports `.test.ts`, `.test.tsx`, `.spec.ts`, and
 `.spec.tsx` files according to the established configuration.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations preserve the existing Vitest and coverage configuration.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations preserve the existing Vitest and coverage configuration.
 
 The HTTP Client branch modifies `vite.config.ts` only to introduce the
 development API proxy.
@@ -2777,23 +3024,47 @@ validation does not need an additional schema or form library.
 No additional automated testing dependency, coverage exclusion,
 worker configuration, or shared test setup change was required.
 
+#### Protected Navigation Testing
+
+The branch adds four focused test files using the existing Vitest,
+jsdom, React Testing Library, user-event, MemoryRouter, and context fixtures.
+
+| New test file                             | Tests |
+| ----------------------------------------- | ----: |
+| `RequireAuthentication.test.tsx`          |    13 |
+| `returnDestination.test.ts`               |    77 |
+| `AuthenticationReturnNavigation.test.tsx` |    19 |
+| `RequireRole.test.tsx`                    |    13 |
+| Total                                     |   122 |
+
+Four existing suites were extended: authApi (+14), AppRouter (+21),
+MainLayout (+4), and ManagementLayout (+4). The 43 additional tests
+bring the branch increase to 165. Existing authentication provider and
+presentation fixtures were updated for effective roles. Controlled
+tests verify role validation, authentication states, safe return
+destinations, explicit ADMIN access, denial without logout, role changes,
+focus and layout behavior. No new test dependency, global setup or
+coverage configuration change was required.
+
 #### Consolidated Test Inventory
 
 | Scope                                        | Test Files | Tests |
 | -------------------------------------------- | ---------: | ----: |
-| Application, layouts, and routing            |          5 |    48 |
+| Application, layouts, routing, and guards    |          8 |   122 |
 | Theme infrastructure                         |          2 |    21 |
 | Shared UI                                    |          6 |    39 |
 | Shared HTTP and CSRF infrastructure          |          4 |    69 |
-| Authentication and registration APIs         |          2 |    50 |
+| Authentication and registration APIs         |          2 |    64 |
 | Authentication provider                      |          4 |    54 |
 | Authentication and registration presentation |          3 |    52 |
 | Registration validation                      |          1 |    48 |
-| Total                                        |         27 |   381 |
+| Authentication return destination validation |          1 |    77 |
+| Total                                        |         31 |   546 |
 
-The integrated HTTP Client baseline contained 146 tests across 16 files.
-Session Authentication established 267 tests across 24 files.
-The registration branch adds 114 tests and three files.
+HTTP Client contained 146 tests across 16 files; Session Authentication
+established 267 tests across 24 files. User Registration added 114 tests
+and three files. Protected Navigation adds 165 tests and four files,
+reaching 546 tests in 31 files.
 
 Detailed test scenarios and validation history remain in
 [Testing Strategy](./TESTING.md).
@@ -2842,7 +3113,8 @@ thirteen test files.
 
 The HTTP Client implementation subsequently increased the suite to
 sixteen test files. Session Authentication increased it to twenty-four,
-and User Registration increased it to twenty-seven.
+User Registration increased it to twenty-seven, and Protected Navigation
+increased it to thirty-one.
 Provider and presentation tests use controlled identity responses,
 operation outcomes, and document visibility events; they do not substitute
 for real browser cookie or backend session validation.
@@ -2867,7 +3139,10 @@ files, the shared CSRF helper, authentication API, and authentication
 context, registration API, and pure registration validation achieved
 100% coverage across the four reported V8 metrics in the latest
 consolidated run. AuthProvider and authentication and registration
-presentation retain documented uncovered defensive paths.
+presentation retain documented uncovered paths. Both route guards, the
+return-destination helper, AccessDeniedPage and AppRouter reached 100%
+across the four V8 metrics in the December 29 run. ManagementLayout
+branch coverage reached 87.50%; source-line findings are recorded in TESTING.md.
 
 These coverage values do not independently establish that every
 possible component input, visual state, browser interaction, HTTP
@@ -2978,12 +3253,12 @@ npm run test:run -- src/shared/api/httpRequestOptions.test.ts
 These commands use the existing Vitest configuration and do not require
 additional npm scripts.
 
-The Shared UI, HTTP Client, Session Authentication, and User Registration
+The Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation
 implementations
 preserve all established development and validation commands.
 
-Incremental Session Authentication and User Registration development
-use focused new and related test files, TypeScript validation, and
+Incremental Session Authentication, User Registration, and Protected
+Navigation development use focused new and related test files, TypeScript validation, and
 targeted ESLint checks.
 For example:
 
@@ -2999,6 +3274,19 @@ Registration-focused examples:
 npm run test:run -- src/features/auth/api/registrationApi.test.ts
 npm run test:run -- src/features/auth/validation/registrationValidation.test.ts
 npm run test:run -- src/features/auth/pages/RegistrationPage.test.tsx
+```
+
+Protected Navigation focused examples:
+
+```bash
+npm run test:run -- src/features/auth/api/authApi.test.ts
+npm run test:run -- src/app/router/RequireAuthentication.test.tsx
+npm run test:run -- src/features/auth/navigation/returnDestination.test.ts
+npm run test:run -- src/app/router/AuthenticationReturnNavigation.test.tsx
+npm run test:run -- src/app/router/RequireRole.test.tsx
+npm run test:run -- src/app/router/AppRouter.test.tsx
+npm run typecheck
+npx eslint src/app/router src/features/auth/navigation
 ```
 
 The full `npm run check` and `npm run test:coverage` remain the consolidated
@@ -3049,8 +3337,8 @@ Runner images may still receive updates.
 The exact remote Node.js and npm version output and runner architecture
 have not been separately recorded in this document.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations preserve the established workflow configuration.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations preserve the established workflow configuration.
 
 ### 9.2. Workflow Triggers and Validation
 
@@ -3092,8 +3380,8 @@ workflow artifacts.
 
 The six Shared UI component test files, three original shared HTTP test
 files, shared CSRF tests, authentication API, provider, and presentation
-tests, and registration API, validation, and page tests follow the existing
-test discovery conventions.
+tests, registration API, validation and page tests, and protected navigation
+guard and return-destination tests follow the existing discovery conventions.
 
 They require no additional CI step or test selection configuration.
 
@@ -3101,7 +3389,7 @@ The shared HTTP tests use controlled Fetch behavior and therefore do
 not introduce a backend service requirement into the existing workflow.
 
 Required remote validation must execute against the final submitted
-User Registration revision.
+Protected Navigation revision.
 
 ### 9.3. Infrastructure Boundaries
 
@@ -3115,8 +3403,8 @@ browser binaries, or external testing services.
 The initial Shared UI component tests remain independent of backend
 services and real browser binaries.
 
-The shared HTTP, CSRF, authentication, and registration automated tests
-remain independent of actual backend connectivity.
+The shared HTTP, CSRF, authentication, registration, and protected
+navigation automated tests remain independent of actual backend connectivity.
 
 Real manual HTTP integration is a separate validation responsibility.
 
@@ -3192,7 +3480,7 @@ Protection rules must not be disabled solely to bypass failed validation.
 No mandatory coverage threshold, browser-based E2E check, deployment
 check, or external quality platform is currently required.
 
-The Shared UI, HTTP Client, Session Authentication, and User Registration
+The Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation
 implementations
 introduce no change to the established repository protection requirements.
 
@@ -3247,28 +3535,34 @@ Session Authentication was integrated through frontend PR #10 at
 validated code reference was `078cd5e`; 267 local tests across 24
 files passed, and required pre-merge and post-merge checks succeeded.
 
+User Registration was integrated through frontend PR #11 at `04a9398`,
+including documentation commit `c52790f`. The validated code reference
+was `f9941f8`, with 381 local passing tests across 27 files. Required
+pre-merge and post-merge checks succeeded, and main was synchronized.
+
 Current development branch:
 
 ```text
-feature/user-registration
+feature/protected-navigation
 ```
 
 Latest validated code reference:
 
 ```text
-f9941f8
+4bf1b2a
 ```
 
 Four implementation increments have been committed and pushed.
-The branch uses the updated backend integration reference
-`backend-mvp-v0.1.2` following backend PR #42. The implementation
-preserves the established dependency baseline, test configuration,
-CI workflow, and repository protection. Consolidated local validation
-passed 381 tests in 27 files.
+The branch uses backend reference `backend-mvp-v0.1.4` following
+backend PR #44, with explicit SameSite preserved from PR #43.
+The implementation preserves dependencies, test configuration, CI workflow,
+and repository protection. Consolidated local validation passed 546 tests
+in 31 files, with successful build and coverage execution.
 
-Final documentation validation, pull request creation, required remote
-validation of the submitted revision, protected integration, and
-post-merge CI remain pending for User Registration.
+Final documentation validation, documentation commit and push, pull
+request creation, required checks against the submitted revision,
+protected integration, and post-merge CI remain pending for Protected
+Navigation.
 
 Successful ordinary protected integration does not establish that every
 possible prohibited operation has been individually attempted and rejected.
@@ -3400,6 +3694,21 @@ upload progress becomes a requirement.
 No additional technology should be adopted solely because it is popular
 or might become useful in the future.
 
+### 10.3. Protected Navigation Technology Evaluation
+
+| Alternative                                         | Selected approach and rationale                                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Dedicated RBAC or permission library                | Typed effective roles and explicit React Router guards cover the currently implemented access policy. |
+| JWT storage or client-managed authorization token   | Existing backend session cookies and verified identity remain authoritative.                          |
+| Global redirect interceptor                         | Contextual route guards and operation-specific authentication state preserve 401/403 distinctions.    |
+| Generic external return URL mechanism               | A pure TypeScript allowlist limits eligible internal protected destinations.                          |
+| Advanced routing framework or another state manager | Declarative nested routes, Context, Hooks and location state remain sufficient.                       |
+
+The frontend guard is not a replacement for server authorization, and
+these decisions do not imply that future fine-grained permissions can
+always be implemented through the two existing roles. Evaluate changes
+at the frontend/backend contract boundary when actual requirements arise.
+
 ## 11. Dependency Governance
 
 ### 11.1. Adoption Criteria
@@ -3473,8 +3782,8 @@ and local browser execution completed successfully.
 The recorded Application Shell audit reported zero known vulnerabilities
 at the time of execution.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations introduce:
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations introduce:
 
 - No production dependency additions.
 - No development dependency additions.
@@ -3521,8 +3830,8 @@ The separate December 12, 2026 dependency review recorded:
 | npm audit                          | 0 known vulnerabilities at execution |
 | npm update notice                  | 10.9.9 to 12.2.3; not applied        |
 
-The consolidated Shared UI, HTTP Client, Session Authentication, and
-User Registration validation runs do not independently establish new
+The consolidated Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation validation runs do not independently establish new
 dependency audit results.
 
 A successful dependency audit does not establish the absence of all
@@ -3547,9 +3856,12 @@ introduced an intentional backend dependency, Bouncy Castle
 `bcprov-jdk18on:1.87`, to implement Argon2id. This is independently
 governed within the backend repository. It neither changes the
 frontend's 24 direct packages nor establishes a new frontend dependency
-audit. The pending explicit session cookie configuration is likewise
-a backend responsibility rather than a reason to change frontend
-libraries.
+audit. Explicit SameSite configuration in backend v0.1.3 and the
+effective-role contract in backend v0.1.4 were also independently
+governed backend changes, without new backend dependencies or migrations.
+The frontend adapts the identity consumer and navigation through its
+existing packages rather than introducing another authorization framework.
+No new audit result is implied by successful protected navigation tests.
 
 ### 11.4. Incremental Dependency Management
 
@@ -3699,7 +4011,7 @@ index-BlRUO13Q.js
 
 Detailed remote Application Shell CI metrics are not reproduced here.
 
-### 12.3. Design Tokens, Shared UI, HTTP Client, Session Authentication, and User Registration Bundle Evolution
+### 12.3. Design Tokens, Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation Bundle Evolution
 
 #### Design Tokens
 
@@ -4040,6 +4352,41 @@ The final build completed in 513 ms. The earlier 813 ms build
 and the current result are individual observations, not evidence
 of a reproducible runtime or build performance improvement.
 
+#### Protected Navigation
+
+| Reference                     | Value                          |
+| ----------------------------- | ------------------------------ |
+| Development branch            | `feature/protected-navigation` |
+| Base merge commit             | `04a9398`                      |
+| Validated code reference      | `4bf1b2a`                      |
+| Backend integration reference | `backend-mvp-v0.1.4`           |
+| Consolidated validation date  | December 29, 2026              |
+| Current milestone             | M03                            |
+
+| Commit    | Responsibility                                             |
+| --------- | ---------------------------------------------------------- |
+| `98f1a4c` | Effective roles in current user identity.                  |
+| `3c67856` | Authentication-required routes.                            |
+| `b007ba0` | Safe return destinations across authentication.            |
+| `4bf1b2a` | Role-based administrative route protection and navigation. |
+
+The implementation preserves the existing runtime, dependencies, lockfile,
+scripts, test configuration and workflow.
+
+| Implementation Stage         | Modules |      CSS | CSS (gzip) | JavaScript | JS (gzip) |
+| ---------------------------- | ------: | -------: | ---------: | ---------: | --------: |
+| Integrated User Registration |     126 |  9.40 kB |    1.97 kB |  281.76 kB |  88.45 kB |
+| Final Protected Navigation   |     132 | 10.04 kB |    2.12 kB |  285.60 kB |  89.32 kB |
+
+HTML remains 0.39 kB (0.26 kB gzip). Relative to registration, the
+build adds six transformed modules, 0.64 kB CSS (0.15 kB gzip)
+and 3.84 kB JavaScript (0.87 kB gzip), using the displayed rounded
+measurements. This is approximately 1.36% additional uncompressed
+JavaScript and 0.98% additional gzip JavaScript. The production
+build took 473 ms versus the previous recorded 513 ms. Neither
+the asset differences nor the timings isolate module-level costs or
+establish reproducible runtime performance changes.
+
 #### Measurement Interpretation
 
 The reported module counts, filenames, and rounded sizes remain useful
@@ -4049,8 +4396,8 @@ artifact equality.
 Individual build duration differences do not independently establish
 a reproducible performance improvement or regression.
 
-The HTTP Client, Session Authentication, and User Registration
-implementations have not been evaluated through a controlled
+The HTTP Client, Session Authentication, User Registration, and Protected
+Navigation implementations have not been evaluated through a controlled
 application runtime performance benchmark.
 
 Detailed automated test execution history remains in the
@@ -4058,53 +4405,55 @@ Detailed automated test execution history remains in the
 
 ### 12.4. Consolidated Technical Baseline
 
-| Metric                  | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication | User Registration |
-| ----------------------- | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: | ----------------: |
-| Production dependencies |                    2 |                 3 |             3 |         3 |           3 |                      3 |                 3 |
-| Transformed modules     |                   16 |               102 |           106 |       106 |         106 |                    122 |               126 |
-| HTML                    |              0.39 kB |           0.39 kB |       0.39 kB |   0.39 kB |     0.39 kB |                0.39 kB |           0.39 kB |
-| HTML (gzip)             |              0.26 kB |           0.26 kB |       0.26 kB |   0.26 kB |     0.26 kB |                0.26 kB |           0.26 kB |
-| CSS                     |              0.31 kB |           2.10 kB |       5.82 kB |   5.82 kB |     5.82 kB |                9.40 kB |           9.40 kB |
-| CSS (gzip)              |              0.20 kB |           0.79 kB |       1.48 kB |   1.48 kB |     1.48 kB |                1.97 kB |           1.97 kB |
-| JavaScript              |            219.15 kB |         262.12 kB |     263.75 kB | 263.75 kB |   263.75 kB |              275.95 kB |         281.76 kB |
-| JavaScript (gzip)       |             68.55 kB |          82.97 kB |      83.47 kB |  83.47 kB |    83.47 kB |               87.05 kB |          88.45 kB |
+| Metric                  | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication | User Registration | Protected Navigation |
+| ----------------------- | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: | ----------------: | -------------------: |
+| Production dependencies |                    2 |                 3 |             3 |         3 |           3 |                      3 |                 3 |                    3 |
+| Transformed modules     |                   16 |               102 |           106 |       106 |         106 |                    122 |               126 |                  132 |
+| HTML                    |              0.39 kB |           0.39 kB |       0.39 kB |   0.39 kB |     0.39 kB |                0.39 kB |           0.39 kB |              0.39 kB |
+| HTML (gzip)             |              0.26 kB |           0.26 kB |       0.26 kB |   0.26 kB |     0.26 kB |                0.26 kB |           0.26 kB |              0.26 kB |
+| CSS                     |              0.31 kB |           2.10 kB |       5.82 kB |   5.82 kB |     5.82 kB |                9.40 kB |           9.40 kB |             10.04 kB |
+| CSS (gzip)              |              0.20 kB |           0.79 kB |       1.48 kB |   1.48 kB |     1.48 kB |                1.97 kB |           1.97 kB |              2.12 kB |
+| JavaScript              |            219.15 kB |         262.12 kB |     263.75 kB | 263.75 kB |   263.75 kB |              275.95 kB |         281.76 kB |            285.60 kB |
+| JavaScript (gzip)       |             68.55 kB |          82.97 kB |      83.47 kB |  83.47 kB |    83.47 kB |               87.05 kB |          88.45 kB |             89.32 kB |
 
 The package manifest declares 21 direct development dependencies,
 as verified on December 7, 2026.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations introduce no dependency changes.
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations introduce no dependency changes.
 
 The current direct dependency inventory therefore remains at 24 packages.
 
-The Shared UI, HTTP Client, Session Authentication, and User Registration
+The Shared UI, HTTP Client, Session Authentication, User Registration, and Protected Navigation
 implementations
 preserve the existing structural and semantic design token inventory.
 
-| Foundation Indicator                                          | Current Count |
-| ------------------------------------------------------------- | ------------: |
-| Direct production dependencies                                |             3 |
-| Direct development dependencies                               |            21 |
-| Total direct dependencies                                     |            24 |
-| Shared design tokens                                          |            33 |
-| Shared application layouts                                    |             3 |
-| Theme preferences                                             |             3 |
-| Visual themes                                                 |             2 |
-| General-purpose UI components                                 |             6 |
-| Shared UI CSS Modules                                         |             4 |
-| Shared UI component test files                                |             6 |
-| Shared HTTP implementation files (excluding CSRF)             |             2 |
-| Shared HTTP test files (excluding CSRF)                       |             3 |
-| Shared CSRF implementation files                              |             1 |
-| Shared CSRF test files                                        |             1 |
-| Authentication API and context files                          |             2 |
-| Authentication provider files                                 |             1 |
-| Authentication and registration presentation components/pages |             3 |
-| Authentication and registration CSS Modules                   |             3 |
-| Registration API implementation files                         |             1 |
-| Registration validation implementation files                  |             1 |
-| Automated test files                                          |            27 |
-| Passing automated tests                                       |           381 |
+| Foundation Indicator                                                  | Current Count |
+| --------------------------------------------------------------------- | ------------: |
+| Direct production dependencies                                        |             3 |
+| Direct development dependencies                                       |            21 |
+| Total direct dependencies                                             |            24 |
+| Shared design tokens                                                  |            33 |
+| Shared application layouts                                            |             3 |
+| Theme preferences                                                     |             3 |
+| Visual themes                                                         |             2 |
+| General-purpose UI components                                         |             6 |
+| Shared UI CSS Modules                                                 |             4 |
+| Shared UI component test files                                        |             6 |
+| Shared HTTP implementation files (excluding CSRF)                     |             2 |
+| Shared HTTP test files (excluding CSRF)                               |             3 |
+| Shared CSRF implementation files                                      |             1 |
+| Shared CSRF test files                                                |             1 |
+| Authentication API and context files                                  |             2 |
+| Authentication provider files                                         |             1 |
+| Authentication, registration and access presentation components/pages |             4 |
+| Authentication and registration CSS Modules                           |             3 |
+| Registration API implementation files                                 |             1 |
+| Registration validation implementation files                          |             1 |
+| Route guard implementation files                                      |             2 |
+| Return destination validation implementation files                    |             1 |
+| Automated test files                                                  |            31 |
+| Passing automated tests                                               |           546 |
 
 The number of transformed production modules must not be interpreted as
 the total number of source files or installed dependency packages.
@@ -4119,16 +4468,123 @@ requirement for immediate optimization.
 
 ### 12.5. Latest Local Validation
 
-#### User Registration — December 24, 2026
+#### Protected Navigation — December 29, 2026
 
-The latest validated code reference is:
+The current validated code reference is `4bf1b2a` on
+`feature/protected-navigation`, based on frontend main `04a9398`.
+Integration used backend `backend-mvp-v0.1.4`, commit
+`fd21ac09269271a8c7d859e2c9ba340e94405d3f`. The backend JAR was
+built locally and exercised through Chrome and the Vite proxy,
+with the existing test database and isolated temporary storage.
+The previously established backend suite contains 530 passing tests.
+
+```bash
+npm run check
+npm run test:coverage
+```
+
+| Validation                  | Result                 |
+| --------------------------- | ---------------------- |
+| Formatting validation       | Passed                 |
+| ESLint                      | Passed                 |
+| TypeScript                  | Passed                 |
+| Automated tests             | 546 passed in 31 files |
+| V8 coverage execution       | 546 passed in 31 files |
+| Production build            | Passed                 |
+| Ordinary Vitest duration    | 38.44 s                |
+| Coverage execution duration | 42.00 s                |
+
+These are code-only validation results before documentation closure,
+not CI results for the final submitted revision.
+
+| Coverage Metric | User Registration | Protected Navigation | Shared API |
+| --------------- | ----------------: | -------------------: | ---------: |
+| Statements      |            98.47% |               98.67% |       100% |
+| Branches        |            97.39% |               97.94% |       100% |
+| Functions       |              100% |                 100% |       100% |
+| Lines           |            98.44% |               98.65% |       100% |
+
+| Module                | Statements | Branches | Functions |  Lines |
+| --------------------- | ---------: | -------: | --------: | -----: |
+| authApi               |       100% |     100% |      100% |   100% |
+| authContext           |       100% |     100% |      100% |   100% |
+| RequireAuthentication |       100% |     100% |      100% |   100% |
+| RequireRole           |       100% |     100% |      100% |   100% |
+| returnDestination     |       100% |     100% |      100% |   100% |
+| AccessDeniedPage      |       100% |     100% |      100% |   100% |
+| AppRouter             |       100% |     100% |      100% |   100% |
+| MainLayout            |       100% |     100% |      100% |   100% |
+| ManagementLayout      |       100% |   87.50% |      100% |   100% |
+| AuthProvider          |     98.82% |   97.43% |      100% | 98.82% |
+| AuthControls          |        90% |   93.33% |      100% |    90% |
+| LoginPage             |     96.42% |   92.50% |      100% | 96.29% |
+| RegistrationPage      |     98.70% |   95.55% |      100% | 98.63% |
+
+The remaining uncovered source-line references and coverage limitations
+are documented in [Testing Strategy](./TESTING.md). No new coverage
+threshold or exclusion was introduced.
+
+##### Current Production Build
+
+| Metric              |    Result |
+| ------------------- | --------: |
+| Vite version        |     8.4.0 |
+| Transformed modules |       132 |
+| HTML                |   0.39 kB |
+| HTML (gzip)         |   0.26 kB |
+| CSS                 |  10.04 kB |
+| CSS (gzip)          |   2.12 kB |
+| JavaScript          | 285.60 kB |
+| JavaScript (gzip)   |  89.32 kB |
+| Build duration      |    473 ms |
+
+Recorded production artifacts:
+
+```text
+dist/index.html
+dist/assets/index-CNnITBE_.css
+dist/assets/index-DE6vv9ts.js
+```
+
+##### Current Execution Environment
+
+Node.js 22.23.5, npm 10.9.9, Vitest 5.1.2 and the established
+test setup were retained.
+
+| Execution      | jsdom Environments | Aggregate Environment Initialization | Tracked Time Share |
+| -------------- | -----------------: | -----------------------------------: | -----------------: |
+| Ordinary tests |                 31 |                              58.92 s |                56% |
+| Coverage       |                 31 |                              55.59 s |                51% |
+
+Aggregate worker environment initialization can exceed wall-clock
+duration. The informational optimization suggestion does not establish
+a test infrastructure defect. No test isolation change, worker pool
+change or runtime migration was introduced. These timings and sizes
+were transcribed from the recorded December 29 terminal output,
+not a fresh execution during this documentation revision.
+
+##### Current Frontend Reference
+
+The four code increments were committed and pushed; local and remote
+branch references matched at `4bf1b2a` before documentation work.
+Documentation formatting, final branch diff review, documentation
+commit and push, protected frontend PR checks, merge, and post-merge
+CI remain pending.
+
+No new dependency audit was recorded. The 24-direct-package baseline
+and historical December 12 audit remain distinguishable from the
+current code validation.
+
+#### Historical User Registration — December 24, 2026
+
+The validated code reference was:
 
 ```text
 feature/user-registration
 f9941f8
 ```
 
-The current backend integration reference is `backend-mvp-v0.1.2`.
+The backend integration reference for User Registration was `backend-mvp-v0.1.2`.
 The backend main and tag were verified at commit
 `61c312a15fb705f4f146350e146e3a85676cfe9b`. Manual browser
 validation used the packaged backend JAR, existing test database,
@@ -4183,7 +4639,7 @@ without introducing an artificial test or coverage exclusion.
 The prior authentication, entry point, and layout defensive-path
 findings remain documented in [Testing Strategy](./TESTING.md).
 
-##### Current Production Build
+##### Registration Production Build
 
 | Metric              |    Result |
 | ------------------- | --------: |
@@ -4205,7 +4661,7 @@ dist/assets/index-DbxM_bBb.css
 dist/assets/index-BK0biEtg.js
 ```
 
-##### Current Execution Environment
+##### Registration Execution Environment
 
 Node.js 22.23.5, npm 10.9.9, Vitest 5.1.2, and the existing
 test environment were retained. The Vitest ordinary execution
@@ -4222,7 +4678,7 @@ not require an isolation, worker pool, or runtime migration.
 The reported build and test durations are local observations,
 not controlled performance benchmarks.
 
-##### Current Frontend Reference
+##### Registration Frontend Reference
 
 The clean code-only comparison against main at `f9941f8` reported:
 
@@ -4230,9 +4686,10 @@ The clean code-only comparison against main at `f9941f8` reported:
 12 files changed, 1814 insertions(+), 21 deletions(-)
 ```
 
-These results precede documentation changes. Required remote
-validation against the submitted revision and protected integration
-remain pending.
+These results precede the registration documentation changes.
+Registration subsequently completed documentation commit `c52790f`,
+required remote checks and protected integration through PR #11
+at `04a9398`. Post-merge CI passed.
 
 #### Historical Session Authentication Local Validation
 
@@ -4467,16 +4924,23 @@ User Registration subsequently confirmed the functional registration
 form against the updated backend reference, including HTTP 201 creation,
 explicit login, HTTP 409 conflicts, long and multibyte password
 handling, preservation of password whitespace, and session recovery.
-These manual results complement the new controlled automated tests.
+These manual results complement the controlled automated tests.
+
+Backend v0.1.3 subsequently established explicit SameSite=Lax.
+Protected Navigation exercised the actual browser and backend v0.1.4,
+including protected-route redirects, safe return navigation, separate
+regular and administrator identities, and selected real HTTP 401/403/200
+authorization outcomes. The regular user's session survived a
+forbidden administrative request. These operational results are separate
+from the 546 controlled Vitest tests.
 
 The recorded validations do not establish:
 
 - Integration of all documented backend operations.
-- Complete protected navigation behavior.
+- Exhaustive protected navigation and authorization behavior across all future resources.
 - Exhaustive registration email and Unicode validation parity.
 - Newly induced live registration-page HTTP 400 and 403 rejection paths.
 - Real post-transmission ambiguous registration mutation failures.
-- Implementation of the separate pending explicit SameSite correction.
 - Exhaustive CSRF token invalidation and logout-without-CSRF browser behavior.
 - Exact server-side session timeout.
 - Immediate browser cookie removal behavior after logout.
@@ -4505,7 +4969,7 @@ Production bundle measurements reflect current consumers, not isolated
 module costs or future feature requirements.
 
 No new dependency vulnerability assessment was recorded during the
-consolidated Session Authentication or User Registration validation.
+consolidated Session Authentication, User Registration, or Protected Navigation validation.
 The separate December 12 audit remains historical evidence.
 
 Documentation closure and final documentation formatting and Git diff
@@ -4526,9 +4990,12 @@ HTTP Client was integrated through PR #9 at `28a8fba`. Session
 Authentication was integrated through PR #10 at `492103f`, with
 267 passing tests and successful protected integration checks.
 
-The current development branch is `feature/user-registration`,
+User Registration was integrated through PR #11 at `04a9398` with
+381 passing tests and successful protected integration checks.
+
+The current development branch is `feature/protected-navigation`,
 with four implementation increments and consolidated local validation
-completed at `f9941f8`.
+completed at `4bf1b2a`.
 
 The current implementation establishes:
 
@@ -4536,21 +5003,19 @@ The current implementation establishes:
 - Relative API paths, development proxy, and native cancellation.
 - Dynamic CSRF header retrieval before registration and session mutations.
 - Feature-owned authentication and registration operations with runtime
-  identity and account identifier validation.
-- Shared session initialization and operation coordination.
-- Functional login and logout, layout controls, and contextual recovery.
-- Explicit session revalidation and visibility-based revalidation.
-- Pure registration form validation and exact password representation.
-- Local registration mutation coordination and confirmed success
-  navigation to explicit login.
-- Actual browser and backend integration using the corrected reference.
+  identity, role and account identifier validation.
+- Shared session initialization, operation coordination, explicit and
+  visibility-based revalidation, and contextual recovery.
+- Functional login/logout and registration with exact password handling.
+- Authentication-required routes, role-aware administration, access-denied
+  feedback, and allowlisted internal return destinations.
+- Actual browser and backend integration using v0.1.4.
 
 These capabilities were implemented without additional frontend
-dependencies or a runtime migration. The consolidated validation
-passed 381 tests.
+dependencies or runtime migration. Consolidated validation passed 546 tests.
 
-Documentation closure, protected integration, and post-merge validation
-remain pending for User Registration.
+Documentation closure, protected integration and post-merge validation
+remain pending for Protected Navigation.
 
 #### Independent Backend Corrections
 
@@ -4562,39 +5027,37 @@ publishing `backend-mvp-v0.1.2` for User Registration. The latter
 corrects the password encoder mismatch by using Argon2id for new
 passwords, retaining BCrypt verification for legacy hashes.
 
-The previously published tags are preserved. The current backend
-reference passed 522 tests and pre- and post-merge CI, with
-operational JAR validation.
+Backend PR #43 subsequently established explicit SameSite=Lax on
+December 26, 2026, publishing `backend-mvp-v0.1.3` at `0f14fdf`.
+Backend PR #44 integrated effective current user roles on December 27
+and published `backend-mvp-v0.1.4` at `fd21ac0`. The previously
+published tags remain preserved. The current backend reference passed
+530 tests and pre- and post-merge CI, with operational JAR validation.
 
-The backend corrections do not justify adding a frontend HTTP
-dependency, transforming credentials, changing the rendering strategy,
-or weakening the existing security model.
-
-After User Registration integration, the separately identified
-explicit SameSite configuration is planned as a backend hardening
-follow-up (`fix/session-cookie-samesite`). It requires independent
-backend regression and real response header validation before a
-new backend reference can be adopted.
+Neither backend change requires an added frontend package, credential
+transformation, change to the rendering strategy, or weakening of
+backend security. Effective roles are consumed through the existing
+frontend identity contract. The separately validated backend authorization
+continues to be authoritative.
 
 #### Remaining M03 Frontend Development
 
-| Branch                           | Primary Technical Responsibility     | Status                                          |
-| -------------------------------- | ------------------------------------ | ----------------------------------------------- |
-| `feature/session-authentication` | Shared session lifecycle.            | Integrated — PR #10                             |
-| `feature/user-registration`      | Account registration interface.      | Documentation and protected integration pending |
-| `feature/protected-navigation`   | Session-aware navigation and access. | Planned                                         |
-| `ci/e2e-foundation`              | Initial Playwright infrastructure.   | Planned                                         |
+| Branch                           | Primary Technical Responsibility         | Status                                                                    |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------- |
+| `feature/http-client`            | Shared HTTP infrastructure.              | Integrated — PR #9                                                        |
+| `feature/session-authentication` | Shared session lifecycle.                | Integrated — PR #10                                                       |
+| `feature/user-registration`      | Account registration interface.          | Integrated — PR #11                                                       |
+| `feature/protected-navigation`   | Session-aware and role-aware navigation. | Implementation validated; documentation and protected integration pending |
+| `ci/e2e-foundation`              | Initial Playwright infrastructure.       | Planned                                                                   |
 
-After registration integration and the agreed backend hardening
-follow-up, subsequent frontend M03 branches will introduce:
+After Protected Navigation completes documentation closure and protected
+integration, the remaining planned M03 branch establishes initial
+controlled browser-based end-to-end infrastructure, with isolated
+database and backend storage resources.
 
-- Session-aware navigation and protected route handling, using authoritative
-  backend authorization decisions.
-- Initial controlled browser-based end-to-end infrastructure, with isolated
-  database and backend storage resources.
-
-The administrative authorization contract must be evaluated before
-administrative route enforcement is established.
+The validated authentication and administrative contracts can be reused
+for that subsequent work; neither the current Vitest coverage nor manual
+browser validation replaces actual automated browser journeys.
 
 The shared UI and HTTP infrastructure, authentication context, and
 registration capability should be reused through their existing
@@ -4608,6 +5071,9 @@ Playwright adoption will require explicit dependency and environment
 compatibility review. No Playwright version is currently pinned or
 installed. Any necessary dependency or runtime change must follow the
 established dependency governance process.
+
+Functional resource-specific interfaces and production integration
+remain subsequent responsibilities.
 
 ### 12.8. Technology Change Management
 
@@ -4658,8 +5124,8 @@ The project should remain capable of adopting newer development environments,
 compatible runtime versions, and justified improvements without unnecessary
 architectural restructuring.
 
-The Design Tokens, Shared UI, HTTP Client, Session Authentication, and
-User Registration implementations demonstrate incremental technology evolution through existing application and browser
+The Design Tokens, Shared UI, HTTP Client, Session Authentication,
+User Registration, and Protected Navigation implementations demonstrate incremental technology evolution through existing application and browser
 capabilities.
 
 None of these implementations required expansion of the dependency
