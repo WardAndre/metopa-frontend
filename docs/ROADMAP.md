@@ -54,18 +54,18 @@ combining independent release histories.
 
 The backend MVP was completed on November 29, 2026.
 
-| Reference               | Original MVP         | Security Correction  | Current Integration Reference |
-| ----------------------- | -------------------- | -------------------- | ----------------------------- |
-| Backend reference tag   | `backend-mvp-v0.1.0` | `backend-mvp-v0.1.1` | `backend-mvp-v0.1.2`          |
-| Reference commit        | `4bfc47e`            | `2c9134e`            | `61c312a`                     |
-| Reference date          | November 29, 2026    | December 15, 2026    | December 22, 2026             |
-| Java                    | 25 LTS               | 25 LTS               | 25 LTS                        |
-| Spring Boot             | 4.1.1                | 4.1.1                | 4.1.1                         |
-| Spring Modulith         | 2.1.1                | 2.1.1                | 2.1.1                         |
-| PostgreSQL              | 18.6                 | 18.6                 | 18.6                          |
-| Backend modules         | 8                    | 8                    | 8                             |
-| Flyway migrations       | 18                   | 18                   | 18                            |
-| Passing automated tests | 495                  | 504                  | 522                           |
+| Reference               | Original MVP         | Security Correction  | Password Encoding    | SameSite Policy      | Current Integration Reference |
+| ----------------------- | -------------------- | -------------------- | -------------------- | -------------------- | ----------------------------- |
+| Backend reference tag   | `backend-mvp-v0.1.0` | `backend-mvp-v0.1.1` | `backend-mvp-v0.1.2` | `backend-mvp-v0.1.3` | `backend-mvp-v0.1.4`          |
+| Reference commit        | `4bfc47e`            | `2c9134e`            | `61c312a`            | `0f14fdf`            | `fd21ac0`                     |
+| Reference date          | November 29, 2026    | December 15, 2026    | December 22, 2026    | December 26, 2026    | December 27, 2026             |
+| Java                    | 25 LTS               | 25 LTS               | 25 LTS               | 25 LTS               | 25 LTS                        |
+| Spring Boot             | 4.1.1                | 4.1.1                | 4.1.1                | 4.1.1                | 4.1.1                         |
+| Spring Modulith         | 2.1.1                | 2.1.1                | 2.1.1                | 2.1.1                | 2.1.1                         |
+| PostgreSQL              | 18.6                 | 18.6                 | 18.6                 | 18.6                 | 18.6                          |
+| Backend modules         | 8                    | 8                    | 8                    | 8                    | 8                             |
+| Flyway migrations       | 18                   | 18                   | 18                   | 18                   | 18                            |
+| Passing automated tests | 495                  | 504                  | 522                  | 524                  | 530                           |
 
 The original tag established the initial frontend integration baseline.
 Initial real frontend and backend integration was successfully performed
@@ -100,9 +100,26 @@ unchanged. Backend validation passed 522 tests with zero failures,
 errors, or skipped tests; pre-merge and post-merge CI and actual JAR
 validation were successful.
 
-The published tag `backend-mvp-v0.1.2` establishes the current frontend
-integration reference for User Registration. Both earlier tags remain
-preserved. Sections 14.5 and 14.6 record the independent corrections.
+The published tag `backend-mvp-v0.1.2` established the historical
+integration reference for User Registration. After its integration,
+the backend independently configured explicit SameSite=Lax for the
+session cookie through PR #43, merge
+`0f14fdfb5982feb7699fe1228b4c701c9e34163a`, on December 26,
+publishing `backend-mvp-v0.1.3` with 524 passing tests.
+
+Protected Navigation contract verification identified the absence of
+effective roles in the current identity response. The independent
+`feature/current-user-roles` branch was integrated through backend PR #44
+on December 27, 2026, at
+`fd21ac09269271a8c7d859e2c9ba340e94405d3f`, publishing
+`backend-mvp-v0.1.4` with 530 passing tests. Both backend changes
+passed pre-merge and post-merge CI and operational JAR validation,
+without new dependencies or migrations. The existing session and CSRF
+model is preserved.
+
+The current frontend integration reference is `backend-mvp-v0.1.4`.
+All previous tags remain preserved. Sections 14.5–14.8 record
+the independent corrections and contract extension.
 
 The original backend MVP completion date, tag, commit, and historical
 automated validation results remain unchanged.
@@ -171,7 +188,7 @@ frontend branch inventory.
 
 ### 2.1. Milestone Status Register
 
-Documentation snapshot: December 24, 2026.
+Documentation snapshot: December 29, 2026.
 
 | ID  | Milestone                             | Status      | Completion Date  |
 | --- | ------------------------------------- | ----------- | ---------------- |
@@ -203,8 +220,8 @@ M01 and M02 have been formally completed.
 
 All three planned M02 branches are integrated into `main`.
 
-M03 is currently progressing through its third frontend development
-branch, `feature/user-registration`.
+M03 is currently progressing through its fourth frontend development
+branch, `feature/protected-navigation`.
 
 HTTP Client was integrated through frontend PR #9 at `28a8fba` on
 December 12, 2026. The independent backend security correction
@@ -216,15 +233,23 @@ and post-merge CI confirmed.
 
 Registration contract verification identified the independent backend
 password encoding correction (PR #42), published as
-`backend-mvp-v0.1.2` on December 22. Registration implementation,
-targeted regression tests, real browser integration, and consolidated
-local validation are complete. The documentation, protected integration,
-and post-merge validation responsibilities remain pending.
+`backend-mvp-v0.1.2` on December 22. Registration completed
+implementation, local validation (381 tests), documentation, and
+protected integration through frontend PR #11 at `04a9398`.
+Required checks and post-merge CI passed.
 
-The explicit session cookie SameSite policy was identified as a separate
-backend hardening follow-up, scheduled after Registration integration.
-Protected Navigation and End-to-End Foundation remain planned.
-M03 remains in progress.
+The separate backend session cookie hardening was completed through
+PR #43 and tagged `backend-mvp-v0.1.3` on December 26. The
+Protected Navigation branch paused for the effective current-user role
+contract extension, completed through backend PR #44 and published as
+`backend-mvp-v0.1.4` on December 27.
+
+Protected Navigation has four committed and pushed code increments.
+Its real backend integration and consolidated frontend validation
+(546 tests in 31 files) are complete. Documentation closure,
+protected integration, and post-merge validation remain pending.
+The final planned M03 frontend branch is `ci/e2e-foundation`,
+which has not started. M03 remains in progress.
 
 Milestone progress:
 
@@ -283,9 +308,9 @@ than personal library functionality.
 The approved milestone sequence remains unchanged.
 
 The independent backend security response and password encoding
-corrections are integration responsibilities within M03 rather than
-additional frontend milestones. The planned session cookie hardening
-follow-up is likewise a backend responsibility.
+corrections, explicit session cookie hardening, and the effective
+current-user roles extension are independent backend integration
+responsibilities within M03 rather than additional frontend milestones.
 
 The cross-repository sequence is recorded in Sections 5 and 14.
 
@@ -301,27 +326,27 @@ the inventory to 36.
 | --------- | ----------------: | --------: | ----------: | ----------: |
 | M01       |                 5 |         5 |           0 |           0 |
 | M02       |                 3 |         3 |           0 |           0 |
-| M03       |                 5 |         2 |           1 |           2 |
+| M03       |                 5 |         3 |           1 |           1 |
 | M04       |                 3 |         0 |           0 |           3 |
 | M05       |                 4 |         0 |           0 |           4 |
 | M06       |                 3 |         0 |           0 |           3 |
 | M07       |                 5 |         0 |           0 |           5 |
 | M08       |                 5 |         0 |           0 |           5 |
 | M09       |                 3 |         0 |           0 |           3 |
-| **Total** |            **36** |    **10** |       **1** |      **25** |
+| **Total** |            **36** |    **11** |       **1** |      **24** |
 
 Candidate M10 stabilization branches remain conditional and are excluded
 from this fixed planning reference.
 
-The independent backend corrections `fix/security-error-responses`
-and `fix/password-encoding`, and the planned
-`fix/session-cookie-samesite` follow-up, are excluded because they
-belong to the independently versioned backend repository.
+The independent backend branches `fix/security-error-responses`,
+`fix/password-encoding`, `fix/session-cookie-samesite`, and
+`feature/current-user-roles` are excluded because they belong to
+the independently versioned backend repository.
 
-Ten of the 36 fixed frontend branches have been completed and
-integrated (approximately 27.8%).
+Eleven of the 36 fixed frontend branches have been completed and
+integrated (approximately 30.6%).
 
-User Registration remains classified as in progress until its
+Protected Navigation remains classified as in progress until its
 applicable documentation, protected integration, and post-merge
 responsibilities have been satisfied.
 
@@ -332,22 +357,23 @@ The branch inventory may evolve through explicit planning decisions.
 
 ### 2.4. Current Development Reference
 
-| Reference                            | Value                                           |
-| ------------------------------------ | ----------------------------------------------- |
-| Current milestone                    | M03                                             |
-| Development branch                   | `feature/user-registration`                     |
-| Latest validated code commit         | `f9941f8`                                       |
-| Integrated main reference            | `492103f`                                       |
-| Current phase                        | Documentation closure                           |
-| Versioned implementation increments  | 4 completed and pushed                          |
-| Local automated validation           | Passed — 381 tests in 27 files                  |
-| Real backend integration             | Confirmed                                       |
-| Backend reference                    | `backend-mvp-v0.1.2`                            |
-| Backend security response correction | Integrated — backend PR #41                     |
-| Backend password encoding correction | Integrated — backend PR #42                     |
-| Protected frontend integration       | Pending                                         |
-| Next cross-repository responsibility | Backend `fix/session-cookie-samesite` (planned) |
-| Next planned frontend branch         | `feature/protected-navigation`                  |
+| Reference                            | Value                          |
+| ------------------------------------ | ------------------------------ |
+| Current milestone                    | M03                            |
+| Development branch                   | `feature/protected-navigation` |
+| Latest validated code commit         | `4bf1b2a`                      |
+| Integrated main reference            | `04a9398`                      |
+| Current phase                        | Documentation closure          |
+| Versioned implementation increments  | 4 completed and pushed         |
+| Local automated validation           | Passed — 546 tests in 31 files |
+| Real backend integration             | Confirmed                      |
+| Backend reference                    | `backend-mvp-v0.1.4`           |
+| Backend security response correction | Integrated — backend PR #41    |
+| Backend password encoding correction | Integrated — backend PR #42    |
+| Backend session cookie hardening     | Integrated — backend PR #43    |
+| Backend current-user roles extension | Integrated — backend PR #44    |
+| Protected frontend integration       | Pending                        |
+| Next planned frontend branch         | `ci/e2e-foundation`            |
 
 Completed integration references:
 
@@ -358,6 +384,7 @@ Completed integration references:
 | `feature/shared-ui`              | #8           | `a76394f`    |
 | `feature/http-client`            | #9           | `28a8fba`    |
 | `feature/session-authentication` | #10          | `492103f`    |
+| `feature/user-registration`      | #11          | `04a9398`    |
 
 The Shared UI documentation was committed as `94b9657`.
 The branch was integrated on December 9, 2026, with required validation,
@@ -403,20 +430,52 @@ changes at `f9941f8`. No additional versioned implementation change was
 required by the recorded manual scenarios. No frontend dependency,
 runtime migration, or tooling configuration change was required.
 
-The documentation increment, pull request, merge commit, and resulting
-remote validation remain pending. Detailed implementation and closure
-responsibilities remain in Section 5.
+Registration documentation commit `c52790f` and frontend PR #11
+were subsequently integrated at `04a9398`. Required checks, local
+main synchronization, and post-merge CI were confirmed.
+
+The Protected Navigation branch was created from `04a9398`.
+Contract verification first evaluated backend v0.1.3 and established
+the need for an explicit effective-role contract. Development resumed
+against v0.1.4 after independent backend PR #44.
+
+The four frontend implementation commits are:
+
+| Code reference | Responsibility                                          |
+| -------------- | ------------------------------------------------------- |
+| `98f1a4c`      | Runtime-validated effective current-user roles          |
+| `3c67856`      | Authentication-required application routes              |
+| `b007ba0`      | Safe internal return destinations across authentication |
+| `4bf1b2a`      | Role-based administrative protection and navigation     |
+
+Actual browser validation on December 28–29 exercised protected and
+public routes, session revalidation, safe return behavior, and separate
+regular and administrative sessions. The selected protected
+administrative HTTP endpoint returned 401, 403 and 200 in the
+respective anonymous, USER and ADMIN scenarios. The regular user's
+authenticated identity remained valid after denial.
+
+Consolidated local validation on December 29 passed 546 tests across
+31 files in both ordinary and coverage-enabled executions, and
+the production build passed. The branch was clean and synchronized
+with its remote at `4bf1b2a` before documentation work. No frontend
+dependency, runtime migration, or tooling configuration change was
+required.
+
+The Protected Navigation documentation increment, pull request, merge
+commit, and resulting remote validation remain pending. Detailed
+implementation and closure responsibilities remain in Section 5.
 
 ### 2.5. Automated Quality Baseline
 
-| Metric             | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication | User Registration |
-| ------------------ | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: | ----------------: |
-| Test files         |                    1 |                 5 |             7 |        13 |          16 |                     24 |                27 |
-| Passing tests      |                    2 |                33 |            55 |        94 |         146 |                    267 |               381 |
-| Statement coverage |                  50% |            95.45% |        98.36% |    98.75% |      99.37% |                 98.20% |            98.47% |
-| Branch coverage    |                 100% |            87.50% |        95.65% |    98.66% |      99.25% |                 97.15% |            97.39% |
-| Function coverage  |                 100% |              100% |          100% |      100% |        100% |                   100% |              100% |
-| Line coverage      |                  50% |            95.45% |        98.33% |    98.73% |      99.37% |                 98.19% |            98.44% |
+| Metric             | Technical Foundation | Application Shell | Design Tokens | Shared UI | HTTP Client | Session Authentication | User Registration | Protected Navigation |
+| ------------------ | -------------------: | ----------------: | ------------: | --------: | ----------: | ---------------------: | ----------------: | -------------------: |
+| Test files         |                    1 |                 5 |             7 |        13 |          16 |                     24 |                27 |                   31 |
+| Passing tests      |                    2 |                33 |            55 |        94 |         146 |                    267 |               381 |                  546 |
+| Statement coverage |                  50% |            95.45% |        98.36% |    98.75% |      99.37% |                 98.20% |            98.47% |               98.67% |
+| Branch coverage    |                 100% |            87.50% |        95.65% |    98.66% |      99.25% |                 97.15% |            97.39% |               97.94% |
+| Function coverage  |                 100% |              100% |          100% |      100% |        100% |                   100% |              100% |                 100% |
+| Line coverage      |                  50% |            95.45% |        98.33% |    98.73% |      99.37% |                 98.19% |            98.44% |               98.65% |
 
 These measurements correspond to distinct implementation baselines.
 
@@ -435,15 +494,21 @@ against code reference `078cd5e`.
 The User Registration baseline was confirmed on December 24
 against code reference `f9941f8`.
 
+The Protected Navigation baseline was confirmed on December 29
+against code reference `4bf1b2a`. It adds 165 passing tests and
+four test files to the registration baseline.
+
 All six initial shared UI components, both shared HTTP implementation
 files, the shared CSRF helper, authentication API and context, and
 the registration API and validation module achieved 100% coverage
 across the four reported V8 metrics in the latest consolidated execution.
+Both route guards, the return destination validation module, AppRouter,
+MainLayout, and AccessDeniedPage also achieved complete reported coverage.
 
 The application entry point, Management Layout, and uncovered defensive
 paths in authentication and registration presentation remain documented.
 Aggregate statement, branch, and line coverage increased relative to
-Session Authentication; no mandatory coverage threshold was introduced.
+User Registration; no mandatory coverage threshold was introduced.
 Coverage does not establish exhaustive security or browser behavior.
 
 Detailed test scenarios, historical measurements, manual integration
@@ -1540,25 +1605,26 @@ M01 and M02 are complete.
 The principal backend HTTP and authentication contracts have been
 inspected and manually exercised.
 
-HTTP Client and Session Authentication are integrated. Both independent
-backend corrections are complete. User Registration is implemented and
-locally validated against `backend-mvp-v0.1.2`.
+HTTP Client, Session Authentication and User Registration are
+integrated. The four independent backend responsibilities are complete.
+Protected Navigation is implemented and locally and operationally
+validated against `backend-mvp-v0.1.4`.
 
-Remaining responsibilities include registration documentation and protected
-integration, explicit session cookie SameSite hardening in the backend,
-protected navigation, evaluation of administrative identity and authorization
-contracts, outstanding CSRF validation boundaries, and initial automated
-browser E2E infrastructure.
+Remaining responsibilities include Protected Navigation documentation
+and protected integration, outstanding applicable CSRF and session
+expiry validation boundaries, and initial automated browser E2E
+infrastructure. The current frontend role and authentication guards
+do not replace backend authorization.
 
 ### 5.2. Development Branches
 
-| Branch                           | Responsibility                                          | Status                              |
-| -------------------------------- | ------------------------------------------------------- | ----------------------------------- |
-| `feature/http-client`            | Shared HTTP infrastructure and local connectivity.      | Completed and integrated — PR #9    |
-| `feature/session-authentication` | Session lifecycle, authentication interfaces, and CSRF. | Completed and integrated — PR #10   |
-| `feature/user-registration`      | Account registration.                                   | In progress — documentation closure |
-| `feature/protected-navigation`   | Session-aware navigation and protected routes.          | Planned                             |
-| `ci/e2e-foundation`              | Initial Playwright integration environment.             | Planned                             |
+| Branch                           | Responsibility                                                | Status                              |
+| -------------------------------- | ------------------------------------------------------------- | ----------------------------------- |
+| `feature/http-client`            | Shared HTTP infrastructure and local connectivity.            | Completed and integrated — PR #9    |
+| `feature/session-authentication` | Session lifecycle, authentication interfaces, and CSRF.       | Completed and integrated — PR #10   |
+| `feature/user-registration`      | Account registration.                                         | Completed and integrated — PR #11   |
+| `feature/protected-navigation`   | Session-aware and role-aware navigation and protected routes. | In progress — documentation closure |
+| `ci/e2e-foundation`              | Initial Playwright integration environment.                   | Planned                             |
 
 The five planned frontend branches remain unchanged.
 
@@ -1568,7 +1634,8 @@ Independent backend responsibilities:
 | ------------------ | ------------------------------ | --------------------------------------------------------------------- | ----------------------------------------- |
 | `WardAndre/metopa` | `fix/security-error-responses` | Preserve intended security HTTP statuses and consistent API errors.   | Integrated — PR #41, `backend-mvp-v0.1.1` |
 | `WardAndre/metopa` | `fix/password-encoding`        | Preserve the full accepted password contract and legacy verification. | Integrated — PR #42, `backend-mvp-v0.1.2` |
-| `WardAndre/metopa` | `fix/session-cookie-samesite`  | Configure and verify explicit session cookie SameSite policy.         | Planned after registration integration    |
+| `WardAndre/metopa` | `fix/session-cookie-samesite`  | Configure and verify explicit session cookie SameSite policy.         | Integrated — PR #43, `backend-mvp-v0.1.3` |
+| `WardAndre/metopa` | `feature/current-user-roles`   | Expose verified effective roles for protected navigation.             | Integrated — PR #44, `backend-mvp-v0.1.4` |
 
 These backend responsibilities are not counted in the frontend branch
 inventory.
@@ -1583,9 +1650,11 @@ flowchart TD
     Session["Frontend: Session Authentication — integrated"]
     Verify["Frontend: Registration contract verification"]
     Password["Backend: password encoding correction — integrated"]
-    Registration["Frontend: User Registration — documentation closure"]
-    Cookie["Backend: session cookie SameSite hardening — planned"]
-    Protected["Frontend: Protected Navigation — planned"]
+    Registration["Frontend: User Registration — integrated"]
+    Cookie["Backend: session cookie SameSite hardening — integrated"]
+    VerifyRoles["Frontend: Route access and authorization contract verification"]
+    Roles["Backend: current user roles — integrated"]
+    Protected["Frontend: Protected Navigation — documentation closure"]
     E2E["Frontend: E2E foundation — planned"]
     M04["M04 - Public Discovery"]
 
@@ -1596,7 +1665,9 @@ flowchart TD
     Verify --> Password
     Password --> Registration
     Registration --> Cookie
-    Cookie --> Protected
+    Cookie --> VerifyRoles
+    VerifyRoles --> Roles
+    Roles --> Protected
     Protected --> E2E
     E2E --> M04
 ```
@@ -1607,8 +1678,10 @@ technical dependency.
 
 Registration contract verification was paused for the password encoding
 correction and resumed against the resulting published reference.
-Registration must complete its own protected integration before the
-agreed separate backend cookie hardening follow-up.
+Registration completed its protected integration before the independent
+cookie hardening follow-up. Protected Navigation contract verification
+subsequently paused for the current-user role extension and resumed
+against the verified v0.1.4 reference.
 
 ### 5.3. Implementation Responsibilities
 
@@ -2661,14 +2734,15 @@ The implementation does not independently establish:
 - Automated browser-based E2E infrastructure.
 - Production deployment readiness.
 
-Public and placeholder routes remain accessible according to their
-existing presentation behavior. Backend authorization remains
+At the Session Authentication baseline, public and placeholder routes
+remained accessible according to their existing presentation behavior. Backend authorization remains
 authoritative; client-side visibility and authentication controls
 do not independently enforce backend permissions.
 
-User Registration subsequently addresses functional registration and
-duplicate-account feedback. Protected navigation and reproducible browser
-E2E testing remain subsequent development branches.
+User Registration subsequently implemented functional registration and
+duplicate-account feedback. Protected Navigation then implemented route
+access and return behavior. Reproducible browser E2E testing remains
+a subsequent development responsibility.
 
 ##### Documentation Closure
 
@@ -2748,18 +2822,18 @@ The branch does not independently complete M03.
 
 **Branch:** `feature/user-registration`.
 
-**Status:** Implementation, real integration, and consolidated local
-validation completed; documentation closure in progress.
+**Status:** Completed and integrated through frontend PR #11.
 
-| Reference                              | Value                            |
-| -------------------------------------- | -------------------------------- |
-| Base merge reference                   | `492103f`                        |
-| Latest validated code reference        | `f9941f8`                        |
-| Backend integration reference          | `backend-mvp-v0.1.2` — `61c312a` |
-| Consolidated local validation          | December 24, 2026                |
-| Implementation commits                 | 4, committed and pushed          |
-| Documentation commit                   | Pending                          |
-| Pull request and protected integration | Pending                          |
+| Reference                                    | Value                            |
+| -------------------------------------------- | -------------------------------- |
+| Base merge reference                         | `492103f`                        |
+| Latest validated code reference              | `f9941f8`                        |
+| Backend integration reference                | `backend-mvp-v0.1.2` — `61c312a` |
+| Consolidated local validation                | December 24, 2026                |
+| Implementation commits                       | 4, committed and pushed          |
+| Documentation commit                         | `c52790f`                        |
+| Pull request and protected integration       | #11 — `04a9398`                  |
+| Post-merge CI and local main synchronization | Passed and confirmed             |
 
 ##### Objective and Dependencies
 
@@ -2774,15 +2848,15 @@ session. No reader, creator, or administrative role selection is required.
 
 ##### Implementation History
 
-| Increment | Responsibility                                                   | Commit                    | Status      |
-| --------- | ---------------------------------------------------------------- | ------------------------- | ----------- |
-| 1         | Registration contract verification and backend correction        | Backend PR #42            | Completed   |
-| 2         | Registration API                                                 | `cff3bcb`                 | Completed   |
-| 3         | Pure registration form validation                                | `812667c`                 | Completed   |
-| 4         | Functional registration page                                     | `5a48398`                 | Completed   |
-| 5         | Registration routing and login navigation                        | `f9941f8`                 | Completed   |
-| 6         | Real browser and backend integration and consolidated validation | No additional code commit | Completed   |
-| 7         | Documentation and protected integration                          | Pending                   | In progress |
+| Increment | Responsibility                                                   | Commit                    | Status    |
+| --------- | ---------------------------------------------------------------- | ------------------------- | --------- |
+| 1         | Registration contract verification and backend correction        | Backend PR #42            | Completed |
+| 2         | Registration API                                                 | `cff3bcb`                 | Completed |
+| 3         | Pure registration form validation                                | `812667c`                 | Completed |
+| 4         | Functional registration page                                     | `5a48398`                 | Completed |
+| 5         | Registration routing and login navigation                        | `f9941f8`                 | Completed |
+| 6         | Real browser and backend integration and consolidated validation | No additional code commit | Completed |
+| 7         | Documentation and protected integration                          | `c52790f`; PR #11         | Completed |
 
 Versioned implementation history:
 
@@ -2967,8 +3041,8 @@ frontend storage, logs, or diagnostics shared outside the browser.
 
 The absent explicit SameSite attribute is recorded as a separate backend
 configuration hardening responsibility, not evidence of a demonstrated
-CSRF bypass. The agreed sequence is to finish frontend registration
-integration before implementing that backend follow-up. Production
+CSRF bypass. The agreed sequence was followed: frontend registration integration
+preceded the completed backend follow-up through PR #43. Production
 HTTPS, Secure cookie configuration, and security headers remain launch
 readiness responsibilities.
 
@@ -3058,7 +3132,7 @@ not isolated module measurements. The pre-documentation
 `main...HEAD` comparison contained 12 changed files, 1,814 insertions,
 and 21 deletions.
 
-##### Current Limitations
+##### Limitations at the User Registration Baseline
 
 - Backend validation remains authoritative; exact Java and Jakarta
   validation parity is not claimed.
@@ -3070,7 +3144,9 @@ and 21 deletions.
   the server did not create the account.
 - Explicit SameSite configuration, remaining CSRF lifecycle checks,
   exact server-side timeout, administrative identity evaluation,
-  and production deployment security remain separate responsibilities.
+  and production deployment security remained separate responsibilities
+  at this implementation baseline. SameSite and effective identity roles
+  were subsequently established by backend PRs #43 and #44.
 - Automated browser-based E2E infrastructure and full browser,
   accessibility, and responsive validation remain pending.
 
@@ -3100,20 +3176,21 @@ Completed implementation and local validation responsibilities:
 - [x] Consolidated formatting, lint, typecheck, coverage, build, and code diff validation passed.
 - [x] Frontend dependency, configuration, layout, and route inventory preserved.
 
-Remaining documentation and integration responsibilities:
+Completed documentation and integration responsibilities:
 
-- [ ] All six affected documentation files updated and reviewed for consistency.
-- [ ] Final formatting and applicable Git diff checks passed.
-- [ ] Applicable final local validation confirmed.
-- [ ] Documentation increment committed and pushed.
-- [ ] Pull request created and reviewed.
-- [ ] Required Frontend Validation and protected integration satisfied.
-- [ ] Development branch merged into `main`.
-- [ ] Local main synchronized and post-merge CI reviewed.
+- [x] All six affected documentation files updated and reviewed for consistency.
+- [x] Final formatting and applicable Git diff checks passed.
+- [x] Applicable final local validation confirmed.
+- [x] Documentation increment committed and pushed.
+- [x] Pull request created and reviewed.
+- [x] Required Frontend Validation and protected integration satisfied.
+- [x] Development branch merged into `main`.
+- [x] Local main synchronized and post-merge CI reviewed.
 
-##### Expected Branch Outcome
+##### Branch Outcome
 
-Once integrated, a new user can register through the permanent
+With protected integration completed through PR #11 and post-merge
+CI confirmed, a new user can register through the permanent
 frontend, receive confirmed creation feedback, and proceed to explicit
 session authentication without introducing unsupported password rules
 or assuming identity. Registration does not independently complete M03.
@@ -3122,28 +3199,303 @@ or assuming identity. Registration does not independently complete M03.
 
 **Branch:** `feature/protected-navigation`.
 
-**Status:** Planned.
+**Status:** Implementation, real browser integration, and consolidated
+local validation completed; documentation closure in progress.
+
+| Reference                              | Value                            |
+| -------------------------------------- | -------------------------------- |
+| Base merge reference                   | `04a9398`                        |
+| Latest validated code reference        | `4bf1b2a`                        |
+| Backend integration reference          | `backend-mvp-v0.1.4` — `fd21ac0` |
+| Operational validation                 | December 28–29, 2026             |
+| Consolidated local validation          | December 29, 2026                |
+| Implementation commits                 | 4, committed and pushed          |
+| Documentation commit                   | Pending                          |
+| Pull request and protected integration | Pending                          |
+
+##### Objective and Dependencies
 
 Introduce authentication requirements, safe internal return destinations,
 session-aware navigation, access-denied feedback, and administrative
-access handling.
-
-The current verified identity response contains the authenticated
-username without role or authority information.
-
-An appropriate administrative identity or authorization contract must
-be evaluated before implementing corresponding frontend behavior.
-
-If necessary, introduce the smallest justified backend contract
-extension through an independent backend change.
+access handling. Reuse the integrated HTTP Client, authentication
+provider, registration flow, declarative route tree and existing shared
+UI. Preserve public discovery and reading without authentication.
 
 The frontend must not infer administrative permissions from a username,
 presentation context, hidden controls, or browser-local values.
-
 Frontend route protection does not replace backend authorization.
 
-Public discovery and reading must remain accessible without
-authentication.
+##### Implementation History
+
+| Increment | Responsibility                                                   | Code reference            | Status      |
+| --------- | ---------------------------------------------------------------- | ------------------------- | ----------- |
+| 1         | Route access and authorization contract verification             | Backend PR #44            | Completed   |
+| 2         | Effective roles in current user identity                         | `98f1a4c`                 | Completed   |
+| 3         | Authentication-required application routes                       | `3c67856`                 | Completed   |
+| 4         | Safe return destinations across authentication flows             | `b007ba0`                 | Completed   |
+| 5         | Role-based administrative protection and navigation              | `4bf1b2a`                 | Completed   |
+| 6         | Real browser and backend integration and consolidated validation | No additional code commit | Completed   |
+| 7         | Documentation and protected integration                          | Pending                   | In progress |
+
+Versioned implementation history:
+
+```text
+98f1a4c feat: integrate effective roles into current user identity
+3c67856 feat: protect authenticated application routes
+b007ba0 feat: preserve safe return destinations across authentication flows
+4bf1b2a feat: implement role-based administrative route protection and navigation
+```
+
+##### Increment 1 — Route Access and Authorization Contract Verification
+
+The initial contract verification against backend v0.1.3 inspected
+the current route tree, authentication API/context, current-user
+controller and response, security configuration, and effective authorities.
+The identity endpoint exposed only the username. Spring Security
+already applied USER and ADMIN authorities and independently protected
+administrative endpoints.
+
+Rather than infer privileges or introduce a frontend-only role flag,
+development paused for a minimal compatible backend contract extension.
+Backend PR #44 integrated `feature/current-user-roles` and published
+`backend-mvp-v0.1.4`. The current-user response includes the effective
+public roles derived from the active authentication, with deterministic
+ordering, no duplicates or unrecognized authorities, and no inferred
+roles. The separate SameSite correction from backend v0.1.3 is preserved.
+See Sections 14.7 and 14.8.
+
+##### Increment 2 — Effective Roles in Current User Identity
+
+The existing CurrentUser contract now includes the effective-role array.
+The feature API validates username and roles from the unknown JSON
+payload at runtime, accepts valid USER and ADMIN values, rejects unknown
+or duplicate entries and malformed identity representations, and does not
+infer USER from ADMIN. Empty roles are valid structurally but grant no
+role-dependent navigation. The existing provider lifecycle is preserved;
+roles travel with the confirmed identity through initialization, login
+confirmation and revalidation. Invalid identity is not treated as
+authenticated, and HTTP 403 is not interpreted as confirmed logout.
+
+The focused authentication API suite now contains 34 tests. Existing
+provider, layout and feature test identities were updated for the new
+contract; no independent role provider, state store, cache, authorization
+library or frontend dependency was introduced.
+
+##### Increment 3 — Authentication-Required Application Routes
+
+The reusable RequireAuthentication route guard consumes the existing
+shared authentication state. It permits confirmed authenticated access,
+presents loading during checking, redirects confirmed unauthenticated
+access to login, and offers explicit recovery for indeterminate identity.
+The protected layout and content are not mounted before appropriate
+access is established. Existing confirmed authentication can remain
+visible while revalidation is pending; loss of identity removes protected
+content. Focus is coordinated when protected content becomes available.
+
+| Route pattern                                               | Frontend access                              |
+| ----------------------------------------------------------- | -------------------------------------------- |
+| `/library`                                                  | Authenticated                                |
+| `/studio`                                                   | Authenticated                                |
+| `/studio/works/new`                                         | Authenticated                                |
+| `/studio/works/:workId`                                     | Authenticated                                |
+| `/studio/works/:workId/edit`                                | Authenticated                                |
+| `/studio/works/:workId/installments/:installmentId`         | Authenticated                                |
+| `/studio/works/:workId/installments/:installmentId/preview` | Authenticated                                |
+| `/admin/moderation`                                         | Authenticated with ADMIN (after Increment 5) |
+
+Public home, work details and public reader remain accessible,
+independently of initial or indeterminate identity. Login and
+registration retain guest-oriented behavior, and the wildcard fallback
+remains available. No route pattern or layout is added.
+
+##### Increment 4 — Safe Return Destinations
+
+The pure returnDestination helper validates internal destinations against
+the protected route allowlist. It preserves eligible pathname, search and
+fragment and rejects external or protocol-relative targets, ambiguous
+or encoded traversal and separator paths, malformed values, authentication
+forms, API paths, and unknown routes.
+
+Unauthenticated protected-route access preserves a valid return
+destination in transient router state. Login restores that destination
+only after authoritative identity confirmation; direct login or invalid
+return state falls back to home. Login and registration links preserve
+valid return state, including the existing registration confirmation flag.
+Account creation still requires explicit login and carries no password,
+token, account identifier or authorization flag in navigation state.
+
+The pure validation suite contains 77 tests. The return-navigation
+integration suite verifies form and shared navigation transitions,
+query/fragment preservation, fallback behavior and registration
+continuity. Administrative return behavior is expanded in Increment 5.
+
+##### Increment 5 — Role-Based Administrative Protection and Navigation
+
+The RequireRole guard composes with RequireAuthentication and checks
+explicit effective roles. Only identities containing ADMIN may enter the
+administrative moderation route. Regular or empty-role identities receive
+contextual AccessDeniedPage feedback at the requested route without
+mounting the administrative layout or terminating the session. Role
+changes received through revalidation are reflected in route access and
+navigation. The role guard does not independently interpret unauthenticated
+or indeterminate identity.
+
+Main and Management layouts expose administrative navigation only when
+the confirmed identity includes ADMIN. Hiding links is not backend
+security enforcement. The login return flow preserves an eligible
+administrative destination and then applies the same role guard; it
+does not bypass it. The access-denied interface permits returning to
+public content. Regular users retain appropriate authenticated navigation.
+Administrative content remains a placeholder pending M09; the branch
+does not implement moderation data retrieval or mutation.
+
+| Source                                              | Responsibility                                             |
+| --------------------------------------------------- | ---------------------------------------------------------- |
+| `src/app/router/RequireAuthentication.tsx`          | Authentication guard, recovery, protected outlet and focus |
+| `src/app/router/RequireRole.tsx`                    | Explicit role check and authorization presentation         |
+| `src/features/auth/navigation/returnDestination.ts` | Pure validated internal return state                       |
+| `src/features/auth/pages/AccessDeniedPage.tsx`      | Contextual denial and return to public navigation          |
+| `src/features/auth/api/authApi.ts`                  | Effective identity contract validation                     |
+| AppRouter, MainLayout and ManagementLayout          | Guard composition and role-aware navigation                |
+| LoginPage, RegistrationPage and AuthControls        | Safe transitions across authentication forms               |
+
+##### Increment 6 — Operational Integration and Consolidated Validation
+
+The verified backend tag and main resolved to
+`fd21ac09269271a8c7d859e2c9ba340e94405d3f`. Local JAR packaging
+with `./mvnw clean package -DskipTests` succeeded. The previously
+validated 530 backend tests were not rerun as part of packaging.
+The existing Docker Compose PostgreSQL test database, separate
+temporary storage, loopback Vite proxy, and disposable regular and
+administrator identities were used. An administrator test identity
+was explicitly assigned ADMIN in the local test database; public
+registration does not accept a role parameter. The test setup is
+manual and not a deterministic E2E fixture.
+
+| Manual validation responsibility        | Confirmed result                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Frontend and proxy readiness            | Root 200, anonymous identity 401, CSRF 200                                                                   |
+| Public navigation                       | Public home, work details and reader remained accessible                                                     |
+| Anonymous protected access              | All eight protected route families redirect to login                                                         |
+| Internal return navigation              | Eligible pathname, query and fragment restored after login                                                   |
+| Registration continuity                 | Eligible destination preserved; explicit login still required                                                |
+| Regular user administration             | Administrative link hidden; direct/return access denied without logout                                       |
+| Administrator navigation                | ADMIN role permits moderation route and links                                                                |
+| Reload and visibility reconciliation    | Identity restored; logout in another shared-session tab removes protected content on visibility revalidation |
+| Actual administrative API authorization | Anonymous 401, USER 403, ADMIN 200; regular session preserved                                                |
+
+The actual protected collection endpoint checked independently of link
+visibility was `GET /api/admin/moderation/reports?page=0&size=10`.
+Following the regular user's HTTP 403, identity retrieval still returned
+HTTP 200. The frontend access-denied page is separate from an actual
+HTTP response; it does not create a synthetic 403 or clear the session.
+
+A brief initial verification transition and duplicate anonymous identity
+requests were observed during direct development-page navigation. Their
+precise cause was not isolated. Subsequent in-app navigation was smooth,
+without new identity requests or repeated redirects; the observation
+does not establish polling or a measured production performance defect.
+Unsafe return-path rejection is established by controlled automated
+tests, not an exhaustive set of manual attempts.
+
+The ordinary and coverage-enabled Vitest runs passed all 546 tests
+across 31 files, with formatting, lint, typecheck, and build passing.
+The following focused and expanded suites account for the increase:
+
+| Test file                               | Current passing tests | Added tests |
+| --------------------------------------- | --------------------: | ----------: |
+| authApi.test.ts                         |                    34 |          14 |
+| RequireAuthentication.test.tsx          |                    13 |          13 |
+| AppRouter.test.tsx                      |                    51 |          21 |
+| returnDestination.test.ts               |                    77 |          77 |
+| AuthenticationReturnNavigation.test.tsx |                    19 |          19 |
+| RequireRole.test.tsx                    |                    13 |          13 |
+| MainLayout.test.tsx                     |                     9 |           4 |
+| ManagementLayout.test.tsx               |                     9 |           4 |
+| Total increase                          |                     — |         165 |
+
+Four new files contain 122 of the added tests; four existing suites
+add 43. The passing count increased from 381 to 546 (approximately
+43.3%), and the file count increased from 27 to 31. Ordinary Vitest
+elapsed time was 38.44 s and coverage elapsed time was 42.00 s.
+
+| Coverage metric | User Registration | Protected Navigation |
+| --------------- | ----------------: | -------------------: |
+| Statements      |            98.47% |               98.67% |
+| Branches        |            97.39% |               97.94% |
+| Functions       |              100% |                 100% |
+| Lines           |            98.44% |               98.65% |
+
+Vite 8.4.0 transformed 132 modules and built in 473 ms. CSS is
+10.04 kB (2.12 kB gzip) and JavaScript is 285.60 kB (89.32 kB gzip);
+HTML remains 0.39 kB (0.26 kB gzip). These local recorded measurements
+do not establish runtime or production-performance changes.
+
+The branch preserves the existing 24 direct dependencies, npm scripts,
+runtime, test environment, coverage configuration, theme, route patterns,
+layout inventory, shared HTTP and CSRF infrastructure, and CI workflow.
+No new dependency audit, coverage threshold, Playwright infrastructure,
+or production readiness conclusion is implied. Detailed scenarios,
+test output and uncovered lines remain in [Testing Strategy](./TESTING.md);
+build and tooling details remain in [Technology Stack](./TECH_STACK.md).
+
+##### Current Limitations
+
+- Frontend guards and role-aware links are navigation and usability
+  controls; backend authorization, resource ownership and business rules
+  remain authoritative.
+- Functional protected resource interfaces (library, studio, preview
+  and moderation operations) remain subsequent milestones.
+- The selected real endpoint authorization scenarios do not establish
+  all administrative operations or ownership cases.
+- No fixed session-expiration timing, immediate role-change propagation,
+  exhaustive obsolete-CSRF-token behavior or instantaneous cross-tab
+  synchronization is established.
+- Manual browser validation and jsdom coverage do not replace automated
+  Playwright E2E testing or complete browser/accessibility validation.
+- Production HTTPS, Secure cookie and deployment policies remain separate.
+
+##### Increment 7 — Documentation and Integration Closure
+
+Update API Integration, Architecture, Testing, Technology Stack,
+Roadmap and README while preserving historical validation evidence,
+approved scope and the explicit updated backend reference.
+
+Completed implementation and local validation responsibilities:
+
+- [x] Verified route access and authorization contract.
+- [x] Backend effective-role extension independently integrated and tagged.
+- [x] Backend `backend-mvp-v0.1.4` reference verified.
+- [x] Effective identity API and context integrated.
+- [x] Authentication-required route guards implemented and tested.
+- [x] Safe return destination validation and transitions implemented and tested.
+- [x] Administrative protection, denial feedback and role-aware navigation implemented and tested.
+- [x] Four implementation commits pushed.
+- [x] Real protected/public navigation, return paths and session loss validated.
+- [x] Selected actual 401/403/200 administrative authorization and preserved regular session confirmed.
+- [x] All 546 tests across 31 files passed in ordinary and coverage executions.
+- [x] Formatting, lint, typecheck and production build passed before documentation changes.
+- [x] Existing dependency, configuration, layout and route inventory preserved.
+
+Remaining documentation and integration responsibilities:
+
+- [ ] All six affected documentation files updated and reviewed for consistency.
+- [ ] Final formatting and applicable Git diff checks passed.
+- [ ] Applicable final local validation confirmed.
+- [ ] Documentation increment committed and pushed.
+- [ ] Pull request created and reviewed.
+- [ ] Required Frontend Validation and protected integration satisfied.
+- [ ] Development branch merged into main.
+- [ ] Local main synchronized and post-merge CI reviewed.
+
+##### Expected Branch Outcome
+
+After protected integration, the frontend will provide confirmed-session
+access to protected routes, safely restore eligible requested
+destinations across account-access flows, and provide role-aware
+administrative navigation and access-denied feedback without bypassing
+backend authorization. The remaining M03 E2E foundation and applicable
+final milestone validation must still be completed.
 
 #### End-to-End Foundation
 
@@ -3173,15 +3525,17 @@ deterministic automated E2E fixture.
 The existing accumulated local database must not be reused as an
 uncontrolled E2E environment.
 
-The current integration reference is `backend-mvp-v0.1.2`.
-The planned independent SameSite hardening and any justified
-authorization contract extension may establish a later compatible
-reference. The exact backend revision must be explicitly pinned and
-validated when this branch is implemented.
+The current integration reference is `backend-mvp-v0.1.4`.
+It includes explicit SameSite=Lax and effective USER/ADMIN roles.
+The exact backend revision must be explicitly pinned and validated when
+this branch is implemented. Initial automated scenarios should include
+account registration followed by explicit login, session lifecycle,
+protected return navigation, and regular versus administrative access
+boundaries as applicable. Preserve backend-authoritative 401/403 handling.
 
 Playwright is not currently installed.
 
-The existing 381 automated tests and real browser integration
+The existing 546 automated tests and real browser integration
 observations do not constitute automated browser-based E2E coverage.
 
 ### 5.4. Backend Contract Verification
@@ -3191,50 +3545,52 @@ controllers, DTOs, security configuration, tests, and documented
 API contracts.
 
 Current verification status (combining the initial HTTP Client evidence,
-corrected backend validation, Session Authentication, and User Registration evidence):
+corrected backend validation, Session Authentication, User Registration,
+and Protected Navigation evidence):
 
-| Contract                                            | Status                                    |
-| --------------------------------------------------- | ----------------------------------------- |
-| CSRF response representation                        | Verified                                  |
-| CSRF header name and token transmission             | Verified                                  |
-| Initial CSRF retrieval                              | Verified                                  |
-| Login request representation                        | Verified                                  |
-| Login success and invalid credential responses      | Verified                                  |
-| Authenticated identity representation               | Verified                                  |
-| Registration request representation                 | Verified                                  |
-| Invalid registration response                       | Verified                                  |
-| Successful registration response                    | Verified                                  |
-| Session cookie HttpOnly attribute                   | Verified locally                          |
-| Logout with valid CSRF                              | Verified                                  |
-| Identity rejection after logout                     | Verified                                  |
-| CSRF retrieval following login and logout           | Verified                                  |
-| Missing-CSRF security status consistency            | Corrected in backend-mvp-v0.1.1           |
-| Functional login and logout                         | Implemented and validated                 |
-| Explicit session recovery                           | Implemented and validated                 |
-| Visibility-based authenticated-session revalidation | Implemented and validated                 |
-| Complete obsolete-token rejection behavior          | Pending                                   |
-| Complete logout-without-CSRF behavior               | Pending                                   |
-| Exact server-side session timeout                   | Unconfirmed                               |
-| Administrative identity representation              | Contract evaluation required              |
-| Duplicate account conflict behavior                 | Implemented and validated                 |
-| Password encoding and full 12–128 UTF-16 contract   | Corrected in backend-mvp-v0.1.2           |
-| Functional registration and explicit login          | Implemented and validated                 |
-| Explicit SameSite session cookie attribute          | Absent locally; backend follow-up planned |
-| Production session cookie policies                  | Deployment validation pending             |
+| Contract                                            | Status                                           |
+| --------------------------------------------------- | ------------------------------------------------ |
+| CSRF response representation                        | Verified                                         |
+| CSRF header name and token transmission             | Verified                                         |
+| Initial CSRF retrieval                              | Verified                                         |
+| Login request representation                        | Verified                                         |
+| Login success and invalid credential responses      | Verified                                         |
+| Authenticated identity representation               | Verified                                         |
+| Registration request representation                 | Verified                                         |
+| Invalid registration response                       | Verified                                         |
+| Successful registration response                    | Verified                                         |
+| Session cookie HttpOnly attribute                   | Verified locally                                 |
+| Logout with valid CSRF                              | Verified                                         |
+| Identity rejection after logout                     | Verified                                         |
+| CSRF retrieval following login and logout           | Verified                                         |
+| Missing-CSRF security status consistency            | Corrected in backend-mvp-v0.1.1                  |
+| Functional login and logout                         | Implemented and validated                        |
+| Explicit session recovery                           | Implemented and validated                        |
+| Visibility-based authenticated-session revalidation | Implemented and validated                        |
+| Complete obsolete-token rejection behavior          | Pending                                          |
+| Complete logout-without-CSRF behavior               | Pending                                          |
+| Exact server-side session timeout                   | Unconfirmed                                      |
+| Administrative identity representation              | Verified — effective roles in backend-mvp-v0.1.4 |
+| Role-aware administrative route guard               | Implemented and validated                        |
+| Selected actual administrative endpoint access      | Verified — 401 anonymous, 403 USER, 200 ADMIN    |
+| Protected route access and safe return destinations | Implemented and validated                        |
+| Duplicate account conflict behavior                 | Implemented and validated                        |
+| Password encoding and full 12–128 UTF-16 contract   | Corrected in backend-mvp-v0.1.2                  |
+| Functional registration and explicit login          | Implemented and validated                        |
+| Explicit SameSite session cookie attribute          | Corrected and verified in backend-mvp-v0.1.3     |
+| Production session cookie policies                  | Deployment validation pending                    |
 
-The current authenticated identity contract contains a username rather
-than a complete representation of administrative permissions.
+The identity contract now exposes username and effective roles from
+the active backend authentication. Role validation and navigation use
+that verified representation; no additional privileges are inferred.
 
-The smallest appropriate backend contract extension should be evaluated
-if the existing representation is insufficient.
-
-The diagnosed backend security response inconsistency and password
-encoding incompatibility were corrected at their owning backend boundary.
-Session Authentication and User Registration consume the verified
-contracts without rewriting HTTP statuses or weakening password policy.
-
-The explicit SameSite follow-up is separately planned; no bypass has
-been demonstrated by the observed omission.
+The diagnosed backend security response inconsistency, password encoding
+incompatibility, explicit cookie configuration and identity contract
+gap were addressed in the owning backend repository. Protected
+Navigation consumes the verified v0.1.4 reference without rewriting
+HTTP statuses, weakening password policy, or replacing server-side
+authorization. The previous missing explicit SameSite attribute was
+not evidence of a demonstrated bypass.
 
 Potential unrelated backend limitations remain verification
 responsibilities rather than confirmed defects.
@@ -3259,13 +3615,16 @@ and corresponding shared authentication interactions and is integrated
 through PR #10.
 
 User Registration implements the permanent T05 registration interface
-and its navigation to explicit authentication. Local automated and
-real browser validation are complete; protected integration remains
-pending. These observations do not independently establish completion
-of all M03 requirements or automated E2E scenario groups.
+and its navigation to explicit authentication, integrated through PR #11.
+Protected Navigation implements authentication and role-aware route
+access, validated locally and through the backend. Its protected
+integration and initial E2E foundation remain pending. These observations
+do not independently establish completion of all M03 requirements or
+automated E2E scenario groups.
 
-The completed backend corrections preserve the existing public contracts
-rather than expanding the approved frontend requirements.
+The backend corrections preserve existing operation semantics; the
+effective-role response extends current identity without adding a new
+endpoint or expanding the approved frontend requirements.
 
 ### 5.6. Completion Criteria
 
@@ -3298,39 +3657,49 @@ responsibilities:
 - [x] Session Authentication documentation closure completed.
 - [x] Session Authentication protected integration completed.
 - [x] Session Authentication post-merge CI reviewed.
-- [x] Registration contract verified against the current backend reference.
+- [x] Registration contract verified against its backend v0.1.2 reference.
 - [x] Password encoding incompatibility corrected in the independent backend repository.
 - [x] Functional Registration and duplicate-account feedback implemented and locally validated.
 - [x] Relevant authentication and registration regressions passed.
 - [x] Real registration and explicit session authentication validated.
 - [x] Consolidated User Registration local validation passed — 381 tests in 27 files.
 
+Additional completed responsibilities:
+
+- [x] User Registration documentation closure completed.
+- [x] User Registration protected integration completed — PR #11.
+- [x] User Registration post-merge CI reviewed.
+- [x] Explicit session cookie SameSite hardening independently implemented, verified, and integrated — backend PR #43.
+- [x] Administrative authorization representation verified and independently extended — backend PR #44.
+- [x] Protected navigation operational and safe return destinations validated.
+- [x] Public navigation remains accessible after protected navigation implementation.
+- [x] Administrative role protection, denial feedback and navigation validated.
+- [x] Selected actual backend administrative 401/403/200 authorization verified.
+- [x] Relevant authentication and registration regression tests passed after protected navigation.
+- [x] Consolidated Protected Navigation local validation passed — 546 tests in 31 files.
+
 Remaining milestone responsibilities:
 
-- [ ] User Registration documentation closure completed.
-- [ ] User Registration protected integration completed.
-- [ ] User Registration post-merge CI reviewed.
-- [ ] Explicit session cookie SameSite hardening independently implemented, verified, and integrated.
-- [ ] Remaining authentication contract verification completed.
+- [ ] Protected Navigation documentation closure completed.
+- [ ] Protected Navigation protected integration completed.
+- [ ] Protected Navigation post-merge CI reviewed.
+- [ ] Remaining applicable authentication contract verification completed.
 - [ ] Complete applicable CSRF lifecycle validated.
 - [ ] Remaining session expiry validation boundaries addressed as applicable.
-- [ ] Administrative authorization representation evaluated.
-- [ ] Protected navigation operational.
-- [ ] Public navigation remains accessible after protected navigation implementation.
 - [ ] Initial Playwright infrastructure established.
-- [ ] Relevant authentication and registration regression tests remain passing after protected navigation and E2E integration.
+- [ ] Relevant authentication, registration and protected-navigation regressions remain passing after E2E integration.
 - [ ] Initial E2E scenarios passing.
 - [ ] Required CI checks passing.
-- [ ] All required frontend milestone branches integrated into `main`.
+- [ ] All required frontend milestone branches integrated into main.
 - [ ] Applicable post-merge validation completed.
 - [ ] Formal M03 completion criteria reviewed and satisfied.
 
 M03 remains in progress.
 
-Integrated Session Authentication and locally validated User Registration
-do not independently establish milestone completion. Registration closure,
-backend cookie hardening, protected navigation, E2E, and final integration
-responsibilities remain part of the preferred M03 sequence.
+Integrated registration and locally validated protected navigation do
+not independently establish milestone completion. Protected Navigation
+closure, E2E infrastructure, applicable outstanding verification, and final
+integration responsibilities remain part of the preferred M03 sequence.
 
 ### 5.7. Expected Outcome
 
@@ -4060,6 +4429,11 @@ A dedicated report details endpoint must not be assumed.
 Administrative access must rely on verified backend authorization
 rather than frontend presentation state.
 
+M03 has established the effective-role contract, ADMIN route guard and
+role-aware navigation. M09 reuses this foundation and independently
+verifies all report retrieval and mutation contracts, contextual handling
+of access denial, and resource-specific authorization outcomes.
+
 #### Moderation Resolution
 
 Support resolution without restriction, resolution with restriction,
@@ -4514,17 +4888,19 @@ Recorded increment organization:
 | `feature/shared-ui`              |               4 |                      0 |                        1 |
 | `feature/http-client`            |               4 |                      1 |                        1 |
 | `feature/session-authentication` |               9 |                      1 |                        1 |
-| `feature/user-registration`      |               4 |                      1 |              1 (pending) |
+| `feature/user-registration`      |               4 |                      1 |                        1 |
+| `feature/protected-navigation`   |               4 |                      1 |              1 (pending) |
 
 The table represents explicitly organized increments rather than the
 total number of validation activities performed.
 
 The HTTP Client real connectivity increment and the consolidated
-Session Authentication and User Registration real integration phases
-did not require additional versioned changes. Registration contract
-verification also led to an independent backend correction, not a
-frontend code increment. The User Registration documentation increment
-is not yet committed.
+Session Authentication, User Registration and Protected Navigation real
+integration phases did not require additional versioned changes.
+Registration and Protected Navigation contract verification led to
+independent backend changes, not frontend code increments.
+User Registration documentation was committed and integrated.
+The Protected Navigation documentation increment is not yet committed.
 
 The number of increments should reflect meaningful implementation
 responsibilities rather than a predetermined commit count.
@@ -4682,6 +5058,13 @@ interface. The recorded browser scenarios included account creation,
 exact credentials, conflict feedback, explicit authentication, and
 backend recovery.
 
+Protected Navigation used the v0.1.4 executable JAR, existing
+test database, temporary storage and separate regular and administrative
+test identities. Actual public/protected navigation, return destinations,
+role-aware administration, visibility-based session loss, and selected
+real administrative API status outcomes were confirmed independently
+of the controlled Vitest suite.
+
 Manual integration should be followed by appropriate environment
 cleanup, repository verification, and applicable consolidated
 automated validation.
@@ -4795,20 +5178,19 @@ integration strategy.
 
 The latest confirmed protected frontend integration is:
 
-| Reference                  | Value               |
-| -------------------------- | ------------------- |
-| Pull request               | #8                  |
-| Branch                     | `feature/shared-ui` |
-| Merge commit               | `a76394f`           |
-| Integration date           | December 9, 2026    |
-| Local main synchronization | Confirmed           |
-| Post-merge CI              | Passed              |
+| Reference                     | Value                       |
+| ----------------------------- | --------------------------- |
+| Pull request                  | #11                         |
+| Branch                        | `feature/user-registration` |
+| Documentation commit          | `c52790f`                   |
+| Merge commit                  | `04a9398`                   |
+| Required pre-merge validation | Passed                      |
+| Local main synchronization    | Confirmed                   |
+| Post-merge CI                 | Passed                      |
 
-The next protected frontend integration will concern the HTTP Client
-branch.
-
-Its final commit, pull request, merge reference, and remote validation
-results remain pending.
+The next protected frontend integration concerns Protected Navigation.
+Its documentation commit, pull request, merge reference, and final
+remote validation results remain pending.
 
 ### 13.9. Definition of Done
 
@@ -4888,12 +5270,17 @@ checks, local main synchronization, and post-merge CI. It also records
 the independent password encoding correction and the new compatible
 backend reference.
 
-User Registration implementation, local automated validation, and
-actual application integration are recorded without anticipating
-its final documentation commit, pull request, merge commit, or
-post-merge CI. Following successful integration, the corresponding
-completion evidence may be recorded during the next relevant
-documentation update.
+The Protected Navigation documentation records the confirmed User
+Registration documentation commit `c52790f`, PR #11, merge
+`04a9398`, required validation, local main synchronization and
+post-merge CI. It records the separate backend SameSite correction
+and current-user role extension.
+
+Protected Navigation implementation, local automated validation and
+actual application integration are recorded without anticipating its
+final documentation commit, pull request, merge commit or post-merge
+CI. Following successful integration, corresponding completion evidence
+may be recorded in the next relevant documentation update.
 
 M03 must remain in progress until its complete applicable
 authentication and E2E responsibilities have been satisfied.
@@ -4905,9 +5292,9 @@ authentication and E2E responsibilities have been satisfied.
 The frontend must preserve the established backend reference and
 avoid speculative backend changes.
 
-Potential integration limitations include:
+Potential integration limitations historically identified include:
 
-- Incomplete authenticated identity information.
+- Incomplete authenticated identity information (addressed in backend v0.1.4).
 - Missing creator-facing visibility information.
 - Insufficient moderation response details.
 - Missing restoration eligibility information.
@@ -4918,11 +5305,11 @@ These limitations require contract-specific verification.
 The authenticated identity representation has now been inspected
 and manually exercised.
 
-It contains the authenticated username without role or authority
-information.
-
-The need for an administrative identity representation must be
-evaluated before implementing protected administrative navigation.
+The historical identity response exposed only the username. Backend
+PR #44 extends the verified contract in v0.1.4 with the effective
+USER and ADMIN roles of the current authenticated principal.
+Administrative navigation uses that representation; the server
+remains authoritative for access decisions.
 
 The other potential limitations remain verification responsibilities
 rather than confirmed backend defects.
@@ -4936,8 +5323,9 @@ during Session Authentication.
 Registration contract verification identified a separate password
 encoding incompatibility, corrected in `backend-mvp-v0.1.2`.
 The explicit session cookie SameSite attribute was subsequently
-observed absent and recorded as a separate configuration hardening
-follow-up.
+observed absent and independently corrected through backend PR #43
+in v0.1.3. Protected Navigation identified the effective-role gap and
+resumed against v0.1.4 after backend PR #44.
 
 Frontend implementations must not invent unsupported request fields,
 response fields, endpoint paths, or business capabilities.
@@ -4996,11 +5384,14 @@ reference without requiring further backend source, dependency, or
 versioned configuration changes.
 
 Registration contract verification led to backend PR #42, published
-as `backend-mvp-v0.1.2`; User Registration uses this updated reference
+as `backend-mvp-v0.1.2`; User Registration used this updated reference
 without a frontend password byte limit or encoder-specific logic.
 
-The planned explicit SameSite policy correction likewise belongs in
-the backend. Future compatible backend revisions must remain explicit.
+The explicit SameSite policy correction was independently integrated
+through backend PR #43 and published as v0.1.3. The verified
+effective-role extension was integrated through backend PR #44 and
+published as v0.1.4. Neither requires a new frontend dependency.
+Future compatible backend revisions must remain explicit.
 
 ### 14.4. Backend Validation Boundary
 
@@ -5050,6 +5441,22 @@ multibyte passwords, exact whitespace preservation, explicit login
 and logout, and recovery after backend unavailability were verified.
 The manual scenarios do not rerun or replace the independent backend
 522-test validation.
+
+The explicit cookie policy was validated in backend v0.1.3 and
+preserved in the current reference. Protected Navigation used:
+
+```text
+backend-mvp-v0.1.4
+fd21ac09269271a8c7d859e2c9ba340e94405d3f
+```
+
+The packaged JAR, actual frontend and the existing development proxy
+verified public and protected navigation, identity roles, safe return
+navigation, visibility-based session revalidation and the selected
+administrative API 401/403/200 outcomes. The authenticated regular
+session was preserved after HTTP 403. The 530 passing backend tests
+were established by the independent backend validation and were not
+rerun during frontend JAR packaging.
 
 Actual backend integration and browser-based workflows must continue
 to be validated during their corresponding functional milestones.
@@ -5317,53 +5724,105 @@ password contract.
 
 The correction remains outside the fixed frontend branch inventory.
 
-### 14.7. Planned Independent Backend Session Cookie Hardening
+### 14.7. Independent Backend Session Cookie Hardening
 
 **Repository:** `WardAndre/metopa`.
 
-**Proposed branch:** `fix/session-cookie-samesite`.
+**Branch:** `fix/session-cookie-samesite`.
 
-**Status:** Planned after protected integration of User Registration.
+**Status:** Completed and integrated independently after User Registration.
+
+| Reference        | Value                                              |
+| ---------------- | -------------------------------------------------- |
+| Pull request     | #43                                                |
+| Merge commit     | `0f14fdfb5982feb7699fe1228b4c701c9e34163a`         |
+| Published tag    | `backend-mvp-v0.1.3`                               |
+| Integration date | December 26, 2026                                  |
+| Backend tests    | 524 passed; zero failures, errors or skipped tests |
+| CI               | Pre-merge and post-merge passed                    |
 
 During actual registration and authentication browser validation,
-the session cookie and its attributes were inspected. The session
-cookie was HttpOnly and session rotation was observed; however,
-the actual Set-Cookie response did not explicitly specify SameSite.
+the session cookie was HttpOnly and session rotation was observed;
+however, Set-Cookie did not explicitly specify SameSite.
 
-The observation is a configuration hardening finding, not a confirmed
-session compromise or demonstrated CSRF bypass. The existing session,
-server-side CSRF protection, and authorization model must remain intact.
-Frontend code must not attempt to issue or rewrite the backend's
-HttpOnly session cookie.
+The observation was a configuration hardening finding, not a confirmed
+session compromise or demonstrated CSRF bypass. The backend owns the
+HttpOnly session cookie and the frontend must not attempt to rewrite it.
 
-The agreed correction is to configure an explicit Lax policy at the
-backend boundary (proposed property:
-`server.servlet.session.cookie.same-site=lax`), validate the resulting
-real Set-Cookie header and relevant authentication, registration,
-logout, and CSRF behavior, and complete independent backend regression
-tests, documentation, protected integration, and CI.
-
-The local HTTP environment is not a production HTTPS configuration.
-A production cookie Secure policy, HTTPS, and relevant security
-headers require separate deployment validation.
+The backend established its native property
+`server.servlet.session.cookie.same-site=lax`, relocated test
+configuration to `src/test/resources/config/application.properties`,
+and introduced two integration tests using a real HTTP server.
+The executable JAR, real HTTP requests and browser integration confirmed
+the explicit attribute, authentication, session rotation, persistence,
+CSRF rejection and logout. No HTTP contract, dependency, migration or
+frontend source change was required.
 
 Closure responsibilities:
 
-- [ ] Create the independent backend correction branch after frontend registration integration.
-- [ ] Establish the explicit session cookie SameSite policy.
-- [ ] Add or update backend regression tests for applicable cookie and session behavior.
-- [ ] Verify the actual JAR response header and affected functional flows.
-- [ ] Preserve authentication, authorization, CSRF, and session rotation.
-- [ ] Complete backend documentation, local and remote validation, and protected integration.
-- [ ] Establish and verify the resulting compatible backend integration reference.
+- [x] Independent backend correction branch created after registration integration.
+- [x] Explicit SameSite=Lax policy established.
+- [x] Relevant backend regression coverage added.
+- [x] Actual JAR response header and affected flows verified.
+- [x] Authentication, authorization, CSRF and session rotation preserved.
+- [x] Backend documentation, local and remote validation and protected integration completed.
+- [x] Compatible backend v0.1.3 reference established.
 
-No correction commit, pull request, validation result, or new backend
-tag is claimed before implementation. The existing
-`backend-mvp-v0.1.2` remains the verified integration reference.
+The local HTTP environment does not establish production HTTPS,
+Secure cookies or deployment-specific security policy. The v0.1.3
+tag remains preserved and the explicit cookie policy is inherited in
+the current v0.1.4 reference.
 
-This follow-up does not expand the approved frontend milestone or
-branch inventory. Protected Navigation and End-to-End Foundation
-remain subsequent frontend responsibilities.
+### 14.8. Independent Backend Effective Current User Roles
+
+**Repository:** `WardAndre/metopa`.
+
+**Branch:** `feature/current-user-roles`.
+
+**Status:** Completed and integrated independently during Protected
+Navigation contract verification.
+
+| Reference        | Value                                              |
+| ---------------- | -------------------------------------------------- |
+| Pull request     | #44                                                |
+| Merge commit     | `fd21ac09269271a8c7d859e2c9ba340e94405d3f`         |
+| Published tag    | `backend-mvp-v0.1.4`                               |
+| Integration date | December 27, 2026                                  |
+| Backend tests    | 530 passed; zero failures, errors or skipped tests |
+| CI               | Pre-merge and post-merge passed                    |
+
+The identity response in backend v0.1.3 exposed only the authenticated
+username. Correct administration navigation requires roles sourced from
+the actual current authentication rather than inferred from username or
+client presentation state.
+
+The existing GET /api/auth/me operation now reports effective public
+roles derived from Spring Security authorities. A regular authenticated
+identity has roles ["USER"]; an administrator normally has
+["USER", "ADMIN"]. The backend returns a non-null array, deterministic
+USER then ADMIN order, no duplicates or unknown authorities, and
+does not infer absent roles. Unauthenticated identity remains HTTP 401.
+Actual backend authorization for /api/admin/** remains independently
+enforced.
+
+The backend operational JAR validation confirmed regular-user HTTP 403,
+administrator HTTP 200, independent sessions, retention of authentication
+after a forbidden request, CSRF and cookie behavior and logout. No new
+dependency or migration was required. Existing backend tags remain
+preserved. The frontend resumed against the verified v0.1.4 reference.
+
+Closure responsibilities:
+
+- [x] Insufficient current identity contract verified.
+- [x] Smallest justified backend effective-role contract extension implemented.
+- [x] Backend regression tests, executable JAR validation and documentation completed.
+- [x] Session, CSRF, logout and authorization semantics preserved.
+- [x] Protected backend integration and required CI completed.
+- [x] Compatible backend v0.1.4 tag verified.
+- [x] Frontend identity and protected navigation implementation resumed and validated.
+
+These backend branches do not expand the fixed frontend branch or
+milestone inventory and do not establish a frontend release.
 
 ## 15. Requirement, Screen, Feature, and E2E Traceability
 
@@ -5403,10 +5862,12 @@ Their capabilities support subsequent functional compliance.
 Session Authentication implements the login and session lifecycle
 responsibilities of M03 and is integrated. User Registration implements
 the permanent registration interface and account access interaction;
-implementation and local validation are complete, but its protected
-integration remains pending. Protected Navigation and initial E2E
-validation also remain pending. Completion of the entire RF-001 to
-RF-006 group must not be inferred from these local observations.
+implementation, validation and protected integration are complete.
+Protected Navigation has implemented and locally and operationally
+validated access boundaries and contextual navigation, with protected
+integration pending. Initial automated E2E validation remains planned.
+Completion of the entire RF-001 to RF-006 group must not be inferred
+from local observations alone.
 
 M10 validates the complete approved requirement set.
 
@@ -5452,10 +5913,12 @@ The temporary Shared UI preview and manual HTTP console diagnostics
 do not constitute additional MVP screens or permanent routes.
 
 The permanent T04 Login screen is implemented and integrated through
-Session Authentication. T05 Registration is now implemented and locally
-validated, with protected integration pending. Shared authentication
-controls and contextual login/registration navigation are functional
-without changing the approved route pattern inventory.
+Session Authentication. T05 Registration is implemented and integrated
+through User Registration. Shared authentication controls and contextual
+login/registration navigation are functional. Protected Navigation
+adds access guards, access-denied feedback, and role-aware navigation
+without changing the approved route pattern inventory; functional
+protected resource screens remain in their original milestones.
 
 The functional implementation milestones remain unchanged.
 
@@ -5477,7 +5940,8 @@ Planned feature directories do not need to exist before implementation.
 
 The `auth` feature now consumes the shared HTTP client, shared CSRF
 helper, and applicable shared UI components for session authentication
-and account registration. Subsequent features
+and account registration, with role-aware identity and safe authentication
+transitions. Subsequent features
 should consume established shared infrastructure when its contracts
 satisfy actual requirements.
 
@@ -5517,8 +5981,8 @@ M10 reviews the complete required regression coverage.
 The existing application, routing, provider, layout, shared UI, and
 shared HTTP tests do not replace browser-based E2E tests.
 
-Manual registration, authentication, logout, and security response
-diagnostics do not establish automated implementation of E2E-03,
+Manual registration, authentication, logout, protected navigation and
+security response diagnostics do not establish automated implementation of E2E-03,
 E2E-04, or E2E-15.
 
 Detailed E2E acceptance scenarios remain in
@@ -5550,8 +6014,8 @@ every browser.
 The existing environment successfully supported simultaneous local
 frontend and backend execution and real HTTP integration.
 
-The consolidated automated suite remains operational with 381 tests
-across 27 test files.
+The consolidated automated suite remains operational with 546 tests
+across 31 test files.
 
 Individual timing differences do not independently establish a
 performance regression or justify reducing test isolation.
@@ -5564,11 +6028,12 @@ limitations rather than isolated timing observations.
 Backend documentation examples may not describe complete response
 schemas.
 
-The current identity response contains a username without role or
-authority information.
-
-An appropriate administrative identity contract requires evaluation
-before protected administrative navigation.
+The earlier identity response contained a username without role or
+authority information. That verified limitation was independently
+addressed by backend PR #44 in v0.1.4. Current identity exposes
+effective roles and the frontend validates and consumes them.
+Resource-specific authorization and contract gaps remain subject to
+the corresponding functional milestone verification.
 
 Other potential contract limitations remain subject to corresponding
 feature-specific verification.
@@ -5587,7 +6052,8 @@ before verification.
 
 The confirmed security response inconsistency is addressed separately
 in Section 16.11. The password encoding incompatibility and explicit
-SameSite policy follow-up are recorded in Sections 16.14 and 16.15.
+SameSite policy correction are recorded in Sections 16.14 and 16.15.
+The effective-role extension is recorded in Section 14.8.
 
 ### 16.3. Reader Complexity
 
@@ -5643,9 +6109,10 @@ Mitigation:
 - Preserve public content access.
 - Keep presentation preferences independent of identity.
 
-Protected and administrative route placeholders must not expose
-backend resources before corresponding security integration is
-implemented.
+Protected and administrative route placeholders now use the verified
+authentication and effective-role guards. Each future resource-specific
+interface must continue to respect authoritative backend access and
+ownership, and must not expose private resources prematurely.
 
 Shared UI disabled and loading states improve interaction behavior
 but do not establish authorization, ownership, or backend mutation
@@ -5667,12 +6134,19 @@ instantaneous session synchronization, a timed idle-expiration
 measurement, or continuous session monitoring.
 
 Registration uses the session state model without establishing identity
-on account creation. The explicit SameSite configuration follow-up
-remains a backend responsibility (Section 16.15).
+on account creation. The explicit SameSite configuration was independently
+corrected at the backend boundary (Section 16.15).
 
-Session timeout behavior requires deliberate verification. Protected
-navigation, administrative identity evaluation, and private
-feature-resource invalidation remain subsequent responsibilities.
+Protected Navigation validates effective roles, protects private route
+families, preserves safe return state, and denies administrative access
+without interpreting a forbidden response as logout. Real administrative
+API requests confirmed the selected 401/403/200 outcomes. Revalidation
+reconciles session loss when a shared-session tab becomes visible;
+immediate cross-tab role updates are not guaranteed.
+
+Session timeout behavior still requires deliberate verification.
+Private feature-resource invalidation and complete resource-specific
+authorization remain subsequent responsibilities.
 
 ### 16.6. Scope Expansion
 
@@ -5836,7 +6310,7 @@ through backend PR #41 at `2c9134e`.
 The corrected backend tag `backend-mvp-v0.1.1` established the
 historical Session Authentication integration reference. Backend
 automated tests, real HTTP validation, and pre-merge and post-merge CI
-passed. The current integration reference `backend-mvp-v0.1.2` retains
+passed. The current integration reference `backend-mvp-v0.1.4` retains
 the correction.
 
 Continuing mitigation:
@@ -5883,6 +6357,12 @@ User Registration likewise exercised the existing local test database
 with temporary storage and local test accounts against the newer
 backend reference. These manually created accounts must not be
 treated as deterministic automated fixtures.
+
+Protected Navigation also used the accumulated local test database and
+separate temporary storage, with distinct regular and administrative test
+identities. The manual test role assignment does not establish a public
+administrator registration path or a deterministic fixture. Future E2E
+setup must create controlled accounts and isolate PostgreSQL and storage.
 
 Mitigation:
 
@@ -5990,8 +6470,8 @@ remain separate deployment responsibilities.
 
 ### 16.15. Session Cookie SameSite and Credential Transport
 
-**Status:** Explicit local SameSite policy absent; independent backend
-configuration hardening planned.
+**Status:** Explicit SameSite=Lax configured and independently verified
+in backend v0.1.3; preserved in v0.1.4. Production validation remains pending.
 
 The browser inspection during registration and authentication verified
 HttpOnly and session rotation but did not observe an explicit SameSite
@@ -6001,7 +6481,9 @@ implicit default is not a substitute for an explicit verified policy.
 The finding is not evidence of a demonstrated CSRF bypass.
 The backend owns cookie issuance, CSRF enforcement, and authorization;
 the frontend continues to use same-origin requests and dynamic CSRF
-headers. Section 14.7 records the independent follow-up.
+headers. Section 14.7 records the completed independent correction.
+The JAR and browser confirmed the explicit policy with CSRF and session
+behavior preserved.
 
 The local development browser necessarily has access to its own
 request payload, session metadata, and CSRF request information
@@ -6095,7 +6577,8 @@ mechanism.
 
 The observed local HTTP session cookie configuration does not
 establish an approved production cookie policy. The identified
-explicit SameSite follow-up is planned separately in the backend;
+explicit SameSite policy has been configured and validated independently
+in the backend;
 production HTTPS, Secure cookie policy, and security headers still
 require deployment-specific validation.
 
@@ -6116,16 +6599,20 @@ Their version numbers do not need to match.
 Compatibility must be documented through explicit integration
 references.
 
-| Backend Reference    | Commit    | Status                                                      |
-| -------------------- | --------- | ----------------------------------------------------------- |
-| `backend-mvp-v0.1.0` | `4bfc47e` | Original MVP; preserved historical reference                |
-| `backend-mvp-v0.1.1` | `2c9134e` | Security response correction; historical auth reference     |
-| `backend-mvp-v0.1.2` | `61c312a` | Password encoding correction; current integration reference |
+| Backend Reference    | Commit    | Status                                                          |
+| -------------------- | --------- | --------------------------------------------------------------- |
+| `backend-mvp-v0.1.0` | `4bfc47e` | Original MVP; preserved historical reference                    |
+| `backend-mvp-v0.1.1` | `2c9134e` | Security response correction; historical auth reference         |
+| `backend-mvp-v0.1.2` | `61c312a` | Password encoding correction; historical registration reference |
+| `backend-mvp-v0.1.3` | `0f14fdf` | Explicit SameSite configuration; preserved reference            |
+| `backend-mvp-v0.1.4` | `fd21ac0` | Effective identity roles; current integration reference         |
 
 The security response correction was integrated and tagged on
 December 15, 2026, following PR #41. The password encoding
 correction was integrated and tagged on December 22, 2026,
-following PR #42. Both earlier tags remain preserved.
+following PR #42. The SameSite correction was integrated through
+PR #43 on December 26, and the current-user roles extension through
+PR #44 on December 27. All earlier tags remain preserved.
 
 Planned frontend release:
 
@@ -6134,7 +6621,7 @@ frontend-mvp-v0.1.0
 ```
 
 The Application Shell, Design Tokens, Shared UI, HTTP Client,
-Session Authentication, and User Registration code references do not
+Session Authentication, User Registration, and Protected Navigation code references do not
 constitute frontend releases.
 
 The original backend MVP tag remains preserved. Future compatible
@@ -6229,127 +6716,114 @@ completion.
 The current frontend development branch is:
 
 ```text
-feature/user-registration
+feature/protected-navigation
 ```
 
-It is the third planned frontend implementation branch of M03 —
+It is the fourth planned frontend implementation branch of M03 —
 HTTP and Authentication.
 
 Latest validated code reference:
 
 ```text
-f9941f8
+4bf1b2a
 ```
 
 Latest integrated frontend main reference:
 
 ```text
-492103f
+04a9398
 ```
 
 Current backend integration reference:
 
 ```text
-backend-mvp-v0.1.2
-61c312a
+backend-mvp-v0.1.4
+fd21ac09269271a8c7d859e2c9ba340e94405d3f
 ```
 
-The four registration implementation increments are complete and
+Four Protected Navigation implementation increments are complete and
 synchronized with the remote branch. Actual application integration
-and consolidated local validation are complete, with 381 tests
-passing across 27 test files in both ordinary and coverage executions.
-
-The registration API and validation modules, shared API infrastructure,
-and six initial general-purpose shared UI components retain complete
-reported coverage across the four V8 metrics. The existing frontend
-dependency inventory remains unchanged. No additional versioned
-implementation correction was required by the recorded manual
-integration scenarios.
+and consolidated local validation are complete, with 546 tests in
+31 files in both ordinary and coverage-enabled executions. Statements,
+branches, functions and lines coverage are respectively 98.67%,
+97.94%, 100% and 98.65%. The existing dependency inventory remains
+unchanged. No additional versioned implementation correction was
+required by the recorded manual integration scenarios.
 
 The branch remains in documentation closure.
 
 #### Completed Prerequisites
 
-HTTP Client was integrated through frontend PR #9 at `28a8fba`.
-The independent backend security response correction was integrated
-through PR #41 at `2c9134e` and published as `backend-mvp-v0.1.1`.
+| Responsibility               | Integrated reference                  |
+| ---------------------------- | ------------------------------------- |
+| HTTP Client                  | Frontend PR #9 — `28a8fba`            |
+| Security response correction | Backend PR #41 — `backend-mvp-v0.1.1` |
+| Session Authentication       | Frontend PR #10 — `492103f`           |
+| Password encoding correction | Backend PR #42 — `backend-mvp-v0.1.2` |
+| User Registration            | Frontend PR #11 — `04a9398`           |
+| Explicit SameSite policy     | Backend PR #43 — `backend-mvp-v0.1.3` |
+| Effective current user roles | Backend PR #44 — `backend-mvp-v0.1.4` |
 
-Session Authentication was integrated through frontend PR #10 at
-`492103f`, following documentation commit `c9dd16c`. Required
-validation, local main synchronization, and post-merge CI were confirmed.
+Required pre-merge and post-merge validation passed for these
+integrated references. Backend v0.1.4 passed 530 tests; all historical
+backend tags remain unchanged.
 
-The independent password encoding correction identified during
-Registration contract verification was integrated through backend
-PR #42 at `61c312a` on December 22 with 522 backend tests passing,
-successful CI, and actual JAR validation. Its published tag
-`backend-mvp-v0.1.2` is the current integration reference; the earlier
-tags remain unchanged.
+#### Protected Navigation Closure
 
-#### User Registration Closure
-
-Complete `feature/user-registration` by:
+Complete `feature/protected-navigation` by:
 
 1. Finishing the six affected documentation updates.
-2. Reviewing cross-document consistency, known limitations, the
-   backend integration reference, and the separate cookie hardening
-   follow-up.
+2. Reviewing cross-document consistency, known limitations, verified
+   v0.1.4 backend reference, the role contract and completed cookie hardening.
 3. Confirming final documentation formatting and applicable consolidated
    validation. The complete code validation and coverage runs already passed;
    only documentation changes follow.
-4. Reviewing Git whitespace checks and the final documentation diff.
+4. Reviewing Git whitespace checks and final documentation diff.
 5. Confirming preservation of frontend dependency and configuration boundaries.
 6. Committing and pushing the documentation increment.
 7. Creating and reviewing the pull request in English Markdown.
 8. Confirming required Frontend Validation on the final submitted revision.
 9. Satisfying protected integration requirements.
-10. Merging the development branch into `main`.
+10. Merging the development branch into main.
 11. Synchronizing local main.
 12. Reviewing the resulting post-merge CI execution.
 
 A proposed documentation commit message is:
 
 ```text
-docs: document user registration and backend integration validation
+docs: document protected navigation and backend integration validation
 ```
 
 The final documentation commit identifier, pull request reference,
 merge commit, and required remote validation results remain pending.
-
 No frontend release tag should be created for this branch.
-
-#### Next Cross-Repository Responsibility
-
-After Registration integration, implement the independent backend
-`fix/session-cookie-samesite` follow-up described in Section 14.7.
-Confirm the explicit cookie attribute, retain CSRF and session behavior,
-and independently validate and integrate the correction. Establish
-a new compatible backend reference only after successful implementation
-and integration.
 
 #### Next Frontend Development Branch
 
-Following the agreed backend hardening follow-up, the next planned
-frontend branch is:
+After Protected Navigation is integrated and post-merge validation is
+confirmed, the next planned frontend branch is:
 
 ```text
-feature/protected-navigation
+ci/e2e-foundation
 ```
 
-Evaluate the authenticated identity or authorization contract, reuse
-the established session state, introduce required protected navigation
-and safe internal return behavior, preserve public access, and avoid
-inferring administrative permissions from presentation or browser
-state.
+This is the fifth and final planned frontend branch of M03.
+Establish Playwright, a compatible browser/runtime environment,
+deterministic test accounts, isolated database and backend storage,
+a pinned compatible backend revision, readiness checks, initial
+authentication and access-boundary scenarios, and GitHub Actions
+execution. Evaluate local macOS compatibility and the preferred
+Linux CI environment rather than assuming browser compatibility.
+Playwright is not installed and the precise dependency version and
+increment plan are not established yet.
 
-The backend remains authoritative. Any necessary administrative
-identity contract extension must be independently verified and
-implemented in the owning backend repository. The exact frontend
-increments will be established during corresponding branch planning.
-
-The E2E Foundation branch follows the applicable functional
-prerequisites. Playwright, deterministic test accounts, isolated
-database and storage resources, pinned backend integration, and
-CI execution remain planned.
+Preserve public route access, explicit login after registration,
+safe destination restoration, backend-authoritative access outcomes
+and session recovery. Existing manual checks and Vitest scenarios
+remain regression evidence, not substitutes for automated browser
+E2E execution. Review the remaining applicable M03 CSRF and session
+expiry verification boundaries, without claiming exhaustive coverage
+or a measured timeout that has not been established.
 
 #### Remaining M03 Sequence
 
@@ -6358,23 +6832,25 @@ CI execution remain planned.
 | 1     | Frontend   | `feature/http-client`            | Completed — PR #9                                                   |
 | 2     | Backend    | `fix/security-error-responses`   | Completed — PR #41                                                  |
 | 3     | Frontend   | `feature/session-authentication` | Completed — PR #10                                                  |
-| 4     | Frontend   | `feature/user-registration`      | Contract verification completed; resumed after password correction  |
+| 4     | Frontend   | `feature/user-registration`      | Contract verification completed; paused for password correction     |
 | 5     | Backend    | `fix/password-encoding`          | Completed — PR #42                                                  |
-| 6     | Frontend   | `feature/user-registration`      | Implementation and local validation complete; documentation closure |
-| 7     | Backend    | `fix/session-cookie-samesite`    | Planned — after Registration integration                            |
-| 8     | Frontend   | `feature/protected-navigation`   | Planned                                                             |
-| 9     | Frontend   | `ci/e2e-foundation`              | Planned                                                             |
+| 6     | Frontend   | `feature/user-registration`      | Completed — PR #11                                                  |
+| 7     | Backend    | `fix/session-cookie-samesite`    | Completed — PR #43                                                  |
+| 8     | Frontend   | `feature/protected-navigation`   | Contract verification completed; paused for effective roles         |
+| 9     | Backend    | `feature/current-user-roles`     | Completed — PR #44                                                  |
+| 10    | Frontend   | `feature/protected-navigation`   | Implementation and local validation complete; documentation closure |
+| 11    | Frontend   | `ci/e2e-foundation`              | Planned                                                             |
 
-The Registration branch appears twice because contract verification
-preceded the backend password correction and implementation resumed
-afterward. This sequence does not add a frontend branch or milestone.
-Independent backend responsibilities remain excluded from the
-36-branch frontend inventory.
+Registration and Protected Navigation appear twice because contract
+verification preceded the independent backend correction or extension
+and resumed afterward. This does not increase the fixed 36-branch
+frontend inventory. Independent backend responsibilities are excluded.
 
-M03 completion will be evaluated after all applicable frontend
-implementation, backend integration, testing, documentation,
-protected integration, and post-merge validation responsibilities
-have been satisfied.
+After all applicable M03 frontend implementations, backend integration,
+tests, documentation, protected integration and post-merge checks have
+been completed, formally review M03 completion criteria. Only after
+completion advance to M04 — Public Discovery, maintaining its
+existing planned scope.
 
 ### 17.8. Roadmap Maintenance
 
